@@ -1,0 +1,9 @@
+title "Binary search tree: insert 4"
+
+tree t = [8, 3, 10, 1, 6]
+pointer cur -> t[8]
+
+step "4 is smaller than 8: go left" { highlight t[8]; move cur -> t[3] }
+step "4 is bigger than 3: go right" { highlight t[3]; move cur -> t[6] }
+step "4 is smaller than 6: go left" { highlight t[6] }
+step "There is a gap, so add 4" { new t[4]; set t[6].left = t[4] }

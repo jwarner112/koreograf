@@ -1,0 +1,366 @@
+// Package koreograf compiles a small step notation for data structures into a
+// self-contained animated SVG.
+package koreograf
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
+
+// Scene is a compiled program: what exists, and a full snapshot per step.
+// The renderer animates by comparing consecutive snapshots.
+type Scene struct {
+	Title      string
+	Structures []Structure
+	Pointers   []string // names
+	Values     []string // element text, indexed by element ID
+	Origins    []int    // by element ID: the element it was copied from, or -1
+	Frames     []Frame  // Frames[0] is the initial state
+}
+
+type Kind int
+
+const (
+	KindArray Kind = iota
+	KindList
+	KindTree
+	KindStack
+	KindQueue
+	KindHeap
+	KindGraph
+)
+
+// linked reports whether cells are named nodes, not places in a row.
+func (k Kind) linked() bool { return k == KindList || k == KindTree || k == KindGraph }
+
+// ends reports whether only the ends can change, through push and pop.
+func (k Kind) ends() bool { return k == KindStack || k == KindQueue }
+
+// grows reports whether push and pop apply.
+func (k Kind) grows() bool { return k.ends() || k == KindHeap }
+
+var kindNames = map[Kind]string{
+	KindArray: "array", KindList: "list", KindTree: "tree",
+	KindStack: "stack", KindQueue: "queue", KindHeap: "heap", KindGraph: "graph",
+}
+
+// Structure is anything that holds elements in cells. The cells of lists and
+// trees are nodes, which also have links. A heap is an array that is also drawn
+// as the tree its indexes imply.
+type Structure struct {
+	Name  string
+	Kind  Kind
+	Nodes []string // node names, in creation order; nil unless linked
+	Edges []Edge   // of a graph, in creation order
+}
+
+// Links are the node indexes that a node points to; none is nil.
+type Links [2]int
+
+// A list's next shares a slot with right, so one traversal serves both kinds.
+const (
+	left  = 0
+	right = 1
+	next  = 1
+	none  = -1
+)
+
+// linkNames are the notation's names for each link slot, by kind.
+var linkNames = map[Kind][]string{KindList: {"", "next"}, KindTree: {"left", "right"}}
+
+// Frame is the state once a step has finished.
+type Frame struct {
+	Caption   string
+	Order     [][]int       // Order[structure][cell] is an element ID, or none if removed
+	Links     [][]Links     // Links[structure][node]; empty for arrays
+	Edges     [][]EdgeState // Edges[structure][edge]; empty unless a graph
+	Places    [][]Point     // Places[structure][node]; empty unless a graph
+	Slots     [][]int       // Slots[structure][node] is a list node's place in the row
+	Targets   []Cell        // Targets[pointer]
+	Highlight map[int]bool  // by element ID; lasts for this step only
+	Marked    map[int]bool  // by element ID; lasts until unmarked
+}
+
+// Cell is a position in a structure. As a pointer target, index -1 means nil
+// for nodes; rows allow one cell before the start and one past the end.
+type Cell struct{ Structure, Index int }
+
+func newScene(title string) *Scene {
+	return &Scene{Title: title, Frames: []Frame{{Highlight: map[int]bool{}, Marked: map[int]bool{}}}}
+}
+
+func (s *Scene) structure(name string) int {
+	return slices.IndexFunc(s.Structures, func(st Structure) bool { return st.Name == name })
+}
+
+func (s *Scene) pointer(name string) int { return slices.Index(s.Pointers, name) }
+
+func (s *Scene) current() *Frame { return &s.Frames[len(s.Frames)-1] }
+
+func (s *Scene) addStructure(kind Kind, name string) int {
+	s.Structures = append(s.Structures, Structure{Name: name, Kind: kind})
+	f := s.current()
+	f.Order = append(f.Order, nil)
+	f.Links = append(f.Links, nil)
+	f.Slots = append(f.Slots, nil)
+	f.Edges = append(f.Edges, nil)
+	f.Places = append(f.Places, nil)
+	return len(s.Structures) - 1
+}
+
+// addRow adds a structure that has no links. It gives each value its own ID, so equal values stay distinguishable.
+func (s *Scene) addRow(kind Kind, name string, values []string) int {
+	a := s.addStructure(kind, name)
+	for _, v := range values {
+		s.current().Order[a] = append(s.current().Order[a], s.addElement(v, none))
+	}
+	return a
+}
+
+// addNode creates an unlinked node in the newest frame.
+func (s *Scene) addNode(a int, name, text string) int {
+	f := s.current()
+	s.Structures[a].Nodes = append(s.Structures[a].Nodes, name)
+	f.Order[a] = append(f.Order[a], s.addElement(text, none))
+	f.Links[a] = append(f.Links[a], Links{none, none})
+	slot := 0
+	if len(f.Slots[a]) > 0 {
+		slot = slices.Max(f.Slots[a]) + 1
+	}
+	f.Slots[a] = append(f.Slots[a], slot)
+	return len(f.Order[a]) - 1
+}
+
+// removeNode deletes a node from the newest frame. Like a garbage collector,
+// it only accepts nodes that nothing refers to.
+func (s *Scene) removeNode(c Cell) error {
+	f := s.current()
+	names := s.Structures[c.Structure].Nodes
+	for i, l := range f.Links[c.Structure] {
+		if i != c.Index && slices.Contains(l[:], c.Index) {
+			return fmt.Errorf("cannot remove %s: %s still links to it", names[c.Index], names[i])
+		}
+	}
+	for i, e := range s.Structures[c.Structure].Edges {
+		if f.Edges[c.Structure][i].Exists && (e.From == c.Index || e.To == c.Index) {
+			return fmt.Errorf("cannot remove %s: it still has an edge to %s", names[c.Index], names[e.From+e.To-c.Index])
+		}
+	}
+	for p, t := range f.Targets {
+		if t == c {
+			return fmt.Errorf("cannot remove %s: pointer %s still points at it", names[c.Index], s.Pointers[p])
+		}
+	}
+	f.Order[c.Structure][c.Index] = none
+	f.Links[c.Structure][c.Index] = Links{none, none}
+	f.Slots[c.Structure][c.Index] = none
+	return nil
+}
+
+// tidy lines a list's nodes up in link order.
+func (s *Scene) tidy(a int) {
+	f, slot := s.current(), 0
+	for _, chain := range f.walk(a) {
+		for _, v := range chain {
+			f.Slots[a][v.node] = slot
+			slot++
+		}
+	}
+}
+
+func (s *Scene) addElement(text string, origin int) int {
+	s.Values = append(s.Values, text)
+	s.Origins = append(s.Origins, origin)
+	return len(s.Values) - 1
+}
+
+// write replaces the element at c in the newest frame with a new one, so an
+// element's text never changes. origin is the element copied from, or none.
+func (s *Scene) write(c Cell, text string, origin int) {
+	f := s.current()
+	old := f.Order[c.Structure][c.Index]
+	id := s.addElement(text, s.settled(origin))
+	f.Order[c.Structure][c.Index] = id
+	for _, set := range []map[int]bool{f.Highlight, f.Marked} {
+		if set[old] { // the cell keeps its emphasis when its value changes
+			delete(set, old)
+			set[id] = true
+		}
+	}
+}
+
+// settled finds where an element copied during this step slides from. Animation
+// starts from the previous frame, so if the source was itself written during
+// this step, that is wherever its value came from.
+func (s *Scene) settled(origin int) int {
+	if origin >= 0 {
+		if _, ok := s.Frames[len(s.Frames)-2].find(origin); !ok {
+			return s.Origins[origin]
+		}
+	}
+	return origin
+}
+
+// push appends an element to a stack, queue or heap. origin is as for write.
+func (s *Scene) push(a int, text string, origin int) {
+	id := s.addElement(text, s.settled(origin))
+	f := s.current()
+	f.Order[a] = append(f.Order[a], id)
+}
+
+// pop removes the front of a queue, or the last cell of a stack or heap.
+func (s *Scene) pop(a int) error {
+	st, n := s.Structures[a], len(s.current().Order[a])
+	if n == 0 {
+		return fmt.Errorf("cannot pop: %s is empty", st.Name)
+	}
+	if st.Kind == KindQueue {
+		return s.takeOut(Cell{a, 0})
+	}
+	return s.takeOut(Cell{a, n - 1})
+}
+
+// takeOut removes a cell from a row, closing the gap. Pointers into stacks and
+// queues follow their elements; those into a heap keep their index.
+func (s *Scene) takeOut(c Cell) error {
+	f, st := s.current(), s.Structures[c.Structure]
+	if st.Kind.ends() {
+		for p, t := range f.Targets {
+			if t == c {
+				return fmt.Errorf("cannot remove %s[%d]: pointer %s still points at it", st.Name, c.Index, s.Pointers[p])
+			}
+		}
+		s.shiftPointers(c, -1)
+	}
+	f.Order[c.Structure] = slices.Delete(f.Order[c.Structure], c.Index, c.Index+1)
+	return nil
+}
+
+// insert puts a new element into a queue before the one at c, or at the back.
+// origin is as for write.
+func (s *Scene) insert(c Cell, text string, origin int) {
+	id := s.addElement(text, s.settled(origin))
+	s.shiftPointers(c, 1)
+	f := s.current()
+	f.Order[c.Structure] = slices.Insert(f.Order[c.Structure], c.Index, id)
+}
+
+// shiftPointers moves pointers at or after c along with their elements.
+func (s *Scene) shiftPointers(c Cell, by int) {
+	for p := range s.current().Targets {
+		if t := &s.current().Targets[p]; t.Structure == c.Structure && t.Index >= c.Index {
+			t.Index += by
+		}
+	}
+}
+
+// size is the largest number of cells a structure ever has.
+func (s *Scene) size(a int) int {
+	n := 0
+	for _, f := range s.Frames {
+		n = max(n, len(f.Order[a]))
+	}
+	return n
+}
+
+// addFrame appends a copy of the last frame, without its highlights.
+func (s *Scene) addFrame(caption string) *Frame {
+	last := s.current()
+	f := Frame{Caption: caption, Targets: slices.Clone(last.Targets), Highlight: map[int]bool{}, Marked: maps.Clone(last.Marked)}
+	for a := range last.Order {
+		f.Order = append(f.Order, slices.Clone(last.Order[a]))
+		f.Links = append(f.Links, slices.Clone(last.Links[a]))
+		f.Slots = append(f.Slots, slices.Clone(last.Slots[a]))
+		f.Places = append(f.Places, slices.Clone(last.Places[a]))
+		f.Edges = append(f.Edges, slices.Clone(last.Edges[a]))
+		for i := range f.Edges[a] {
+			f.Edges[a][i].Highlight = false
+		}
+	}
+	s.Frames = append(s.Frames, f)
+	return s.current()
+}
+
+// emphasis is what the notation's highlight, mark and unmark do.
+type emphasis string
+
+const (
+	highlight emphasis = "highlight"
+	mark      emphasis = "mark"
+	unmark    emphasis = "unmark"
+)
+
+func (f *Frame) emphasize(how emphasis, c Cell) {
+	id := f.Order[c.Structure][c.Index]
+	switch how {
+	case highlight:
+		f.Highlight[id] = true
+	case mark:
+		f.Marked[id] = true
+	case unmark:
+		delete(f.Marked, id)
+	}
+}
+
+func (e *EdgeState) emphasize(how emphasis) {
+	if how == highlight {
+		e.Highlight = true
+	} else {
+		e.Marked = how == mark
+	}
+}
+
+// find returns the cell holding an element.
+func (f *Frame) find(id int) (Cell, bool) {
+	for a, order := range f.Order {
+		if i := slices.Index(order, id); i >= 0 {
+			return Cell{a, i}, true
+		}
+	}
+	return Cell{}, false
+}
+
+// alive reports whether a cell exists in this frame.
+func (f *Frame) alive(a, i int) bool {
+	return i >= 0 && i < len(f.Order[a]) && f.Order[a][i] != none
+}
+
+type visit struct{ node, depth int }
+
+// walk visits every node once: each tree in order (left, node, right), and so
+// each list in link order. It tolerates the shared nodes and cycles that occur
+// while an algorithm is part-way through relinking.
+func (f *Frame) walk(a int) [][]visit {
+	hasParent := make([]bool, len(f.Links[a]))
+	for _, l := range f.Links[a] {
+		for _, to := range l {
+			if to != none {
+				hasParent[to] = true
+			}
+		}
+	}
+	seen := make([]bool, len(f.Links[a]))
+	var out [][]visit
+	var tree []visit
+	var descend func(i, depth int)
+	descend = func(i, depth int) {
+		if i == none || seen[i] {
+			return
+		}
+		seen[i] = true
+		descend(f.Links[a][i][left], depth+1)
+		tree = append(tree, visit{i, depth})
+		descend(f.Links[a][i][right], depth+1)
+	}
+	for _, cyclic := range []bool{false, true} { // cycles have no root, so go last
+		for i := range f.Links[a] {
+			if f.alive(a, i) && !seen[i] && (cyclic || !hasParent[i]) {
+				tree = nil
+				descend(i, 0)
+				out = append(out, tree)
+			}
+		}
+	}
+	return out
+}

@@ -1,0 +1,88 @@
+package koreograf
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestRecorderMatchesNotation(t *testing.T) {
+	r := NewRecorder("T")
+	a := NewArray(r, "a", []int{3, 1, 2})
+	p := a.Pointer("p", 0)
+	r.Step("swap %d", 1)
+	a.Highlight(0)
+	a.Swap(0, 2)
+	p.Move(2)
+	r.Step("done")
+	want := mustParse(t, `title "T"
+		array a = [3, 1, 2]
+		pointer p -> a[0]
+		step "swap 1" { highlight a[0]; swap a[0], a[2]; move p -> a[2] }
+		step "done" {}`)
+	if !reflect.DeepEqual(r.Scene(), want) {
+		t.Errorf("got %+v\nwant %+v", r.Scene(), want)
+	}
+	if a.At(0) != 2 || a.At(2) != 3 {
+		t.Error("Swap should change the real values")
+	}
+	checkSVG(t, Render(r.Scene()))
+}
+
+func TestRecorderPanicsOnMisuse(t *testing.T) {
+	for name, f := range map[string]func(*Recorder, *Array[int]){
+		"change before Step": func(r *Recorder, a *Array[int]) { a.Swap(0, 1) },
+		"late declaration":   func(r *Recorder, a *Array[int]) { r.Step("x"); a.Pointer("p", 0) },
+		"duplicate name":     func(r *Recorder, a *Array[int]) { a.Pointer("a", 0) },
+		"pointer range":      func(r *Recorder, a *Array[int]) { a.Pointer("p", 3) },
+		"swap range":         func(r *Recorder, a *Array[int]) { r.Step("x"); a.Swap(0, 2) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			defer func() {
+				if recover() == nil {
+					t.Error("expected a panic")
+				}
+			}()
+			r := NewRecorder("")
+			f(r, NewArray(r, "a", []int{1, 2}))
+		})
+	}
+}
+
+func TestCheck(t *testing.T) {
+	// The recorded b comes first, so IDs differ between the two scenes.
+	recorded := mustParse(t, `array b = [9]
+		array a = [7, 7, 1]
+		pointer i -> a[0]
+		step "look" { highlight a[0] }
+		step "first" { swap a[0], a[1]; move i -> a[1] }
+		step "second" { swap a[1], a[2] }`)
+	const head = "array a = [7, 7, 1]\npointer i -> a[0]\n"
+	for _, c := range []struct{ name, src, want string }{
+		{"same", head + `step "x" { move i -> a[1]; swap a[1], a[0] }
+			step "note" {}
+			step "y" { swap a[1], a[2] }`, ""},
+		{"undeclared pointer is ignored", `array a = [7, 7, 1]
+			step "x" { swap a[0], a[1] }
+			step "y" { swap a[1], a[2] }`, ""},
+		{"wrong swap", head + `step "x" { swap a[0], a[1]; move i -> a[1] }
+			step "y" { swap a[0], a[2] }`,
+			"you, step 2 \"y\": swap a[0], a[2]\n  algorithm, step 3 \"second\": swap a[1], a[2]"},
+		{"missed swap of equal values", head + `step "x" { move i -> a[1] }`,
+			"algorithm, step 2 \"first\": swap a[0], a[1]; move i -> a[1]"},
+		{"too short", head + `step "x" { swap a[0], a[1]; move i -> a[1] }`, "end too early"},
+		{"too long", head + `step "x" { swap a[0], a[1]; move i -> a[1] }
+			step "y" { swap a[1], a[2] }
+			step "z" { move i -> a[2] }`, "already finished"},
+		{"other input", "array a = [1, 2]", "you have [1, 2], the algorithm has [7, 7, 1]"},
+		{"other pointer start", "array a = [7, 7, 1]\npointer i -> a[2]", "you have a[2], the algorithm has a[0]"},
+		{"unknown array", "array z = [1]", "no array named"},
+	} {
+		err := Check(mustParse(t, c.src), recorded)
+		if c.want == "" && err != nil {
+			t.Errorf("%s: %v", c.name, err)
+		} else if c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)) {
+			t.Errorf("%s: got %v, want %q", c.name, err, c.want)
+		}
+	}
+}

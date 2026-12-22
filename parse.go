@@ -1,0 +1,812 @@
+package koreograf
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+	"unicode"
+)
+
+// Error is a problem in the source, located by 1-based line and column.
+type Error struct {
+	Line, Col int
+	Msg       string
+}
+
+func (e *Error) Error() string { return fmt.Sprintf("%d:%d: %s", e.Line, e.Col, e.Msg) }
+
+type kind int
+
+const (
+	eof     kind = iota
+	newline      // a line break or ';'
+	ident
+	number
+	str
+	punct // one of = [ ] { } , : . - ->
+)
+
+type token struct {
+	kind      kind
+	text      string
+	line, col int
+}
+
+func (t token) errorf(format string, args ...any) error {
+	return &Error{t.line, t.col, fmt.Sprintf(format, args...)}
+}
+
+func (t token) String() string {
+	switch t.kind {
+	case eof:
+		return "end of file"
+	case newline:
+		return "end of line"
+	}
+	return strconv.Quote(t.text)
+}
+
+func (t token) isValue() bool { return t.kind == number || t.kind == str || t.kind == ident }
+
+func isIdent(r rune) bool { return r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r) }
+
+func lex(src string) ([]token, error) {
+	rs := []rune(src)
+	var toks []token
+	line, lineStart := 1, 0
+	for i := 0; i < len(rs); {
+		start := i
+		tok := token{line: line, col: i - lineStart + 1}
+		at := func(n int) rune {
+			if i+n < len(rs) {
+				return rs[i+n]
+			}
+			return 0
+		}
+		switch r := rs[i]; {
+		case r == '\n':
+			i++
+			tok.kind = newline
+			line, lineStart = line+1, i
+		case r == ';':
+			i++
+			tok.kind = newline
+		case unicode.IsSpace(r):
+			i++
+			continue
+		case r == '#':
+			for i < len(rs) && rs[i] != '\n' {
+				i++
+			}
+			continue
+		case r == '"':
+			i++
+			for i < len(rs) && rs[i] != '"' && rs[i] != '\n' {
+				if rs[i] == '\\' && at(1) != '\n' {
+					i++
+				}
+				i++
+			}
+			if i >= len(rs) || rs[i] != '"' {
+				return nil, tok.errorf("unterminated string")
+			}
+			i++
+			s, err := strconv.Unquote(string(rs[start:i]))
+			if err != nil {
+				return nil, tok.errorf("invalid escape in string")
+			}
+			tok.kind, tok.text = str, s
+		case r == '-' && at(1) == '>':
+			i += 2
+			tok.kind, tok.text = punct, "->"
+		case strings.ContainsRune("=[]{},:.", r):
+			i++
+			tok.kind, tok.text = punct, string(r)
+		case r == '-' && (!unicode.IsDigit(at(1)) || i > 0 && (isIdent(rs[i-1]) || rs[i-1] == '"')):
+			i++ // joining two nodes, as in A-B or 1-2, not a negative number
+			tok.kind, tok.text = punct, "-"
+		case unicode.IsDigit(r) || r == '-':
+			i++
+			for i < len(rs) && (isIdent(rs[i]) || rs[i] == '.') {
+				i++
+			}
+			tok.kind, tok.text = number, string(rs[start:i])
+			if _, err := strconv.ParseFloat(tok.text, 64); err != nil {
+				return nil, tok.errorf("invalid number %q", tok.text)
+			}
+		case isIdent(r):
+			for i < len(rs) && isIdent(rs[i]) {
+				i++
+			}
+			tok.kind, tok.text = ident, string(rs[start:i])
+		default:
+			return nil, tok.errorf("unexpected character %q", r)
+		}
+		toks = append(toks, tok)
+	}
+	return append(toks, token{kind: eof, line: line, col: len(rs) - lineStart + 1}), nil
+}
+
+// parser reads tokens and applies each statement directly to the scene.
+type parser struct {
+	toks  []token
+	pos   int
+	scene *Scene
+
+	placer   placer
+	placedAt token   // what to blame if a layout fails
+	mapped   []named // nodes named by layouts, which may be created later
+}
+
+type named struct {
+	structure int
+	name      token
+}
+
+// Parse compiles notation source into a Scene.
+func Parse(src string) (*Scene, error) {
+	toks, err := lex(src)
+	if err != nil {
+		return nil, err
+	}
+	p := &parser{toks: toks, scene: newScene("")}
+	for {
+		p.skipNewlines()
+		t := p.next()
+		if t.kind == eof {
+			break
+		}
+		if err := p.topLevel(t); err != nil {
+			return nil, err
+		}
+	}
+	if len(p.scene.Structures) == 0 {
+		return nil, p.peek().errorf("nothing to draw: declare an array or other structure first")
+	}
+	if len(p.scene.Frames) == 1 {
+		if err := p.settle(); err != nil {
+			return nil, err
+		}
+	}
+	for _, m := range p.mapped {
+		if !slices.Contains(p.scene.Structures[m.structure].Nodes, m.name.text) {
+			return nil, m.name.errorf("%s has no node called %s", p.scene.Structures[m.structure].Name, m.name)
+		}
+	}
+	return p.scene, nil
+}
+
+// settle lays out graphs once everything in the newest frame is known.
+func (p *parser) settle() error {
+	if err := p.placer.settle(p.scene); err != nil {
+		return p.placedAt.errorf("%v", err)
+	}
+	return nil
+}
+
+func (p *parser) peek() token { return p.toks[p.pos] }
+
+func (p *parser) next() token {
+	t := p.toks[p.pos]
+	if t.kind != eof {
+		p.pos++
+	}
+	return t
+}
+
+func (p *parser) skipNewlines() {
+	for p.peek().kind == newline {
+		p.pos++
+	}
+}
+
+func (p *parser) expect(k kind, what string) (token, error) {
+	t := p.next()
+	if t.kind != k {
+		return t, t.errorf("expected %s, found %s", what, t)
+	}
+	return t, nil
+}
+
+func (p *parser) punct(s string) error {
+	t := p.next()
+	if t.kind != punct || t.text != s {
+		return t.errorf("expected %q, found %s", s, t)
+	}
+	return nil
+}
+
+func (p *parser) isPunct(s string) bool {
+	t := p.peek()
+	return t.kind == punct && t.text == s
+}
+
+func (p *parser) topLevel(t token) error {
+	if t.kind != ident {
+		return t.errorf("expected title, pointer, step or a structure, found %s", t)
+	}
+	if slices.Contains([]string{"array", "list", "tree", "stack", "queue", "heap", "graph", "pointer"}, t.text) && len(p.scene.Frames) > 1 {
+		return t.errorf("declare every %s before the first step", t.text)
+	}
+	var err error
+	switch t.text {
+	case "title":
+		var s token
+		s, err = p.expect(str, "a quoted title")
+		p.scene.Title = s.text
+	case "array":
+		err = p.row(KindArray)
+	case "stack":
+		err = p.row(KindStack)
+	case "queue":
+		err = p.row(KindQueue)
+	case "heap":
+		err = p.row(KindHeap)
+	case "list":
+		err = p.nodes(KindList)
+	case "tree":
+		err = p.nodes(KindTree)
+	case "graph":
+		p.placedAt = t
+		err = p.graph()
+	case "layout":
+		if len(p.scene.Frames) > 1 {
+			return t.errorf("put a later layout inside a step")
+		}
+		err = p.layout(t)
+	case "pointer":
+		err = p.pointer()
+	case "step":
+		err = p.step()
+	default:
+		return t.errorf("unknown statement %q (want title, array, list, tree, stack, queue, heap, graph, layout, pointer or step)", t.text)
+	}
+	if err != nil {
+		return err
+	}
+	if end := p.peek(); end.kind != newline && end.kind != eof {
+		return end.errorf("expected end of line, found %s", end)
+	}
+	return nil
+}
+
+func (p *parser) declare(what string) (token, error) {
+	name, err := p.expect(ident, what+" name")
+	if err != nil {
+		return name, err
+	}
+	if p.scene.structure(name.text) >= 0 || p.scene.pointer(name.text) >= 0 {
+		return name, name.errorf("%q is already declared", name.text)
+	}
+	return name, nil
+}
+
+// row parses a structure that has no links.
+func (p *parser) row(kind Kind) error {
+	name, err := p.declare("structure")
+	if err != nil {
+		return err
+	}
+	var values []string
+	err = p.items(kind != KindArray, func() error {
+		v, err := p.value()
+		values = append(values, v.text)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	p.scene.addRow(kind, name.text, values)
+	return nil
+}
+
+// nodes parses a list or tree. Items are "value" or "name: value"; trees are
+// in level order, with _ for a missing child.
+func (p *parser) nodes(kind Kind) error {
+	name, err := p.declare("structure")
+	if err != nil {
+		return err
+	}
+	a := p.scene.addStructure(kind, name.text)
+	var places []int // node at each position, or none
+	err = p.items(true, func() error {
+		v, err := p.value()
+		if err != nil {
+			return err
+		}
+		at := len(places)
+		if kind == KindTree && v.kind == ident && v.text == "_" {
+			places = append(places, none)
+			return nil
+		}
+		i, err := p.newNode(a, v, ":")
+		if err != nil {
+			return err
+		}
+		places = append(places, i)
+		if at == 0 {
+			return nil
+		}
+		from, field := at-1, next
+		if kind == KindTree {
+			from, field = (at-1)/2, (at-1)%2
+		}
+		if places[from] == none {
+			return v.errorf("%s has no parent: its place in level order is under a _", v)
+		}
+		p.scene.current().Links[a][places[from]][field] = i
+		return nil
+	})
+	return err
+}
+
+// newNode creates a node called name, whose value may follow after sep.
+func (p *parser) newNode(a int, name token, sep string) (int, error) {
+	if p.node(a, name.text) != none {
+		return 0, name.errorf("there is already a node called %s; give this one another name", name)
+	}
+	value := name
+	if p.isPunct(sep) {
+		p.next()
+		var err error
+		if value, err = p.value(); err != nil {
+			return 0, err
+		}
+	}
+	return p.scene.addNode(a, name.text, value.text), nil
+}
+
+// node finds a current node by name.
+func (p *parser) node(a int, name string) int {
+	for i, n := range p.scene.Structures[a].Nodes {
+		if n == name && p.scene.current().alive(a, i) {
+			return i
+		}
+	}
+	return none
+}
+
+// items parses "= [item, item]", which may span lines.
+func (p *parser) items(allowEmpty bool, item func() error) error {
+	if err := p.punct("="); err != nil {
+		return err
+	}
+	return p.list(allowEmpty, item)
+}
+
+// list parses "[item, item]".
+func (p *parser) list(allowEmpty bool, item func() error) error {
+	if err := p.punct("["); err != nil {
+		return err
+	}
+	p.skipNewlines()
+	if allowEmpty && p.isPunct("]") {
+		p.next()
+		return nil
+	}
+	for {
+		p.skipNewlines()
+		if err := item(); err != nil {
+			return err
+		}
+		p.skipNewlines()
+		if !p.isPunct(",") {
+			return p.punct("]")
+		}
+		p.next()
+	}
+}
+
+func (p *parser) value() (token, error) {
+	v := p.next()
+	if !v.isValue() {
+		return v, v.errorf("expected a value, found %s", v)
+	}
+	return v, nil
+}
+
+func (p *parser) pointer() error {
+	name, err := p.declare("pointer")
+	if err != nil {
+		return err
+	}
+	// A pointer that starts at nil belongs to the latest list, tree or graph.
+	home := none
+	for a, st := range p.scene.Structures {
+		if st.Kind.linked() {
+			home = a
+		}
+	}
+	c, err := p.target(home)
+	if err != nil {
+		return err
+	}
+	p.scene.Pointers = append(p.scene.Pointers, name.text)
+	f := p.scene.current()
+	f.Targets = append(f.Targets, c)
+	return nil
+}
+
+// target parses "-> a[0]" or "-> nil". home is the structure whose nil is meant.
+func (p *parser) target(home int) (Cell, error) {
+	if err := p.punct("->"); err != nil {
+		return Cell{}, err
+	}
+	if t := p.peek(); p.isNil() {
+		p.next()
+		if home == none || !p.scene.Structures[home].Kind.linked() {
+			return Cell{}, t.errorf("only pointers into a list, tree or graph can be nil")
+		}
+		return Cell{home, none}, nil
+	}
+	return p.cellWithin(1)
+}
+
+// isNil reports whether the next token is the word nil, not a cell like nil[0].
+func (p *parser) isNil() bool {
+	t := p.peek()
+	if t.kind != ident || t.text != "nil" {
+		return false
+	}
+	after := p.toks[p.pos+1] // eof always follows
+	return after.kind != punct || after.text != "["
+}
+
+// cell parses "a[0]" or "l[name]" and checks that it exists.
+func (p *parser) cell() (Cell, error) { return p.cellWithin(0) }
+
+// cellWithin also accepts indexes up to slack cells outside a row.
+func (p *parser) cellWithin(slack int) (Cell, error) {
+	name, err := p.expect(ident, "a cell like a[0]")
+	if err != nil {
+		return Cell{}, err
+	}
+	a := p.scene.structure(name.text)
+	if a < 0 {
+		return Cell{}, name.errorf("nothing named %q has been declared", name.text)
+	}
+	if err := p.punct("["); err != nil {
+		return Cell{}, err
+	}
+	if p.scene.Structures[a].Kind.linked() {
+		n, err := p.value()
+		if err != nil {
+			return Cell{}, err
+		}
+		i := p.node(a, n.text)
+		if i == none {
+			return Cell{}, n.errorf("%s has no node called %s", name.text, n)
+		}
+		return Cell{a, i}, p.punct("]")
+	}
+	size := len(p.scene.current().Order[a])
+	if t := p.peek(); t.kind == ident {
+		i, ok := map[Kind]map[string]int{
+			KindStack: {"top": size - 1},
+			KindQueue: {"front": 0, "back": size - 1},
+			KindHeap:  {"last": size - 1},
+		}[p.scene.Structures[a].Kind][t.text]
+		if ok {
+			p.next()
+			if size == 0 {
+				return Cell{}, t.errorf("%s is empty", name.text)
+			}
+			return Cell{a, i}, p.punct("]")
+		}
+	}
+	n, err := p.expect(number, "an index")
+	if err != nil {
+		return Cell{}, err
+	}
+	i, err := strconv.Atoi(n.text)
+	if err != nil {
+		return Cell{}, n.errorf("index must be a whole number")
+	}
+	if i < -slack || i >= size+slack {
+		if size == 0 {
+			return Cell{}, n.errorf("index %d is out of range: %s is empty", i, name.text)
+		}
+		return Cell{}, n.errorf("index %d is out of range: %s has cells 0 to %d", i, name.text, size-1)
+	}
+	return Cell{a, i}, p.punct("]")
+}
+
+func (p *parser) step() error {
+	caption, err := p.expect(str, "a quoted step caption")
+	if err != nil {
+		return err
+	}
+	if err := p.punct("{"); err != nil {
+		return err
+	}
+	if len(p.scene.Frames) == 1 {
+		if err := p.settle(); err != nil {
+			return err
+		}
+	}
+	f := p.scene.addFrame(caption.text)
+	for {
+		p.skipNewlines()
+		if p.isPunct("}") {
+			p.next()
+			return p.settle()
+		}
+		if err := p.action(f); err != nil {
+			return err
+		}
+		if end := p.peek(); end.kind != newline && !p.isPunct("}") {
+			return end.errorf("expected end of line or \"}\", found %s", end)
+		}
+	}
+}
+
+func (p *parser) action(f *Frame) error {
+	t := p.next()
+	if t.kind != ident {
+		return t.errorf("expected an action or \"}\", found %s", t)
+	}
+	switch t.text {
+	case "highlight", "mark", "unmark":
+		for {
+			if p.edgeAhead() {
+				a, i, err := p.edge()
+				if err != nil {
+					return err
+				}
+				f.Edges[a][i].emphasize(emphasis(t.text))
+			} else {
+				c, err := p.cell()
+				if err != nil {
+					return err
+				}
+				f.emphasize(emphasis(t.text), c)
+			}
+			if !p.isPunct(",") {
+				return nil
+			}
+			p.next()
+		}
+	case "swap":
+		a, err := p.cell()
+		if err != nil {
+			return err
+		}
+		if err := p.punct(","); err != nil {
+			return err
+		}
+		b, err := p.cell()
+		if err != nil {
+			return err
+		}
+		if a.Structure != b.Structure {
+			return t.errorf("swap needs two cells of the same structure")
+		}
+		if p.scene.Structures[a.Structure].Kind.ends() {
+			return t.errorf("stack and queue elements cannot be changed in place")
+		}
+		o := f.Order[a.Structure]
+		o[a.Index], o[b.Index] = o[b.Index], o[a.Index]
+		return nil
+	case "set":
+		return p.set(f)
+	case "push", "pop":
+		name, err := p.expect(ident, "the name of a stack, queue or heap")
+		if err != nil {
+			return err
+		}
+		a := p.scene.structure(name.text)
+		if a < 0 || !p.scene.Structures[a].Kind.grows() {
+			return name.errorf("no stack, queue or heap named %q", name.text)
+		}
+		if t.text == "pop" {
+			if err := p.scene.pop(a); err != nil {
+				return name.errorf("%v", err)
+			}
+			return nil
+		}
+		text, origin, err := p.source(f)
+		if err != nil {
+			return err
+		}
+		p.scene.push(a, text, origin)
+		return nil
+	case "insert":
+		at := p.peek()
+		c, err := p.cellWithin(1)
+		if err != nil {
+			return err
+		}
+		if p.scene.Structures[c.Structure].Kind != KindQueue {
+			return at.errorf("insert works only on queues")
+		}
+		if c.Index < 0 {
+			return at.errorf("cannot insert before the front; use index 0")
+		}
+		text, origin, err := p.source(f)
+		if err != nil {
+			return err
+		}
+		p.scene.insert(c, text, origin)
+		return nil
+	case "layout":
+		return p.layout(t)
+	case "new":
+		p.placedAt = t
+		if p.edgeAhead() {
+			return p.newEdge()
+		}
+		a, _, err := p.nodeStructure()
+		if err != nil {
+			return err
+		}
+		if err := p.punct("["); err != nil {
+			return err
+		}
+		name, err := p.value()
+		if err != nil {
+			return err
+		}
+		if err := p.punct("]"); err != nil {
+			return err
+		}
+		_, err = p.newNode(a, name, "=")
+		return err
+	case "remove":
+		if p.edgeAhead() {
+			a, i, err := p.edge()
+			if err != nil {
+				return err
+			}
+			p.scene.removeEdge(a, i)
+			return nil
+		}
+		at := p.peek()
+		c, err := p.cell()
+		if err != nil {
+			return err
+		}
+		if !p.scene.Structures[c.Structure].Kind.linked() {
+			if p.scene.Structures[c.Structure].Kind != KindQueue {
+				return at.errorf("only nodes, edges and queue elements can be removed")
+			}
+			if err := p.scene.takeOut(c); err != nil {
+				return at.errorf("%v", err)
+			}
+			return nil
+		}
+		if err := p.scene.removeNode(c); err != nil {
+			return at.errorf("%v", err)
+		}
+		return nil
+	case "tidy":
+		a, name, err := p.nodeStructure()
+		if err != nil {
+			return err
+		}
+		if p.scene.Structures[a].Kind != KindList {
+			return name.errorf("only lists need tidying")
+		}
+		p.scene.tidy(a)
+		return nil
+	case "move":
+		name, err := p.expect(ident, "a pointer name")
+		if err != nil {
+			return err
+		}
+		ptr := p.scene.pointer(name.text)
+		if ptr < 0 {
+			return name.errorf("no pointer named %q", name.text)
+		}
+		c, err := p.target(f.Targets[ptr].Structure)
+		if err != nil {
+			return err
+		}
+		f.Targets[ptr] = c
+		return nil
+	}
+	return t.errorf("unknown action %q (want highlight, mark, unmark, swap, set, move, push, pop, insert, new, remove, tidy or layout)", t.text)
+}
+
+// nodeStructure parses the name of a list or tree.
+func (p *parser) nodeStructure() (int, token, error) {
+	name, err := p.expect(ident, "the name of a list, tree or graph")
+	if err != nil {
+		return 0, name, err
+	}
+	a := p.scene.structure(name.text)
+	if a < 0 || !p.scene.Structures[a].Kind.linked() {
+		return 0, name, name.errorf("no list, tree or graph named %q", name.text)
+	}
+	return a, name, nil
+}
+
+// link parses ".next = l[b]" or ".next = nil" after a node.
+func (p *parser) link(f *Frame, from Cell) error {
+	p.next() // the dot
+	name, err := p.expect(ident, "a link name")
+	if err != nil {
+		return err
+	}
+	kind := p.scene.Structures[from.Structure].Kind
+	if !kind.linked() {
+		return name.errorf("only list and tree nodes have links")
+	}
+	field := slices.Index(linkNames[kind], name.text)
+	if name.text == "" || field < 0 {
+		return name.errorf("no link named %q here (lists have next, trees have left and right, graphs have edges)", name.text)
+	}
+	if err := p.punct("="); err != nil {
+		return err
+	}
+	to := Cell{from.Structure, none}
+	at := p.peek()
+	if p.isNil() {
+		p.next()
+	} else if to, err = p.cell(); err != nil {
+		return err
+	}
+	if to.Structure != from.Structure {
+		return at.errorf("a link must stay within one list or tree")
+	}
+	f.Links[from.Structure][from.Index][field] = to.Index
+	return nil
+}
+
+// set parses "a[0] = 5", "a[0] = b[1]" or "l[a].next = l[b]" after the keyword.
+func (p *parser) set(f *Frame) error {
+	at := p.peek()
+	if p.edgeAhead() {
+		a, i, err := p.edge()
+		if err != nil {
+			return err
+		}
+		if err := p.punct("="); err != nil {
+			return err
+		}
+		text, _, err := p.source(f)
+		if err != nil {
+			return err
+		}
+		f.Edges[a][i].Label = text
+		return nil
+	}
+	dst, err := p.cell()
+	if err != nil {
+		return err
+	}
+	if p.isPunct(".") {
+		return p.link(f, dst)
+	}
+	if p.scene.Structures[dst.Structure].Kind.ends() {
+		return at.errorf("stack and queue elements cannot be changed in place")
+	}
+	if err := p.punct("="); err != nil {
+		return err
+	}
+	text, origin, err := p.source(f)
+	if err != nil {
+		return err
+	}
+	p.scene.write(dst, text, origin)
+	return nil
+}
+
+// source parses a value, or a cell to copy one from. It returns the text and
+// the element copied, or none.
+func (p *parser) source(f *Frame) (string, int, error) {
+	v := p.next()
+	if v.kind == ident && p.isPunct("[") {
+		p.pos-- // a cell, not a bare word
+		src, err := p.cell()
+		if err != nil {
+			return "", none, err
+		}
+		id := f.Order[src.Structure][src.Index]
+		return p.scene.Values[id], id, nil
+	}
+	if !v.isValue() {
+		return "", none, v.errorf("expected a value or a cell, found %s", v)
+	}
+	return v.text, none, nil
+}

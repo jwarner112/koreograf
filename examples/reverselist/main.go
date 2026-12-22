@@ -1,0 +1,38 @@
+// Reversing a linked list, recorded as it runs.
+//
+//	go run ./examples/reverselist -o reverse.svg
+//	go run ./examples/reverselist -check examples/reverse-list.steps
+package main
+
+import "github.com/jwarner112/koreograf"
+
+func main() {
+	rec := koreograf.NewRecorder("Reverse a linked list, recorded")
+	l := koreograf.NewList(rec, "l", []int{1, 2, 3, 4})
+
+	var prev *koreograf.ListNode[int]
+	cur := l.Head()
+	next := cur
+	showPrev := l.Pointer("prev", prev)
+	showCur := l.Pointer("cur", cur)
+	showNext := l.Pointer("next", next)
+
+	for cur != nil {
+		rec.Step("Remember what follows %d", cur.Value())
+		next = cur.Next()
+		showNext.Move(next)
+
+		rec.Step("Point %d backwards", cur.Value())
+		cur.Highlight()
+		cur.SetNext(prev)
+
+		rec.Step("Advance")
+		prev, cur = cur, next
+		showPrev.Move(prev)
+		showCur.Move(cur)
+	}
+	rec.Step("Done: prev is the new head")
+	l.Tidy()
+
+	koreograf.Main(rec)
+}

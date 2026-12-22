@@ -1,0 +1,102 @@
+# Progress
+
+Last updated 2026-12-22.
+
+## Working
+
+| Area | State |
+|---|---|
+| Structures | arrays, linked lists, binary trees, stacks, queues, heaps, graphs |
+| Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `move`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
+| Graph layouts | `circle`, `map`, `at`, `layers`, `force`, or a Go function |
+| Go recorder | covers all of the above |
+| Checker | covers everything except emphasis and layout, which it ignores on purpose |
+
+All tests pass, and all 8 recorded examples match their hand-written steps.
+
+| Example | Notation | Go |
+|---|---|---|
+| Insertion sort, merge sort | `insertion-sort`, `merge-sort` | `insertionsort`, `mergesort` |
+| Reverse a list | `reverse-list` | `reverselist` |
+| Search tree insert, tree traversal | `bst-insert`, `bfs` | `bstinsert`, `bfs` |
+| Min-heap, sorted priority queue | `min-heap`, `sorted-queue` | `minheap`, `sortedqueue` |
+| Dijkstra | `dijkstra` | `dijkstra` |
+| Array reversal, tree rotation, brackets, tiered queues, graph BFS, all layouts | `reverse`, `tree-rotation`, `brackets`, `tiered-queues`, `graph-bfs`, `layouts` | none |
+
+## Browser checks
+
+`go run ./cmd/browsercheck` checks SVGs in Firefox and the real Safari app, and `-browsers ios` in
+Safari on an iOS simulator. On 2026-12-22 all 22 example SVGs passed in Firefox 162, in Safari 27.3.1
+on macOS, and on a simulated iPhone 18 Pro with iOS 27.3. Deliberately broken SVGs were confirmed to
+fail in each. It is separate from `go test`, because it needs the browsers and takes over the screen.
+
+- Safari's driver must be at least as new as the simulator. Safari 27.0.1 refused iOS 27.3 with
+  "Could not find any session hosts"; updating macOS to 27.3.1 fixed it.
+- Safari 27.3.1 rejects automation if you opened it yourself: its log says "Safari was not launched for
+  automation". Quit it first. The Safari that the check starts stays open, and later runs can reuse it.
+- With no simulator running, `safaridriver` boots one of its own choosing, so `browsercheck` names a running
+  one. The driver also brings the simulator's window to the front, so Safari and `ios` take turns.
+- `safaridriver` sometimes loses instant taps on iOS, and puts held ones at the previous tap's position. So
+  the check uses instant taps and asks the page whether each arrived.
+- An iPhone zooms out from an SVG opened directly, and simulated touches then miss. So on iOS the
+  controls are checked with the SVG inline in a page. Pause, next and dragging were tried by hand on
+  `dijkstra.svg` opened directly, and work, though the buttons are small.
+
+## TODO: still to check
+
+- [ ] A physical iPhone
+- [ ] An iPad, simulated or physical
+- [ ] Chrome (only the Claude app's built-in browser, which shares its engine, has been used)
+- [ ] Edge
+- [ ] An SVG embedded in a real GitHub README
+- [ ] Reaching the controls with the Tab key
+- [ ] The reduced-motion setting
+- [ ] `browsercheck` telling you to quit Safari when it is already open (written, but never seen to appear)
+
+## TODO: styling options
+
+Asked for by the user. Must be available both in the notation and in the Go API, there probably as
+an optional struct such as `StylingOptions`. The syntax and names are not designed yet.
+
+- [ ] Shapes (cells, nodes, slots): fill, outline colour and width, opacity, corner radius
+- [ ] Lines (links, edges, arrowheads): colour, width, opacity, dashes
+- [ ] Background: colour, partly or fully transparent
+- [ ] Text: colour, size, font
+- [ ] Emphasis: highlight and mark colours, with more than one mark colour
+- [ ] Other visible parts: pointers, captions, title, progress bar and buttons
+
+To settle first:
+
+- [ ] What a style can apply to: the whole drawing, one structure, one element, or all of these
+- [ ] Whether a style can change during a step, and so animate
+- [ ] How a chosen colour behaves in dark mode
+- [ ] What the text outlines that hide lines behind them (`--bg`) do on a transparent background
+
+## TODO: data structures
+
+- [ ] Hash table: buckets, with chains or probing
+- [ ] 2D array or matrix
+- [ ] Doubly linked list
+- [ ] Circular buffer
+- [ ] Skip list
+
+## Known limits
+
+- Lists are singly linked and trees are binary.
+- Stacks are drawn sideways. Text widths are estimates, so very wide characters may not fit.
+- Graph edges are straight, so one can pass behind an unrelated node, and weights can overlap.
+- `swap` works only within one structure. There is one mark colour.
+- Image embeds cannot respect a viewer's reduced-motion setting, because that needs the script.
+
+## Ideas, none agreed
+
+- Trees with any number of children, for tries, union-find and B-trees.
+- Edges that curve around nodes in their way.
+
+## Practical notes
+
+- To inspect one moment of an animation, open the SVG in a browser and run
+  `document.documentElement.pauseAnimations()` and then `setCurrentTime(1.8 * step)`. Steps are 1.8
+  seconds apart; subtract about 0.35 to see a movement half done.
+- Opened as a local file in the built-in browser, `examples/index.html` shows its `<object>`
+  blank. That is the file preview's sandbox; it works over HTTP.

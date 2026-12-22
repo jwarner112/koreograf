@@ -1,0 +1,13 @@
+title "Are the brackets balanced?"
+
+array text = ["(", "[", "]", ")"]
+stack open = []
+pointer i -> text[0]
+
+step "( opens: push it" { push open text[0] }
+step "[ opens: push it" { move i -> text[1]; push open text[1] }
+step "] closes: the top is [, so they match" { move i -> text[2]; highlight text[2], open[top] }
+step "Pop it" { pop open }
+step ") closes: the top is (, so they match" { move i -> text[3]; highlight text[3], open[top] }
+step "Pop it" { pop open }
+step "Nothing is left open: balanced" { move i -> text[4] }

@@ -1,0 +1,58 @@
+# koreograf
+
+Compiles a small step notation, or a recorded Go algorithm, into one self-contained
+animated SVG. Its purpose is **studying algorithms and data structures**.
+
+Read next: [README.md](README.md) for the notation and Go API,
+[docs/progress.md](docs/progress.md) for status and what is left, and
+[docs/design.md](docs/design.md) before changing how anything works.
+
+## Rules from the user
+
+- Go, with libraries imported "deliberately and sparingly". There are none so far; ask before adding one.
+- The notation is only for creating SVGs. Do not turn it into a programming language: no loops, conditions or variables.
+- The recorder is for writing the real algorithm in Go. The checker compares hand-written steps with a recorded run.
+- Graph layouts are the animator's choice per graph. No Graphviz.
+
+## Commands
+
+```sh
+go vet ./... && go test ./...                              # always run both
+go run ./cmd/koreograf -o out.svg examples/dijkstra.steps    # notation to SVG
+go run ./examples/dijkstra -check examples/dijkstra.steps  # check steps against the algorithm
+sh examples/build.sh                                       # rebuild every example SVG and run every check
+go run ./cmd/browsercheck                                  # check the example SVGs in Firefox and Safari
+```
+
+Run `examples/build.sh` after any change to rendering, since the example SVGs are generated files.
+Then run `browsercheck`. It takes over the Safari window for about 40 seconds. If you animate a new
+attribute, teach `cmd/browsercheck/probe.js` to read it.
+
+## How it fits together
+
+```
+notation ── parse.go, parse_graph.go ──────────────┐
+                                                   ├─▶ Scene ─▶ layout.go ─▶ render*.go ─▶ SVG
+Go code ─── record.go, rows.go, nodes.go, ─────────┘     │
+            record_graph.go                              └─▶ check.go (compares two Scenes)
+```
+
+- `scene.go`: the shared model, with a full snapshot (`Frame`) per step. All state changes belong here.
+- `graph.go`: graph edges and the five layouts.
+- `player.js`, `style.css`: embedded in every SVG. `main.go`: the `-o` and `-check` flags for recorded programs.
+
+## Adding a structure or action
+
+1. Put the state change in `scene.go`, so the parser and the recorder share it.
+2. Expose it in the parser and the recorder.
+3. Draw it, and teach `check.go` to compare it and describe it in the notation's own words.
+4. Test that the recorder and the notation build an identical `Scene` (`reflect.DeepEqual`), as the existing `TestRecorded...` tests do.
+5. Add an example, update the README, run `examples/build.sh`, and look at the result in a browser.
+
+## Things that are easy to break
+
+- Playback must work without the script: `<img>` and README embeds block it. Never compute anything in `player.js`.
+- Browsers silently ignore invalid SMIL. `checkSVG` in the tests catches bad `keyTimes`; call it on new output.
+- Scope every CSS rule with `ROOT`, and every ID with the SVG's class. Inline SVGs share the page's styles and IDs.
+- A path that animates must keep the same commands. All list, tree and graph edges are a single cubic curve for this reason.
+- An element's text never changes. Writing a value replaces the element, which is what makes copies slide.

@@ -1,0 +1,300 @@
+package koreograf
+
+import (
+	"errors"
+	"math"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestGraphParse(t *testing.T) {
+	s := mustParse(t, `graph g = [1-2: 4, 2->3: "x y", 3->2, D, 1: start]
+		step "s" {
+			set g[2-1] = 5
+			new g[E]; new g[E->D] = -3
+			remove g[3->2]
+			highlight g[1-2], g[3]
+		}
+		step "t" {}`)
+	st := s.Structures[0]
+	if !reflect.DeepEqual(st.Nodes, []string{"1", "2", "3", "D", "E"}) {
+		t.Errorf("nodes %v", st.Nodes)
+	}
+	if want := []Edge{{0, 1, false}, {1, 2, true}, {2, 1, true}, {4, 3, true}}; !reflect.DeepEqual(st.Edges, want) {
+		t.Errorf("edges %v, want %v", st.Edges, want)
+	}
+	if want := []EdgeState{{Exists: true, Label: "5", Highlight: true}, {Exists: true, Label: "x y"}, {}, {Exists: true, Label: "-3"}}; !reflect.DeepEqual(s.Frames[1].Edges[0], want) {
+		t.Errorf("edge states %v, want %v", s.Frames[1].Edges[0], want)
+	}
+	if s.Frames[2].Edges[0][0].Highlight {
+		t.Error("an edge highlight should last one step")
+	}
+	if got := contents(s, 0, 0); got != "start 2 3 D" {
+		t.Errorf("values %q", got)
+	}
+	checkSVG(t, Render(s))
+}
+
+func TestMinusSigns(t *testing.T) {
+	s := mustParse(t, "array a = [-1, 2]\nstack s = []\nstep \"x\" { push s -5; set a[0] = -2 }")
+	if contents(s, 1, 0) != "-2 2" || contents(s, 1, 1) != "-5" {
+		t.Error("negative numbers should still parse")
+	}
+}
+
+func TestGraphErrors(t *testing.T) {
+	const head = "graph g = [A-B, B->C]\narray a = [1]\npointer p -> g[C]\n"
+	for body, want := range map[string]string{
+		"highlight g[A->B]":                "no edge A->B",
+		"highlight g[C->B]":                "no edge C->B",
+		"highlight g[A-Z]":                 "no node called",
+		"highlight a[A-B]":                 "no graph named",
+		"new g[B-A]":                       "already joined",
+		"new g[B-C]":                       "already joined",
+		"remove g[A]":                      "still has an edge to B",
+		"remove g[B->C]; remove g[C]":      "still points at it",
+		"set g[A].next = nil":              "no link named",
+		"tidy g":                           "only lists",
+		"layout a circle":                  "no graph named",
+		"layout g spiral":                  "unknown layout",
+		"layout g layers from Z":           "no node called Z",
+		"layout g map { A B }":             "C has no position",
+		"layout g map { A B C Z }":         "no node called \"Z\"",
+		"layout g map { A B C A }":         "already on the map",
+		"layout g at [A: 0 0, B: 1 1]":     "C has no position",
+		"layout g map { A B C }; new g[D]": "D has no position",
+	} {
+		_, err := Parse(head + "step \"s\" { " + body + " }")
+		var e *Error
+		if !errors.As(err, &e) || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: got %v, want %q", body, err, want)
+		} else if e.Line != 4 {
+			t.Errorf("%s: error is on line %d, want 4", body, e.Line)
+		}
+	}
+	for src, want := range map[string]string{
+		"graph g = [A-B, B-A]":                          "already joined",
+		"graph g = [A, A]":                              "already a node",
+		"graph g = [A]\nlayout g map {\nA":              "at the end of the map",
+		"graph g = [A]\nstep \"s\" {}\nlayout g circle": "inside a step",
+	} {
+		if _, err := Parse(src); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: got %v, want %q", src, err, want)
+		}
+	}
+}
+
+func TestLayoutsKeepNodesApart(t *testing.T) {
+	edges := []Edge{{0, 1, false}, {1, 2, true}, {2, 3, false}, {3, 0, false}, {4, 5, false}, {0, 2, false}, {6, 6, true}}
+	s := Shape{Nodes: strings.Split("A B C D E F G H", " "), Edges: edges}
+	for name, l := range map[string]Layout{"circle": Circle, "layers": Layers("A"), "force": Force} {
+		for n := range len(s.Nodes) + 1 {
+			part := Shape{Nodes: s.Nodes[:n]}
+			for _, e := range edges {
+				if e.From < n && e.To < n {
+					part.Edges = append(part.Edges, e)
+				}
+			}
+			if n == 0 && name == "layers" {
+				continue
+			}
+			got, err := l(part)
+			if err != nil || len(got) != n {
+				t.Fatalf("%s of %d nodes: %v, %v", name, n, got, err)
+			}
+			for i, p := range got {
+				for j, q := range got[:i] {
+					if d := math.Hypot(p.X-q.X, p.Y-q.Y); !(d > 0.99) {
+						t.Errorf("%s of %d nodes: %d and %d are %v apart", name, n, i, j, d)
+					}
+				}
+			}
+			if again, _ := l(part); !reflect.DeepEqual(got, again) {
+				t.Errorf("%s is not repeatable", name)
+			}
+		}
+	}
+}
+
+func TestLayersFollowDistance(t *testing.T) {
+	s := mustParse(t, "graph g = [A-B, B->C, D->A, E]\nlayout g layers from A")
+	p := s.Frames[0].Places[0]
+	// D cannot be reached along its arrow, so it joins E at the end.
+	if !(p[0].X < p[1].X && p[1].X < p[2].X && p[2].X < p[3].X && p[3].X == p[4].X) {
+		t.Errorf("places %v", p)
+	}
+}
+
+func TestNodesStayPutUnlessLaidOutAgain(t *testing.T) {
+	s := mustParse(t, `graph g = [A-B, C]
+		layout g map { A B
+			. C
+			. D }
+		step "edges" { new g[B-C]; remove g[A-B] }
+		step "node" { new g[D] }
+		step "again" { layout g circle }`)
+	at := func(k int) []Point { return s.Frames[k].Places[0][:3] }
+	if !reflect.DeepEqual(at(0), at(1)) || !reflect.DeepEqual(at(0), at(2)) {
+		t.Errorf("nodes moved: %v %v %v", at(0), at(1), at(2))
+	}
+	if reflect.DeepEqual(at(2), at(3)) || len(s.Frames[2].Places[0]) != 4 {
+		t.Error("the new layout or new node was not placed")
+	}
+	checkSVG(t, Render(s))
+}
+
+func TestOutlineMeetsThePill(t *testing.T) {
+	l := &layout{cellW: 100}
+	for deg, want := range map[float64]float64{0: 50, 90: 28, 180: 50} {
+		sin, cos := math.Sincos(deg * math.Pi / 180)
+		if got := l.outline(cos, sin); math.Abs(got-want) > 0.01 {
+			t.Errorf("at %v degrees: %v, want %v", deg, got, want)
+		}
+	}
+}
+
+func TestRecordedGraphMatchesNotation(t *testing.T) {
+	r := NewRecorder("")
+	g := NewGraph(r, "g", "A-B: 4, B->C")
+	q := NewQueue[*GraphNode](r, "q", nil)
+	a, b, c := g.Node("A"), g.Node("B"), g.Node("C")
+	a.Show(0)
+	p := g.Pointer("p", a)
+	if len(b.Edges()) != 2 || len(c.Edges()) != 0 || b.Edges()[0].Other(b) != a || a.Edges()[0].Weight() != 4 || b.Edges()[1].Weight() != 1 {
+		t.Error("wrong neighbours or weights")
+	}
+	r.Step("s")
+	d := g.AddNode("D")
+	g.AddArrow(d, a, "7").Highlight()
+	a.Edges()[0].SetLabel("5")
+	b.Show(5)
+	b.Highlight()
+	p.Move(b)
+	q.Push(b)
+	g.RemoveEdge(b.Edges()[1])
+	g.RemoveNode(c)
+	g.Layout(Layers("A"))
+	want := mustParse(t, `graph g = [A-B: 4, B->C, A: 0]
+		queue q = []
+		pointer p -> g[A]
+		step "s" {
+			new g[D]
+			new g[D->A] = 7
+			highlight g[D->A]
+			set g[A-B] = 5
+			set g[B] = 5
+			highlight g[B]
+			move p -> g[B]
+			push q g[B]
+			remove g[B->C]
+			remove g[C]
+			layout g layers from A
+		}`)
+	got := r.Scene()
+	// A pushed node shows its name; a pushed cell shows its value.
+	got.Values[len(got.Values)-1] = "5"
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got  %+v\nwant %+v", got, want)
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("using a removed node should panic")
+		}
+	}()
+	c.Highlight()
+}
+
+func TestCheckGraphs(t *testing.T) {
+	recorded := mustParse(t, `graph g = [A-B: 4, B->C, C: 9]
+		step "look" { highlight g[A-B]; layout g force }
+		step "one" { set g[A] = 0; set g[A-B] = 3 }
+		step "two" { new g[C->A] = 2; remove g[B->C] }`)
+	const head = "graph g = [C: 9, B->C, B-A: 4]\n" // another order
+	for _, c := range []struct{ name, src, want string }{
+		{"same", head + `step "x" { set g[A] = 0; set g[B-A] = 3 }
+			step "y" { new g[C->A] = 2; remove g[B->C] }`, ""},
+		{"weight", head + `step "x" { set g[A] = 0; set g[A-B] = 2 }`,
+			"set g[A] = 0; set g[A-B] = 2\n  algorithm, step 2 \"one\": set g[A] = 0; set g[A-B] = 3"},
+		{"direction", head + `step "x" { set g[A] = 0; set g[B-A] = 3 }
+			step "y" { new g[A->C] = 2; remove g[B->C] }`, "remove g[B->C]; new g[A->C] = 2\n"},
+		{"new node", head + `step "x" { new g[D] }`, "new g[D]"},
+		{"other nodes", "graph g = [A-B: 4, B->D]", "you have nodes [A, B, D]"},
+		{"other edges", "graph g = [A-B: 4, C->B, C: 9]", "you have edges [A-B: 4, C->B]"},
+		{"other values", "graph g = [A-B: 4, B->C]", "you show [A, B, C]"},
+	} {
+		err := Check(mustParse(t, c.src), recorded)
+		if c.want == "" && err != nil {
+			t.Errorf("%s: %v", c.name, err)
+		} else if c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)) {
+			t.Errorf("%s: got %v, want %q", c.name, err, c.want)
+		}
+	}
+}
+
+func TestReadmeGraphExample(t *testing.T) {
+	checkSVG(t, Render(mustParse(t, `graph g = [A-B: 4, B->C, D, A: 0]   # comment
+		layout g map {
+		  A . C
+		  . B D
+		}
+		step "Follow" { highlight g[A-B], g[B]; set g[B] = 4 }
+		step "Change" { set g[A-B] = 3; remove g[B->C]; new g[C-D] = 1 }
+		step "Same graph, new shape" { layout g layers from A }`)))
+}
+
+func TestMarksLast(t *testing.T) {
+	s := mustParse(t, `array a = [1, 2]
+		graph g = [A-B]
+		step "mark" { mark a[0], g[A-B], g[A] }
+		step "swap" { swap a[0], a[1] }
+		step "write" { set a[1] = 9; set g[A-B] = 5; layout g force }
+		step "unmark" { unmark a[1], g[A-B] }`)
+	for k, want := range []string{"", "1", "1", "9", ""} {
+		got := ""
+		for _, id := range s.Frames[k].Order[0] {
+			if s.Frames[k].Marked[id] {
+				got += s.Values[id]
+			}
+		}
+		if got != want {
+			t.Errorf("frame %d: marked %q, want %q", k, got, want)
+		}
+		if edge := s.Frames[k].Edges[1][0].Marked; edge != (k >= 1 && k <= 3) {
+			t.Errorf("frame %d: edge marked is %v", k, edge)
+		}
+	}
+	checkSVG(t, Render(s))
+}
+
+func TestRecordedMarksMatchNotation(t *testing.T) {
+	r := NewRecorder("")
+	a := NewArray(r, "a", []int{1, 2})
+	q := NewQueue(r, "q", []int{3})
+	l := NewList(r, "l", []int{4})
+	g := NewGraph(r, "g", "A-B")
+	r.Step("x")
+	a.Mark(0, 1)
+	a.Unmark(1)
+	q.MarkAt(0)
+	l.Head().Mark()
+	g.Node("A").Mark()
+	g.Node("A").Edges()[0].Mark()
+	r.Step("y")
+	q.UnmarkAt(0)
+	l.Head().Unmark()
+	g.Node("A").Unmark()
+	g.Node("A").Edges()[0].Unmark()
+	want := mustParse(t, `array a = [1, 2]
+		queue q = [3]
+		list l = [4]
+		graph g = [A-B]
+		step "x" { mark a[0], a[1]; unmark a[1]; mark q[front], l[4], g[A], g[A-B] }
+		step "y" { unmark q[front], l[4], g[A], g[A-B] }`)
+	if !reflect.DeepEqual(r.Scene(), want) {
+		t.Errorf("got  %+v\nwant %+v", r.Scene(), want)
+	}
+	if err := Check(mustParse(t, "array a = [1, 2]\nstep \"z\" { mark a[1] }"), r.Scene()); err != nil {
+		t.Errorf("the checker should ignore marks: %v", err)
+	}
+}

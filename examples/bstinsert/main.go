@@ -1,0 +1,38 @@
+// Inserting into a binary search tree, recorded as it runs.
+//
+//	go run ./examples/bstinsert -o insert.svg
+//	go run ./examples/bstinsert -check examples/bst-insert.steps
+package main
+
+import "github.com/jwarner112/koreograf"
+
+func main() {
+	rec := koreograf.NewRecorder("Binary search tree insert, recorded")
+	t := koreograf.NewTree(rec, "t", []int{8, 3, 10, 1, 6})
+	root := t.Root()
+	showCur := t.Pointer("cur", root)
+
+	insert := func(v int) {
+		cur := root
+		for {
+			child, set := cur.Left, cur.SetLeft
+			if v > cur.Value() {
+				rec.Step("%d is bigger than %d: go right", v, cur.Value())
+				child, set = cur.Right, cur.SetRight
+			} else {
+				rec.Step("%d is not bigger than %d: go left", v, cur.Value())
+			}
+			cur.Highlight()
+			if child() == nil {
+				rec.Step("There is a gap, so add %d", v)
+				set(t.New(v))
+				return
+			}
+			cur = child()
+			showCur.Move(cur)
+		}
+	}
+	insert(4)
+
+	koreograf.Main(rec)
+}

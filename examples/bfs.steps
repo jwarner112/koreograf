@@ -1,0 +1,20 @@
+title "Breadth-first traversal"
+
+tree t = [1, 2, 3, 4, 5, 6]
+queue queue = []
+queue order = []
+
+step "Start with the root" { push queue t[1] }
+
+step "Visit 1" { highlight t[1]; push order queue[front]; pop queue }
+step "Queue its children" { push queue t[2]; push queue t[3] }
+
+step "Visit 2" { highlight t[2]; push order queue[front]; pop queue }
+step "Queue its children" { push queue t[4]; push queue t[5] }
+
+step "Visit 3" { highlight t[3]; push order queue[front]; pop queue }
+step "Queue its only child" { push queue t[6] }
+
+step "Visit 4" { highlight t[4]; push order queue[front]; pop queue }
+step "Visit 5" { highlight t[5]; push order queue[front]; pop queue }
+step "Visit 6: the queue is empty, so stop" { highlight t[6]; push order queue[front]; pop queue }

@@ -1,0 +1,12 @@
+title "Tiered queues: serve high before low"
+
+queue high = [A]
+queue low = [x, y, z]
+array served = ["", "", ""]
+pointer next -> high[front]
+
+step "Serve A from the high tier" { highlight high[front]; set served[0] = high[front]; move next -> low[front]; pop high }
+step "High is empty, so serve x from low" { highlight low[front]; set served[1] = low[front]; move next -> low[1]; pop low }
+step "z has waited too long: promote it" { highlight low[back]; push high low[back]; remove low[back] }
+step "High goes first again" { move next -> high[front] }
+step "Serve z" { highlight high[front]; set served[2] = high[front]; move next -> low[front]; pop high }

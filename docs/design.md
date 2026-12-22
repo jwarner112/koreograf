@@ -1,0 +1,56 @@
+# Design notes
+
+Why things are the way they are. Items marked **(user)** were decided by the user; the
+rest were implementation choices and can be revisited.
+
+## Output
+
+- **SMIL, not CSS or JavaScript, drives the animation.** One file has to autoplay as an image
+  and also offer controls when scripts run. `setCurrentTime` and `pauseAnimations` give the
+  player seeking for free. **(user: must work both as a static embed and interactively)**
+- The controls start hidden, and the script reveals them, so images never show dead buttons.
+- Everything is computed at compile time. Letting viewers type their own input would need a
+  separate web player that includes the compiler.
+
+## Model
+
+- A `Scene` is a list of full snapshots. The renderer animates the differences between
+  neighbouring ones, so any new action animates without new timing code.
+- Every value is an *element* with its own ID. Moving one between cells is a swap; writing
+  creates a new element, with `Origins` saying which element it slides from.
+- Every structure is a set of cells holding elements. Lists, trees and graphs add named nodes,
+  so `highlight`, `mark`, `swap`, `set` and `move` work everywhere without special cases.
+- Highlights and marks belong to elements, and pass to the new element when a cell is written.
+
+## Behaviour
+
+- **Swaps** arc: rightward movers pass above, leftward movers below.
+- **Lists** keep their nodes in place until `tidy`, so relinking stays readable.
+- **Trees** lay themselves out on every step, using in-order position for x, so rotations glide.
+  A node detached for a whole step becomes its own root and jumps to the top.
+- **Heaps** are arrays drawn twice. `pop` removes the last cell, not the minimum: sifting is the
+  algorithm's job.
+- **Queues** allow `insert` and `remove` in the middle, for priority queues. **(user)** Pointers
+  into queues and stacks follow their element; elsewhere they keep their index.
+- **Removing** something that a link, edge or pointer still refers to is an error, on purpose.
+- **Graphs** keep their nodes in place unless laid out again or a node is added. A `Layout` is
+  just a function from a graph's shape to positions, and must be repeatable.
+- The recorder panics on misuse, like slice indexing does.
+
+## Checker
+
+- It compares the sequence of distinct states, so highlight-only steps never matter, but
+  changes must be grouped into steps in the same way on both sides.
+- Anything the hand-written version does not declare is ignored.
+- Rewriting the same value counts as a change. It once did not, and the checker then blamed the
+  wrong step.
+- Starting nodes are matched by position (trees and lists) or name (graphs), because the two
+  sides may create them in different orders.
+
+## Considered and set aside
+
+- **Turning notation back into an algorithm.** The notation records what happened, not why, so
+  this cannot be done reliably. The checker is the answer to that need.
+- **Merlin, D2 and others.** None was found that combines a concise notation, built-in data
+  structures and one SVG that works in both modes.
+- **Graphviz layout.** Declined. **(user)**

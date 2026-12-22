@@ -1,0 +1,28 @@
+// A priority queue kept as a sorted queue, recorded as it runs.
+//
+//	go run ./examples/sortedqueue -o queue.svg
+//	go run ./examples/sortedqueue -check examples/sorted-queue.steps
+package main
+
+import "github.com/jwarner112/koreograf"
+
+func main() {
+	rec := koreograf.NewRecorder("Priority queue as a sorted queue, recorded")
+	q := koreograf.NewQueue(rec, "q", []int{1, 3, 7})
+	i := q.Pointer("i", 0)
+
+	const v = 5
+	for i.Index() < q.Len() && q.At(i.Index()) <= v {
+		rec.Step("%d goes after %d", v, q.At(i.Index()))
+		q.HighlightAt(i.Index())
+		i.Move(i.Index() + 1)
+	}
+	rec.Step("Insert %d here", v)
+	q.Insert(i.Index(), v)
+
+	rec.Step("Serve the most urgent: %d", q.Peek())
+	q.Highlight()
+	q.Pop()
+
+	koreograf.Main(rec)
+}

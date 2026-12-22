@@ -1,0 +1,506 @@
+package koreograf
+
+import (
+	"bytes"
+	_ "embed"
+	"encoding/xml"
+	"fmt"
+	"hash/fnv"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
+//go:embed player.js
+var playerJS string
+
+//go:embed style.css
+var styleCSS string
+
+// Timing, in seconds.
+const (
+	transition = 0.7
+	hold       = 1.1
+	endHold    = 1.0 // extra pause before looping
+)
+
+// Geometry, in SVG units.
+const (
+	margin   = 24.0
+	cellH    = 56.0
+	cellGap  = 8.0
+	titleH   = 34.0
+	indexH   = 22.0
+	labelH   = 14.0
+	pointerH = 30.0
+	rowGap   = 20.0
+	listGap  = 36.0
+	levelGap = 36.0
+	graphGap = 48.0
+	loopH    = 26.0 // height of an edge from a node to itself
+	swingH   = 30.0 // height of a list arrow as it turns round
+	footerH  = 64.0
+	buttonsW = 112.0
+	nearLift = 32.0        // neighbours only need to clear each other
+	farLift  = cellH + 8.0 // longer swaps clear the cells in between
+)
+
+func startOf(frame int) float64  { return settleOf(frame) - transition }
+func settleOf(frame int) float64 { return float64(frame) * (hold + transition) }
+
+// ease is the SMIL spline for all movement.
+const ease = "0.45 0 0.55 1"
+
+type renderer struct {
+	bytes.Buffer
+	*layout
+	duration float64
+	class    string
+}
+
+// Render draws the scene as a standalone SVG. Playback is declarative (SMIL),
+// so it runs where scripts are blocked; the embedded script only adds controls.
+func Render(s *Scene) []byte {
+	last := len(s.Frames) - 1
+	r := &renderer{layout: newLayout(s), duration: settleOf(last) + hold + endHold}
+
+	width := max(320, r.width, textWidth(s.Title, 11)+2*margin)
+	for _, f := range s.Frames {
+		width = max(width, textWidth(f.Caption, 9)+2*margin+buttonsW)
+	}
+	footer := r.layout.height
+	height := footer + footerH
+
+	h := fnv.New32a()
+	fmt.Fprintf(h, "%+v", *s)
+	class := fmt.Sprintf("koreograf-%08x", h.Sum32())
+	r.class = class
+
+	settles := make([]string, len(s.Frames))
+	for k := range settles {
+		settles[k] = num(settleOf(k))
+	}
+	fmt.Fprintf(r, `<svg xmlns="http://www.w3.org/2000/svg" class="%s" role="img" width="%s" height="%s" viewBox="0 0 %[2]s %[3]s" data-settle="%s" data-transition="%s" data-duration="%s">`+"\n",
+		class, num(width), num(height), strings.Join(settles, " "), num(transition), num(r.duration))
+	name := s.Title
+	if name == "" {
+		name = "Data structure animation"
+	}
+	var captions []string
+	for _, f := range s.Frames[1:] {
+		captions = append(captions, f.Caption)
+	}
+	fmt.Fprintf(r, "<title>%s</title>\n<desc>%s</desc>\n", esc(name), esc(strings.Join(captions, "; ")))
+	// Every rule is scoped, because inline SVG styles apply to the whole page.
+	fmt.Fprintf(r, "<style>%s</style>\n", strings.ReplaceAll(styleCSS, "ROOT", "."+class))
+	fmt.Fprintf(r, `<rect class="bg" width="%s" height="%s" rx="12"/>`+"\n", num(width), num(height))
+	if s.Title != "" {
+		fmt.Fprintf(r, `<text class="title" x="%s" y="%s">%s</text>`+"\n", num(margin), num(margin+14), esc(s.Title))
+	}
+	r.structures()
+	r.arrows()
+	r.elements()
+	r.pointers()
+	r.footer(width, footer)
+	fmt.Fprintf(r, "<script><![CDATA[\n%s]]></script>\n</svg>\n", playerJS)
+	return r.Bytes()
+}
+
+// structures draws the parts that never move.
+func (r *renderer) structures() {
+	slot := func(x, y float64) {
+		fmt.Fprintf(r, `<rect class="slot" x="%s" y="%s" width="%s" height="%s" rx="8"/>`+"\n",
+			num(x), num(y), num(r.cellW), num(cellH))
+	}
+	for a, st := range r.s.Structures {
+		y := r.top[a]
+		fmt.Fprintf(r, `<text class="name" x="%s" y="%s">%s</text>`+"\n", num(margin), num(y+cellH/2), esc(st.Name))
+		if !st.Kind.linked() {
+			for i, p := range r.pos[a][0] {
+				if !st.Kind.ends() {
+					fmt.Fprintf(r, `<text class="index" x="%s" y="%s">%d</text>`, num(p.x+r.cellW/2), num(y-10), i)
+				}
+				slot(p.x, p.y)
+			}
+			if len(r.pos[a][0]) == 0 {
+				slot(r.left, y) // never used, but still there
+			}
+			switch st.Kind {
+			case KindStack:
+				r.endLabel(a, "top", y-10, true)
+			case KindQueue:
+				r.endLabel(a, "front", y-10, false)
+				r.endLabel(a, "back", y-10, true)
+			case KindHeap:
+				r.heapEdges(a)
+			}
+		} else if r.targeted(a, none) {
+			p := r.target(0, Cell{a, none})
+			slot(p.x, p.y)
+			fmt.Fprintf(r, `<text class="nil" x="%s" y="%s">nil</text>`+"\n", num(p.x+r.cellW/2), num(p.y+cellH/2))
+		}
+	}
+}
+
+// endLabel names one end of a stack or queue, following the last cell if asked.
+func (r *renderer) endLabel(a int, name string, y float64, last bool) {
+	var xs, ys, visible []float64
+	for _, f := range r.s.Frames {
+		at, shown := 0, 0.0
+		if n := len(f.Order[a]); n > 0 {
+			shown = 1
+			if last {
+				at = n - 1
+			}
+		}
+		up := 0.0
+		if name == "back" && at == 0 {
+			up = labelH // make room for "front"
+		}
+		xs = append(xs, r.left+float64(at)*r.step(a)+r.cellW/2)
+		ys = append(ys, y-up)
+		visible = append(visible, shown)
+	}
+	fmt.Fprintf(r, `<g transform="translate(%s 0)" opacity="%s">`, num(xs[0]), num(visible[0]))
+	r.animate("x", changes(xs, transition), ease)
+	r.animate("opacity", changes(visible, transition), "0 0 1 1")
+	fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0]))
+	r.animate("y", changes(ys, transition), ease)
+	fmt.Fprintf(r, `<text class="index">%s</text></g></g>`+"\n", name)
+}
+
+// heapEdges joins each cell of a heap's tree to its parent while it is in use.
+func (r *renderer) heapEdges(a int) {
+	for i, p := range r.tree[a] {
+		if i == 0 {
+			continue
+		}
+		var visible []float64
+		for _, f := range r.s.Frames {
+			v := 0.0
+			if f.alive(a, i) {
+				v = 1
+			}
+			visible = append(visible, v)
+		}
+		parent := r.tree[a][(i-1)/2]
+		fmt.Fprintf(r, `<path class="link" d="M%s %sL%s %s" opacity="%s">`, num(parent.x+r.cellW/2), num(parent.y+cellH/2),
+			num(p.x+r.cellW/2), num(p.y+cellH/2), num(visible[0]))
+		r.animate("opacity", changes(visible, transition), "0 0 1 1")
+		r.WriteString("</path>\n")
+	}
+}
+
+func (r *renderer) arrows() {
+	marker := false
+	for a, st := range r.s.Structures {
+		if st.Kind.linked() && !marker {
+			marker = true
+			fmt.Fprintf(r, `<defs><marker id="%s-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>`+"\n", r.class)
+		}
+		if st.Kind == KindGraph {
+			r.graph(a)
+			continue
+		}
+		for i := range st.Nodes {
+			for field := range (Links{}) {
+				r.arrow(a, i, field)
+			}
+		}
+	}
+}
+
+// arrow draws one link of one node through all frames: it swings to a new
+// target, and fades out at nil.
+func (r *renderer) arrow(a, i, field int) {
+	n := len(r.s.Frames)
+	targets, visible := make([]int, n), make([]float64, n)
+	first := none
+	for k, f := range r.s.Frames {
+		targets[k] = none
+		if f.alive(a, i) {
+			targets[k] = f.Links[a][i][field]
+		}
+		if targets[k] != none {
+			visible[k] = 1
+			if first == none {
+				first = targets[k]
+			}
+		} else if k > 0 {
+			targets[k] = targets[k-1] // keep its shape while fading out
+		}
+	}
+	if first == none {
+		return
+	}
+	paths := make([]string, n)
+	for k, to := range targets {
+		if to == none {
+			to = first // take shape in place before fading in
+		}
+		paths[k] = r.layout.arrow(a, k, i, field, to)
+	}
+	fmt.Fprintf(r, `<path class="link" marker-end="url(#%s-arrow)" d="%s" opacity="%s">`, r.class, paths[0], num(visible[0]))
+	keys := []key[string]{{0, paths[0]}}
+	for k := 1; k < n; k++ {
+		if paths[k] == paths[k-1] {
+			continue
+		}
+		keys = append(keys, key[string]{startOf(k), paths[k-1]})
+		if targets[k-1] != none && r.flips(a, k, i, targets[k-1], targets[k]) {
+			keys = append(keys, key[string]{startOf(k) + transition/2, r.upright(a, k, i)})
+		}
+		keys = append(keys, key[string]{settleOf(k), paths[k]})
+	}
+	r.animateText("d", keys, ease)
+	r.animate("opacity", changes(visible, transition), "0 0 1 1")
+	r.WriteString("</path>\n")
+}
+
+// elements draws in ID order, so a written value covers the one it replaces.
+func (r *renderer) elements() {
+	for id := range r.s.Values {
+		r.element(id, false)
+		r.element(id, true)
+	}
+}
+
+// element draws one element through all frames. inTree selects a heap's second
+// view, which other structures do not have.
+func (r *renderer) element(id int, inTree bool) {
+	const instant = 0.01
+	frames := r.s.Frames
+	cells := make([]Cell, len(frames)) // where it is in each frame
+	first, last := -1, -1              // frames in which it exists
+	for k := range frames {
+		if c, ok := frames[k].find(id); ok {
+			cells[k] = c
+			if first < 0 {
+				first = k
+			}
+			last = k
+		}
+	}
+	if first < 0 {
+		return // overwritten or removed within the step that wrote it
+	}
+	home := cells[first]
+	kind := r.s.Structures[home.Structure].Kind
+	if inTree && kind != KindHeap {
+		return
+	}
+	at := func(k int, c Cell) point {
+		if inTree && c.Structure == home.Structure {
+			return r.tree[c.Structure][c.Index]
+		}
+		return r.pos[c.Structure][k][c.Index]
+	}
+
+	// Before it exists, it waits where it will appear.
+	birth, copied := at(first, home), false
+	if first > 0 {
+		birth = at(first-1, home) // the same cell; new nodes have a position too
+		if origin := r.s.Origins[id]; origin >= 0 {
+			if c, ok := frames[first-1].find(origin); ok && (!inTree || c.Structure == home.Structure) {
+				birth, copied = at(first-1, c), true
+			}
+		}
+	}
+
+	var xs, glow, marked []float64
+	ys := []key[float64]{{0, birth.y}}
+	prev := birth
+	for k := range frames {
+		p, swapped := birth, false
+		switch {
+		case k >= first && k <= last:
+			p = at(k, cells[k])
+			swapped = k > first && cells[k] != cells[k-1] && !kind.ends()
+		case k == last+1:
+			p = at(k, cells[last]) // stay with the cell while being replaced
+		case k > last:
+			p = prev
+		}
+		xs = append(xs, p.x)
+		glow = append(glow, 0)
+		if frames[k].Highlight[id] {
+			glow[k] = 1
+		}
+		// Appear already marked if written over a marked value, and leave so.
+		marked = append(marked, truth(frames[min(max(k, first), last)].Marked[id]))
+		if swapped || p.y != prev.y {
+			t := startOf(k)
+			ys = append(ys, key[float64]{t, prev.y})
+			if swapped {
+				ys = append(ys, key[float64]{t + transition/2, (prev.y+p.y)/2 + r.lift(home.Structure, prev, p)})
+			}
+			ys = append(ys, key[float64]{t + transition, p.y})
+		}
+		prev = p
+	}
+
+	shown := []key[float64]{{0, 1}}
+	if first > 0 {
+		fade := transition
+		if copied {
+			fade = instant
+		}
+		shown = []key[float64]{{0, 0}, {startOf(first), 0}, {startOf(first) + fade, 1}}
+	}
+	if last < len(frames)-1 {
+		if kind != KindQueue && frames[last+1].alive(cells[last].Structure, cells[last].Index) {
+			t := settleOf(last + 1) // stay until the replacement has covered it
+			shown = append(shown, key[float64]{t, 1}, key[float64]{t + instant, 0})
+		} else {
+			shown = append(shown, key[float64]{startOf(last + 1), 1}, key[float64]{settleOf(last + 1), 0})
+		}
+	}
+
+	// x and y animate on nested groups; together they trace an arc.
+	fmt.Fprintf(r, `<g transform="translate(%s 0)" opacity="%s">`, num(xs[0]), num(shown[0].v))
+	r.animate("opacity", shown, "0 0 1 1")
+	r.animate("x", changes(xs, transition), ease)
+	fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0].v))
+	r.animate("y", ys, ease)
+	radius := 8.0
+	if kind == KindTree || kind == KindGraph || inTree {
+		radius = cellH / 2
+	}
+	box := fmt.Sprintf(`width="%s" height="%s" rx="%s"`, num(r.cellW), num(cellH), num(radius))
+	fmt.Fprintf(r, `<rect class="cell" %s/>`, box)
+	if slices.Contains(marked, 1) {
+		fmt.Fprintf(r, `<rect class="mark" %s opacity="%s">`, box, num(marked[0]))
+		r.animate("opacity", changes(marked, transition*0.3), "0 0 1 1")
+		r.WriteString("</rect>")
+	}
+	fmt.Fprintf(r, `<rect class="glow" %s opacity="%s">`, box, num(glow[0]))
+	r.animate("opacity", changes(glow, transition*0.3), "0 0 1 1")
+	fmt.Fprintf(r, `</rect><text class="value" x="%s" y="%s">%s</text></g></g>`+"\n",
+		num(r.cellW/2), num(cellH/2), esc(r.s.Values[id]))
+}
+
+func (r *renderer) pointers() {
+	for p, name := range r.s.Pointers {
+		var xs, ys []float64
+		for k, f := range r.s.Frames {
+			c := f.Targets[p]
+			slot := 0 // pointers at the same cell stack downwards
+			for _, other := range f.Targets[:p] {
+				if other == c {
+					slot++
+				}
+			}
+			at := r.target(k, c)
+			xs = append(xs, at.x+r.cellW/2)
+			ys = append(ys, at.y+cellH+6+float64(slot)*pointerH)
+		}
+		fmt.Fprintf(r, `<g class="pointer" transform="translate(%s 0)">`, num(xs[0]))
+		r.animate("x", changes(xs, transition), ease)
+		fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0]))
+		r.animate("y", changes(ys, transition), ease)
+		fmt.Fprintf(r, `<path d="M0 0l6 8h-12z"/><text y="18">%s</text></g></g>`+"\n", esc(name))
+	}
+}
+
+func (r *renderer) footer(width, y float64) {
+	for k, f := range r.s.Frames {
+		visible := make([]float64, len(r.s.Frames))
+		visible[k] = 1
+		fmt.Fprintf(r, `<text class="caption" x="%s" y="%s" opacity="%s">%s`, num(margin), num(y+16), num(visible[0]), esc(f.Caption))
+		r.animate("opacity", changes(visible, 0.12), "0 0 1 1")
+		r.WriteString("</text>\n")
+	}
+
+	trackY, trackW := y+44, width-2*margin
+	fmt.Fprintf(r, `<rect class="track" x="%s" y="%s" width="%s" height="4" rx="2"/>`, num(margin), num(trackY), num(trackW))
+	fmt.Fprintf(r, `<rect class="fill" x="%s" y="%s" width="0" height="4" rx="2">`, num(margin), num(trackY))
+	r.animate("width", []key[float64]{{0, 0}, {r.duration, trackW}}, "0 0 1 1")
+	r.WriteString("</rect>\n")
+
+	// Hidden until the script runs, so image embeds never show dead buttons.
+	r.WriteString(`<g class="controls" display="none">` + "\n")
+	for i, b := range []struct{ action, label, icon string }{
+		{"back", "Previous step", `<path d="M20 9v14l-9-7zM9 9h2v14H9z"/>`},
+		{"play", "Pause", `<path class="icon-play" display="none" d="M11 8v16l13-8z"/><path class="icon-pause" d="M10 9h4v14h-4zM18 9h4v14h-4z"/>`},
+		{"next", "Next step", `<path d="M12 9v14l9-7zM21 9h2v14h-2z"/>`},
+	} {
+		fmt.Fprintf(r, `<g class="button" data-action="%s" role="button" tabindex="0" aria-label="%s" transform="translate(%s %s)"><rect width="32" height="32" rx="6"/>%s</g>`+"\n",
+			b.action, b.label, num(width-margin-104+float64(i)*36), num(y-5), b.icon)
+	}
+	fmt.Fprintf(r, `<rect class="scrub" role="slider" tabindex="0" aria-label="Step" aria-valuemin="0" aria-valuemax="%d" aria-valuenow="0" x="%s" y="%s" width="%s" height="20" rx="4"/>`+"\n</g>\n",
+		len(r.s.Frames)-1, num(margin), num(trackY-8), num(trackW))
+}
+
+// key is a value at a time in seconds.
+type key[T any] struct {
+	t float64
+	v T
+}
+
+// changes turns one value per frame into keys that hold between steps and
+// change over the first `over` seconds of a step.
+func changes[T comparable](values []T, over float64) []key[T] {
+	keys := []key[T]{{0, values[0]}}
+	for k := 1; k < len(values); k++ {
+		if values[k] != values[k-1] {
+			keys = append(keys, key[T]{startOf(k), values[k-1]}, key[T]{startOf(k) + over, values[k]})
+		}
+	}
+	return keys
+}
+
+// animate emits a looping animation of a number for the enclosing element.
+// attr "x" and "y" animate a translate transform.
+func (r *renderer) animate(attr string, keys []key[float64], spline string) {
+	text := make([]key[string], len(keys))
+	for i, k := range keys {
+		v := num(k.v)
+		switch attr {
+		case "x":
+			v += " 0"
+		case "y":
+			v = "0 " + v
+		}
+		text[i] = key[string]{k.t, v}
+	}
+	r.animateText(attr, text, spline)
+}
+
+// animateText emits a SMIL animation, or nothing if the value never changes.
+func (r *renderer) animateText(attr string, keys []key[string], spline string) {
+	if len(keys) < 2 {
+		return
+	}
+	if end := keys[len(keys)-1]; end.t < r.duration {
+		keys = append(keys, key[string]{r.duration, end.v})
+	}
+	times, values := make([]string, len(keys)), make([]string, len(keys))
+	for i, k := range keys {
+		times[i] = strconv.FormatFloat(k.t/r.duration, 'f', 6, 64)
+		values[i] = k.v
+	}
+	tag := `animate attributeName="` + attr + `"`
+	if attr == "x" || attr == "y" {
+		tag = `animateTransform attributeName="transform" type="translate"`
+	}
+	splines := strings.Repeat(spline+";", len(keys)-1)
+	fmt.Fprintf(r, `<%s dur="%ss" repeatCount="indefinite" calcMode="spline" keyTimes="%s" keySplines="%s" values="%s"/>`,
+		tag, num(r.duration), strings.Join(times, ";"), splines[:len(splines)-1], strings.Join(values, ";"))
+}
+
+// textWidth estimates rendered width; there are no font metrics at compile time.
+func textWidth(s string, perRune float64) float64 {
+	return float64(utf8.RuneCountInString(s)) * perRune
+}
+
+func num(v float64) string {
+	return strconv.FormatFloat(math.Round(v*1000)/1000, 'f', -1, 64)
+}
+
+func esc(s string) string {
+	var b strings.Builder
+	xml.EscapeText(&b, []byte(s)) // a strings.Builder never fails
+	return b.String()
+}

@@ -1,0 +1,12 @@
+title "Reverse in place"
+
+array word = [s, t, r, e, s, "s!"]
+pointer left -> word[0]
+pointer right -> word[5]
+
+step "Swap the ends" { swap word[0], word[5] }
+step "Move inwards" { move left -> word[1]; move right -> word[4] }
+step "Swap" { swap word[1], word[4] }
+step "Move inwards" { move left -> word[2]; move right -> word[3] }
+step "Swap" { swap word[2], word[3] }
+step "Done" {}

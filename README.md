@@ -1,0 +1,198 @@
+# koreograf
+
+Choreograph algorithms and data structures as animated SVGs, from a simple step notation or real Go
+code. Each animation is one self-contained SVG file.
+
+*Koreograf* means "choreographer" in several languages, from the Greek for "dance-writing".
+
+Go standard library only.
+
+![Insertion sort](examples/insertion-sort.svg)
+
+```sh
+go run ./cmd/koreograf -o out.svg examples/insertion-sort.steps
+```
+
+## Notation
+
+```text
+title "Example"              # optional
+array a = [5, 2, "x y"]      # numbers, words or quoted strings
+pointer i -> a[0]
+
+step "Compare" { highlight a[0], a[1] }
+step "Swap" {
+  swap a[0], a[1]
+  move i -> a[1]
+}
+step "Write" { set a[2] = 7 }        # changes in place
+step "Copy" { set a[0] = a[2] }      # slides over from its source
+```
+
+Lists and binary trees are made of nodes, which have links as well as values:
+
+```text
+list l = [3, 7, 9]
+list m = [a: 1, b: 1]        # names tell equal values apart: m[a], m[b]
+tree t = [8, 3, 10, _, 6]    # level order; _ is a missing child
+pointer cur -> t[8]
+pointer prev -> nil          # nil in the latest list or tree
+
+step "Insert 4" {
+  new t[4]                   # or: new t[x] = 4
+  set t[6].left = t[4]
+}
+step "Unlink 7" { set l[3].next = l[9]; remove l[7] }
+step "Close the gap" { tidy l }
+```
+
+- `highlight`, `swap`, `set`, and `move` work on nodes too. `swap` exchanges values, not links.
+- Trees rearrange themselves when links change. List nodes stay put until `tidy` lines
+  them up in link order.
+- A node can only be removed once no link or pointer refers to it.
+
+- Actions in a step apply in order, then animate together. Separate them with newlines or `;`.
+- `highlight a[0]` picks out an element for one step. `mark a[0]` lasts until `unmark a[0]`.
+  Both belong to the element, so they follow it through swaps. They work on nodes and
+  graph edges too.
+- Declare structures and pointers before the first step.
+- Pointers may sit one cell before or after a row, as in `a[-1]`.
+
+Stacks, queues and heaps grow and shrink:
+
+```text
+stack s = []
+queue q = [1, 2]             # front to back
+heap h = [2, 4, 3]           # drawn as a row and as a tree
+
+step "Push" { push s 5; push q h[0] }
+step "Pop" { highlight q[front]; pop q }
+step "Remove the root" { swap h[0], h[last]; pop h }
+```
+
+- `push` takes a value, or a cell to copy one from.
+- Name the ends of stacks and queues with `s[top]`, `q[front]` and `q[back]`.
+- For priority queues and cancelled jobs, queues also allow `insert q[2] 5`, which puts 5
+  before the element at 2, and `remove q[1]`.
+- A pointer into a stack or queue follows its element as others come and go. Move it away
+  before removing that element.
+- A heap is an array: `pop` removes its last cell, and keeping it in order is up to you.
+
+Graphs have edges, which can be one-way and can carry a weight:
+
+```text
+graph g = [A-B: 4, B->C, D, A: 0]   # D has no edges; A shows 0 beside its name
+
+layout g map {
+  A . C
+  . B D
+}
+
+step "Follow" { highlight g[A-B], g[B]; set g[B] = 4 }
+step "Change" { set g[A-B] = 3; remove g[B->C]; new g[C-D] = 1 }
+step "Same graph, new shape" { layout g layers from A }
+```
+
+![Dijkstra's shortest paths](examples/dijkstra.svg)
+
+Choose a layout before the first step, or inside a step to rearrange the graph:
+
+| Layout | Places nodes |
+|---|---|
+| `circle` | evenly around a ring (the default) |
+| `map { ... }` | where you type them; `.` is an empty space |
+| `at [A: 0 0, B: 1.5 1]` | at a column and row |
+| `layers from A` | in columns by distance from a node |
+| `force` | by treating edges as springs |
+
+Otherwise nodes stay put, unless one is added: then the current layout runs again.
+
+![One graph, five layouts](examples/layouts.svg)
+
+## Recording Go code
+
+Write the real algorithm against a recorded array, and each run produces its own steps:
+
+```go
+rec := koreograf.NewRecorder("Insertion sort")
+a := koreograf.NewArray(rec, "a", []int{5, 2, 8, 1})
+j := a.Pointer("j", 1)
+
+rec.Step("%d is smaller than %d: swap", a.At(1), a.At(0))
+a.Swap(0, 1)
+j.Move(0)
+
+koreograf.Main(rec) // adds the -o and -check flags
+```
+
+To write a cell, use `a.Set(i, v)`, or `a.Copy(i, b, j)` to show `b[j]` sliding into place.
+
+For nodes, `NewList` and `NewTree` give you real linked nodes with `Next`, `SetNext`,
+`Left`, `SetLeft` and so on. See `insertionsort`, `mergesort`, `reverselist` and
+`bstinsert` in `examples` for whole algorithms.
+
+`NewStack`, `NewQueue` and `NewHeap` have `Push` and `Pop`; a queue also has `Insert` and
+`Remove`, and a heap has every array method. `Pointer.MoveTo` moves a pointer to another row.
+A stack or queue can hold the nodes themselves, as in `examples/bfs`, and a pushed node
+slides over from its place in the tree.
+
+`NewGraph` takes the same list of edges as the notation, and `g.Layout` takes `Map`, `At`,
+`Circle`, `Layers`, `Force` or your own function:
+
+```go
+g := koreograf.NewGraph(rec, "g", "A-B: 4, B->C")
+g.Layout(koreograf.Layers("A"))
+for _, e := range g.Node("A").Edges() {
+	e.Highlight()
+	e.Other(g.Node("A")).Show(e.Weight())
+}
+```
+
+## Checking your understanding
+
+Write the steps by hand, then compare them with a recorded run on the same input:
+
+```sh
+go run ./examples/insertionsort -check examples/insertion-sort.steps
+```
+
+It reports the first step where you and the algorithm differ. It compares swaps, writes,
+pushes, pops, inserts, removals, links, new nodes and pointer moves. It ignores captions, highlights, marks,
+`tidy`, layouts, steps that change nothing, and any pointers or structures you left out. Changes must be grouped into steps the same way.
+
+## Embedding
+
+| How | Animates | Controls |
+|---|---|---|
+| Opened directly, `<object>`, `<iframe>`, inline `<svg>` | yes | yes |
+| `<img>`, Markdown image | yes | no; browsers disable scripts in images |
+
+`examples/index.html` compares the modes. Serve it over HTTP.
+
+## Checking browsers
+
+```sh
+go run ./cmd/browsercheck                              # every example, in Firefox and Safari
+go run ./cmd/browsercheck -browsers firefox my.svg     # one browser, chosen files
+go run ./cmd/browsercheck -browsers ios                # Safari on an iOS simulator
+```
+
+At every step, and halfway through every movement, it compares what the browser shows with the
+values in the file. It then uses the controls with a simulated mouse and keyboard, and checks `<img>` and `<object>` embeds.
+
+Safari needs "Allow remote automation" turned on in the Developer section of its settings.
+Quit Safari first, because recent versions only accept automation if the check starts them.
+It opens a window that has to stay in front, so leave the Mac alone for the 40 seconds or so that each of Safari and `ios` takes.
+Firefox runs without a window.
+
+`ios` needs Xcode with an iOS simulator, and a Mac Safari at least as new as the simulator's iOS.
+It uses touch instead of the mouse. Start a simulator first, and if several are running, choose one
+with `-simulator "iPhone 18 Pro"`.
+
+## Code
+
+`parse.go` turns source into a `Scene` (`scene.go`): a full snapshot per step.
+`record.go` builds the same `Scene` from running Go code, and `check.go` compares two of them.
+`graph.go` holds the graph layouts, and `layout.go` places every cell in every snapshot.
+`render.go` compares consecutive snapshots to produce SMIL animations.
+`player.js` only controls playback.

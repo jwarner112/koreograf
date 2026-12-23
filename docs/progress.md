@@ -178,6 +178,7 @@ algorithms drawn in real time **(user)**. The language server needs it. The step
 - Some meaning depends on declarations: `x[a]` is a node in a list, but an error in an array. The grammar should accept
   both, and leave the difference to step 3.
 - Doing this before new modes or structures saves moving their parsing over later.
+- Make the mode a choice at the top of the grammar from the start, as [design.md](design.md#modes-and-their-syntax) says.
 - It describes the notation as it is. It must not become a programming language (see `CLAUDE.md`).
 
 ### The trial, 2026-12-23

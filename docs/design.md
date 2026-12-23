@@ -24,6 +24,28 @@ rest were implementation choices and can be revisited.
   so `highlight`, `mark`, `swap`, `set` and `move` work everywhere without special cases.
 - Highlights and marks belong to elements, and pass to the new element when a cell is written.
 
+## Modes and their syntax
+
+The agreed direction, from before a second mode exists. **(user)**
+
+- Each mode owns its statements, so that modes do not constrain one another. Their syntaxes should look alike, but need
+  not agree on everything.
+- **Modes may differ in what they offer, but the same word or symbol never means two different things.**
+
+| Shared by all modes | Owned by each mode |
+|---|---|
+| Names, numbers, strings, `_`, comments, line endings | Declarations |
+| The mode line and title, and `step "caption"` | Which actions a step allows |
+| `->`, `-` and `: label` | Whether edges are bare lines or in brackets |
+| `highlight`, `mark` and styling | Its own verbs, such as `send` in `system` and `go` in `flowchart` |
+
+- A word that belongs to one mode stays an ordinary name in the others.
+- The modes are not fully separate parsers, because shared features such as styling would have to be added to each, and
+  because a system diagram may later hold data structures, reusing their rules.
+- In tree-sitter, this is one grammar whose top level is a choice of modes, each with its own rules file built from shared
+  rules. The code that builds the `Scene` splits the same way.
+- `parse.go` stays whole while `algorithm` is the only mode. `system` will be the first test of where the line falls.
+
 ## Lines under boxes
 
 - A line **breaks around a box it only passes under**, so that it does not seem to join it. **(user)**

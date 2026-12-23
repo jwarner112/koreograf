@@ -168,3 +168,24 @@ func TestCheckEmptyCells(t *testing.T) {
 		}
 	}
 }
+
+func TestNothingIsAnUnderscore(t *testing.T) {
+	const head = "algorithm\narray a = [1]\nlist l = [x, y]\nhash h[1] = [0: [z]]\npointer p -> l[x]\n"
+	s := mustParse(t, head+`step "s" { set l[x].next = _; set h[bucket 0] = _; move p -> _; set a[0] = nil }`)
+	f := s.Frames[1]
+	if f.Links[1][0][next] != none || f.Links[2][0][next] != none || f.Targets[0] != (Cell{1, none}) {
+		t.Errorf("both links and the pointer should lead nowhere: %+v", f)
+	}
+	if got := contents(s, 1, 0); got != "nil" {
+		t.Errorf("nil is still an ordinary word for a value: got %q", got)
+	}
+	if n := strings.Count(string(Render(s)), ">null</text>"); n != 1 {
+		t.Errorf("got %d places labelled null, want one, for the list whose pointer uses it", n)
+	}
+	for _, body := range []string{"set l[x].next = nil", "set h[bucket 0] = nil", "move p -> nil"} {
+		_, err := Parse(head + "step \"s\" { " + body + " }")
+		if err == nil || !strings.Contains(err.Error(), "write _ for nothing, not nil") {
+			t.Errorf("%s: got %v", body, err)
+		}
+	}
+}

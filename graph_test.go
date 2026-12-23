@@ -55,7 +55,7 @@ func TestGraphErrors(t *testing.T) {
 		"new g[B-C]":                       "already joined",
 		"remove g[A]":                      "still has an edge to B",
 		"remove g[B->C]; remove g[C]":      "still points at it",
-		"set g[A].next = nil":              "no link named",
+		"set g[A].next = _":                "no link named",
 		"tidy g":                           "only lists",
 		"layout a circle":                  "no graph named",
 		"layout g spiral":                  "unknown layout",

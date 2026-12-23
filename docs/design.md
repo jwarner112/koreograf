@@ -41,6 +41,9 @@ rest were implementation choices and can be revisited.
   algorithm's job.
 - **Empty cells** hold an element like any other, flagged as empty in the `Scene`, so highlights, marks and swaps need
   no special case. Only the slot behind them is drawn. They are written `_`, and only arrays have them. **(user)**
+- **`_` means nothing is there** throughout the notation: an empty cell, a missing child, the end of a list, an empty
+  bucket, or a pointer to no node. `nil` is an error that suggests `_`, and Go keeps its own `nil`. **(user)** The
+  place where such pointers rest is labelled `null` in the colour of its outline, to show that they lead nowhere on purpose. **(user)**
 - **Copying from an empty cell** is an error, since it is probably a mistake.
 - **Writing before the first step** corrects the starting value instead of replacing the element, so that a recording
   set up that way equals the notation.

@@ -15,7 +15,7 @@
 .koreograf-57960e37 .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
 .koreograf-57960e37 .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
 .koreograf-57960e37 .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
-.koreograf-57960e37 .nil { font-size: 14px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.koreograf-57960e37 .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
 .koreograf-57960e37 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
 .koreograf-57960e37 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
 .koreograf-57960e37 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
@@ -41,7 +41,7 @@
 <text class="title" x="24" y="38">Reverse a linked list, recorded</text>
 <text class="name" x="24" y="120">l</text>
 <rect class="slot" x="50" y="92" width="68" height="56" rx="8"/>
-<text class="nil" x="84" y="120">nil</text>
+<text class="null" x="84" y="120">null</text>
 <defs><marker id="koreograf-57960e37-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>
 <path class="link" marker-end="url(#koreograf-57960e37-arrow)" d="M222 120C233.333 120 244.667 120 256 120" opacity="1"><animate attributeName="d" dur="25.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.890196;0.903922;0.917647;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M222 120C233.333 120 244.667 120 256 120;M222 120C233.333 120 244.667 120 256 120;M344 92C344 82 344 72 344 62;M500 92C500 54.667 396 52.667 396 90;M500 92C500 54.667 396 52.667 396 90"/><animate attributeName="opacity" dur="25.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.113725;0.141176;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></path>
 <path class="link" marker-end="url(#koreograf-57960e37-arrow)" d="M326 120C337.333 120 348.667 120 360 120" opacity="1"><animate attributeName="d" dur="25.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.325490;0.339216;0.352941;0.890196;0.903922;0.917647;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M326 120C337.333 120 348.667 120 360 120;M326 120C337.333 120 348.667 120 360 120;M292 92C292 82 292 72 292 62;M258 120C246.667 120 235.333 120 224 120;M258 120C246.667 120 235.333 120 224 120;M344 92C344 82 344 72 344 62;M430 120C441.333 120 452.667 120 464 120;M430 120C441.333 120 452.667 120 464 120"/></path>

@@ -24,7 +24,7 @@ func newLayout(s *Scene) *layout {
 		l.cellW = max(l.cellW, textWidth(v, 12)+20)
 	}
 
-	// Leave a column for pointers at nil or just before an array.
+	// Leave a column for pointers at nothing or just before an array.
 	nameW, before := 0.0, 0.0
 	for a, st := range s.Structures {
 		nameW = max(nameW, textWidth(st.Name, 10))

@@ -32,20 +32,20 @@ func TestMatrixParse(t *testing.T) {
 func TestMatrixErrors(t *testing.T) {
 	const head = "algorithm\nmatrix m = [[1, 2, 3], [4, 5, 6]]\narray a = [1]\npointer p -> m[0][0]\n"
 	for body, want := range map[string]string{
-		"highlight m[2][0]":      "row 2 is out of range: m has rows 0 to 1",
-		"highlight m[0][3]":      "column 3 is out of range: m has columns 0 to 2",
-		"highlight m[-1][0]":     "row -1 is out of range",
-		"highlight m[0]":         "expected a row and a column",
-		"highlight m[0, 1]":      "expected a row and a column",
-		"highlight m[x][0]":      "a row number",
-		"move p -> m[0][3]":      "column 3 is out of range",
-		"move p -> nil":          "can be nil",
-		"swap m[0][0], a[0]":     "same structure",
-		"push m 1":               "no stack",
-		"remove m[0][0]":         "can be removed",
-		"new m[0]":               "no list",
-		"set m[0][0].next = nil": "have links",
-		"set m[0][0] = m[5][0]":  "row 5 is out of range",
+		"highlight m[2][0]":     "row 2 is out of range: m has rows 0 to 1",
+		"highlight m[0][3]":     "column 3 is out of range: m has columns 0 to 2",
+		"highlight m[-1][0]":    "row -1 is out of range",
+		"highlight m[0]":        "expected a row and a column",
+		"highlight m[0, 1]":     "expected a row and a column",
+		"highlight m[x][0]":     "a row number",
+		"move p -> m[0][3]":     "column 3 is out of range",
+		"move p -> _":           "can point at nothing",
+		"swap m[0][0], a[0]":    "same structure",
+		"push m 1":              "no stack",
+		"remove m[0][0]":        "can be removed",
+		"new m[0]":              "no list",
+		"set m[0][0].next = _":  "have links",
+		"set m[0][0] = m[5][0]": "row 5 is out of range",
 	} {
 		_, err := Parse(head + "step \"s\" { " + body + " }")
 		if err == nil || !strings.Contains(err.Error(), want) {

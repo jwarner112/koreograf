@@ -19,7 +19,7 @@ func TestPointersMayStepJustOutsideArrays(t *testing.T) {
 	if x := l.target(1, Cell{0, 2}).x; x+l.cellW > l.width {
 		t.Errorf("pointer after the array is off the canvas: x = %v, width %v", x, l.width)
 	}
-	for _, bad := range []string{"move i -> a[3]", "move i -> a[-2]", "highlight a[2]", "set a[-1] = 1", "move i -> nil"} {
+	for _, bad := range []string{"move i -> a[3]", "move i -> a[-2]", "highlight a[2]", "set a[-1] = 1", "move i -> _"} {
 		if _, err := Parse("algorithm\narray a = [1, 2]\npointer i -> a[0]\nstep \"s\" { " + bad + " }"); err == nil {
 			t.Errorf("%s: expected an error", bad)
 		}
@@ -34,11 +34,11 @@ func TestListsAndTreesParse(t *testing.T) {
 		step "s" {
 			new l[c] = 9
 			set l[b].next = l[c]
-			set l[a].next = nil
+			set l[a].next = _
 			remove l[a]
 			tidy l
 			set t[4].left = t[5]
-			set t[6].left = nil
+			set t[6].left = _
 		}`)
 	f0, f1 := s.Frames[0], s.Frames[1]
 	if want := []Links{{none, 1}, {none, none}}; !reflect.DeepEqual(f0.Links[0], want) {
@@ -59,8 +59,8 @@ func TestListsAndTreesParse(t *testing.T) {
 func TestNodeErrors(t *testing.T) {
 	const head = "algorithm\narray a = [1]\nlist l = [x, y]\ntree t = [1]\npointer p -> l[x]\n"
 	for body, want := range map[string]string{
-		"set l[z].next = nil":  "no node called",
-		"set l[x].left = nil":  "no link named",
+		"set l[z].next = _":    "no node called",
+		"set l[x].left = _":    "no link named",
 		"set l[x].next = t[1]": "within one structure",
 		"remove l[y]":          "still links to it",
 		"remove l[x]":          "still points at it",
@@ -68,7 +68,7 @@ func TestNodeErrors(t *testing.T) {
 		"new l[x]":             "already a node",
 		"new a[1]":             "no list, tree, graph or hash table",
 		"tidy t":               "only lists need tidying",
-		"move p -> nil; remove l[x]; highlight l[x]": "no node called",
+		"move p -> _; remove l[x]; highlight l[x]": "no node called",
 	} {
 		_, err := Parse(head + "step \"s\" { " + body + " }")
 		if err == nil || !strings.Contains(err.Error(), want) {
@@ -76,9 +76,9 @@ func TestNodeErrors(t *testing.T) {
 		}
 	}
 	for src, want := range map[string]string{
-		"algorithm\nlist l = [1, 1]":                 "already a node",
-		"algorithm\ntree t = [1, _, 2, 3]":           "no parent",
-		"algorithm\narray a = [1]\npointer p -> nil": "can be nil",
+		"algorithm\nlist l = [1, 1]":               "already a node",
+		"algorithm\ntree t = [1, _, 2, 3]":         "no parent",
+		"algorithm\narray a = [1]\npointer p -> _": "can point at nothing",
 	} {
 		if _, err := Parse(src); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: got %v, want %q", src, err, want)
@@ -111,7 +111,7 @@ func TestCyclesAndSharedNodesRender(t *testing.T) {
 func TestTreeLayoutKeepsOrderAndAvoidsOverlap(t *testing.T) {
 	s := mustParse(t, `algorithm
 		tree t = [4, 2, 6, 1, 3, 5, 7]
-		step "detach" { set t[4].left = nil; new t[9] }`)
+		step "detach" { set t[4].left = _; new t[9] }`)
 	l := newLayout(s)
 	for k := range s.Frames {
 		for i, p := range l.pos[0][k] {
@@ -151,8 +151,8 @@ func TestRecordedNodesMatchNotation(t *testing.T) {
 			highlight l[3]
 			set l[3] = l[1]
 			set l[2] = 9
-			move p -> nil
-			set l[1].next = nil
+			move p -> _
+			set l[1].next = _
 			remove l[1]
 			tidy l
 		}`)
@@ -187,12 +187,12 @@ func TestCheckNodes(t *testing.T) {
 	const head = "algorithm\ntree t = [2, 1, 3]\npointer cur -> t[2]\n"
 	for _, c := range []struct{ name, src, want string }{
 		{"same", head + `step "a" { new t[x] = 4; set t[3].right = t[x] }
-			step "b" { set t[2].left = nil; remove t[1] }`, ""},
+			step "b" { set t[2].left = _; remove t[1] }`, ""},
 		{"wrong side", head + `step "a" { new t[4]; set t[3].left = t[4] }`,
 			"you, step 1 \"a\": new t[4]; set t[3].left = t[4]\n  algorithm, step 1 \"add\": new t[4]; set t[3].right = t[4]"},
 		{"forgot to remove", head + `step "a" { new t[4]; set t[3].right = t[4] }
-			step "b" { set t[2].left = nil }`, "remove t[1]"},
-		{"pointer", head + `step "a" { move cur -> nil }`, "move cur -> nil"},
+			step "b" { set t[2].left = _ }`, "remove t[1]"},
+		{"pointer", head + `step "a" { move cur -> _ }`, "move cur -> _"},
 		{"other shape", "algorithm\ntree t = [1, _, 2, _, _, _, 3]", "linked in another way"},
 		{"other kind", "algorithm\nlist t = [1]", "no list named"},
 	} {
@@ -211,7 +211,7 @@ func TestReadmeNodeExample(t *testing.T) {
 		list m = [a: 1, b: 1]
 		tree t = [8, 3, 10, _, 6]
 		pointer cur -> t[8]
-		pointer prev -> nil
+		pointer prev -> _
 		step "Insert 4" { new t[4]; set t[6].left = t[4] }
 		step "Unlink 7" { set l[3].next = l[9]; remove l[7] }
 		step "Close the gap" { tidy l }`)))

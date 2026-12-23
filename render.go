@@ -143,7 +143,7 @@ func (r *renderer) structures() {
 		} else if r.targeted(a, none) {
 			p := r.target(0, Cell{a, none})
 			slot(p.x, p.y)
-			fmt.Fprintf(r, `<text class="nil" x="%s" y="%s">nil</text>`+"\n", num(p.x+r.cellW/2), num(p.y+cellH/2))
+			fmt.Fprintf(r, `<text class="null" x="%s" y="%s">null</text>`+"\n", num(p.x+r.cellW/2), num(p.y+cellH/2))
 		}
 		// Number the buckets or rows, which never move.
 		rows, columns := st.Buckets, 1
@@ -227,7 +227,7 @@ func (r *renderer) arrows() {
 }
 
 // arrow draws one link of one node through all frames: it swings to a new
-// target, and fades out at nil.
+// target, and fades out when it leads nowhere.
 func (r *renderer) arrow(a, i, field int) {
 	n := len(r.s.Frames)
 	targets, visible := make([]int, n), make([]float64, n)

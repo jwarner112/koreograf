@@ -56,7 +56,7 @@ list l = [3, 7, 9]
 list m = [a: 1, b: 1]        # names tell equal values apart: m[a], m[b]
 tree t = [8, 3, 10, _, 6]    # level order; _ is a missing child
 pointer cur -> t[8]
-pointer prev -> nil          # nil in the latest list or tree
+pointer prev -> _            # at nothing, drawn as a box marked null
 
 step "Insert 4" {
   new t[4]                   # or: new t[x] = 4
@@ -121,7 +121,7 @@ step "16 mod 5 = 1" { highlight h[bucket 1] }
 step "Put 16 at the front" {
   new h[16]                         # or, in a map: new ages[bob] = 7
   set h[16].next = h[6]
-  set h[bucket 1] = h[16]           # or nil, to empty the bucket
+  set h[bucket 1] = h[16]           # or _, to empty the bucket
 }
 ```
 

@@ -6,7 +6,8 @@ Last updated 2026-12-23.
 
 The user is working through the data structures, and picks each one.
 
-1. **`_` instead of `nil`** in the notation, suggested by the user, comes next on its own branch. Go keeps `nil`.
+1. **`_` instead of `nil`** in the notation is finished on the branch `underscore-for-nil`, which starts from
+   `empty-cells`. Neither is merged into `main`.
 2. Then doubly linked lists, trees with any number of children, and skip lists.
 3. The diagram modes and styling are planned below, and wait until the user returns to them.
 

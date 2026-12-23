@@ -15,7 +15,7 @@
 .koreograf-e7d04409 .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
 .koreograf-e7d04409 .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
 .koreograf-e7d04409 .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
-.koreograf-e7d04409 .nil { font-size: 14px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.koreograf-e7d04409 .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
 .koreograf-e7d04409 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
 .koreograf-e7d04409 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
 .koreograf-e7d04409 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
@@ -41,7 +41,7 @@
 <text class="title" x="24" y="38">Hash table with chaining</text>
 <text class="name" x="24" y="90">h</text>
 <rect class="slot" x="50" y="62" width="64" height="56" rx="8"/>
-<text class="nil" x="82" y="90">nil</text>
+<text class="null" x="82" y="90">null</text>
 <text class="index" x="136" y="94">0</text>
 <text class="index" x="136" y="188">1</text>
 <text class="index" x="136" y="282">2</text>

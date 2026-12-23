@@ -10,8 +10,8 @@ func TestHashParse(t *testing.T) {
 	s := mustParse(t, `algorithm
 		hash h[3] = [2: [5, apple: 7], 0: []]
 		pointer p -> h[bucket 0]
-		step "s" { highlight h[bucket 2]; new h[bucket] = 1; set h[bucket 0] = h[bucket]; set h[5].next = nil }
-		step "t" { move p -> h[apple]; mark h[bucket 0]; set h[bucket 2] = nil }`)
+		step "s" { highlight h[bucket 2]; new h[bucket] = 1; set h[bucket 0] = h[bucket]; set h[5].next = _ }
+		step "t" { move p -> h[apple]; mark h[bucket 0]; set h[bucket 2] = _ }`)
 	first, one, two := s.Frames[0].Links[0], s.Frames[1], s.Frames[2]
 	// Buckets are nodes 0 to 2, then come 5, apple and one named "bucket".
 	if first[0][next] != none || first[2][next] != 3 || first[3][next] != 4 || first[4][next] != none {
@@ -42,11 +42,11 @@ func TestHashErrors(t *testing.T) {
 		"remove h[bucket 0]":            "buckets cannot be removed",
 		"swap h[a], h[bucket 0]":        "buckets hold links",
 		"swap h[bucket 0], h[bucket 1]": "buckets hold links",
-		"set h[bucket 0] = 5":           "expected a node or nil",
+		"set h[bucket 0] = 5":           "expected a node or _",
 		"set h[bucket 0] = l[1]":        "within one structure",
 		"set h[bucket 0].next = h[a]":   "itself a link",
 		"set h[a].next = h[bucket 0]":   "not a bucket",
-		"set h[a].left = nil":           "no link named",
+		"set h[a].left = _":             "no link named",
 		"push s h[bucket 0]":            "no value to copy",
 		"tidy h":                        "only lists",
 		"push h 1":                      "no stack",
@@ -114,7 +114,7 @@ func TestBrokenChainsRender(t *testing.T) {
 		step "shared" { set h[c].next = h[b] }
 		step "one node, two buckets" { set h[bucket 1] = h[a] }
 		step "cycle" { set h[b].next = h[a] }
-		step "loose cycle" { set h[bucket 0] = nil; set h[bucket 1] = nil }
+		step "loose cycle" { set h[bucket 0] = _; set h[bucket 1] = _ }
 		step "itself" { set h[b].next = h[b] }`)))
 }
 
@@ -142,7 +142,7 @@ func TestRecordedHashMatchesNotation(t *testing.T) {
 		hash h[2] = [1: [a: 1, b: 2]]
 		pointer p -> h[a]
 		step "s" { highlight h[bucket 0]; mark h[bucket 1]; new h[c] = 3; set h[bucket 0] = h[c]; set h[c] = h[b] }
-		step "t" { unmark h[bucket 1]; move p -> nil; set h[bucket 1] = h[b]; set h[a].next = nil; remove h[a]; set h[b] = 9 }`)
+		step "t" { unmark h[bucket 1]; move p -> _; set h[bucket 1] = h[b]; set h[a].next = _; remove h[a]; set h[b] = 9 }`)
 	if !reflect.DeepEqual(r.Scene(), want) {
 		t.Errorf("got %+v\nwant %+v", r.Scene(), want)
 	}
@@ -166,7 +166,7 @@ func TestCheckHash(t *testing.T) {
 	h.Remove(a)
 
 	const head = "algorithm\nhash h[2] = [1: [b: 2, a: 1]]\n"
-	const drop = "\nstep \"y\" { set h[b].next = nil; remove h[a] }"
+	const drop = "\nstep \"y\" { set h[b].next = _; remove h[a] }"
 	for _, c := range []struct{ name, src, want string }{
 		{"same", head + `step "x" { new h[c] = 3; set h[bucket 0] = h[c] }` + drop, ""},
 		{"highlights are ignored", head + `step "look" { highlight h[bucket 1] }

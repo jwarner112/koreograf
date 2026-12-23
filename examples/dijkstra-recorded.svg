@@ -15,7 +15,7 @@
 .koreograf-1f7b175b .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
 .koreograf-1f7b175b .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
 .koreograf-1f7b175b .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
-.koreograf-1f7b175b .nil { font-size: 14px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.koreograf-1f7b175b .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
 .koreograf-1f7b175b .link { fill: none; stroke: var(--muted); stroke-width: 2; }
 .koreograf-1f7b175b .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
 .koreograf-1f7b175b .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }

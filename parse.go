@@ -600,7 +600,7 @@ func (p *parser) pointer() error {
 	if err != nil {
 		return err
 	}
-	// A pointer that starts at nil belongs to the latest list, tree or graph.
+	// A pointer that starts at nothing belongs to the latest list, tree or graph.
 	home := none
 	for a, st := range p.scene.Structures {
 		if st.Kind.linked() {
@@ -617,23 +617,39 @@ func (p *parser) pointer() error {
 	return nil
 }
 
-// target parses "-> a[0]" or "-> nil". home is the structure whose nil is meant.
+// target parses "-> a[0]" or "-> _". home is the structure that a pointer to
+// nothing stays with.
 func (p *parser) target(home int) (Cell, error) {
 	if err := p.punct("->"); err != nil {
 		return Cell{}, err
 	}
-	if t := p.peek(); p.isWord("nil") {
-		p.next()
+	t := p.peek()
+	if nothing, err := p.nothing(); err != nil {
+		return Cell{}, err
+	} else if nothing {
 		if home == none || !p.scene.Structures[home].Kind.linked() {
-			return Cell{}, t.errorf("only pointers into a list, tree, graph or hash table can be nil")
+			return Cell{}, t.errorf("only pointers into a list, tree, graph or hash table can point at nothing")
 		}
 		return Cell{home, none}, nil
 	}
 	return p.cellWithin(1)
 }
 
-// isWord reports whether the next token is this bare word, such as nil or _,
-// and not a cell like nil[0].
+// nothing consumes a _ where a node could be, and explains what to write if it
+// finds nil.
+func (p *parser) nothing() (bool, error) {
+	if p.isWord("nil") {
+		return false, p.peek().errorf("write _ for nothing, not nil")
+	}
+	if !p.isWord("_") {
+		return false, nil
+	}
+	p.next()
+	return true, nil
+}
+
+// isWord reports whether the next token is this bare word, such as _, and not a
+// cell like _[0].
 func (p *parser) isWord(word string) bool {
 	t := p.peek()
 	if t.kind != ident || t.text != word {
@@ -905,7 +921,7 @@ func (p *parser) action(f *Frame) error {
 			return nil
 		}
 		if p.scene.isBucket(c) {
-			return at.errorf("buckets cannot be removed; empty one with \"= nil\"")
+			return at.errorf("buckets cannot be removed; empty one with \"= _\"")
 		}
 		if err := p.scene.removeNode(c); err != nil {
 			return at.errorf("%v", err)
@@ -953,7 +969,7 @@ func (p *parser) nodeStructure() (int, token, error) {
 	return a, name, nil
 }
 
-// link parses ".next = l[b]" or ".next = nil" after a node.
+// link parses ".next = l[b]" or ".next = _" after a node.
 func (p *parser) link(f *Frame, from Cell) error {
 	p.next() // the dot
 	name, err := p.expect(ident, "a link name")
@@ -974,18 +990,18 @@ func (p *parser) link(f *Frame, from Cell) error {
 	return p.linkTo(f, from, field)
 }
 
-// linkTo parses "= l[b]" or "= nil" after a link.
+// linkTo parses "= l[b]" or "= _" after a link.
 func (p *parser) linkTo(f *Frame, from Cell, field int) error {
 	if err := p.punct("="); err != nil {
 		return err
 	}
 	to := Cell{from.Structure, none}
 	at := p.peek()
-	if p.isWord("nil") {
-		p.next()
-	} else {
+	if nothing, err := p.nothing(); err != nil {
+		return err
+	} else if !nothing {
 		if p.peek().kind != ident {
-			return at.errorf("expected a node or nil, found %s", at)
+			return at.errorf("expected a node or _, found %s", at)
 		}
 		var err error
 		if to, err = p.cell(); err != nil {

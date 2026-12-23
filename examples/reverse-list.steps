@@ -1,12 +1,12 @@
 algorithm "Reverse a linked list"
 
 list l = [1, 2, 3, 4]
-pointer prev -> nil
+pointer prev -> _
 pointer cur -> l[1]
 pointer next -> l[1]
 
 step "Remember what follows 1" { move next -> l[2] }
-step "Point 1 backwards" { highlight l[1]; set l[1].next = nil }
+step "Point 1 backwards" { highlight l[1]; set l[1].next = _ }
 step "Advance" { move prev -> l[1]; move cur -> l[2] }
 
 step "Remember what follows 2" { move next -> l[3] }
@@ -17,7 +17,7 @@ step "Remember what follows 3" { move next -> l[4] }
 step "Point 3 backwards" { highlight l[3]; set l[3].next = l[2] }
 step "Advance" { move prev -> l[3]; move cur -> l[4] }
 
-step "Nothing follows 4" { move next -> nil }
+step "Nothing follows 4" { move next -> _ }
 step "Point 4 backwards" { highlight l[4]; set l[4].next = l[3] }
-step "Advance: cur is nil, so stop" { move prev -> l[4]; move cur -> nil }
+step "Advance: cur has run off the end, so stop" { move prev -> l[4]; move cur -> _ }
 step "Tidy up: prev is the new head" { tidy l }

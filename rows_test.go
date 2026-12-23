@@ -54,8 +54,8 @@ func TestRowErrors(t *testing.T) {
 		"insert s[0] 1":                         "only on queues",
 		"insert q[1] 1":                         "out of range",
 		"insert q[-1] 1":                        "before the front",
-		"move p -> nil":                         "can be nil",
-		"set h[0].left = nil":                   "only nodes of lists",
+		"move p -> _":                           "can point at nothing",
+		"set h[0].left = _":                     "only nodes of lists",
 		"remove h[0]":                           "only nodes, edges and queue elements",
 		"pop h; highlight h[0]":                 "h is empty",
 	} {

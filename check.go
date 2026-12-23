@@ -544,7 +544,7 @@ func (c checker) cell(from, to state, t Cell) string {
 		return fmt.Sprintf("%s[%d]", st.Name, t.Index)
 	}
 	if t.Index < 0 {
-		return "nil"
+		return "_"
 	}
 	if t.Index < st.Buckets {
 		return fmt.Sprintf("%s[bucket %d]", st.Name, t.Index)

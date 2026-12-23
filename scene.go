@@ -70,7 +70,7 @@ type Structure struct {
 	Columns int      // of a matrix, whose cells are in order row by row
 }
 
-// Links are the node indexes that a node points to; none is nil.
+// Links are the node indexes that a node points to, or none.
 type Links [2]int
 
 // A list's next shares a slot with right, so one traversal serves both kinds.
@@ -97,7 +97,7 @@ type Frame struct {
 	Marked    map[int]bool  // by element ID; lasts until unmarked
 }
 
-// Cell is a position in a structure. As a pointer target, index -1 means nil
+// Cell is a position in a structure. As a pointer target, index -1 means nothing
 // for nodes; rows allow one cell before the start and one past the end.
 type Cell struct{ Structure, Index int }
 

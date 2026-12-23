@@ -1,11 +1,11 @@
 algorithm "Hash table with chaining"
 
 hash h[5] = [1: [6, 11], 3: [8]]
-pointer cur -> nil
+pointer cur -> _
 
 step "Add 16: 16 mod 5 = 1, so look in bucket 1" { highlight h[bucket 1]; move cur -> h[6] }
 step "6 is not 16: follow the link" { highlight h[6]; move cur -> h[11] }
-step "11 is not 16: follow the link" { highlight h[11]; move cur -> nil }
+step "11 is not 16: follow the link" { highlight h[11]; move cur -> _ }
 step "16 is not there yet, so put it at the front" {
   new h[16]
   set h[16].next = h[6]
@@ -18,4 +18,4 @@ step "4 is not there yet, so put it at the front" { new h[4]; set h[bucket 4] = 
 step "Remove 6: 6 mod 5 = 1, so look in bucket 1" { highlight h[bucket 1]; move cur -> h[16] }
 step "16 is not 6: follow the link" { highlight h[16]; move cur -> h[6] }
 step "Found 6: link past it" { highlight h[6]; set h[16].next = h[11] }
-step "Nothing in the table leads to 6, so remove it" { move cur -> nil; remove h[6] }
+step "Nothing in the table leads to 6, so remove it" { move cur -> _; remove h[6] }

@@ -50,6 +50,8 @@ rest were implementation choices and can be revisited.
 - **Removing** something that a link, edge or pointer still refers to is an error, on purpose.
 - **Graphs** keep their nodes in place unless laid out again or a node is added. A `Layout` is
   just a function from a graph's shape to positions, and must be repeatable.
+- **`Step` takes its caption literally**, so that a `%` is safe, and `Stepf` formats. Other strings in the Go
+  API are literal too; anything that formats should have a name ending in `f`. **(user)**
 - The recorder panics on misuse, like slice indexing does.
 
 ## Checker

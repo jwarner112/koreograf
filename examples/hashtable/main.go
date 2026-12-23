@@ -26,11 +26,11 @@ func main() {
 	find := func(verb string, key int) (b int, before, cur *node) {
 		b = hash(key)
 		cur = h.Bucket(b)
-		rec.Step("%s %d: %d mod %d = %d, so look in bucket %d", verb, key, key, h.Len(), b, b)
+		rec.Stepf("%s %d: %d mod %d = %d, so look in bucket %d", verb, key, key, h.Len(), b, b)
 		h.HighlightBucket(b)
 		showCur.Move(cur)
 		for cur != nil && cur.Key() != key {
-			rec.Step("%d is not %d: follow the link", cur.Key(), key)
+			rec.Stepf("%d is not %d: follow the link", cur.Key(), key)
 			cur.Highlight()
 			before, cur = cur, cur.Next()
 			showCur.Move(cur)
@@ -40,7 +40,7 @@ func main() {
 	insert := func(key int) {
 		b, _, found := find("Add", key)
 		if found == nil {
-			rec.Step("%d is not there yet, so put it at the front", key)
+			rec.Stepf("%d is not there yet, so put it at the front", key)
 			pushFront(b, key)
 		}
 	}
@@ -49,14 +49,14 @@ func main() {
 		if found == nil {
 			return
 		}
-		rec.Step("Found %d: link past it", key)
+		rec.Stepf("Found %d: link past it", key)
 		found.Highlight()
 		if before == nil {
 			h.SetBucket(b, found.Next())
 		} else {
 			before.SetNext(found.Next())
 		}
-		rec.Step("Nothing in the table leads to %d, so remove it", key)
+		rec.Stepf("Nothing in the table leads to %d, so remove it", key)
 		showCur.Move(nil)
 		h.Remove(found)
 	}

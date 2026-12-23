@@ -13,14 +13,14 @@ func main() {
 
 	const v = 5
 	for i.Index() < q.Len() && q.At(i.Index()) <= v {
-		rec.Step("%d goes after %d", v, q.At(i.Index()))
+		rec.Stepf("%d goes after %d", v, q.At(i.Index()))
 		q.HighlightAt(i.Index())
 		i.Move(i.Index() + 1)
 	}
-	rec.Step("Insert %d here", v)
+	rec.Stepf("Insert %d here", v)
 	q.Insert(i.Index(), v)
 
-	rec.Step("Serve the most urgent: %d", q.Peek())
+	rec.Stepf("Serve the most urgent: %d", q.Peek())
 	q.Highlight()
 	q.Pop()
 

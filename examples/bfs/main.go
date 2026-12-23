@@ -16,7 +16,7 @@ func main() {
 	queue.Push(t.Root())
 
 	for queue.Len() > 0 {
-		rec.Step("Visit %v", queue.Peek())
+		rec.Stepf("Visit %v", queue.Peek())
 		queue.Highlight()
 		n := queue.Pop()
 		n.Highlight()
@@ -25,7 +25,7 @@ func main() {
 		if n.Left() == nil && n.Right() == nil {
 			continue
 		}
-		rec.Step("Queue the children of %v", n)
+		rec.Stepf("Queue the children of %v", n)
 		for _, child := range []*koreograf.TreeNode[int]{n.Left(), n.Right()} {
 			if child != nil {
 				queue.Push(child)

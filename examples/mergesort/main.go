@@ -24,12 +24,12 @@ func main() {
 		for k := lo; k < hi; k++ {
 			// Take from the left half on ties, which keeps the sort stable.
 			if r == hi || l < mid && a.At(l) <= a.At(r) {
-				rec.Step("Take %d from the left half", a.At(l))
+				rec.Stepf("Take %d from the left half", a.At(l))
 				a.Highlight(l)
 				out.Copy(k, a, l)
 				l++
 			} else {
-				rec.Step("Take %d from the right half", a.At(r))
+				rec.Stepf("Take %d from the right half", a.At(r))
 				a.Highlight(r)
 				out.Copy(k, a, r)
 				r++

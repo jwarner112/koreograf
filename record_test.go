@@ -10,7 +10,7 @@ func TestRecorderMatchesNotation(t *testing.T) {
 	r := NewAlgorithm("T")
 	a := NewArray(r, "a", []int{3, 1, 2})
 	p := a.Pointer("p", 0)
-	r.Step("swap %d", 1)
+	r.Stepf("swap %d", 1)
 	a.Highlight(0)
 	a.Swap(0, 2)
 	p.Move(2)
@@ -27,6 +27,18 @@ func TestRecorderMatchesNotation(t *testing.T) {
 		t.Error("Swap should change the real values")
 	}
 	checkSVG(t, Render(r.Scene()))
+}
+
+func TestOnlyStepfFormats(t *testing.T) {
+	r := NewAlgorithm("")
+	NewArray(r, "a", []int{1})
+	r.Step("75% full: 16 % 5 = %d")
+	r.Stepf("%d%% full", 75)
+	for k, want := range []string{"", "75% full: 16 % 5 = %d", "75% full"} {
+		if got := r.Scene().Frames[k].Caption; got != want {
+			t.Errorf("frame %d: got %q, want %q", k, got, want)
+		}
+	}
 }
 
 func TestRecorderPanicsOnMisuse(t *testing.T) {

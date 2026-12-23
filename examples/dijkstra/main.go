@@ -38,7 +38,7 @@ func main() {
 		if cur == nil {
 			break
 		}
-		rec.Step("%s is closest, so its distance %d is final", cur, dist[cur])
+		rec.Stepf("%s is closest, so its distance %d is final", cur, dist[cur])
 		cur.Mark()
 		done.Push(cur)
 		finished[cur] = true
@@ -50,9 +50,9 @@ func main() {
 			}
 			through := dist[cur] + e.Weight()
 			if best, seen := dist[n]; seen && best <= through {
-				rec.Step("%s through %s is %d: no better", n, cur, through)
+				rec.Stepf("%s through %s is %d: no better", n, cur, through)
 			} else {
-				rec.Step("%s through %s is %d: better", n, cur, through)
+				rec.Stepf("%s through %s is %d: better", n, cur, through)
 				dist[n] = through
 				via[n] = e
 				n.Show(through)

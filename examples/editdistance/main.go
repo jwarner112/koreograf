@@ -24,11 +24,11 @@ func main() {
 		for j := 1; j < d.Columns(); j++ {
 			a, b := from.At(i-1), to.At(j-1)
 			if a == b {
-				rec.Step("%s and %s match: copy the diagonal", a, b)
+				rec.Stepf("%s and %s match: copy the diagonal", a, b)
 				d.Copy(i, j, d, i-1, j-1)
 			} else {
 				diagonal, up, left := d.At(i-1, j-1), d.At(i-1, j), d.At(i, j-1)
-				rec.Step("%s and %s differ: 1 + the smallest of %d, %d and %d", a, b, diagonal, up, left)
+				rec.Stepf("%s and %s differ: 1 + the smallest of %d, %d and %d", a, b, diagonal, up, left)
 				d.Highlight(i-1, j-1)
 				d.Highlight(i-1, j)
 				d.Highlight(i, j-1)
@@ -39,7 +39,7 @@ func main() {
 		}
 	}
 	last, end := d.Rows()-1, d.Columns()-1
-	rec.Step("The last cell is the answer: %d", d.At(last, end))
+	rec.Stepf("The last cell is the answer: %d", d.At(last, end))
 	d.Mark(last, end)
 
 	koreograf.Main(rec)

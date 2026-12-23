@@ -153,12 +153,14 @@ rec := koreograf.NewAlgorithm("Insertion sort")
 a := koreograf.NewArray(rec, "a", []int{5, 2, 8, 1})
 j := a.Pointer("j", 1)
 
-rec.Step("%d is smaller than %d: swap", a.At(1), a.At(0))
+rec.Stepf("%d is smaller than %d: swap", a.At(1), a.At(0))
 a.Swap(0, 1)
 j.Move(0)
 
 koreograf.Main(rec) // adds the -o and -check flags
 ```
+
+`Step` shows its caption exactly as written, and `Stepf` formats it like `fmt.Sprintf`.
 
 To write a cell, use `a.Set(i, v)`, or `a.Copy(i, b, j)` to show `b[j]` sliding into place.
 

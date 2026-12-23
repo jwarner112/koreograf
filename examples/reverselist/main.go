@@ -18,11 +18,11 @@ func main() {
 	showNext := l.Pointer("next", next)
 
 	for cur != nil {
-		rec.Step("Remember what follows %d", cur.Value())
+		rec.Stepf("Remember what follows %d", cur.Value())
 		next = cur.Next()
 		showNext.Move(next)
 
-		rec.Step("Point %d backwards", cur.Value())
+		rec.Stepf("Point %d backwards", cur.Value())
 		cur.Highlight()
 		cur.SetNext(prev)
 

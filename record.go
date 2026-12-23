@@ -3,7 +3,7 @@ package koreograf
 import "fmt"
 
 // Recorder builds a Scene from a running algorithm. Declare
-// structures and pointers first, then call Step before each group of changes.
+// structures and pointers first, then call Step or Stepf before each group of changes.
 //
 // Like slice indexing, misuse (a bad index, a change before the first Step)
 // is a bug in the calling code, so it panics.
@@ -31,11 +31,14 @@ func (r *Recorder) settle() {
 }
 
 // Step starts a new step. Later changes belong to it and animate together.
-// The caption is formatted as by fmt.Sprintf.
-func (r *Recorder) Step(format string, args ...any) {
+// The caption is shown exactly as written.
+func (r *Recorder) Step(caption string) {
 	r.settle()
-	r.scene.addFrame(fmt.Sprintf(format, args...))
+	r.scene.addFrame(caption)
 }
+
+// Stepf is Step with a caption formatted as by fmt.Sprintf.
+func (r *Recorder) Stepf(format string, args ...any) { r.Step(fmt.Sprintf(format, args...)) }
 
 func (r *Recorder) checkDeclare(name string) {
 	if len(r.scene.Frames) > 1 {

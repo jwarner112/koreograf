@@ -1,4 +1,4 @@
-title "Merge sort"
+algorithm "Merge sort"
 
 array a = [5, 2, 8, 1]
 array out = [0, 0, 0, 0]

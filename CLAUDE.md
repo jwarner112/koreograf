@@ -41,6 +41,8 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 - `graph.go`: graph edges and the five layouts.
 - `player.js`, `style.css`: embedded in every SVG. `main.go`: the `-o` and `-check` flags for recorded programs.
 
+Every file starts with a mode. `algorithm`, the only one so far, holds every structure; in Go it is `NewAlgorithm`.
+
 ## Adding a structure or action
 
 1. Put the state change in `scene.go`, so the parser and the recorder share it.

@@ -150,7 +150,10 @@ func Parse(src string) (*Scene, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &parser{toks: toks, scene: newScene("")}
+	p := &parser{toks: toks}
+	if err := p.mode(); err != nil {
+		return nil, err
+	}
 	for {
 		p.skipNewlines()
 		t := p.next()
@@ -175,6 +178,21 @@ func Parse(src string) (*Scene, error) {
 		}
 	}
 	return p.scene, nil
+}
+
+// mode parses the first statement: the type of drawing and an optional title.
+func (p *parser) mode() error {
+	p.skipNewlines()
+	t := p.next()
+	if t.kind != ident || t.text != string(ModeAlgorithm) {
+		return t.errorf("start with the type of drawing, as in: algorithm \"My title\"; found %s", t)
+	}
+	title := ""
+	if p.peek().kind == str {
+		title = p.next().text
+	}
+	p.scene = newScene(Mode(t.text), title)
+	return p.endOfLine()
 }
 
 // settle lays out graphs once everything in the newest frame is known.
@@ -224,17 +242,13 @@ func (p *parser) isPunct(s string) bool {
 
 func (p *parser) topLevel(t token) error {
 	if t.kind != ident {
-		return t.errorf("expected title, pointer, step or a structure, found %s", t)
+		return t.errorf("expected pointer, step or a structure, found %s", t)
 	}
 	if slices.Contains([]string{"array", "list", "tree", "stack", "queue", "heap", "graph", "pointer"}, t.text) && len(p.scene.Frames) > 1 {
 		return t.errorf("declare every %s before the first step", t.text)
 	}
 	var err error
 	switch t.text {
-	case "title":
-		var s token
-		s, err = p.expect(str, "a quoted title")
-		p.scene.Title = s.text
 	case "array":
 		err = p.row(KindArray)
 	case "stack":
@@ -260,11 +274,15 @@ func (p *parser) topLevel(t token) error {
 	case "step":
 		err = p.step()
 	default:
-		return t.errorf("unknown statement %q (want title, array, list, tree, stack, queue, heap, graph, layout, pointer or step)", t.text)
+		return t.errorf("unknown statement %q (want array, list, tree, stack, queue, heap, graph, layout, pointer or step)", t.text)
 	}
 	if err != nil {
 		return err
 	}
+	return p.endOfLine()
+}
+
+func (p *parser) endOfLine() error {
 	if end := p.peek(); end.kind != newline && end.kind != eof {
 		return end.errorf("expected end of line, found %s", end)
 	}

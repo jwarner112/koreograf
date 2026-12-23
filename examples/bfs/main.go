@@ -7,7 +7,7 @@ package main
 import "github.com/jwarner112/koreograf"
 
 func main() {
-	rec := koreograf.NewRecorder("Breadth-first traversal, recorded")
+	rec := koreograf.NewAlgorithm("Breadth-first traversal, recorded")
 	t := koreograf.NewTree(rec, "t", []int{1, 2, 3, 4, 5, 6})
 	queue := koreograf.NewQueue[*koreograf.TreeNode[int]](rec, "queue", nil)
 	order := koreograf.NewQueue[int](rec, "order", nil)

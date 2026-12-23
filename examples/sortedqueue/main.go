@@ -7,7 +7,7 @@ package main
 import "github.com/jwarner112/koreograf"
 
 func main() {
-	rec := koreograf.NewRecorder("Priority queue as a sorted queue, recorded")
+	rec := koreograf.NewAlgorithm("Priority queue as a sorted queue, recorded")
 	q := koreograf.NewQueue(rec, "q", []int{1, 3, 7})
 	i := q.Pointer("i", 0)
 

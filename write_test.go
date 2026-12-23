@@ -8,7 +8,8 @@ import (
 )
 
 func TestWrites(t *testing.T) {
-	s := mustParse(t, `array a = [1, 2, 3]
+	s := mustParse(t, `algorithm
+		array a = [1, 2, 3]
 		step "in place" { highlight a[0]; set a[0] = "x y" }
 		step "chained" { set a[1] = a[0]; set a[2] = a[1] }
 		step "copy, then overwrite the source" { set a[1] = a[2]; set a[2] = word }`)
@@ -34,7 +35,8 @@ func TestWrites(t *testing.T) {
 }
 
 func TestOverwrittenWithinAStepIsNotDrawn(t *testing.T) {
-	svg := Render(mustParse(t, `array a = [1]
+	svg := Render(mustParse(t, `algorithm
+		array a = [1]
 		step "x" { set a[0] = hidden; set a[0] = shown }`))
 	checkSVG(t, svg)
 	if bytes.Contains(svg, []byte(">hidden<")) || !bytes.Contains(svg, []byte(">shown<")) {
@@ -43,13 +45,14 @@ func TestOverwrittenWithinAStepIsNotDrawn(t *testing.T) {
 }
 
 func TestRecorderWritesMatchNotation(t *testing.T) {
-	r := NewRecorder("")
+	r := NewAlgorithm("")
 	a := NewArray(r, "a", []int{1, 2})
 	b := NewArray(r, "b", []int{0})
 	r.Step("s")
 	b.Copy(0, a, 1)
 	a.Set(1, 7)
-	want := mustParse(t, `array a = [1, 2]
+	want := mustParse(t, `algorithm
+		array a = [1, 2]
 		array b = [0]
 		step "s" { set b[0] = a[1]; set a[1] = 7 }`)
 	if !reflect.DeepEqual(r.Scene(), want) {
@@ -61,7 +64,7 @@ func TestRecorderWritesMatchNotation(t *testing.T) {
 }
 
 func TestCheckWrites(t *testing.T) {
-	const head = "array a = [1, 2]\n"
+	const head = "algorithm\narray a = [1, 2]\n"
 	recorded := mustParse(t, head+`step "s" { set a[1] = a[0] }`)
 	if err := Check(mustParse(t, head+`step "h" { set a[1] = 1 }`), recorded); err != nil {
 		t.Errorf("a copy and a literal of the same value should match: %v", err)
@@ -77,7 +80,7 @@ func TestCheckWrites(t *testing.T) {
 }
 
 func TestCheckNoticesRewritingTheSameValue(t *testing.T) {
-	const head = "array a = [1, 2]\n"
+	const head = "algorithm\narray a = [1, 2]\n"
 	recorded := mustParse(t, head+`step "s" { set a[1] = 1 }`)
 	err := Check(mustParse(t, head+`step "wrong" { set a[0] = 1 }
 		step "later" { set a[1] = 1 }`), recorded)
@@ -88,7 +91,7 @@ func TestCheckNoticesRewritingTheSameValue(t *testing.T) {
 
 func TestSetErrors(t *testing.T) {
 	for _, body := range []string{"set a[0]", "set a[0] = ", "set a[0] = b[0]", "set a[0] = a[5]", "set a[9] = 1"} {
-		if _, err := Parse("array a = [1]\nstep \"s\" { " + body + " }"); err == nil {
+		if _, err := Parse("algorithm\narray a = [1]\nstep \"s\" { " + body + " }"); err == nil {
 			t.Errorf("%s: expected an error", body)
 		}
 	}

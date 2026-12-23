@@ -1,4 +1,4 @@
-title "Min-heap: add 1, then remove the minimum"
+algorithm "Min-heap: add 1, then remove the minimum"
 
 heap h = [2, 4, 3, 9, 7]
 

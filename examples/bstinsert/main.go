@@ -7,7 +7,7 @@ package main
 import "github.com/jwarner112/koreograf"
 
 func main() {
-	rec := koreograf.NewRecorder("Binary search tree insert, recorded")
+	rec := koreograf.NewAlgorithm("Binary search tree insert, recorded")
 	t := koreograf.NewTree(rec, "t", []int{8, 3, 10, 1, 6})
 	root := t.Root()
 	showCur := t.Pointer("cur", root)

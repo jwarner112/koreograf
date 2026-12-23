@@ -11,6 +11,7 @@ import (
 // Scene is a compiled program: what exists, and a full snapshot per step.
 // The renderer animates by comparing consecutive snapshots.
 type Scene struct {
+	Mode       Mode
 	Title      string
 	Structures []Structure
 	Pointers   []string // names
@@ -18,6 +19,12 @@ type Scene struct {
 	Origins    []int    // by element ID: the element it was copied from, or -1
 	Frames     []Frame  // Frames[0] is the initial state
 }
+
+// Mode is the type of drawing, which decides what it can contain. A source file
+// names its mode first.
+type Mode string
+
+const ModeAlgorithm Mode = "algorithm"
 
 type Kind int
 
@@ -86,8 +93,8 @@ type Frame struct {
 // for nodes; rows allow one cell before the start and one past the end.
 type Cell struct{ Structure, Index int }
 
-func newScene(title string) *Scene {
-	return &Scene{Title: title, Frames: []Frame{{Highlight: map[int]bool{}, Marked: map[int]bool{}}}}
+func newScene(mode Mode, title string) *Scene {
+	return &Scene{Mode: mode, Title: title, Frames: []Frame{{Highlight: map[int]bool{}, Marked: map[int]bool{}}}}
 }
 
 func (s *Scene) structure(name string) int {

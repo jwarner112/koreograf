@@ -14,6 +14,8 @@ rest were implementation choices and can be revisited.
 
 ## Model
 
+- Every file declares a **mode** first, as Mermaid does, so that each type of drawing can have its own words.
+  `algorithm` holds all the data structures. There is no default mode. **(user)**
 - A `Scene` is a list of full snapshots. The renderer animates the differences between
   neighbouring ones, so any new action animates without new timing code.
 - Every value is an *element* with its own ID. Moving one between cells is a swap; writing

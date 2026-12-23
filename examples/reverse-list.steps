@@ -1,4 +1,4 @@
-title "Reverse a linked list"
+algorithm "Reverse a linked list"
 
 list l = [1, 2, 3, 4]
 pointer prev -> nil

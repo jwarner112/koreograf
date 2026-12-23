@@ -15,8 +15,11 @@ go run ./cmd/koreograf -o out.svg examples/insertion-sort.steps
 
 ## Notation
 
+Every file starts with its mode, the type of drawing, and an optional title. `algorithm` is the only
+mode so far. The snippets further down leave this line out.
+
 ```text
-title "Example"              # optional
+algorithm "Example"
 array a = [5, 2, "x y"]      # numbers, words or quoted strings
 pointer i -> a[0]
 
@@ -114,7 +117,7 @@ Otherwise nodes stay put, unless one is added: then the current layout runs agai
 Write the real algorithm against a recorded array, and each run produces its own steps:
 
 ```go
-rec := koreograf.NewRecorder("Insertion sort")
+rec := koreograf.NewAlgorithm("Insertion sort")
 a := koreograf.NewArray(rec, "a", []int{5, 2, 8, 1})
 j := a.Pointer("j", 1)
 

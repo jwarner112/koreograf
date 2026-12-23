@@ -8,7 +8,7 @@ package main
 import "github.com/jwarner112/koreograf"
 
 func main() {
-	rec := koreograf.NewRecorder("Dijkstra's shortest paths from A, recorded")
+	rec := koreograf.NewAlgorithm("Dijkstra's shortest paths from A, recorded")
 	g := koreograf.NewGraph(rec, "g", "A-B: 4, A-C: 1, C-B: 2, B-D: 5, C-D: 8, D-E: 3")
 	g.Layout(koreograf.Map(`
 		. B . D .

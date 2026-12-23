@@ -7,7 +7,7 @@ import (
 )
 
 func TestRecorderMatchesNotation(t *testing.T) {
-	r := NewRecorder("T")
+	r := NewAlgorithm("T")
 	a := NewArray(r, "a", []int{3, 1, 2})
 	p := a.Pointer("p", 0)
 	r.Step("swap %d", 1)
@@ -15,7 +15,7 @@ func TestRecorderMatchesNotation(t *testing.T) {
 	a.Swap(0, 2)
 	p.Move(2)
 	r.Step("done")
-	want := mustParse(t, `title "T"
+	want := mustParse(t, `algorithm "T"
 		array a = [3, 1, 2]
 		pointer p -> a[0]
 		step "swap 1" { highlight a[0]; swap a[0], a[2]; move p -> a[2] }
@@ -43,7 +43,7 @@ func TestRecorderPanicsOnMisuse(t *testing.T) {
 					t.Error("expected a panic")
 				}
 			}()
-			r := NewRecorder("")
+			r := NewAlgorithm("")
 			f(r, NewArray(r, "a", []int{1, 2}))
 		})
 	}
@@ -51,18 +51,20 @@ func TestRecorderPanicsOnMisuse(t *testing.T) {
 
 func TestCheck(t *testing.T) {
 	// The recorded b comes first, so IDs differ between the two scenes.
-	recorded := mustParse(t, `array b = [9]
+	recorded := mustParse(t, `algorithm
+		array b = [9]
 		array a = [7, 7, 1]
 		pointer i -> a[0]
 		step "look" { highlight a[0] }
 		step "first" { swap a[0], a[1]; move i -> a[1] }
 		step "second" { swap a[1], a[2] }`)
-	const head = "array a = [7, 7, 1]\npointer i -> a[0]\n"
+	const head = "algorithm\narray a = [7, 7, 1]\npointer i -> a[0]\n"
 	for _, c := range []struct{ name, src, want string }{
 		{"same", head + `step "x" { move i -> a[1]; swap a[1], a[0] }
 			step "note" {}
 			step "y" { swap a[1], a[2] }`, ""},
-		{"undeclared pointer is ignored", `array a = [7, 7, 1]
+		{"undeclared pointer is ignored", `algorithm
+			array a = [7, 7, 1]
 			step "x" { swap a[0], a[1] }
 			step "y" { swap a[1], a[2] }`, ""},
 		{"wrong swap", head + `step "x" { swap a[0], a[1]; move i -> a[1] }
@@ -74,9 +76,9 @@ func TestCheck(t *testing.T) {
 		{"too long", head + `step "x" { swap a[0], a[1]; move i -> a[1] }
 			step "y" { swap a[1], a[2] }
 			step "z" { move i -> a[2] }`, "already finished"},
-		{"other input", "array a = [1, 2]", "you have [1, 2], the algorithm has [7, 7, 1]"},
-		{"other pointer start", "array a = [7, 7, 1]\npointer i -> a[2]", "you have a[2], the algorithm has a[0]"},
-		{"unknown array", "array z = [1]", "no array named"},
+		{"other input", "algorithm\narray a = [1, 2]", "you have [1, 2], the algorithm has [7, 7, 1]"},
+		{"other pointer start", "algorithm\narray a = [7, 7, 1]\npointer i -> a[2]", "you have a[2], the algorithm has a[0]"},
+		{"unknown array", "algorithm\narray z = [1]", "no array named"},
 	} {
 		err := Check(mustParse(t, c.src), recorded)
 		if c.want == "" && err != nil {

@@ -1,4 +1,4 @@
-title "Binary search tree: insert 4"
+algorithm "Binary search tree: insert 4"
 
 tree t = [8, 3, 10, 1, 6]
 pointer cur -> t[8]

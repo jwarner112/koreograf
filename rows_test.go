@@ -16,7 +16,8 @@ func contents(s *Scene, k, a int) string {
 }
 
 func TestPushAndPop(t *testing.T) {
-	s := mustParse(t, `stack s = [1, 2]
+	s := mustParse(t, `algorithm
+		stack s = [1, 2]
 		queue q = [1, 2]
 		heap h = [1, 2]
 		step "a" { push s 3; push q s[top]; push h q[back] }
@@ -36,11 +37,11 @@ func TestPushAndPop(t *testing.T) {
 		}
 	}
 	checkSVG(t, Render(s))
-	checkSVG(t, Render(mustParse(t, "stack s = []\nqueue q = []\nheap h = []")))
+	checkSVG(t, Render(mustParse(t, "algorithm\nstack s = []\nqueue q = []\nheap h = []")))
 }
 
 func TestRowErrors(t *testing.T) {
-	const head = "array a = [1]\nstack s = [1]\nqueue q = []\nheap h = [1]\npointer p -> h[0]\n"
+	const head = "algorithm\narray a = [1]\nstack s = [1]\nqueue q = []\nheap h = [1]\npointer p -> h[0]\n"
 	for body, want := range map[string]string{
 		"pop q":                                 "q is empty",
 		"highlight q[front]":                    "q is empty",
@@ -76,7 +77,7 @@ func TestHeapPlaces(t *testing.T) {
 }
 
 func TestRecordedRowsMatchNotation(t *testing.T) {
-	r := NewRecorder("")
+	r := NewAlgorithm("")
 	tr := NewTree(r, "t", []int{5})
 	s := NewStack[*TreeNode[int]](r, "s", nil)
 	q := NewQueue(r, "q", []int{1, 2})
@@ -96,7 +97,8 @@ func TestRecordedRowsMatchNotation(t *testing.T) {
 	if got := h.Pop(); got != 3 || h.Len() != 1 {
 		t.Errorf("heap popped %v", got)
 	}
-	want := mustParse(t, `tree t = [5]
+	want := mustParse(t, `algorithm
+		tree t = [5]
 		stack s = []
 		queue q = [1, 2]
 		heap h = [3]
@@ -117,7 +119,7 @@ func TestRecordedRowsMatchNotation(t *testing.T) {
 }
 
 func TestCheckRows(t *testing.T) {
-	const head = "stack s = [1, 2]\nqueue q = [1, 2]\nheap h = [1, 2]\n"
+	const head = "algorithm\nstack s = [1, 2]\nqueue q = [1, 2]\nheap h = [1, 2]\n"
 	for _, c := range []struct{ hand, recorded, want string }{
 		{"push s 5", "push s 5", ""},
 		{"push s 5", "push s 6", "you, step 1 \"x\": push s 5\n  algorithm, step 1 \"x\": push s 6"},
@@ -136,15 +138,16 @@ func TestCheckRows(t *testing.T) {
 		}
 	}
 	// Replacing a value with an equal one is still a pop and a push.
-	a := mustParse(t, "queue q = []\nstep \"1\" { push q 5 }\nstep \"2\" { pop q; push q 5 }")
-	b := mustParse(t, "queue q = []\nstep \"1\" { push q 5 }")
+	a := mustParse(t, "algorithm\nqueue q = []\nstep \"1\" { push q 5 }\nstep \"2\" { pop q; push q 5 }")
+	b := mustParse(t, "algorithm\nqueue q = []\nstep \"1\" { push q 5 }")
 	if err := Check(a, b); err == nil || !strings.Contains(err.Error(), "pop q; push q 5") {
 		t.Errorf("got %v", err)
 	}
 }
 
 func TestPointersFollowQueueElements(t *testing.T) {
-	s := mustParse(t, `queue q = [1, 2, 3]
+	s := mustParse(t, `algorithm
+		queue q = [1, 2, 3]
 		stack s = [1]
 		pointer i -> q[1]
 		pointer end -> q[3]
@@ -171,7 +174,7 @@ func TestPointersFollowQueueElements(t *testing.T) {
 }
 
 func TestRecordedQueueEditsMatchNotation(t *testing.T) {
-	r := NewRecorder("")
+	r := NewAlgorithm("")
 	q := NewQueue(r, "q", []int{1, 3})
 	s := NewStack(r, "s", []int{0})
 	p := q.Pointer("p", 1)
@@ -186,7 +189,8 @@ func TestRecordedQueueEditsMatchNotation(t *testing.T) {
 	}
 	r.Step("c")
 	p.MoveTo(s, 0)
-	want := mustParse(t, `queue q = [1, 3]
+	want := mustParse(t, `algorithm
+		queue q = [1, 3]
 		stack s = [0]
 		pointer p -> q[1]
 		step "a" { insert q[1] 2 }
@@ -204,7 +208,7 @@ func TestRecordedQueueEditsMatchNotation(t *testing.T) {
 }
 
 func TestCheckDescribesQueueEdits(t *testing.T) {
-	const head = "queue q = [1, 2, 3]\npointer i -> q[2]\n"
+	const head = "algorithm\nqueue q = [1, 2, 3]\npointer i -> q[2]\n"
 	for _, c := range []struct{ hand, want string }{
 		{"insert q[1] 9", "insert q[1] 9"},
 		{"remove q[1]", "remove q[1]"},

@@ -1,4 +1,4 @@
-title "Rotate right around y"
+algorithm "Rotate right around y"
 
 tree t = [y, x, C, A, B]
 

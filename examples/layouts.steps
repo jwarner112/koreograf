@@ -1,4 +1,4 @@
-title "One graph, five layouts"
+algorithm "One graph, five layouts"
 
 graph g = [A->B, B->A, B-C: 2, C-D, D-A, C->E: 7, E->F, F->F]
 

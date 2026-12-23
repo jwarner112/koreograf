@@ -1,4 +1,4 @@
-title "Priority queue as a sorted queue"
+algorithm "Priority queue as a sorted queue"
 
 queue q = [1, 3, 7]
 pointer i -> q[front]

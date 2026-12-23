@@ -1,4 +1,4 @@
-title "Tiered queues: serve high before low"
+algorithm "Tiered queues: serve high before low"
 
 queue high = [A]
 queue low = [x, y, z]

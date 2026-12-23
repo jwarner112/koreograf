@@ -7,7 +7,7 @@ package main
 import "github.com/jwarner112/koreograf"
 
 func main() {
-	rec := koreograf.NewRecorder("Min-heap, recorded")
+	rec := koreograf.NewAlgorithm("Min-heap, recorded")
 	h := koreograf.NewHeap(rec, "h", []int{2, 4, 3, 9, 7})
 
 	push(rec, h, 1)

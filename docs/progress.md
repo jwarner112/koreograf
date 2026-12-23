@@ -6,6 +6,7 @@ Last updated 2026-12-22.
 
 | Area | State |
 |---|---|
+| Modes | `algorithm`, which holds everything below |
 | Structures | arrays, linked lists, binary trees, stacks, queues, heaps, graphs |
 | Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `move`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
 | Graph layouts | `circle`, `map`, `at`, `layers`, `force`, or a Go function |
@@ -52,6 +53,16 @@ fail in each. It is separate from `go test`, because it needs the browsers and t
 - [ ] Reaching the controls with the Tab key
 - [ ] The reduced-motion setting
 - [ ] `browsercheck` telling you to quit Safari when it is already open (written, but never seen to appear)
+
+## TODO: diagram modes
+
+Agreed in outline with the user; the notation is a sketch.
+
+- [ ] `system`: messages travel along edges, with `send A->B "label"`
+- [ ] `flowchart`: one current box moves and leaves a trail, with `go box`
+- [ ] Shared by both: shapes, a size per node, room for edge labels, travel along an edge
+- [ ] A top-to-bottom layout that uses the longest path, for flowcharts
+- [ ] Go constructors beside `NewAlgorithm`, such as `NewSystem` and `NewFlowchart`
 
 ## TODO: styling options
 

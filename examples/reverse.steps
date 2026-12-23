@@ -1,4 +1,4 @@
-title "Reverse in place"
+algorithm "Reverse in place"
 
 array word = [s, t, r, e, s, "s!"]
 pointer left -> word[0]

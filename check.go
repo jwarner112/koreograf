@@ -16,6 +16,9 @@ import (
 // is anything recorded under a name that the hand-written version does not
 // declare.
 func Check(hand, recorded *Scene) error {
+	if hand.Mode != recorded.Mode {
+		return fmt.Errorf("cannot compare different types of drawing: %s and %s", hand.Mode, recorded.Mode)
+	}
 	// The structures and pointers to compare, as IDs in each scene.
 	var hs, rs, hp, rp []int
 	for a, st := range hand.Structures {

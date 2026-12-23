@@ -7,7 +7,7 @@ package main
 import "github.com/jwarner112/koreograf"
 
 func main() {
-	rec := koreograf.NewRecorder("Reverse a linked list, recorded")
+	rec := koreograf.NewAlgorithm("Reverse a linked list, recorded")
 	l := koreograf.NewList(rec, "l", []int{1, 2, 3, 4})
 
 	var prev *koreograf.ListNode[int]

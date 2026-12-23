@@ -7,7 +7,7 @@ package main
 import "github.com/jwarner112/koreograf"
 
 func main() {
-	rec := koreograf.NewRecorder("Merge sort, recorded")
+	rec := koreograf.NewAlgorithm("Merge sort, recorded")
 	a := koreograf.NewArray(rec, "a", []int{5, 2, 8, 1})
 	out := koreograf.NewArray(rec, "out", make([]int, a.Len()))
 

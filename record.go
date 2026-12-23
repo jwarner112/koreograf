@@ -12,8 +12,9 @@ type Recorder struct {
 	placer placer
 }
 
-func NewRecorder(title string) *Recorder {
-	return &Recorder{scene: newScene(title)}
+// NewAlgorithm starts recording an algorithm. The title may be empty.
+func NewAlgorithm(title string) *Recorder {
+	return &Recorder{scene: newScene(ModeAlgorithm, title)}
 }
 
 // Scene returns what has been recorded so far.

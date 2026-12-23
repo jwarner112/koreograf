@@ -1,4 +1,4 @@
-title "Are the brackets balanced?"
+algorithm "Are the brackets balanced?"
 
 array text = ["(", "[", "]", ")"]
 stack open = []

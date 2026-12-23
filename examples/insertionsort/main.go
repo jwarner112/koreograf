@@ -7,7 +7,7 @@ package main
 import "github.com/jwarner112/koreograf"
 
 func main() {
-	rec := koreograf.NewRecorder("Insertion sort, recorded")
+	rec := koreograf.NewAlgorithm("Insertion sort, recorded")
 	a := koreograf.NewArray(rec, "a", []int{5, 2, 8, 1})
 	i := a.Pointer("i", 1)
 	j := a.Pointer("j", 1)

@@ -56,13 +56,30 @@ fail in each. It is separate from `go test`, because it needs the browsers and t
 
 ## TODO: diagram modes
 
-Agreed in outline with the user; the notation is a sketch.
+Agreed in outline with the user; the notation is a sketch. Planned order, with 1 and 2 as separate commits:
 
-- [ ] `system`: messages travel along edges, with `send A->B "label"`
-- [ ] `flowchart`: one current box moves and leaves a trail, with `go box`
-- [ ] Shared by both: shapes, a size per node, room for edge labels, travel along an edge
-- [ ] A top-to-bottom layout that uses the longest path, for flowcharts
-- [ ] Go constructors beside `NewAlgorithm`, such as `NewSystem` and `NewFlowchart`
+1. Shared base
+   - [ ] Node and edge lines without brackets: `DB: database "Postgres"`, `API -> DB: "INSERT"`
+   - [ ] A size per node. `cellW` is shared by the whole drawing, so this touches layout, edge ends and highlights
+   - [ ] Room for edge labels, which long ones now lose behind the nodes (`graphGap` is fixed)
+2. `system`: messages travel along edges, several at once
+   - [ ] `send A->B "label"`, also backwards along an edge for replies. It lasts one step, like `Highlight`
+   - [ ] Travel along an edge, perhaps with `animateMotion`; teach `probe.js` to read it
+   - [ ] Shapes: service, database, queue, person. Left to right by default
+   - [ ] Perhaps longer steps, so that message labels can be read
+   - [ ] An example, and a Go constructor such as `NewSystem`
+3. `flowchart`: one current box moves and leaves a trail
+   - [ ] `go box`, which is an error if no edge leads there, and lights the edge on the way
+   - [ ] Shapes: process, decision, terminal, input/output
+   - [ ] A top-to-bottom layout by longest path, ignoring loops back. `layers` uses the shortest, so
+         boxes where branches rejoin can land too early
+   - [ ] An example, and a Go constructor such as `NewFlowchart`
+4. Later
+   - [ ] Curved edges that leave and enter at chosen sides
+   - [ ] Groups, such as a box around several services
+   - [ ] Data structures inside a system diagram, such as a queue that fills up
+
+When `system` arrives, widen "studying algorithms" in `CLAUDE.md` to cover diagrams.
 
 ## TODO: styling options
 

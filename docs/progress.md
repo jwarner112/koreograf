@@ -4,16 +4,24 @@ Last updated 2026-12-23.
 
 ## Pick up here
 
-The user is working through the data structures, and picks each one.
+Nothing is half finished. `main` has everything up to `_` instead of `nil`. The branch `tree-sitter-trial` is one commit
+ahead of it, with a trial that the user has set aside for now. Only the first
+commit of `main` has been pushed.
 
-1. **`_` instead of `nil`** in the notation is finished on the branch `underscore-for-nil`, which starts from
-   `empty-cells`. Neither is merged into `main`.
-2. Then doubly linked lists, trees with any number of children, and skip lists.
-3. The diagram modes and styling are planned below, and wait until the user returns to them.
+The user picks each piece, and was last adding features to the wishlist, which is the TODO sections below. The first
+of these is wanted soon; the others are not chosen yet:
+
+1. **A formal grammar and a syntax tree** for the notation, with tree-sitter. The trial went well,
+   and the next step would be to build the `Scene` from the tree.
+2. Doubly linked lists, trees with any number of children, and skip lists.
+3. A speed button in the player, asked for by the user "for later".
+4. Command line and editor tools, also asked for by the user "for later".
+5. The diagram modes and styling, which wait until the user returns to them.
 
 Done on 2026-12-23, in order: modes, with everything existing moved under `algorithm`; hash tables with
-chaining; breaks in lines that pass under shapes; matrices; `Step` split into `Step` and `Stepf`. `git log`
-has the details, and [design.md](design.md) the reasons.
+chaining; breaks in lines that pass under shapes; matrices; `Step` split into `Step` and `Stepf`; empty array cells;
+`_` instead of `nil`, with a box labelled `null` for pointers to nothing. `git log` has the details, and
+[design.md](design.md) the reasons.
 
 ## Working
 
@@ -45,14 +53,17 @@ All tests pass, and all 11 recorded examples match their hand-written steps.
 `go run ./cmd/browsercheck` checks SVGs in Firefox and the real Safari app, and `-browsers ios` in
 Safari on an iOS simulator.
 
-On 2026-12-23 all 29 example SVGs passed in Firefox. Safari ran only the seven new ones (`hash-table`,
-`edit-distance`, `linear-probing`, their recorded versions, and `circular-buffer`), since the rest had changed only
-in their generated IDs. The iOS simulator has not run any of the seven.
+On 2026-12-23 all 29 example SVGs passed in Firefox, after the last change to rendering. Safari ran only the seven
+new ones that day (`hash-table`, `edit-distance`, `linear-probing`, their recorded versions, and `circular-buffer`) and
+`reverse-list` with its recorded version. The rest had changed only in their generated IDs and an unused style rule.
+The iOS simulator has not run any of these nine since they changed.
 
 On 2026-12-22 all 22 example SVGs of the time passed in Firefox 162, in Safari 27.3.1
 on macOS, and on a simulated iPhone 18 Pro with iOS 27.3. Deliberately broken SVGs were confirmed to
 fail in each. It is separate from `go test`, because it needs the browsers and takes over the screen.
 
+- Run Safari by itself. Once, with Firefox checks and another browser busy at the same time, `hash-table.svg` failed with
+  "gave up waiting for the page to stop moving", then passed three times alone. The cause is likely but not proven.
 - Safari's driver must be at least as new as the simulator. Safari 27.0.1 refused iOS 27.3 with
   "Could not find any session hosts"; updating macOS to 27.3.1 fixed it.
 - Safari 27.3.1 rejects automation if you opened it yourself: its log says "Safari was not launched for
@@ -121,6 +132,90 @@ To settle first:
 - [ ] Whether a style can change during a step, and so animate
 - [ ] How a chosen colour behaves in dark mode
 - [ ] What the text outlines that hide lines behind them (`--bg`) do on a transparent background
+
+## TODO: player controls
+
+Asked for by the user, for later.
+
+- [ ] A speed button beside back, play and next. Clicking it opens a small submenu: 0.25x, 0.5x, 0.75x, 1x, 1.25x,
+      1.5x, 1.75x and 2x
+
+Notes for whoever builds it, none discussed with the user:
+
+- SMIL has no playback rate. At 1x the browser can keep time as now; at other speeds `player.js` would pause the
+  animation and call `setCurrentTime` on every frame. Playing a single step has to follow the speed too.
+- Nothing can be drawn outside the SVG, so the submenu has to open upwards and fit in the shortest drawings.
+- `buttonsW` in `render.go` reserves the space for the buttons beside the caption, and has to grow.
+- It needs the keyboard, touch and `browsercheck` like the other buttons. Images have no controls, so they stay at 1x.
+
+## TODO: formal grammar and syntax tree
+
+The user wants to work on this soon, with **tree-sitter**, expecting to use koreograf a lot in editors and to see
+algorithms drawn in real time **(user)**. The language server needs it. The steps are proposed, not agreed:
+
+1. - [ ] Define the syntax in tree-sitter's `grammar.js`, not only in Markdown, which is fine for proposals and
+         documentation **(user)**. Test that every example follows it
+2. - [ ] Use the generated parser to build a syntax tree that keeps positions and comments, and carries on after an
+         error to find the rest
+3. - [ ] Build the `Scene` from the tree, with every drawing unchanged and the error messages at least as good
+
+- **To settle first:** how Go uses the parser, which tree-sitter generates in C. Any library needs the user's agreement.
+  - The user would rather not depend on C. The official `tree-sitter/go-tree-sitter` does: its core is C built with cgo,
+    and its `purego` option only loads the grammar another way.
+  - `odvcencio/gotreesitter` is a tree-sitter runtime in Go, without cgo, that reads the tables in a generated
+    `parser.c`. The trial below supports using it, at v1.0.0-rc.4 or later.
+  - Others seen: `dobbo-ca/gositter` is archived, and `xo/transit` is only three months old.
+  - Keep `parse.go` until the new parser gives the same `Scene` for every example, and good errors for broken files.
+- Neovim, Helix and Zed can highlight from a tree-sitter grammar. VS Code does not by itself: its extension needs a
+  TextMate grammar, or highlighting sent by the language server.
+- A preview while typing meets half-written files, so it should keep the last good drawing until the file is valid.
+- ANTLR 4, goyacc and EBNF were compared and set aside.
+- The syntax is context-free (type 2), and in fact regular (type 3), since nothing nests to any depth. Rules such as
+  declaring a name before using it are beyond a grammar, and stay in step 3.
+- `lex` reads `-` by looking at the character before it, to tell `A-B` from `-5`. A grammar should leave that to the
+  parser instead.
+- Today `parse.go` changes the `Scene` as it reads each token, drops comments, and stops at the first error.
+- Some meaning depends on declarations: `x[a]` is a node in a list, but an error in an array. The grammar should accept
+  both, and leave the difference to step 3.
+- Doing this before new modes or structures saves moving their parsing over later.
+- It describes the notation as it is. It must not become a programming language (see `CLAUDE.md`).
+
+### The trial, 2026-12-23
+
+On the branch `tree-sitter-trial`, `tree-sitter-koreograf/` holds the grammar, highlighting rules and `build.sh`. Its
+`trial/` folder is a separate Go module, so `koreograf` itself still has no libraries. 894 files were compared: the examples, every snippet in the tests, odd
+cases, and broken copies of the examples.
+
+- Trees from gotreesitter **v1.0.0-rc.4** were identical to the C parser's for all 894, 537 of them broken.
+- v0.59.0, the latest full release, was right on every valid file, but recovered differently from 405 of the broken ones.
+- Make the tables from `parser.c` with `ts2go`. Making them from `grammar.json` with `grammargen` gave wrong trees for 22
+  valid files, in both versions. All of them name a bucket, as in `h[bucket 2]`.
+- The grammar accepts all that `parse.go` does, except a structure named `_`. What only `parse.go` rejects is about
+  meaning, such as an index out of range or an undeclared name.
+- In broken files, its first error is on the line that `parse.go` names in 523 of 537. It says where, but not what is
+  wrong: messages such as "write _ for nothing, not nil" would have to be written for the tree.
+- It parses four examples in 15 to 40 microseconds, about twice as long as `parse.go` and less than drawing them takes.
+  The tables take 14 KB, and a program that uses it grows by about 3.4 MB. It builds for Linux, Windows and WebAssembly
+  without C.
+- Its `go.mod` names `golang.org/x/sync` and `yaml.v3`, and neither ends up in the program.
+- Not tried: building a `Scene` from the tree, updating a tree while typing, or using the grammar in an editor.
+
+## TODO: command line and editor tools
+
+Asked for by the user, for later. Nothing is designed yet.
+
+- [ ] Refine the command line with [`urfave/cli/v3`](https://github.com/urfave/cli)
+- [ ] A language server, perhaps with MCP
+- [ ] Syntax highlighting for the notation
+- [ ] A VS Code extension that installs the language server and the syntax highlighting, and previews in real time
+
+Notes for whoever builds them, none discussed with the user:
+
+- `urfave/cli` would be the first library. `CLAUDE.md` and the README both say that there are none, so update them.
+- `koreograf.Main` in `main.go` adds `-o` and `-check` to recorded programs, and is part of the package itself. Using
+  the library there would pass it on to everyone who records an algorithm, so perhaps only `cmd/` should use it.
+- The language server needs the syntax tree above, to report every error and to know where each name was declared.
+- The extension needs the language server first. Simple syntax highlighting needs neither, but should follow the grammar.
 
 ## TODO: Go API
 

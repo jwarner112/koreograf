@@ -30,6 +30,8 @@ func newLayout(s *Scene) *layout {
 		nameW = max(nameW, textWidth(st.Name, 10))
 		if l.targeted(a, none) {
 			before = max(before, l.step(a))
+		} else if st.Kind == KindHash {
+			before = max(before, bucketW)
 		}
 	}
 	l.left = margin + nameW + 16 + before
@@ -53,9 +55,16 @@ func newLayout(s *Scene) *layout {
 		pointers := float64(stack)*pointerH + 8
 
 		// Positions relative to the first cell.
+		pitch := cellH + max(levelGap, pointers)
+		if st.Kind == KindHash {
+			pitch = cellH + max(rowGap, pointers)
+			if l.named(a) {
+				pitch += labelH
+			}
+		}
 		cells := make([][]point, len(s.Frames))
 		for k := range s.Frames {
-			cells[k] = l.place(a, k, cellH+max(levelGap, pointers))
+			cells[k] = l.place(a, k, pitch)
 		}
 		l.fillGaps(a, cells)
 		l.pos = append(l.pos, cells)
@@ -64,10 +73,10 @@ func newLayout(s *Scene) *layout {
 		if st.Kind == KindList {
 			above = swingH + 4
 		}
+		if l.named(a) {
+			above += labelH
+		}
 		if st.Kind == KindGraph {
-			if l.named(a) {
-				above += labelH
-			}
 			for _, e := range st.Edges {
 				if e.From == e.To {
 					above = loopH + 14
@@ -87,9 +96,9 @@ func newLayout(s *Scene) *layout {
 			for i, p := range cells[k] {
 				right = max(right, l.left+p.x+l.cellW)
 				body = max(body, p.y)
-				if st.Kind == KindList && f.alive(a, i) {
+				if (st.Kind == KindList || st.Kind == KindHash) && f.alive(a, i) {
 					if to := f.Links[a][i][next]; to != none {
-						above = max(above, l.arc(a, k, i, to)+8)
+						above = max(above, l.arc(a, k, i, to)+8-p.y)
 					}
 				}
 				if k == 0 || !f.alive(a, i) || st.Kind.ends() {
@@ -149,7 +158,7 @@ func heapPlaces(n int) []point {
 // step is the distance between neighbouring columns.
 func (l *layout) step(a int) float64 {
 	switch l.s.Structures[a].Kind {
-	case KindList:
+	case KindList, KindHash:
 		return l.cellW + listGap
 	case KindGraph:
 		return l.cellW + graphGap
@@ -187,6 +196,23 @@ func (l *layout) place(a, k int, levelH float64) []point {
 		for i, p := range f.Places[a] {
 			if f.alive(a, i) {
 				out[i] = point{p.X * l.step(a), p.Y * l.step(a)}
+			}
+		}
+	case KindHash:
+		// A row per bucket, then one for chains that no bucket leads to.
+		buckets := l.s.Structures[a].Buckets
+		loose := 1 // the next free column of the last row
+		for _, chain := range f.walk(a) {
+			first := chain[0].node
+			for x, v := range chain {
+				if first < buckets {
+					out[v.node] = point{float64(x) * l.step(a), float64(first) * levelH}
+				} else {
+					out[v.node] = point{float64(loose+x) * l.step(a), float64(buckets) * levelH}
+				}
+			}
+			if first >= buckets {
+				loose += len(chain) + 1
 			}
 		}
 	case KindTree:
@@ -251,6 +277,9 @@ func (l *layout) lift(a int, from, to point) float64 {
 // arc is how far a list arrow rises above the row, or 0 if it runs straight
 // between neighbours.
 func (l *layout) arc(a, k, from, to int) float64 {
+	if l.pos[a][k][to].y != l.pos[a][k][from].y {
+		return 0
+	}
 	dx := l.pos[a][k][to].x - l.pos[a][k][from].x
 	steps := math.Abs(dx) / l.step(a)
 	mutual := l.s.Frames[k].alive(a, to) && l.s.Frames[k].Links[a][to][next] == from
@@ -271,6 +300,11 @@ func (l *layout) arrow(a, k, from, field, to int) string {
 			start.x += l.cellW / 2
 		}
 		end = point{q.x + l.cellW/2, q.y - 2}
+	} else if p.y != q.y && q.x <= p.x { // between rows of a hash table
+		start, end = point{p.x + l.cellW/2, p.y}, point{q.x + l.cellW/2, q.y + cellH + 2}
+		if q.y > p.y {
+			start.y, end.y = p.y+cellH, q.y-2
+		}
 	} else if h := l.arc(a, k, from, to); h > 0 {
 		start, end = point{p.x + l.cellW/2, p.y}, point{q.x + l.cellW/2, q.y - 2}
 		if from == to {

@@ -6,16 +6,24 @@ import (
 	"slices"
 )
 
-// graph draws a graph's edges and, if nodes show values other than their
-// names, its node names.
+// graph draws a graph's edges and node names.
 func (r *renderer) graph(a int) {
 	for i := range r.s.Structures[a].Edges {
 		r.edge(a, i)
 	}
+	r.nodeNames(a)
+}
+
+// nodeNames draws the names of a structure's nodes, if any of them shows a value
+// other than its name.
+func (r *renderer) nodeNames(a int) {
 	if !r.named(a) {
 		return
 	}
 	for i, name := range r.s.Structures[a].Nodes {
+		if r.s.isBucket(Cell{a, i}) {
+			continue
+		}
 		var at []point
 		var visible []float64
 		for k := range r.s.Frames {
@@ -34,12 +42,16 @@ func truth(b bool) float64 {
 	return 0
 }
 
-// named reports whether a graph needs its node names drawn beside the nodes.
+// named reports whether a graph or hash table needs its node names drawn beside
+// the nodes. In lists and trees they only serve the notation.
 func (l *layout) named(a int) bool {
+	if k := l.s.Structures[a].Kind; k != KindGraph && k != KindHash {
+		return false
+	}
 	names := l.s.Structures[a].Nodes
 	return slices.ContainsFunc(l.s.Frames, func(f Frame) bool {
 		for i, id := range f.Order[a] {
-			if id != none && l.s.Values[id] != names[i] {
+			if id != none && !l.s.isBucket(Cell{a, i}) && l.s.Values[id] != names[i] {
 				return true
 			}
 		}

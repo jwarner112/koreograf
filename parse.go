@@ -244,7 +244,7 @@ func (p *parser) topLevel(t token) error {
 	if t.kind != ident {
 		return t.errorf("expected pointer, step or a structure, found %s", t)
 	}
-	if slices.Contains([]string{"array", "list", "tree", "stack", "queue", "heap", "graph", "pointer"}, t.text) && len(p.scene.Frames) > 1 {
+	if slices.Contains([]string{"array", "list", "tree", "stack", "queue", "heap", "graph", "hash", "pointer"}, t.text) && len(p.scene.Frames) > 1 {
 		return t.errorf("declare every %s before the first step", t.text)
 	}
 	var err error
@@ -264,6 +264,8 @@ func (p *parser) topLevel(t token) error {
 	case "graph":
 		p.placedAt = t
 		err = p.graph()
+	case "hash":
+		err = p.hash()
 	case "layout":
 		if len(p.scene.Frames) > 1 {
 			return t.errorf("put a later layout inside a step")
@@ -274,7 +276,7 @@ func (p *parser) topLevel(t token) error {
 	case "step":
 		err = p.step()
 	default:
-		return t.errorf("unknown statement %q (want array, list, tree, stack, queue, heap, graph, layout, pointer or step)", t.text)
+		return t.errorf("unknown statement %q (want array, list, tree, stack, queue, heap, graph, hash, layout, pointer or step)", t.text)
 	}
 	if err != nil {
 		return err
@@ -359,6 +361,73 @@ func (p *parser) nodes(kind Kind) error {
 	return err
 }
 
+// hash parses "h[5] = [1: [6, 11], 3: [apple: 8]]": how many buckets there are,
+// then the chains of those that are not empty.
+func (p *parser) hash() error {
+	name, err := p.declare("hash table")
+	if err != nil {
+		return err
+	}
+	if err := p.punct("["); err != nil {
+		return err
+	}
+	size, at, err := p.whole("the number of buckets")
+	if err != nil {
+		return err
+	}
+	if size < 1 {
+		return at.errorf("a hash table needs at least one bucket")
+	}
+	if err := p.punct("]"); err != nil {
+		return err
+	}
+	a := p.scene.addHash(name.text, size)
+	if !p.isPunct("=") {
+		return nil
+	}
+	return p.items(true, func() error {
+		last, at, err := p.whole("a bucket number")
+		if err != nil {
+			return err
+		}
+		if last < 0 || last >= size {
+			return at.errorf("bucket %d is out of range: %s has buckets 0 to %d", last, name.text, size-1)
+		}
+		if p.scene.current().Links[a][last][next] != none {
+			return at.errorf("bucket %d is already filled", last)
+		}
+		if err := p.punct(":"); err != nil {
+			return err
+		}
+		return p.list(true, func() error {
+			key, err := p.value()
+			if err != nil {
+				return err
+			}
+			i, err := p.newNode(a, key, ":")
+			if err != nil {
+				return err
+			}
+			p.scene.current().Links[a][last][next] = i
+			last = i
+			return nil
+		})
+	})
+}
+
+// whole parses a whole number.
+func (p *parser) whole(what string) (int, token, error) {
+	t, err := p.expect(number, what)
+	if err != nil {
+		return 0, t, err
+	}
+	i, err := strconv.Atoi(t.text)
+	if err != nil {
+		return 0, t, t.errorf("expected a whole number, found %s", t)
+	}
+	return i, t, nil
+}
+
 // newNode creates a node called name, whose value may follow after sep.
 func (p *parser) newNode(a int, name token, sep string) (int, error) {
 	if p.node(a, name.text) != none {
@@ -375,10 +444,10 @@ func (p *parser) newNode(a int, name token, sep string) (int, error) {
 	return p.scene.addNode(a, name.text, value.text), nil
 }
 
-// node finds a current node by name.
+// node finds a current node by name. Buckets have numbers instead.
 func (p *parser) node(a int, name string) int {
 	for i, n := range p.scene.Structures[a].Nodes {
-		if n == name && p.scene.current().alive(a, i) {
+		if n == name && !p.scene.isBucket(Cell{a, i}) && p.scene.current().alive(a, i) {
 			return i
 		}
 	}
@@ -454,7 +523,7 @@ func (p *parser) target(home int) (Cell, error) {
 	if t := p.peek(); p.isNil() {
 		p.next()
 		if home == none || !p.scene.Structures[home].Kind.linked() {
-			return Cell{}, t.errorf("only pointers into a list, tree or graph can be nil")
+			return Cell{}, t.errorf("only pointers into a list, tree, graph or hash table can be nil")
 		}
 		return Cell{home, none}, nil
 	}
@@ -491,6 +560,16 @@ func (p *parser) cellWithin(slack int) (Cell, error) {
 		n, err := p.value()
 		if err != nil {
 			return Cell{}, err
+		}
+		if size := p.scene.Structures[a].Buckets; size > 0 && n.kind == ident && n.text == "bucket" && !p.isPunct("]") {
+			i, at, err := p.whole("a bucket number")
+			if err != nil {
+				return Cell{}, err
+			}
+			if i < 0 || i >= size {
+				return Cell{}, at.errorf("bucket %d is out of range: %s has buckets 0 to %d", i, name.text, size-1)
+			}
+			return Cell{a, i}, p.punct("]")
 		}
 		i := p.node(a, n.text)
 		if i == none {
@@ -603,6 +682,9 @@ func (p *parser) action(f *Frame) error {
 		if p.scene.Structures[a.Structure].Kind.ends() {
 			return t.errorf("stack and queue elements cannot be changed in place")
 		}
+		if p.scene.isBucket(a) || p.scene.isBucket(b) {
+			return t.errorf("buckets hold links, not values: use set to change them")
+		}
 		o := f.Order[a.Structure]
 		o[a.Index], o[b.Index] = o[b.Index], o[a.Index]
 		return nil
@@ -693,6 +775,9 @@ func (p *parser) action(f *Frame) error {
 			}
 			return nil
 		}
+		if p.scene.isBucket(c) {
+			return at.errorf("buckets cannot be removed; empty one with \"= nil\"")
+		}
 		if err := p.scene.removeNode(c); err != nil {
 			return at.errorf("%v", err)
 		}
@@ -726,15 +811,15 @@ func (p *parser) action(f *Frame) error {
 	return t.errorf("unknown action %q (want highlight, mark, unmark, swap, set, move, push, pop, insert, new, remove, tidy or layout)", t.text)
 }
 
-// nodeStructure parses the name of a list or tree.
+// nodeStructure parses the name of a structure made of nodes.
 func (p *parser) nodeStructure() (int, token, error) {
-	name, err := p.expect(ident, "the name of a list, tree or graph")
+	name, err := p.expect(ident, "the name of a list, tree, graph or hash table")
 	if err != nil {
 		return 0, name, err
 	}
 	a := p.scene.structure(name.text)
 	if a < 0 || !p.scene.Structures[a].Kind.linked() {
-		return 0, name, name.errorf("no list, tree or graph named %q", name.text)
+		return 0, name, name.errorf("no list, tree, graph or hash table named %q", name.text)
 	}
 	return a, name, nil
 }
@@ -748,12 +833,20 @@ func (p *parser) link(f *Frame, from Cell) error {
 	}
 	kind := p.scene.Structures[from.Structure].Kind
 	if !kind.linked() {
-		return name.errorf("only list and tree nodes have links")
+		return name.errorf("only nodes of lists, trees and hash tables have links")
+	}
+	if p.scene.isBucket(from) {
+		return name.errorf("a bucket is itself a link: leave out \".%s\"", name.text)
 	}
 	field := slices.Index(linkNames[kind], name.text)
 	if name.text == "" || field < 0 {
-		return name.errorf("no link named %q here (lists have next, trees have left and right, graphs have edges)", name.text)
+		return name.errorf("no link named %q here (lists and hash tables have next, trees have left and right, graphs have edges)", name.text)
 	}
+	return p.linkTo(f, from, field)
+}
+
+// linkTo parses "= l[b]" or "= nil" after a link.
+func (p *parser) linkTo(f *Frame, from Cell, field int) error {
 	if err := p.punct("="); err != nil {
 		return err
 	}
@@ -761,17 +854,26 @@ func (p *parser) link(f *Frame, from Cell) error {
 	at := p.peek()
 	if p.isNil() {
 		p.next()
-	} else if to, err = p.cell(); err != nil {
-		return err
+	} else {
+		if p.peek().kind != ident {
+			return at.errorf("expected a node or nil, found %s", at)
+		}
+		var err error
+		if to, err = p.cell(); err != nil {
+			return err
+		}
 	}
 	if to.Structure != from.Structure {
-		return at.errorf("a link must stay within one list or tree")
+		return at.errorf("a link must stay within one structure")
+	}
+	if p.scene.isBucket(to) {
+		return at.errorf("a link must lead to a node, not a bucket")
 	}
 	f.Links[from.Structure][from.Index][field] = to.Index
 	return nil
 }
 
-// set parses "a[0] = 5", "a[0] = b[1]" or "l[a].next = l[b]" after the keyword.
+// set parses "a[0] = 5", "a[0] = b[1]", "l[a].next = l[b]" or "h[bucket 1] = h[a]" after the keyword.
 func (p *parser) set(f *Frame) error {
 	at := p.peek()
 	if p.edgeAhead() {
@@ -796,6 +898,9 @@ func (p *parser) set(f *Frame) error {
 	if p.isPunct(".") {
 		return p.link(f, dst)
 	}
+	if p.scene.isBucket(dst) {
+		return p.linkTo(f, dst, next)
+	}
 	if p.scene.Structures[dst.Structure].Kind.ends() {
 		return at.errorf("stack and queue elements cannot be changed in place")
 	}
@@ -819,6 +924,9 @@ func (p *parser) source(f *Frame) (string, int, error) {
 		src, err := p.cell()
 		if err != nil {
 			return "", none, err
+		}
+		if p.scene.isBucket(src) {
+			return "", none, v.errorf("a bucket has no value to copy")
 		}
 		id := f.Order[src.Structure][src.Index]
 		return p.scene.Values[id], id, nil

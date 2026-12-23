@@ -81,6 +81,25 @@ step "Remove the root" { swap h[0], h[last]; pop h }
   before removing that element.
 - A heap is an array: `pop` removes its last cell, and keeping it in order is up to you.
 
+A hash table has numbered buckets, each leading to a chain of nodes:
+
+```text
+hash h[5] = [1: [6, 11], 3: [8]]    # 5 buckets; the others are empty
+hash ages[3] = [0: [ann: 41]]       # a map: 41, with its key beside it
+
+step "16 mod 5 = 1" { highlight h[bucket 1] }
+step "Put 16 at the front" {
+  new h[16]                         # or, in a map: new ages[bob] = 7
+  set h[16].next = h[6]
+  set h[bucket 1] = h[16]           # or nil, to empty the bucket
+}
+```
+
+- `h[bucket 1]` is a bucket, and `h[6]` is the node with key 6. You work out the bucket yourself.
+- Chains arrange themselves when links change. A node that no bucket leads to waits in a row below.
+
+![Hash table with chaining](examples/hash-table.svg)
+
 Graphs have edges, which can be one-way and can carry a weight:
 
 ```text
@@ -138,6 +157,9 @@ For nodes, `NewList` and `NewTree` give you real linked nodes with `Next`, `SetN
 `Remove`, and a heap has every array method. `Pointer.MoveTo` moves a pointer to another row.
 A stack or queue can hold the nodes themselves, as in `examples/bfs`, and a pushed node
 slides over from its place in the tree.
+
+`NewHash[int, string](rec, "h", 5)` makes a hash table with int keys and string values. You write the
+hash function, and link its nodes with `Bucket`, `SetBucket`, `Next` and `SetNext`. See `examples/hashtable`.
 
 `NewGraph` takes the same list of edges as the notation, and `g.Layout` takes `Map`, `At`,
 `Circle`, `Layers`, `Force` or your own function:

@@ -39,6 +39,14 @@ func Check(hand, recorded *Scene) error {
 	mine, theirs := states(hand, hs, hp), states(recorded, rs, rp)
 
 	for a, st := range hand.Structures {
+		if st.Kind == KindHash {
+			if n := recorded.Structures[rs[a]].Buckets; n != st.Buckets {
+				return fmt.Errorf("%s has %d buckets, but the algorithm has %d", st.Name, st.Buckets, n)
+			}
+			if m, t := chains(hand, a), chains(recorded, rs[a]); m != t {
+				return fmt.Errorf("%s starts differently: you have [%s], the algorithm has [%s]", st.Name, m, t)
+			}
+		}
 		m, t := mine[0].parts[a], theirs[0].parts[a]
 		if st.Kind != KindGraph && !slices.Equal(m.start, t.start) {
 			return fmt.Errorf("%s starts differently: you have [%s], the algorithm has [%s]",
@@ -81,6 +89,32 @@ func Check(hand, recorded *Scene) error {
 	return nil
 }
 
+// chains writes a hash table's starting contents as the notation would.
+func chains(s *Scene, a int) string {
+	st, f := s.Structures[a], s.Frames[0]
+	var out []string
+	for _, chain := range f.walk(a) {
+		var items []string
+		for _, v := range chain {
+			if v.node < st.Buckets {
+				continue
+			}
+			item := literal(st.Nodes[v.node])
+			if value := literal(s.Values[f.Order[a][v.node]]); value != item {
+				item += ": " + value
+			}
+			items = append(items, item)
+		}
+		switch first := chain[0].node; {
+		case first >= st.Buckets:
+			out = append(out, "unlinked: ["+strings.Join(items, ", ")+"]")
+		case items != nil:
+			out = append(out, fmt.Sprintf("%d: [%s]", first, strings.Join(items, ", ")))
+		}
+	}
+	return strings.Join(out, ", ")
+}
+
 // state is a frame reduced to what is compared, numbered the same way for both
 // scenes.
 type state struct {
@@ -94,7 +128,8 @@ type part struct {
 	cells  []content
 	writes []int // to each cell so far, so rewriting the same value counts
 	links  []Links
-	names  []string // node names; compared only for graphs
+	names  []string // node names
+	keyed  bool     // names are part of the data, so compare them
 	edges  []edgeText
 	start  []string // starting values, for messages only
 }
@@ -148,7 +183,7 @@ const (
 func (s state) equal(o state) bool {
 	return slices.Equal(s.targets, o.targets) && slices.EqualFunc(s.parts, o.parts, func(a, b part) bool {
 		return slices.Equal(a.cells, b.cells) && slices.Equal(a.writes, b.writes) && slices.Equal(a.links, b.links) &&
-			slices.Equal(a.edges, b.edges) && (len(a.links) > 0 || slices.Equal(a.names, b.names))
+			slices.Equal(a.edges, b.edges) && (!a.keyed || slices.Equal(a.names, b.names))
 	})
 }
 
@@ -177,6 +212,11 @@ func numbering(s *Scene, a int) []int {
 			}
 		}
 	}
+	// Buckets go first, so that they keep their numbers.
+	slices.SortStableFunc(out, func(i, j int) int {
+		n := s.Structures[a].Buckets
+		return min(i, n) - min(j, n)
+	})
 	for i := len(s.Frames[0].Order[a]); i < len(s.Structures[a].Nodes); i++ {
 		out = append(out, i)
 	}
@@ -202,7 +242,8 @@ func states(s *Scene, structures, pointers []int) []state {
 	for k, f := range s.Frames {
 		st := state{where: fmt.Sprintf("step %d %q", k, f.Caption)}
 		for n, a := range structures {
-			var p part
+			kind := s.Structures[a].Kind
+			p := part{keyed: kind == KindGraph || kind == KindHash}
 			for at, i := range order[n] {
 				if i >= len(f.Order[a]) {
 					break // not created yet, or popped
@@ -343,7 +384,9 @@ func (c checker) describe(from, to state) string {
 				continue
 			}
 			for field, target := range now.links[i] {
-				if target != before[field] {
+				if target != before[field] && i < st.Buckets {
+					add("set %s = %s", cell(i), cell(target))
+				} else if target != before[field] {
 					add("set %s.%s = %s", cell(i), linkNames[st.Kind][field], cell(target))
 				}
 			}
@@ -480,6 +523,9 @@ func (c checker) cell(from, to state, t Cell) string {
 	}
 	if t.Index < 0 {
 		return "nil"
+	}
+	if t.Index < st.Buckets {
+		return fmt.Sprintf("%s[bucket %d]", st.Name, t.Index)
 	}
 	names := from.parts[t.Structure].names
 	if t.Index >= len(names) {

@@ -36,10 +36,13 @@ const (
 	KindQueue
 	KindHeap
 	KindGraph
+	KindHash
 )
 
 // linked reports whether cells are named nodes, not places in a row.
-func (k Kind) linked() bool { return k == KindList || k == KindTree || k == KindGraph }
+func (k Kind) linked() bool {
+	return k == KindList || k == KindTree || k == KindGraph || k == KindHash
+}
 
 // ends reports whether only the ends can change, through push and pop.
 func (k Kind) ends() bool { return k == KindStack || k == KindQueue }
@@ -49,17 +52,19 @@ func (k Kind) grows() bool { return k.ends() || k == KindHeap }
 
 var kindNames = map[Kind]string{
 	KindArray: "array", KindList: "list", KindTree: "tree",
-	KindStack: "stack", KindQueue: "queue", KindHeap: "heap", KindGraph: "graph",
+	KindStack: "stack", KindQueue: "queue", KindHeap: "heap", KindGraph: "graph", KindHash: "hash",
 }
 
 // Structure is anything that holds elements in cells. The cells of lists and
-// trees are nodes, which also have links. A heap is an array that is also drawn
+// trees are nodes, which also have links. A hash table is a list per bucket, and
+// a bucket is a node whose next is the first in its chain. A heap is an array that is also drawn
 // as the tree its indexes imply.
 type Structure struct {
-	Name  string
-	Kind  Kind
-	Nodes []string // node names, in creation order; nil unless linked
-	Edges []Edge   // of a graph, in creation order
+	Name    string
+	Kind    Kind
+	Nodes   []string // node names, in creation order; nil unless linked
+	Edges   []Edge   // of a graph, in creation order
+	Buckets int      // of a hash table: its first nodes, which hold no value
 }
 
 // Links are the node indexes that a node points to; none is nil.
@@ -74,7 +79,7 @@ const (
 )
 
 // linkNames are the notation's names for each link slot, by kind.
-var linkNames = map[Kind][]string{KindList: {"", "next"}, KindTree: {"left", "right"}}
+var linkNames = map[Kind][]string{KindList: {"", "next"}, KindTree: {"left", "right"}, KindHash: {"", "next"}}
 
 // Frame is the state once a step has finished.
 type Frame struct {
@@ -123,6 +128,21 @@ func (s *Scene) addRow(kind Kind, name string, values []string) int {
 		s.current().Order[a] = append(s.current().Order[a], s.addElement(v, none))
 	}
 	return a
+}
+
+// addHash adds a hash table with empty buckets.
+func (s *Scene) addHash(name string, buckets int) int {
+	a := s.addStructure(KindHash, name)
+	s.Structures[a].Buckets = buckets
+	for i := range buckets {
+		s.addNode(a, fmt.Sprintf("bucket %d", i), "")
+	}
+	return a
+}
+
+// isBucket reports whether c is a hash table's bucket, not one of its nodes.
+func (s *Scene) isBucket(c Cell) bool {
+	return c.Index >= 0 && c.Index < s.Structures[c.Structure].Buckets
 }
 
 // addNode creates an unlinked node in the newest frame.

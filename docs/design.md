@@ -32,6 +32,9 @@ rest were implementation choices and can be revisited.
   A node detached for a whole step becomes its own root and jumps to the top.
 - **Heaps** are arrays drawn twice. `pop` removes the last cell, not the minimum: sifting is the
   algorithm's job.
+- **Hash tables** link explicitly, like lists, and arrange themselves, like trees. The notation does not
+  hash: the caption shows the sum. A bucket is stored as a node whose `next` is the first in its chain, so
+  links, arrows, highlights and pointers need no special case.
 - **Queues** allow `insert` and `remove` in the middle, for priority queues. **(user)** Pointers
   into queues and stacks follow their element; elsewhere they keep their index.
 - **Removing** something that a link, edge or pointer still refers to is an error, on purpose.

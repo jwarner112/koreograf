@@ -61,12 +61,12 @@ func TestNodeErrors(t *testing.T) {
 	for body, want := range map[string]string{
 		"set l[z].next = nil":  "no node called",
 		"set l[x].left = nil":  "no link named",
-		"set l[x].next = t[1]": "within one list or tree",
+		"set l[x].next = t[1]": "within one structure",
 		"remove l[y]":          "still links to it",
 		"remove l[x]":          "still points at it",
 		"remove a[0]":          "only nodes, edges and queue elements",
 		"new l[x]":             "already a node",
-		"new a[1]":             "no list, tree or graph",
+		"new a[1]":             "no list, tree, graph or hash table",
 		"tidy t":               "only lists need tidying",
 		"move p -> nil; remove l[x]; highlight l[x]": "no node called",
 	} {

@@ -7,13 +7,13 @@ Last updated 2026-12-22.
 | Area | State |
 |---|---|
 | Modes | `algorithm`, which holds everything below |
-| Structures | arrays, linked lists, binary trees, stacks, queues, heaps, graphs |
+| Structures | arrays, linked lists, binary trees, stacks, queues, heaps, graphs, hash tables with chaining |
 | Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `move`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
 | Graph layouts | `circle`, `map`, `at`, `layers`, `force`, or a Go function |
 | Go recorder | covers all of the above |
 | Checker | covers everything except emphasis and layout, which it ignores on purpose |
 
-All tests pass, and all 8 recorded examples match their hand-written steps.
+All tests pass, and all 9 recorded examples match their hand-written steps.
 
 | Example | Notation | Go |
 |---|---|---|
@@ -21,13 +21,14 @@ All tests pass, and all 8 recorded examples match their hand-written steps.
 | Reverse a list | `reverse-list` | `reverselist` |
 | Search tree insert, tree traversal | `bst-insert`, `bfs` | `bstinsert`, `bfs` |
 | Min-heap, sorted priority queue | `min-heap`, `sorted-queue` | `minheap`, `sortedqueue` |
+| Hash table with chaining | `hash-table` | `hashtable` |
 | Dijkstra | `dijkstra` | `dijkstra` |
 | Array reversal, tree rotation, brackets, tiered queues, graph BFS, all layouts | `reverse`, `tree-rotation`, `brackets`, `tiered-queues`, `graph-bfs`, `layouts` | none |
 
 ## Browser checks
 
 `go run ./cmd/browsercheck` checks SVGs in Firefox and the real Safari app, and `-browsers ios` in
-Safari on an iOS simulator. On 2026-12-22 all 22 example SVGs passed in Firefox 162, in Safari 27.3.1
+Safari on an iOS simulator. On 2026-12-22 all 22 example SVGs of the time passed in Firefox 162, in Safari 27.3.1
 on macOS, and on a simulated iPhone 18 Pro with iOS 27.3. Deliberately broken SVGs were confirmed to
 fail in each. It is separate from `go test`, because it needs the browsers and takes over the screen.
 
@@ -102,7 +103,9 @@ To settle first:
 
 ## TODO: data structures
 
-- [ ] Hash table: buckets, with chains or probing
+- [x] Hash table with chaining
+- [ ] Hash table with probing: empty cells in an array, as in `array t = [_, 6, 11, _]`
+- [ ] Resizing a hash table: nodes cannot move between two tables yet
 - [ ] 2D array or matrix
 - [ ] Doubly linked list
 - [ ] Circular buffer
@@ -111,6 +114,7 @@ To settle first:
 ## Known limits
 
 - Lists are singly linked and trees are binary.
+- In a hash table, an arrow from a node that no bucket leads to can pass behind the rows in between.
 - Stacks are drawn sideways. Text widths are estimates, so very wide characters may not fit.
 - Graph edges are straight, so one can pass behind an unrelated node, and weights can overlap.
 - `swap` works only within one structure. There is one mark colour.

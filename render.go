@@ -38,6 +38,7 @@ const (
 	rowGap   = 20.0
 	listGap  = 36.0
 	levelGap = 36.0
+	bucketW  = 28.0 // space for bucket numbers
 	graphGap = 48.0
 	loopH    = 26.0 // height of an edge from a node to itself
 	swingH   = 30.0 // height of a list arrow as it turns round
@@ -141,6 +142,10 @@ func (r *renderer) structures() {
 			slot(p.x, p.y)
 			fmt.Fprintf(r, `<text class="nil" x="%s" y="%s">nil</text>`+"\n", num(p.x+r.cellW/2), num(p.y+cellH/2))
 		}
+		for i := range st.Buckets { // they never move
+			p := r.pos[a][0][i]
+			fmt.Fprintf(r, `<text class="index" x="%s" y="%s">%d</text>`+"\n", num(p.x-bucketW/2), num(p.y+cellH/2+4), i)
+		}
 	}
 }
 
@@ -209,6 +214,7 @@ func (r *renderer) arrows() {
 				r.arrow(a, i, field)
 			}
 		}
+		r.nodeNames(a)
 	}
 }
 
@@ -365,7 +371,7 @@ func (r *renderer) element(id int, inTree bool) {
 	fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0].v))
 	r.animate("y", ys, ease)
 	radius := 8.0
-	if kind == KindTree || kind == KindGraph || inTree {
+	if kind == KindTree || kind == KindGraph || kind == KindHash && !r.s.isBucket(home) || inTree {
 		radius = cellH / 2
 	}
 	box := fmt.Sprintf(`width="%s" height="%s" rx="%s"`, num(r.cellW), num(cellH), num(radius))

@@ -38,7 +38,7 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 ```
 
 - `scene.go`: the shared model, with a full snapshot (`Frame`) per step. All state changes belong here.
-- `graph.go`: graph edges and the five layouts.
+- `hash.go`: recorded hash tables. `graph.go`: graph edges and the five layouts.
 - `player.js`, `style.css`: embedded in every SVG. `main.go`: the `-o` and `-check` flags for recorded programs.
 
 Every file starts with a mode. `algorithm`, the only one so far, holds every structure; in Go it is `NewAlgorithm`.

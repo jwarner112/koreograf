@@ -123,7 +123,7 @@ func (r *renderer) structures() {
 		fmt.Fprintf(r, `<text class="name" x="%s" y="%s">%s</text>`+"\n", num(margin), num(y+cellH/2), esc(st.Name))
 		if !st.Kind.linked() {
 			for i, p := range r.pos[a][0] {
-				if !st.Kind.ends() {
+				if !st.Kind.ends() && (st.Columns == 0 || i < st.Columns) {
 					fmt.Fprintf(r, `<text class="index" x="%s" y="%s">%d</text>`, num(p.x+r.cellW/2), num(y-10), i)
 				}
 				slot(p.x, p.y)
@@ -145,8 +145,13 @@ func (r *renderer) structures() {
 			slot(p.x, p.y)
 			fmt.Fprintf(r, `<text class="nil" x="%s" y="%s">nil</text>`+"\n", num(p.x+r.cellW/2), num(p.y+cellH/2))
 		}
-		for i := range st.Buckets { // they never move
-			p := r.pos[a][0][i]
+		// Number the buckets or rows, which never move.
+		rows, columns := st.Buckets, 1
+		if st.Columns > 0 {
+			rows, columns = len(r.pos[a][0])/st.Columns, st.Columns
+		}
+		for i := range rows {
+			p := r.pos[a][0][i*columns]
 			fmt.Fprintf(r, `<text class="index" x="%s" y="%s">%d</text>`+"\n", num(p.x-bucketW/2), num(p.y+cellH/2+4), i)
 		}
 	}
@@ -363,8 +368,8 @@ func (r *renderer) element(id int, inTree bool) {
 		}
 	}
 
-	var xs, glow, marked []float64
-	ys := []key[float64]{{0, birth.y}}
+	var glow, marked []float64
+	xs, ys := []key[float64]{{0, birth.x}}, []key[float64]{{0, birth.y}}
 	prev := birth
 	for k := range frames {
 		p, swapped := birth, false
@@ -377,17 +382,24 @@ func (r *renderer) element(id int, inTree bool) {
 		case k > last:
 			p = prev
 		}
-		xs = append(xs, p.x)
 		glow = append(glow, 0)
 		if frames[k].Highlight[id] {
 			glow[k] = 1
 		}
 		// Appear already marked if written over a marked value, and leave so.
 		marked = append(marked, truth(frames[min(max(k, first), last)].Marked[id]))
+		t := startOf(k)
+		sideways := swapped && p.x == prev.x && p.y != prev.y
+		if sideways || p.x != prev.x {
+			xs = append(xs, key[float64]{t, prev.x})
+			if sideways {
+				xs = append(xs, key[float64]{t + transition/2, p.x + math.Copysign(r.aside(), p.y-prev.y)})
+			}
+			xs = append(xs, key[float64]{t + transition, p.x})
+		}
 		if swapped || p.y != prev.y {
-			t := startOf(k)
 			ys = append(ys, key[float64]{t, prev.y})
-			if swapped {
+			if swapped && !sideways {
 				ys = append(ys, key[float64]{t + transition/2, (prev.y+p.y)/2 + r.lift(home.Structure, prev, p)})
 			}
 			ys = append(ys, key[float64]{t + transition, p.y})
@@ -413,9 +425,9 @@ func (r *renderer) element(id int, inTree bool) {
 	}
 
 	// x and y animate on nested groups; together they trace an arc.
-	fmt.Fprintf(r, `<g transform="translate(%s 0)" opacity="%s">`, num(xs[0]), num(shown[0].v))
+	fmt.Fprintf(r, `<g transform="translate(%s 0)" opacity="%s">`, num(xs[0].v), num(shown[0].v))
 	r.animate("opacity", shown, "0 0 1 1")
-	r.animate("x", changes(xs, transition), ease)
+	r.animate("x", xs, ease)
 	fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0].v))
 	r.animate("y", ys, ease)
 	radius := r.radius(home)

@@ -39,6 +39,9 @@ rest were implementation choices and can be revisited.
   A node detached for a whole step becomes its own root and jumps to the top.
 - **Heaps** are arrays drawn twice. `pop` removes the last cell, not the minimum: sifting is the
   algorithm's job.
+- **Matrices** store their cells row by row, like an array, so only positions and names differ. Pointers
+  cannot leave them. The keyword is `matrix`, not "2D array". **(user)**
+- **Swaps within a column** pass side by side, since arcs above and below would meet in the middle.
 - **Hash tables** link explicitly, like lists, and arrange themselves, like trees. The notation does not
   hash: the caption shows the sum. A bucket is stored as a node whose `next` is the first in its chain, so
   links, arrows, highlights and pointers need no special case.

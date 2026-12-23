@@ -37,6 +37,7 @@ const (
 	KindHeap
 	KindGraph
 	KindHash
+	KindMatrix
 )
 
 // linked reports whether cells are named nodes, not places in a row.
@@ -52,7 +53,7 @@ func (k Kind) grows() bool { return k.ends() || k == KindHeap }
 
 var kindNames = map[Kind]string{
 	KindArray: "array", KindList: "list", KindTree: "tree",
-	KindStack: "stack", KindQueue: "queue", KindHeap: "heap", KindGraph: "graph", KindHash: "hash",
+	KindStack: "stack", KindQueue: "queue", KindHeap: "heap", KindGraph: "graph", KindHash: "hash", KindMatrix: "matrix",
 }
 
 // Structure is anything that holds elements in cells. The cells of lists and
@@ -65,6 +66,7 @@ type Structure struct {
 	Nodes   []string // node names, in creation order; nil unless linked
 	Edges   []Edge   // of a graph, in creation order
 	Buckets int      // of a hash table: its first nodes, which hold no value
+	Columns int      // of a matrix, whose cells are in order row by row
 }
 
 // Links are the node indexes that a node points to; none is nil.
@@ -127,6 +129,13 @@ func (s *Scene) addRow(kind Kind, name string, values []string) int {
 	for _, v := range values {
 		s.current().Order[a] = append(s.current().Order[a], s.addElement(v, none))
 	}
+	return a
+}
+
+// addMatrix adds a matrix from its values, row by row.
+func (s *Scene) addMatrix(name string, columns int, values []string) int {
+	a := s.addRow(KindMatrix, name, values)
+	s.Structures[a].Columns = columns
 	return a
 }
 

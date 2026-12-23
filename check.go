@@ -48,6 +48,12 @@ func Check(hand, recorded *Scene) error {
 			}
 		}
 		m, t := mine[0].parts[a], theirs[0].parts[a]
+		if st.Kind == KindMatrix {
+			columns := recorded.Structures[rs[a]].Columns
+			if m, t := grid(m.start, st.Columns), grid(t.start, columns); m != t {
+				return fmt.Errorf("%s starts differently: you have %s, the algorithm has %s", st.Name, m, t)
+			}
+		}
 		if st.Kind != KindGraph && !slices.Equal(m.start, t.start) {
 			return fmt.Errorf("%s starts differently: you have [%s], the algorithm has [%s]",
 				st.Name, strings.Join(m.start, ", "), strings.Join(t.start, ", "))
@@ -87,6 +93,19 @@ func Check(hand, recorded *Scene) error {
 		}
 	}
 	return nil
+}
+
+// grid writes a matrix's values as the notation would.
+func grid(values []string, columns int) string {
+	var rows []string
+	for row := range slices.Chunk(values, columns) {
+		var items []string
+		for _, v := range row {
+			items = append(items, literal(v))
+		}
+		rows = append(rows, "["+strings.Join(items, ", ")+"]")
+	}
+	return "[" + strings.Join(rows, ", ") + "]"
 }
 
 // chains writes a hash table's starting contents as the notation would.
@@ -518,6 +537,9 @@ func (c checker) cell(from, to state, t Cell) string {
 		return "a structure you have not declared"
 	}
 	st := c.hand.Structures[t.Structure]
+	if st.Columns > 0 {
+		return fmt.Sprintf("%s[%d][%d]", st.Name, t.Index/st.Columns, t.Index%st.Columns)
+	}
 	if !st.Kind.linked() {
 		return fmt.Sprintf("%s[%d]", st.Name, t.Index)
 	}

@@ -7,13 +7,13 @@ Last updated 2026-12-22.
 | Area | State |
 |---|---|
 | Modes | `algorithm`, which holds everything below |
-| Structures | arrays, linked lists, binary trees, stacks, queues, heaps, graphs, hash tables with chaining |
+| Structures | arrays, matrices, linked lists, binary trees, stacks, queues, heaps, graphs, hash tables with chaining |
 | Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `move`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
 | Graph layouts | `circle`, `map`, `at`, `layers`, `force`, or a Go function |
 | Go recorder | covers all of the above |
 | Checker | covers everything except emphasis and layout, which it ignores on purpose |
 
-All tests pass, and all 9 recorded examples match their hand-written steps.
+All tests pass, and all 10 recorded examples match their hand-written steps.
 
 | Example | Notation | Go |
 |---|---|---|
@@ -21,6 +21,7 @@ All tests pass, and all 9 recorded examples match their hand-written steps.
 | Reverse a list | `reverse-list` | `reverselist` |
 | Search tree insert, tree traversal | `bst-insert`, `bfs` | `bstinsert`, `bfs` |
 | Min-heap, sorted priority queue | `min-heap`, `sorted-queue` | `minheap`, `sortedqueue` |
+| Edit distance | `edit-distance` | `editdistance` |
 | Hash table with chaining | `hash-table` | `hashtable` |
 | Dijkstra | `dijkstra` | `dijkstra` |
 | Array reversal, tree rotation, brackets, tiered queues, graph BFS, all layouts | `reverse`, `tree-rotation`, `brackets`, `tiered-queues`, `graph-bfs`, `layouts` | none |
@@ -106,7 +107,8 @@ To settle first:
 - [x] Hash table with chaining
 - [ ] Hash table with probing: empty cells in an array, as in `array t = [_, 6, 11, _]`
 - [ ] Resizing a hash table: nodes cannot move between two tables yet
-- [ ] 2D array or matrix
+- [x] Matrix (2D array)
+- [ ] Names for a matrix's rows and columns, such as the letters being compared (an idea, not agreed)
 - [ ] Doubly linked list
 - [ ] Circular buffer
 - [ ] Skip list

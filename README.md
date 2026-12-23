@@ -61,6 +61,19 @@ step "Close the gap" { tidy l }
 - Declare structures and pointers before the first step.
 - Pointers may sit one cell before or after a row, as in `a[-1]`.
 
+A matrix is a grid. Name its cells by row, then column:
+
+```text
+matrix m = [[1, 2, 3], [4, 5, 6]]
+matrix d[4][4]               # 4 rows and 4 columns, left blank
+matrix zeros[2][3] = 0       # every cell starts as 0
+pointer p -> m[0][2]
+
+step "Copy the diagonal" { highlight m[0][1]; set d[1][1] = d[0][0]; move p -> m[1][2] }
+```
+
+![Edit distance](examples/edit-distance.svg)
+
 Stacks, queues and heaps grow and shrink:
 
 ```text
@@ -148,6 +161,10 @@ koreograf.Main(rec) // adds the -o and -check flags
 ```
 
 To write a cell, use `a.Set(i, v)`, or `a.Copy(i, b, j)` to show `b[j]` sliding into place.
+
+`NewMatrix(rec, "m", rows)` takes a slice of rows, and `NewBlankMatrix[int](rec, "d", 4, 4)` a size. Their
+methods take a row and a column: `d.Set(i, j, v)`, or `d.Copy(i, j, d, i-1, j-1)` to slide a value over.
+See `examples/editdistance`.
 
 For nodes, `NewList` and `NewTree` give you real linked nodes with `Next`, `SetNext`,
 `Left`, `SetLeft` and so on. See `insertionsort`, `mergesort`, `reverselist` and

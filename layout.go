@@ -30,7 +30,7 @@ func newLayout(s *Scene) *layout {
 		nameW = max(nameW, textWidth(st.Name, 10))
 		if l.targeted(a, none) {
 			before = max(before, l.step(a))
-		} else if st.Kind == KindHash {
+		} else if st.Kind == KindHash || st.Kind == KindMatrix {
 			before = max(before, bucketW)
 		}
 	}
@@ -61,6 +61,9 @@ func newLayout(s *Scene) *layout {
 			if l.named(a) {
 				pitch += labelH
 			}
+		}
+		if st.Kind == KindMatrix {
+			pitch = cellH + max(cellGap, pointers)
 		}
 		cells := make([][]point, len(s.Frames))
 		for k := range s.Frames {
@@ -105,6 +108,10 @@ func newLayout(s *Scene) *layout {
 					continue
 				}
 				if from := slices.Index(s.Frames[k-1].Order[a], f.Order[a][i]); from >= 0 && from != i {
+					if p.x == cells[k-1][from].x {
+						right = max(right, l.left+p.x+l.cellW+l.aside())
+						continue
+					}
 					lift := math.Abs(l.lift(a, cells[k-1][from], p))
 					above, below = max(above, lift), max(below, lift)
 				}
@@ -185,6 +192,11 @@ func (l *layout) place(a, k int, levelH float64) []point {
 	default:
 		for i := range out {
 			out[i] = point{float64(i) * l.step(a), 0}
+		}
+	case KindMatrix:
+		columns := l.s.Structures[a].Columns
+		for i := range out {
+			out[i] = point{float64(i%columns) * l.step(a), float64(i/columns) * levelH}
 		}
 	case KindList:
 		for i, slot := range f.Slots[a] {
@@ -273,6 +285,10 @@ func (l *layout) lift(a int, from, to point) float64 {
 	}
 	return -h
 }
+
+// aside is how far elements swapping within a column move out of each other's
+// way: downward movers to the right, upward movers to the left.
+func (l *layout) aside() float64 { return l.cellW/2 + 4 }
 
 // arc is how far a list arrow rises above the row, or 0 if it runs straight
 // between neighbours.

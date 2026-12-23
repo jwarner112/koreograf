@@ -244,7 +244,7 @@ func (p *parser) topLevel(t token) error {
 	if t.kind != ident {
 		return t.errorf("expected pointer, step or a structure, found %s", t)
 	}
-	if slices.Contains([]string{"array", "list", "tree", "stack", "queue", "heap", "graph", "hash", "pointer"}, t.text) && len(p.scene.Frames) > 1 {
+	if slices.Contains([]string{"array", "list", "tree", "stack", "queue", "heap", "graph", "hash", "matrix", "pointer"}, t.text) && len(p.scene.Frames) > 1 {
 		return t.errorf("declare every %s before the first step", t.text)
 	}
 	var err error
@@ -266,6 +266,8 @@ func (p *parser) topLevel(t token) error {
 		err = p.graph()
 	case "hash":
 		err = p.hash()
+	case "matrix":
+		err = p.matrix()
 	case "layout":
 		if len(p.scene.Frames) > 1 {
 			return t.errorf("put a later layout inside a step")
@@ -276,7 +278,7 @@ func (p *parser) topLevel(t token) error {
 	case "step":
 		err = p.step()
 	default:
-		return t.errorf("unknown statement %q (want array, list, tree, stack, queue, heap, graph, hash, layout, pointer or step)", t.text)
+		return t.errorf("unknown statement %q (want array, list, tree, stack, queue, heap, graph, hash, matrix, layout, pointer or step)", t.text)
 	}
 	if err != nil {
 		return err
@@ -359,6 +361,61 @@ func (p *parser) nodes(kind Kind) error {
 		return nil
 	})
 	return err
+}
+
+// matrix parses "m = [[1, 2], [3, 4]]", "m[2][3] = 0" to fill every cell, or
+// "m[2][3]" to leave them blank.
+func (p *parser) matrix() error {
+	name, err := p.declare("matrix")
+	if err != nil {
+		return err
+	}
+	if p.isPunct("[") {
+		var size [2]int
+		for i, what := range []string{"the number of rows", "the number of columns"} {
+			if err := p.punct("["); err != nil {
+				return err
+			}
+			n, at, err := p.whole(what)
+			if err != nil {
+				return err
+			}
+			if n < 1 {
+				return at.errorf("a matrix needs at least one row and one column")
+			}
+			size[i] = n
+			if err := p.punct("]"); err != nil {
+				return err
+			}
+		}
+		fill, err := p.label("=")
+		if err != nil {
+			return err
+		}
+		p.scene.addMatrix(name.text, size[1], slices.Repeat([]string{fill}, size[0]*size[1]))
+		return nil
+	}
+	var values []string
+	columns := 0
+	err = p.items(false, func() error {
+		at, before := p.peek(), len(values)
+		err := p.list(false, func() error {
+			v, err := p.value()
+			values = append(values, v.text)
+			return err
+		})
+		if n := len(values) - before; err == nil && before == 0 {
+			columns = n
+		} else if err == nil && n != columns {
+			return at.errorf("every row needs the same number of cells: this one has %d, not %d", n, columns)
+		}
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	p.scene.addMatrix(name.text, columns, values)
+	return nil
 }
 
 // hash parses "h[5] = [1: [6, 11], 3: [apple: 8]]": how many buckets there are,
@@ -578,6 +635,23 @@ func (p *parser) cellWithin(slack int) (Cell, error) {
 		return Cell{a, i}, p.punct("]")
 	}
 	size := len(p.scene.current().Order[a])
+	if columns := p.scene.Structures[a].Columns; columns > 0 {
+		row, err := p.within(name.text, "row", size/columns)
+		if err != nil {
+			return Cell{}, err
+		}
+		for _, s := range []string{"]", "["} {
+			if t := p.peek(); !p.isPunct(s) {
+				return Cell{}, t.errorf("expected a row and a column, as in %s[0][1]; found %s", name.text, t)
+			}
+			p.next()
+		}
+		column, err := p.within(name.text, "column", columns)
+		if err != nil {
+			return Cell{}, err
+		}
+		return Cell{a, row*columns + column}, p.punct("]")
+	}
 	if t := p.peek(); t.kind == ident {
 		i, ok := map[Kind]map[string]int{
 			KindStack: {"top": size - 1},
@@ -607,6 +681,15 @@ func (p *parser) cellWithin(slack int) (Cell, error) {
 		return Cell{}, n.errorf("index %d is out of range: %s has cells 0 to %d", i, name.text, size-1)
 	}
 	return Cell{a, i}, p.punct("]")
+}
+
+// within parses a row or column number of a matrix, which has n of them.
+func (p *parser) within(name, what string, n int) (int, error) {
+	i, at, err := p.whole("a " + what + " number")
+	if err == nil && (i < 0 || i >= n) {
+		err = at.errorf("%s %d is out of range: %s has %ss 0 to %d", what, i, name, what, n-1)
+	}
+	return i, err
 }
 
 func (p *parser) step() error {

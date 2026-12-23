@@ -304,22 +304,48 @@ func (p *parser) declare(what string) (token, error) {
 	return name, nil
 }
 
-// row parses a structure that has no links.
+// row parses a structure that has no links. An array may have empty cells, as
+// in "a = [_, 6]", or only those, as in "a[8]".
 func (p *parser) row(kind Kind) error {
 	name, err := p.declare("structure")
 	if err != nil {
 		return err
 	}
 	var values []string
-	err = p.items(kind != KindArray, func() error {
-		v, err := p.value()
+	var empty []int
+	if kind == KindArray && p.isPunct("[") {
+		p.next()
+		size, at, err := p.whole("the number of cells")
+		if err != nil {
+			return err
+		}
+		if size < 1 {
+			return at.errorf("an array needs at least one cell")
+		}
+		if err := p.punct("]"); err != nil {
+			return err
+		}
+		values = make([]string, size)
+		for i := range size {
+			empty = append(empty, i)
+		}
+	} else if err := p.items(kind != KindArray, func() error {
+		if kind == KindArray && p.isWord("_") {
+			p.next()
+			empty = append(empty, len(values))
+			values = append(values, "")
+			return nil
+		}
+		v, err := p.filled()
 		values = append(values, v.text)
 		return err
-	})
-	if err != nil {
+	}); err != nil {
 		return err
 	}
-	p.scene.addRow(kind, name.text, values)
+	a := p.scene.addRow(kind, name.text, values)
+	for _, i := range empty {
+		p.scene.clear(Cell{a, i})
+	}
 	return nil
 }
 
@@ -400,7 +426,7 @@ func (p *parser) matrix() error {
 	err = p.items(false, func() error {
 		at, before := p.peek(), len(values)
 		err := p.list(false, func() error {
-			v, err := p.value()
+			v, err := p.filled()
 			values = append(values, v.text)
 			return err
 		})
@@ -487,6 +513,9 @@ func (p *parser) whole(what string) (int, token, error) {
 
 // newNode creates a node called name, whose value may follow after sep.
 func (p *parser) newNode(a int, name token, sep string) (int, error) {
+	if err := nameable(name); err != nil {
+		return 0, err
+	}
 	if p.node(a, name.text) != none {
 		return 0, name.errorf("there is already a node called %s; give this one another name", name)
 	}
@@ -494,11 +523,19 @@ func (p *parser) newNode(a int, name token, sep string) (int, error) {
 	if p.isPunct(sep) {
 		p.next()
 		var err error
-		if value, err = p.value(); err != nil {
+		if value, err = p.filled(); err != nil {
 			return 0, err
 		}
 	}
 	return p.scene.addNode(a, name.text, value.text), nil
+}
+
+// nameable checks that a new node is not called _, unless in quotes.
+func nameable(name token) error {
+	if name.kind == ident && name.text == "_" {
+		return name.errorf("a node cannot be called _, which means that nothing is there; for an underscore, write \"_\" in quotes")
+	}
+	return nil
 }
 
 // node finds a current node by name. Buckets have numbers instead.
@@ -550,6 +587,14 @@ func (p *parser) value() (token, error) {
 	return v, nil
 }
 
+// filled parses a value where a cell cannot be empty.
+func (p *parser) filled() (token, error) {
+	if t := p.peek(); p.isWord("_") {
+		return t, t.errorf("only arrays have empty cells; for an underscore, write \"_\" in quotes")
+	}
+	return p.value()
+}
+
 func (p *parser) pointer() error {
 	name, err := p.declare("pointer")
 	if err != nil {
@@ -577,7 +622,7 @@ func (p *parser) target(home int) (Cell, error) {
 	if err := p.punct("->"); err != nil {
 		return Cell{}, err
 	}
-	if t := p.peek(); p.isNil() {
+	if t := p.peek(); p.isWord("nil") {
 		p.next()
 		if home == none || !p.scene.Structures[home].Kind.linked() {
 			return Cell{}, t.errorf("only pointers into a list, tree, graph or hash table can be nil")
@@ -587,10 +632,11 @@ func (p *parser) target(home int) (Cell, error) {
 	return p.cellWithin(1)
 }
 
-// isNil reports whether the next token is the word nil, not a cell like nil[0].
-func (p *parser) isNil() bool {
+// isWord reports whether the next token is this bare word, such as nil or _,
+// and not a cell like nil[0].
+func (p *parser) isWord(word string) bool {
 	t := p.peek()
-	if t.kind != ident || t.text != "nil" {
+	if t.kind != ident || t.text != word {
 		return false
 	}
 	after := p.toks[p.pos+1] // eof always follows
@@ -935,7 +981,7 @@ func (p *parser) linkTo(f *Frame, from Cell, field int) error {
 	}
 	to := Cell{from.Structure, none}
 	at := p.peek()
-	if p.isNil() {
+	if p.isWord("nil") {
 		p.next()
 	} else {
 		if p.peek().kind != ident {
@@ -956,7 +1002,7 @@ func (p *parser) linkTo(f *Frame, from Cell, field int) error {
 	return nil
 }
 
-// set parses "a[0] = 5", "a[0] = b[1]", "l[a].next = l[b]" or "h[bucket 1] = h[a]" after the keyword.
+// set parses "a[0] = 5", "a[0] = _", "a[0] = b[1]", "l[a].next = l[b]" or "h[bucket 1] = h[a]" after the keyword.
 func (p *parser) set(f *Frame) error {
 	at := p.peek()
 	if p.edgeAhead() {
@@ -990,6 +1036,11 @@ func (p *parser) set(f *Frame) error {
 	if err := p.punct("="); err != nil {
 		return err
 	}
+	if p.scene.Structures[dst.Structure].Kind == KindArray && p.isWord("_") {
+		p.next()
+		p.scene.clear(dst)
+		return nil
+	}
 	text, origin, err := p.source(f)
 	if err != nil {
 		return err
@@ -1001,9 +1052,8 @@ func (p *parser) set(f *Frame) error {
 // source parses a value, or a cell to copy one from. It returns the text and
 // the element copied, or none.
 func (p *parser) source(f *Frame) (string, int, error) {
-	v := p.next()
-	if v.kind == ident && p.isPunct("[") {
-		p.pos-- // a cell, not a bare word
+	v := p.peek()
+	if after := p.toks[min(p.pos+1, len(p.toks)-1)]; v.kind == ident && after.kind == punct && after.text == "[" {
 		src, err := p.cell()
 		if err != nil {
 			return "", none, err
@@ -1012,10 +1062,16 @@ func (p *parser) source(f *Frame) (string, int, error) {
 			return "", none, v.errorf("a bucket has no value to copy")
 		}
 		id := f.Order[src.Structure][src.Index]
+		if p.scene.Empty[id] {
+			return "", none, v.errorf("%s[%d] is empty, so there is nothing to copy", v.text, src.Index)
+		}
 		return p.scene.Values[id], id, nil
 	}
 	if !v.isValue() {
 		return "", none, v.errorf("expected a value or a cell, found %s", v)
+	}
+	if _, err := p.filled(); err != nil {
+		return "", none, err
 	}
 	return v.text, none, nil
 }

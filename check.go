@@ -95,13 +95,13 @@ func Check(hand, recorded *Scene) error {
 	return nil
 }
 
-// grid writes a matrix's values as the notation would.
+// grid arranges a matrix's values, already in notation, as the notation would.
 func grid(values []string, columns int) string {
 	var rows []string
 	for row := range slices.Chunk(values, columns) {
 		var items []string
 		for _, v := range row {
-			items = append(items, literal(v))
+			items = append(items, v)
 		}
 		rows = append(rows, "["+strings.Join(items, ", ")+"]")
 	}
@@ -150,7 +150,7 @@ type part struct {
 	names  []string // node names
 	keyed  bool     // names are part of the data, so compare them
 	edges  []edgeText
-	start  []string // starting values, for messages only
+	start  []string // starting values, as the notation would write them
 }
 
 // edgeText is an edge in the notation's terms, so that it does not matter which
@@ -190,8 +190,8 @@ func edgeTexts(s *Scene, f Frame, a int) []edgeText {
 // content is what a cell holds: the element that started at an index, so equal
 // values stay distinct, or a value written later.
 type content struct {
-	start   int // written or removed if negative
-	written string
+	start   int    // written or removed if negative
+	written string // as the notation would write it
 }
 
 const (
@@ -278,7 +278,7 @@ func states(s *Scene, structures, pointers []int) []state {
 					if started >= 0 {
 						value.start = renumber(n, started)
 					} else {
-						value.written = s.Values[el]
+						value.written = notation(s, el)
 					}
 					// Swaps only move elements; writes bring new ones.
 					if k > 0 && i < len(s.Frames[k-1].Order[a]) && !slices.Contains(s.Frames[k-1].Order[a], el) {
@@ -299,7 +299,7 @@ func states(s *Scene, structures, pointers []int) []state {
 			}
 			for _, i := range order[n] { // even those popped since
 				if i < len(s.Frames[0].Order[a]) {
-					p.start = append(p.start, s.Values[s.Frames[0].Order[a][i]])
+					p.start = append(p.start, notation(s, s.Frames[0].Order[a][i]))
 				}
 			}
 			p.edges = edgeTexts(s, f, a)
@@ -346,7 +346,7 @@ func (c checker) describe(from, to state) string {
 			case i >= len(old.cells) && st.Kind == KindHeap:
 				add("push %s %s", st.Name, now.text(old, i))
 			case i >= len(old.cells):
-				if name, v := literal(now.names[i]), literal(now.cells[i].written); name != v {
+				if name, v := literal(now.names[i]), now.cells[i].written; name != v {
 					add("new %s = %s", cell(i), v)
 				} else {
 					add("new %s", cell(i))
@@ -527,9 +527,9 @@ func times(n int) string {
 // text is a cell's value as the notation would write it.
 func (p part) text(before part, i int) string {
 	if v := p.cells[i]; v.start < 0 {
-		return literal(v.written)
+		return v.written
 	}
-	return literal(before.start[p.cells[i].start])
+	return before.start[p.cells[i].start]
 }
 
 func (c checker) cell(from, to state, t Cell) string {
@@ -556,9 +556,18 @@ func (c checker) cell(from, to state, t Cell) string {
 	return fmt.Sprintf("%s[%s]", st.Name, literal(names[t.Index]))
 }
 
-// literal writes a value as the notation would, quoted only if necessary.
+// notation writes an element as the notation would: _ if it is an empty cell.
+func notation(s *Scene, id int) string {
+	if s.Empty[id] {
+		return "_"
+	}
+	return literal(s.Values[id])
+}
+
+// literal writes a value as the notation would, quoted only if necessary. A bare
+// _ would mean that something is empty.
 func literal(v string) string {
-	if toks, err := lex(v); err == nil && len(toks) == 2 && toks[0].text == v &&
+	if toks, err := lex(v); v != "_" && err == nil && len(toks) == 2 && toks[0].text == v &&
 		(toks[0].kind == ident || toks[0].kind == number) {
 		return v
 	}

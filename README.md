@@ -32,6 +32,23 @@ step "Write" { set a[2] = 7 }        # changes in place
 step "Copy" { set a[0] = a[2] }      # slides over from its source
 ```
 
+An array can have empty cells, for hash tables with probing and circular buffers:
+
+```text
+array t = [_, 6, 11, _]      # _ is empty; write "_" in quotes for an underscore
+array buf[8]                 # 8 empty cells
+
+step "Cell 3 is free" { highlight t[3] }
+step "Put 16 there" { set t[3] = 16 }
+step "Take 6 out" { set t[1] = _ }
+step "Move 11 back" { swap t[1], t[2] }
+```
+
+- Empty cells can be highlighted, marked, pointed at and swapped, but not copied from.
+- Only arrays have them. The cells of a matrix can be blank instead.
+
+![Hash table with linear probing](examples/linear-probing.svg)
+
 Lists and binary trees are made of nodes, which have links as well as values:
 
 ```text
@@ -163,6 +180,10 @@ koreograf.Main(rec) // adds the -o and -check flags
 `Step` shows its caption exactly as written, and `Stepf` formats it like `fmt.Sprintf`.
 
 To write a cell, use `a.Set(i, v)`, or `a.Copy(i, b, j)` to show `b[j]` sliding into place.
+
+`NewEmptyArray[int](rec, "t", 7)` makes an array of empty cells. `a.Clear(i)` empties a cell, and `a.IsEmpty(i)`
+asks about one; reading it gives the zero value. Before the first `Step`, `Set` and `Clear` choose what the array
+starts with. See `examples/linearprobing`.
 
 `NewMatrix(rec, "m", rows)` takes a slice of rows, and `NewBlankMatrix[int](rec, "d", 4, 4)` a size. Their
 methods take a row and a column: `d.Set(i, j, v)`, or `d.Copy(i, j, d, i-1, j-1)` to slide a value over.

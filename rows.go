@@ -125,6 +125,7 @@ func (a *Array[T]) pushFrom(from *Array[T], i int) {
 		panic("koreograf: PushFrom between different recorders")
 	}
 	f := a.rec.change()
+	from.filled(i)
 	a.values = append(a.values, from.values[i])
 	id := f.Order[from.id][i]
 	a.rec.scene.push(a.id, a.rec.scene.Values[id], id)

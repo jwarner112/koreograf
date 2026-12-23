@@ -4,10 +4,9 @@ Last updated 2026-12-23.
 
 ## Pick up here
 
-Nothing is half finished. The user is working through the data structures, and picks each one.
+The user is working through the data structures, and picks each one.
 
-1. **Empty array cells** are the suggested next step: `array t = [_, 6, 11, _]`. They are small, and give both
-   probing hash tables and circular buffers. The user has not chosen yet, and the notation is a sketch.
+1. **`_` instead of `nil`** in the notation, suggested by the user, comes next on its own branch. Go keeps `nil`.
 2. Then doubly linked lists, trees with any number of children, and skip lists.
 3. The diagram modes and styling are planned below, and wait until the user returns to them.
 
@@ -20,13 +19,13 @@ has the details, and [design.md](design.md) the reasons.
 | Area | State |
 |---|---|
 | Modes | `algorithm`, which holds everything below |
-| Structures | arrays, matrices, linked lists, binary trees, stacks, queues, heaps, graphs, hash tables with chaining |
+| Structures | arrays (with empty cells), matrices, linked lists, binary trees, stacks, queues, heaps, graphs, hash tables with chaining |
 | Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `move`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
 | Graph layouts | `circle`, `map`, `at`, `layers`, `force`, or a Go function |
 | Go recorder | covers all of the above |
 | Checker | covers everything except emphasis and layout, which it ignores on purpose |
 
-All tests pass, and all 10 recorded examples match their hand-written steps.
+All tests pass, and all 11 recorded examples match their hand-written steps.
 
 | Example | Notation | Go |
 |---|---|---|
@@ -36,17 +35,18 @@ All tests pass, and all 10 recorded examples match their hand-written steps.
 | Min-heap, sorted priority queue | `min-heap`, `sorted-queue` | `minheap`, `sortedqueue` |
 | Edit distance | `edit-distance` | `editdistance` |
 | Hash table with chaining | `hash-table` | `hashtable` |
+| Hash table with linear probing | `linear-probing` | `linearprobing` |
 | Dijkstra | `dijkstra` | `dijkstra` |
-| Array reversal, tree rotation, brackets, tiered queues, graph BFS, all layouts | `reverse`, `tree-rotation`, `brackets`, `tiered-queues`, `graph-bfs`, `layouts` | none |
+| Circular buffer, array reversal, tree rotation, brackets, tiered queues, graph BFS, all layouts | `circular-buffer`, `reverse`, `tree-rotation`, `brackets`, `tiered-queues`, `graph-bfs`, `layouts` | none |
 
 ## Browser checks
 
 `go run ./cmd/browsercheck` checks SVGs in Firefox and the real Safari app, and `-browsers ios` in
 Safari on an iOS simulator.
 
-On 2026-12-23 all 26 example SVGs passed in Firefox. Safari ran only the four new ones (`hash-table`,
-`edit-distance` and their recorded versions), since the rest had changed only in their generated IDs. The iOS
-simulator has not run any of the four.
+On 2026-12-23 all 29 example SVGs passed in Firefox. Safari ran only the seven new ones (`hash-table`,
+`edit-distance`, `linear-probing`, their recorded versions, and `circular-buffer`), since the rest had changed only
+in their generated IDs. The iOS simulator has not run any of the seven.
 
 On 2026-12-22 all 22 example SVGs of the time passed in Firefox 162, in Safari 27.3.1
 on macOS, and on a simulated iPhone 18 Pro with iOS 27.3. Deliberately broken SVGs were confirmed to
@@ -134,12 +134,12 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
 ## TODO: data structures
 
 - [x] Hash table with chaining
-- [ ] Hash table with probing: empty cells in an array, as in `array t = [_, 6, 11, _]`
+- [x] Hash table with probing: empty cells in an array, as in `array t = [_, 6, 11, _]`
 - [ ] Resizing a hash table: nodes cannot move between two tables yet
 - [x] Matrix (2D array)
 - [ ] Names for a matrix's rows and columns, such as the letters being compared (an idea, not agreed)
 - [ ] Doubly linked list
-- [ ] Circular buffer: with empty array cells, perhaps only an example
+- [x] Circular buffer: an example that uses empty array cells
 - [ ] Skip list
 
 ## Known limits

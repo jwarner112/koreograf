@@ -14,10 +14,11 @@ type Scene struct {
 	Mode       Mode
 	Title      string
 	Structures []Structure
-	Pointers   []string // names
-	Values     []string // element text, indexed by element ID
-	Origins    []int    // by element ID: the element it was copied from, or -1
-	Frames     []Frame  // Frames[0] is the initial state
+	Pointers   []string     // names
+	Values     []string     // element text, indexed by element ID
+	Origins    []int        // by element ID: the element it was copied from, or -1
+	Empty      map[int]bool // by element ID: it stands for an array's empty cell
+	Frames     []Frame      // Frames[0] is the initial state
 }
 
 // Mode is the type of drawing, which decides what it can contain. A source file
@@ -101,7 +102,7 @@ type Frame struct {
 type Cell struct{ Structure, Index int }
 
 func newScene(mode Mode, title string) *Scene {
-	return &Scene{Mode: mode, Title: title, Frames: []Frame{{Highlight: map[int]bool{}, Marked: map[int]bool{}}}}
+	return &Scene{Mode: mode, Title: title, Empty: map[int]bool{}, Frames: []Frame{{Highlight: map[int]bool{}, Marked: map[int]bool{}}}}
 }
 
 func (s *Scene) structure(name string) int {
@@ -213,9 +214,16 @@ func (s *Scene) addElement(text string, origin int) int {
 
 // write replaces the element at c in the newest frame with a new one, so an
 // element's text never changes. origin is the element copied from, or none.
+// Before the first step there is nothing to replace yet, so it only corrects
+// the starting value.
 func (s *Scene) write(c Cell, text string, origin int) {
 	f := s.current()
 	old := f.Order[c.Structure][c.Index]
+	if len(s.Frames) == 1 {
+		s.Values[old] = text
+		delete(s.Empty, old)
+		return
+	}
 	id := s.addElement(text, s.settled(origin))
 	f.Order[c.Structure][c.Index] = id
 	for _, set := range []map[int]bool{f.Highlight, f.Marked} {
@@ -224,6 +232,13 @@ func (s *Scene) write(c Cell, text string, origin int) {
 			set[id] = true
 		}
 	}
+}
+
+// clear empties an array's cell. An empty cell still holds an element, so that
+// it can be highlighted, marked and swapped like any other.
+func (s *Scene) clear(c Cell) {
+	s.write(c, "", none)
+	s.Empty[s.current().Order[c.Structure][c.Index]] = true
 }
 
 // settled finds where an element copied during this step slides from. Animation

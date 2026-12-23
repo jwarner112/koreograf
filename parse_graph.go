@@ -28,10 +28,16 @@ func (p *parser) graphItems(a int) error {
 		if err != nil {
 			return err
 		}
+		if err := nameable(first); err != nil {
+			return err
+		}
 		from := mention(first)
 		if directed, ok := p.joint(); ok {
 			second, err := p.value()
 			if err != nil {
+				return err
+			}
+			if err := nameable(second); err != nil {
 				return err
 			}
 			label, err := p.label(":")
@@ -72,7 +78,7 @@ func (p *parser) label(sep string) (string, error) {
 		return "", nil
 	}
 	p.next()
-	v, err := p.value()
+	v, err := p.filled()
 	return v.text, err
 }
 

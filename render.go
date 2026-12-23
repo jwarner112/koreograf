@@ -345,6 +345,9 @@ func (r *renderer) element(id int, inTree bool) {
 	if first < 0 {
 		return // overwritten or removed within the step that wrote it
 	}
+	if r.s.Empty[id] && !slices.ContainsFunc(frames, func(f Frame) bool { return f.Highlight[id] || f.Marked[id] }) {
+		return // the slot behind it already shows an empty cell
+	}
 	home := cells[first]
 	kind := r.s.Structures[home.Structure].Kind
 	if inTree && kind != KindHeap {
@@ -416,7 +419,8 @@ func (r *renderer) element(id int, inTree bool) {
 		shown = []key[float64]{{0, 0}, {startOf(first), 0}, {startOf(first) + fade, 1}}
 	}
 	if last < len(frames)-1 {
-		if kind != KindQueue && frames[last+1].alive(cells[last].Structure, cells[last].Index) {
+		c, next := cells[last], frames[last+1]
+		if kind != KindQueue && next.alive(c.Structure, c.Index) && !r.s.Empty[next.Order[c.Structure][c.Index]] {
 			t := settleOf(last + 1) // stay until the replacement has covered it
 			shown = append(shown, key[float64]{t, 1}, key[float64]{t + instant, 0})
 		} else {
@@ -435,7 +439,9 @@ func (r *renderer) element(id int, inTree bool) {
 		radius = cellH / 2
 	}
 	box := fmt.Sprintf(`width="%s" height="%s" rx="%s"`, num(r.cellW), num(cellH), num(radius))
-	fmt.Fprintf(r, `<rect class="cell" %s/>`, box)
+	if !r.s.Empty[id] {
+		fmt.Fprintf(r, `<rect class="cell" %s/>`, box)
+	}
 	if slices.Contains(marked, 1) {
 		fmt.Fprintf(r, `<rect class="mark" %s opacity="%s">`, box, num(marked[0]))
 		r.animate("opacity", changes(marked, transition*0.3), "0 0 1 1")
@@ -443,8 +449,11 @@ func (r *renderer) element(id int, inTree bool) {
 	}
 	fmt.Fprintf(r, `<rect class="glow" %s opacity="%s">`, box, num(glow[0]))
 	r.animate("opacity", changes(glow, transition*0.3), "0 0 1 1")
-	fmt.Fprintf(r, `</rect><text class="value" x="%s" y="%s">%s</text></g></g>`+"\n",
-		num(r.cellW/2), num(cellH/2), esc(r.s.Values[id]))
+	r.WriteString("</rect>")
+	if !r.s.Empty[id] {
+		fmt.Fprintf(r, `<text class="value" x="%s" y="%s">%s</text>`, num(r.cellW/2), num(cellH/2), esc(r.s.Values[id]))
+	}
+	r.WriteString("</g></g>\n")
 }
 
 func (r *renderer) pointers() {

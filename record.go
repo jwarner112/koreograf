@@ -69,6 +69,16 @@ func NewArray[T any](r *Recorder, name string, values []T) *Array[T] {
 	return newRow(r, KindArray, name, values)
 }
 
+// NewEmptyArray declares an array of empty cells. Set some before the first
+// Step to choose how it starts.
+func NewEmptyArray[T any](r *Recorder, name string, size int) *Array[T] {
+	a := newRow(r, KindArray, name, make([]T, size))
+	for i := range size {
+		a.Clear(i)
+	}
+	return a
+}
+
 func newRow[T any](r *Recorder, kind Kind, name string, values []T) *Array[T] {
 	r.checkDeclare(name)
 	text := make([]string, len(values))
@@ -80,7 +90,7 @@ func newRow[T any](r *Recorder, kind Kind, name string, values []T) *Array[T] {
 
 func (a *Array[T]) Len() int { return len(a.values) }
 
-// At reads a value. Reads are not recorded.
+// At reads a value. Reads are not recorded. An empty cell reads as T's zero value.
 func (a *Array[T]) At(i int) T { return a.values[i] }
 
 // Swap exchanges two cells.
@@ -91,11 +101,33 @@ func (a *Array[T]) Swap(i, j int) {
 	o[i], o[j] = o[j], o[i]
 }
 
-// Set writes a new value into cell i, which changes in place.
+// Set writes a new value into cell i, which changes in place. Before the first
+// Step, it chooses a starting value.
 func (a *Array[T]) Set(i int, v T) {
-	a.rec.change()
 	a.values[i] = v
-	a.rec.scene.write(Cell{a.id, i}, fmt.Sprint(v), -1)
+	a.rec.scene.write(Cell{a.id, i}, fmt.Sprint(v), none)
+}
+
+// Clear empties cell i. Like Set, it also works before the first Step.
+func (a *Array[T]) Clear(i int) {
+	if st := a.rec.scene.Structures[a.id]; st.Kind != KindArray {
+		panic(fmt.Sprintf("koreograf: %s is a %s, and only arrays have empty cells", st.Name, kindNames[st.Kind]))
+	}
+	var zero T
+	a.values[i] = zero
+	a.rec.scene.clear(Cell{a.id, i})
+}
+
+// IsEmpty reports whether cell i is empty.
+func (a *Array[T]) IsEmpty(i int) bool {
+	return a.rec.scene.Empty[a.rec.scene.current().Order[a.id][i]]
+}
+
+// filled panics if cell i is empty, so that there is nothing to copy from it.
+func (a *Array[T]) filled(i int) {
+	if a.IsEmpty(i) {
+		panic(fmt.Sprintf("koreograf: %s[%d] is empty, so there is nothing to copy", a.rec.scene.Structures[a.id].Name, i))
+	}
 }
 
 // Copy writes from[j] into cell i. It is Set(i, from.At(j)), except that the
@@ -105,6 +137,7 @@ func (a *Array[T]) Copy(i int, from *Array[T], j int) {
 		panic("koreograf: Copy between arrays of different recorders")
 	}
 	f := a.rec.change()
+	from.filled(j)
 	a.values[i] = from.values[j]
 	id := f.Order[from.id][j]
 	a.rec.scene.write(Cell{a.id, i}, a.rec.scene.Values[id], id)

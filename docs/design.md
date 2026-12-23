@@ -39,6 +39,11 @@ rest were implementation choices and can be revisited.
   A node detached for a whole step becomes its own root and jumps to the top.
 - **Heaps** are arrays drawn twice. `pop` removes the last cell, not the minimum: sifting is the
   algorithm's job.
+- **Empty cells** hold an element like any other, flagged as empty in the `Scene`, so highlights, marks and swaps need
+  no special case. Only the slot behind them is drawn. They are written `_`, and only arrays have them. **(user)**
+- **Copying from an empty cell** is an error, since it is probably a mistake.
+- **Writing before the first step** corrects the starting value instead of replacing the element, so that a recording
+  set up that way equals the notation.
 - **Matrices** store their cells row by row, like an array, so only positions and names differ. Pointers
   cannot leave them. The keyword is `matrix`, not "2D array". **(user)**
 - **Swaps within a column** pass side by side, since arcs above and below would meet in the middle.

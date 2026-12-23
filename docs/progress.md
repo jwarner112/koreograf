@@ -1,6 +1,19 @@
 # Progress
 
-Last updated 2026-12-22.
+Last updated 2026-12-23.
+
+## Pick up here
+
+Nothing is half finished. The user is working through the data structures, and picks each one.
+
+1. **Empty array cells** are the suggested next step: `array t = [_, 6, 11, _]`. They are small, and give both
+   probing hash tables and circular buffers. The user has not chosen yet, and the notation is a sketch.
+2. Then doubly linked lists, trees with any number of children, and skip lists.
+3. The diagram modes and styling are planned below, and wait until the user returns to them.
+
+Done on 2026-12-23, in order: modes, with everything existing moved under `algorithm`; hash tables with
+chaining; breaks in lines that pass under shapes; matrices; `Step` split into `Step` and `Stepf`. `git log`
+has the details, and [design.md](design.md) the reasons.
 
 ## Working
 
@@ -29,7 +42,13 @@ All tests pass, and all 10 recorded examples match their hand-written steps.
 ## Browser checks
 
 `go run ./cmd/browsercheck` checks SVGs in Firefox and the real Safari app, and `-browsers ios` in
-Safari on an iOS simulator. On 2026-12-22 all 22 example SVGs of the time passed in Firefox 162, in Safari 27.3.1
+Safari on an iOS simulator.
+
+On 2026-12-23 all 26 example SVGs passed in Firefox. Safari ran only the four new ones (`hash-table`,
+`edit-distance` and their recorded versions), since the rest had changed only in their generated IDs. The iOS
+simulator has not run any of the four.
+
+On 2026-12-22 all 22 example SVGs of the time passed in Firefox 162, in Safari 27.3.1
 on macOS, and on a simulated iPhone 18 Pro with iOS 27.3. Deliberately broken SVGs were confirmed to
 fail in each. It is separate from `go test`, because it needs the browsers and takes over the screen.
 
@@ -102,6 +121,16 @@ To settle first:
 - [ ] How a chosen colour behaves in dark mode
 - [ ] What the text outlines that hide lines behind them (`--bg`) do on a transparent background
 
+## TODO: Go API
+
+Noticed while listing the API; the user has not asked for changes. Breaking changes are acceptable for now.
+
+- [ ] `Highlight` takes indexes on arrays, nothing on stacks and queues (which have `HighlightAt`), and one
+      cell on matrices
+- [ ] Copying has four names: `Copy`, `CopyFrom`, `CopyValue` and `PushFrom`
+- [ ] A `MatrixPointer` cannot move to another structure, though the notation allows it
+- [ ] `Scene`, `Frame` and the other model types are exported, but recording code never needs their fields
+
 ## TODO: data structures
 
 - [x] Hash table with chaining
@@ -110,7 +139,7 @@ To settle first:
 - [x] Matrix (2D array)
 - [ ] Names for a matrix's rows and columns, such as the letters being compared (an idea, not agreed)
 - [ ] Doubly linked list
-- [ ] Circular buffer
+- [ ] Circular buffer: with empty array cells, perhaps only an example
 - [ ] Skip list
 
 ## Known limits
@@ -125,6 +154,8 @@ To settle first:
 ## Ideas, none agreed
 
 - Trees with any number of children, for tries, union-find and B-trees.
+- Examples that need nothing new: union-find as an array of parents, topological sort, spanning trees, AVL trees.
+  Red-black trees need a second mark colour first.
 - Edges that curve around nodes in their way.
 
 ## Practical notes
@@ -132,5 +163,9 @@ To settle first:
 - To inspect one moment of an animation, open the SVG in a browser and run
   `document.documentElement.pauseAnimations()` and then `setCurrentTime(1.8 * step)`. Steps are 1.8
   seconds apart; subtract about 0.35 to see a movement half done.
+- `browsercheck` compares values, not pixels, so also look at new kinds of drawing. For several moments of one
+  SVG on a page, give each copy its own `koreograf-…` class and IDs, or they share masks and markers.
+- After a change that should not affect drawings, compare the SVGs with the committed ones, ignoring
+  `koreograf-` and the 8 hex digits after it: any change to the `Scene` type alters those.
 - Opened as a local file in the built-in browser, `examples/index.html` shows its `<object>`
   blank. That is the file preview's sandbox; it works over HTTP.

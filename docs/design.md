@@ -24,6 +24,13 @@ rest were implementation choices and can be revisited.
   so `highlight`, `mark`, `swap`, `set` and `move` work everywhere without special cases.
 - Highlights and marks belong to elements, and pass to the new element when a cell is written.
 
+## Lines under boxes
+
+- A line **breaks around a box it only passes under**, so that it does not seem to join it. **(user)**
+- The breaks are cut with a mask per line. A background-coloured outline around every box would also cut off
+  the arrowheads that end there, and would show on a transparent background.
+- Whether a line needs a gap is decided for each step's resting position, and fades in and out between them.
+
 ## Behaviour
 
 - **Swaps** arc: rightward movers pass above, leftward movers below.

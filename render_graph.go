@@ -70,12 +70,15 @@ func (r *renderer) edge(a, i int) {
 		}
 	}
 
+	n := len(r.s.Frames)
+	lines, ends := make([]curve, n), make([][2]int, n)
 	var paths, labels []string
 	var middles []point
 	var exists, glow, marked []float64
 	for k, f := range r.s.Frames {
-		path, middle := r.edgePath(r.pos[a][k][e.From], r.pos[a][k][e.To], e, bow)
-		paths, middles = append(paths, path), append(middles, middle)
+		line, middle := r.edgePath(r.pos[a][k][e.From], r.pos[a][k][e.To], e, bow)
+		lines[k], ends[k] = line, [2]int{e.From, e.To}
+		paths, middles = append(paths, line.String()), append(middles, middle)
 		var st EdgeState
 		if i < len(f.Edges[a]) {
 			st = f.Edges[a][i]
@@ -89,6 +92,7 @@ func (r *renderer) edge(a, i int) {
 	if e.Directed {
 		marker = fmt.Sprintf(` marker-end="url(#%s-arrow)"`, r.class)
 	}
+	done := r.gaps(fmt.Sprintf("%d-%d", a, i), a, lines, ends, exists)
 	fmt.Fprintf(r, `<path class="link"%s d="%s" opacity="%s">`, marker, paths[0], num(exists[0]))
 	r.animateText("d", changes(paths, transition), ease)
 	r.animate("opacity", changes(exists, transition), "0 0 1 1")
@@ -105,6 +109,8 @@ func (r *renderer) edge(a, i int) {
 		r.animate("opacity", changes(over.visible, transition*0.3), "0 0 1 1")
 		r.WriteString("</path>\n")
 	}
+
+	done()
 
 	// One text per distinct label, cross-fading.
 	var drawn []string
@@ -137,12 +143,12 @@ func (r *renderer) movingText(class, text string, at []point, visible []float64)
 
 // edgePath returns an edge's path, always one cubic curve, and its midpoint.
 // p and q are the corners of the nodes it joins.
-func (l *layout) edgePath(p, q point, e Edge, bow float64) (string, point) {
+func (l *layout) edgePath(p, q point, e Edge, bow float64) (curve, point) {
 	a := point{p.x + l.cellW/2, p.y + cellH/2}
 	b := point{q.x + l.cellW/2, q.y + cellH/2}
 	if e.From == e.To {
 		top := a.y - cellH/2
-		return curve(point{a.x - 12, top}, point{a.x - 26, top - loopH*4/3}, point{a.x + 26, top - loopH*4/3}, point{a.x + 12, top - 2}),
+		return curve{{a.x - 12, top}, {a.x - 26, top - loopH*4/3}, {a.x + 26, top - loopH*4/3}, {a.x + 12, top - 2}},
 			point{a.x, top - loopH}
 	}
 	d := math.Max(math.Hypot(b.x-a.x, b.y-a.y), 1)
@@ -155,9 +161,9 @@ func (l *layout) edgePath(p, q point, e Edge, bow float64) (string, point) {
 	}
 	side := point{-uy * bow, ux * bow} // keeps each direction on its own side
 	third := point{(end.x - start.x) / 3, (end.y - start.y) / 3}
-	return curve(start,
-			point{start.x + third.x + side.x, start.y + third.y + side.y},
-			point{end.x - third.x + side.x, end.y - third.y + side.y}, end),
+	return curve{start,
+			{start.x + third.x + side.x, start.y + third.y + side.y},
+			{end.x - third.x + side.x, end.y - third.y + side.y}, end},
 		point{(start.x+end.x)/2 + side.x*0.75, (start.y+end.y)/2 + side.y*0.75}
 }
 

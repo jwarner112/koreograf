@@ -291,7 +291,7 @@ func (l *layout) arc(a, k, from, to int) float64 {
 
 // arrow is the SVG path of a link. It is always a single cubic curve, so that
 // any arrow can morph into any other.
-func (l *layout) arrow(a, k, from, field, to int) string {
+func (l *layout) arrow(a, k, from, field, to int) curve {
 	p, q := l.pos[a][k][from], l.pos[a][k][to]
 	var start, end point
 	if l.s.Structures[a].Kind == KindTree {
@@ -310,14 +310,14 @@ func (l *layout) arrow(a, k, from, field, to int) string {
 		if from == to {
 			start.x, end.x = start.x-12, end.x+12
 		}
-		return curve(start, point{start.x, start.y - h*4/3}, point{end.x, end.y - h*4/3}, end)
+		return curve{start, {start.x, start.y - h*4/3}, {end.x, end.y - h*4/3}, end}
 	} else if q.x > p.x {
 		start, end = point{p.x + l.cellW, p.y + cellH/2}, point{q.x - 2, q.y + cellH/2}
 	} else {
 		start, end = point{p.x, p.y + cellH/2}, point{q.x + l.cellW + 2, q.y + cellH/2}
 	}
 	third := point{(end.x - start.x) / 3, (end.y - start.y) / 3}
-	return curve(start, point{start.x + third.x, start.y + third.y}, point{end.x - third.x, end.y - third.y}, end)
+	return curve{start, {start.x + third.x, start.y + third.y}, {end.x - third.x, end.y - third.y}, end}
 }
 
 // flips reports whether a list arrow turns round in frame k. It would pass
@@ -329,13 +329,55 @@ func (l *layout) flips(a, k, from, before, after int) bool {
 }
 
 // upright is an arrow pointing straight up, halfway through frame k's movement.
-func (l *layout) upright(a, k, from int) string {
+func (l *layout) upright(a, k, from int) curve {
 	p, q := l.pos[a][k-1][from], l.pos[a][k][from]
 	x, y := (p.x+q.x)/2+l.cellW/2, (p.y+q.y)/2
-	return curve(point{x, y}, point{x, y - swingH/3}, point{x, y - swingH*2/3}, point{x, y - swingH})
+	return curve{{x, y}, {x, y - swingH/3}, {x, y - swingH*2/3}, {x, y - swingH}}
 }
 
-func curve(a, b, c, d point) string {
-	return "M" + num(a.x) + " " + num(a.y) + "C" + num(b.x) + " " + num(b.y) + " " +
-		num(c.x) + " " + num(c.y) + " " + num(d.x) + " " + num(d.y)
+// curve is a cubic curve: its start, two control points and its end.
+type curve [4]point
+
+func (c curve) String() string {
+	return "M" + num(c[0].x) + " " + num(c[0].y) + "C" + num(c[1].x) + " " + num(c[1].y) + " " +
+		num(c[2].x) + " " + num(c[2].y) + " " + num(c[3].x) + " " + num(c[3].y)
+}
+
+// at returns the point a fraction t of the way through the curve.
+func (c curve) at(t float64) point {
+	u := 1 - t
+	w := [4]float64{u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t}
+	var p point
+	for i := range c {
+		p.x += w[i] * c[i].x
+		p.y += w[i] * c[i].y
+	}
+	return p
+}
+
+// radius is the corner radius of the box drawn at a cell.
+func (l *layout) radius(c Cell) float64 {
+	switch kind := l.s.Structures[c.Structure].Kind; {
+	case kind == KindTree, kind == KindGraph, kind == KindHash && !l.s.isBucket(c):
+		return cellH / 2
+	}
+	return 8
+}
+
+// under reports whether a line passes beneath the box of cell c in frame k, or
+// so close that it seems to touch it.
+func (l *layout) under(line curve, k int, c Cell) bool {
+	const samples = 200
+	p, radius := l.pos[c.Structure][k][c.Index], l.radius(c)
+	centre := point{p.x + l.cellW/2, p.y + cellH/2}
+	for i := range samples + 1 {
+		q := line.at(float64(i) / samples)
+		// How far q is outside the box shrunk by its corner radius.
+		dx := max(0, math.Abs(q.x-centre.x)-(l.cellW/2-radius))
+		dy := max(0, math.Abs(q.y-centre.y)-(cellH/2-radius))
+		if math.Hypot(dx, dy) < radius+touching {
+			return true
+		}
+	}
+	return false
 }

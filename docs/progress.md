@@ -114,9 +114,9 @@ To settle first:
 ## Known limits
 
 - Lists are singly linked and trees are binary.
-- In a hash table, an arrow from a node that no bucket leads to can pass behind the rows in between.
 - Stacks are drawn sideways. Text widths are estimates, so very wide characters may not fit.
-- Graph edges are straight, so one can pass behind an unrelated node, and weights can overlap.
+- Lines can pass under unrelated nodes. They break on either side, but a weight can still be hidden there.
+- Weights can overlap.
 - `swap` works only within one structure. There is one mark colour.
 - Image embeds cannot respect a viewer's reduced-motion setting, because that needs the script.
 

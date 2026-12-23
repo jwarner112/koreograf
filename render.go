@@ -6,6 +6,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"hash/fnv"
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -38,6 +39,8 @@ const (
 	rowGap   = 20.0
 	listGap  = 36.0
 	levelGap = 36.0
+	touching = 4.0  // a line this close to a box seems to join it
+	gapW     = 6.0  // between a box and a line that passes under it
 	bucketW  = 28.0 // space for bucket numbers
 	graphGap = 48.0
 	loopH    = 26.0 // height of an edge from a node to itself
@@ -241,13 +244,15 @@ func (r *renderer) arrow(a, i, field int) {
 	if first == none {
 		return
 	}
-	paths := make([]string, n)
+	lines, ends, paths := make([]curve, n), make([][2]int, n), make([]string, n)
 	for k, to := range targets {
 		if to == none {
 			to = first // take shape in place before fading in
 		}
-		paths[k] = r.layout.arrow(a, k, i, field, to)
+		lines[k], ends[k] = r.layout.arrow(a, k, i, field, to), [2]int{i, to}
+		paths[k] = lines[k].String()
 	}
+	done := r.gaps(fmt.Sprintf("%d-%d-%d", a, i, field), a, lines, ends, visible)
 	fmt.Fprintf(r, `<path class="link" marker-end="url(#%s-arrow)" d="%s" opacity="%s">`, r.class, paths[0], num(visible[0]))
 	keys := []key[string]{{0, paths[0]}}
 	for k := 1; k < n; k++ {
@@ -256,13 +261,56 @@ func (r *renderer) arrow(a, i, field int) {
 		}
 		keys = append(keys, key[string]{startOf(k), paths[k-1]})
 		if targets[k-1] != none && r.flips(a, k, i, targets[k-1], targets[k]) {
-			keys = append(keys, key[string]{startOf(k) + transition/2, r.upright(a, k, i)})
+			keys = append(keys, key[string]{startOf(k) + transition/2, r.upright(a, k, i).String()})
 		}
 		keys = append(keys, key[string]{settleOf(k), paths[k]})
 	}
 	r.animateText("d", keys, ease)
 	r.animate("opacity", changes(visible, transition), "0 0 1 1")
 	r.WriteString("</path>\n")
+	done()
+}
+
+// gaps breaks a line around the boxes it passes under, so that it does not seem
+// to join them. It takes the line, the two nodes it joins and whether it is
+// visible, in every frame. Draw the line, then call the returned function.
+//
+// The breaks are cut out with a mask, because an outline around each box would
+// also cut the arrows that do end there.
+func (r *renderer) gaps(id string, a int, lines []curve, ends [][2]int, visible []float64) (done func()) {
+	crossed := map[int][]float64{} // by node, whether it needs a gap in each frame
+	for k, f := range r.s.Frames {
+		for i := range r.s.Structures[a].Nodes {
+			if visible[k] == 0 || !f.alive(a, i) || slices.Contains(ends[k][:], i) || !r.under(lines[k], k, Cell{a, i}) {
+				continue
+			}
+			if crossed[i] == nil {
+				crossed[i] = make([]float64, len(lines))
+			}
+			crossed[i][k] = 1
+		}
+	}
+	if len(crossed) == 0 {
+		return func() {}
+	}
+	area := fmt.Sprintf(`x="0" y="0" width="%s" height="%s"`, num(r.width), num(r.height))
+	fmt.Fprintf(r, `<mask id="%s-gaps-%s" maskUnits="userSpaceOnUse" %s><rect %[3]s fill="#fff"/>`, r.class, id, area)
+	for _, i := range slices.Sorted(maps.Keys(crossed)) {
+		var xs, ys []float64
+		for k := range lines {
+			p := r.pos[a][k][i]
+			xs, ys = append(xs, p.x-gapW), append(ys, p.y-gapW)
+		}
+		fmt.Fprintf(r, `<g transform="translate(%s 0)" opacity="%s">`, num(xs[0]), num(crossed[i][0]))
+		r.animate("x", changes(xs, transition), ease)
+		r.animate("opacity", changes(crossed[i], transition), "0 0 1 1")
+		fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0]))
+		r.animate("y", changes(ys, transition), ease)
+		fmt.Fprintf(r, `<rect width="%s" height="%s" rx="%s" fill="#000"/></g></g>`,
+			num(r.cellW+2*gapW), num(cellH+2*gapW), num(r.radius(Cell{a, i})+gapW))
+	}
+	fmt.Fprintf(r, `</mask><g mask="url(#%s-gaps-%s)">`+"\n", r.class, id)
+	return func() { r.WriteString("</g>\n") }
 }
 
 // elements draws in ID order, so a written value covers the one it replaces.
@@ -370,8 +418,8 @@ func (r *renderer) element(id int, inTree bool) {
 	r.animate("x", changes(xs, transition), ease)
 	fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0].v))
 	r.animate("y", ys, ease)
-	radius := 8.0
-	if kind == KindTree || kind == KindGraph || kind == KindHash && !r.s.isBucket(home) || inTree {
+	radius := r.radius(home)
+	if inTree {
 		radius = cellH / 2
 	}
 	box := fmt.Sprintf(`width="%s" height="%s" rx="%s"`, num(r.cellW), num(cellH), num(radius))

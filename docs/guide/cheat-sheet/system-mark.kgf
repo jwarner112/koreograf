@@ -1,0 +1,15 @@
+system
+
+API: service
+DB: database
+API -> DB
+
+step "The database fails" {
+  mark DB red
+}
+step "So does the line to it" {
+  mark API->DB red
+}
+step "Fixed" {
+  unmark DB, API->DB
+}

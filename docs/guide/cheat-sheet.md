@@ -16,6 +16,9 @@
 - **[Hash tables](#hash-tables)**: [add to a bucket](#add-to-a-bucket)
 - **[Graphs](#graphs)**: [nodes and weights](#nodes-and-weights) · [add and remove edges](#add-and-remove-edges) ·
   [rearrange a graph](#rearrange-a-graph)
+- **[Systems](#systems)**: [parts and lines](#parts-and-lines) · [send a message](#send-a-message) · [send several at
+  once](#send-several-at-once) · [mark a part or a line](#mark-a-part-or-a-line) · [arrange a
+  system](#arrange-a-system)
 - **[Naming parts](#naming-parts)**
 
 ## How to read this page
@@ -23,7 +26,8 @@
 Every action, with the notation beside what it draws. If koreograf is new to you, start with
 [the tutorial](tutorial.md).
 
-Each snippet leaves out the first line of its file, which is `algorithm`, or `algorithm "A title"` to show a title.
+Each snippet is a whole file, so you can paste it into
+[the playground](https://jwarner112.github.io/koreograf/playground.html) or save it and run the command below.
 On [the website](https://jwarner112.github.io/koreograf/cheat-sheet.html), press play to start a drawing.
 
 ```sh
@@ -32,6 +36,7 @@ go run ./cmd/koreograf -o out.svg steps.kgf
 
 ## Basics
 
+- The first line is `algorithm`, or `system` for a [system](#systems). Add a title to show it, as in `algorithm "Sorting"`.
 - Declare structures and pointers first, then write the steps.
 - A step is `step "Caption" { actions }`. Its actions apply in order, then animate together.
 - Put each action on its own line, or put `;` between them.
@@ -45,6 +50,8 @@ go run ./cmd/koreograf -o out.svg steps.kgf
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 array a = [5, 2, 8]
 
 step "Look at two cells" {
@@ -62,6 +69,8 @@ step "The highlight is gone" { }
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 array a = [5, 2, 8]
 
 step "Mark the 5" { mark a[0] }
@@ -80,6 +89,8 @@ step "Unmark it" { unmark a[0] }
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 array a = [5, 2, 8, 1]
 mark a[0] blue
 
@@ -104,6 +115,8 @@ step.
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 array a = [5, 2, 8]
 
 step "Swap" { swap a[0], a[2] }
@@ -120,6 +133,8 @@ In lists and trees, `swap` exchanges the values and leaves the links alone.
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 array a = [5, 2, 8]
 
 step "Write 7" { set a[1] = 7 }
@@ -134,6 +149,8 @@ step "Write 7" { set a[1] = 7 }
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 array a = [5, 2, 8]
 
 step "Copy" { set a[2] = a[0] }
@@ -148,6 +165,8 @@ step "Copy" { set a[2] = a[0] }
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 array a = [5, 2, 8]
 pointer i -> a[0]
 
@@ -171,6 +190,8 @@ nothing.
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 array a = [1, 3, 4, 7, 9]
 
 step "Cells 1 to 3" {
@@ -193,6 +214,8 @@ A mark follows its value, so it leaves the range if that value is swapped out.
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 array t = [_, 6, 11]
 
 step "Fill one" { set t[0] = 4 }
@@ -210,6 +233,8 @@ step "Empty one" { set t[1] = _ }
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 matrix m = [[1, 2], [3, 4]]
 
 step "Row 0, column 1" {
@@ -231,6 +256,8 @@ step "Copy it down" {
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 matrix m = [[1, 2, 3], [4, 5, 6]]
 
 step "Row 0" { highlight m[0][0..2] }
@@ -253,6 +280,8 @@ step "A block" {
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 stack s = [1, 2]
 
 step "Push" { push s 3 }
@@ -269,6 +298,8 @@ step "Pop" { pop s }
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 queue q = [1, 2]
 
 step "Join the back" { push q 3 }
@@ -286,6 +317,8 @@ The ends are `q[front]` and `q[back]`.
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 queue q = [1, 2, 4]
 
 step "Insert" { insert q[2] 3 }
@@ -303,6 +336,8 @@ step "Remove" { remove q[1] }
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 heap h = [1, 3, 2]
 
 step "Add at the end" { push h 4 }
@@ -325,6 +360,8 @@ step "Drop the last" { pop h }
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 list l = [3, 9]
 
 step "New node" { new l[7] }
@@ -344,6 +381,8 @@ step "Line them up" { tidy l }
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 list l = [3, 7, 9]
 
 step "Go around 7" {
@@ -364,6 +403,8 @@ Remove a node only once no link or pointer leads to it.
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 tree t = [8, 3, 10]
 
 step "New node" { new t[6] }
@@ -389,6 +430,8 @@ Trees arrange themselves. Children are `.left` and `.right`.
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 hash h[3] = [0: [6], 1: [4]]
 
 step "7 mod 3 = 1" {
@@ -414,6 +457,8 @@ For a map, write `hash ages[3] = [0: [ann: 41]]` and `new ages[bob] = 7`.
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 graph g = [A-B: 4, B->C: 1]
 
 step "Follow an edge" {
@@ -438,6 +483,8 @@ step "New weight" {
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 graph g = [A-B, B-C, D]
 
 step "Add" { new g[C-D] }
@@ -453,6 +500,8 @@ step "Remove" { remove g[A-B] }
 <div class="pair" markdown="1">
 
 ```kgf
+algorithm
+
 graph g = [A-B, A-C, B-D, C-D]
 
 step "By distance from A" {
@@ -474,6 +523,145 @@ Choose a layout before the first step, or inside a step to rearrange the graph:
 | `layout g at [A: 0 0, B: 1.5 1]` | at a column and row |
 | `layout g map { ... }` | where you type them, one row per line; `.` is an empty space |
 
+## Systems
+
+A system shows services and the messages between them. It cannot share a file with the structures above. Declare the parts
+first, then the lines between them.
+
+### Parts and lines
+
+<div class="pair" markdown="1">
+
+```kgf
+system
+
+User: person
+API: service "Order API"
+DB: database
+Jobs: queue
+
+User <-> API: "HTTPS"
+API - DB
+API -> Jobs
+
+step "Find the way in" {
+  highlight User<->API, API
+}
+```
+
+![A person, a service, a database and a queue, joined by three lines. The line labelled HTTPS has an arrowhead at each end, and lights up with the service it leads to.](cheat-sheet/system-parts.svg)
+
+</div>
+
+The shapes are `service`, `database`, `queue` and `person`. The text after one is optional, and is shown instead of the name.
+A line goes one way with `->`, both ways with `<->`, or has no arrows with `-`. Its label is optional too.
+
+### Send a message
+
+<div class="pair" markdown="1">
+
+```kgf
+system
+
+API: service
+DB: database
+API <-> DB
+
+step "Ask" {
+  send API->DB "SELECT"
+}
+step "Reply" {
+  send DB->API "3 rows"
+}
+```
+
+![A message reading SELECT travels down from the API to the database, lighting the line behind it. In the next step, 3 rows travels back up.](cheat-sheet/system-send.svg)
+
+</div>
+
+A message needs a line between the two parts, but can go either way along it, whichever way the arrow points. It is gone
+after its step.
+
+### Send several at once
+
+<div class="pair" markdown="1">
+
+```kgf
+system
+
+API: service
+Mail: queue
+Log: database
+API -> Mail
+API -> Log
+
+step "Tell both" {
+  send API->Mail "welcome"
+  send API->Log "sign-up"
+}
+```
+
+![Two messages leave the API at the same time, one for a queue and one for a database.](cheat-sheet/system-together.svg)
+
+</div>
+
+Messages in one step travel together. If one has to wait for another, put it in a later step.
+
+### Mark a part or a line
+
+<div class="pair" markdown="1">
+
+```kgf
+system
+
+API: service
+DB: database
+API -> DB
+
+step "The database fails" {
+  mark DB red
+}
+step "So does the line to it" {
+  mark API->DB red
+}
+step "Fixed" {
+  unmark DB, API->DB
+}
+```
+
+![The database turns red, then the line to it does too. Both marks are then removed.](cheat-sheet/system-mark.svg)
+
+</div>
+
+`highlight`, `mark` and `unmark` work as they do for [any structure](#any-structure). Write a line as you declared it.
+
+### Arrange a system
+
+<div class="pair" markdown="1">
+
+```kgf
+system
+
+User: person
+API: service
+DB: database
+User -> API
+API -> DB
+
+layout map { User API DB }
+
+step "Side by side" {
+  send User->API "GET"
+}
+```
+
+![The person, the service and the database stand in one row, and a message travels right from the person to the service.](cheat-sheet/system-layout.svg)
+
+</div>
+
+Without a layout, a system goes from top to bottom along its lines. The [layouts of a graph](#rearrange-a-graph) work here
+too, without the `g`, but only before the first step.
+
 ## Naming parts
 
 | Write | For |
@@ -487,5 +675,6 @@ Choose a layout before the first step, or inside a step to rearrange the graph:
 | `l[7].next`, `t[8].left`, `t[8].right` | a node's links |
 | `h[bucket 1]` | a bucket of a hash table |
 | `g[A]`, `g[A-B]`, `g[B->C]` | a node or edge of a graph |
+| `API`, `API->DB`, `API<->DB`, `API-DB` | a part or line of a system |
 
 If two nodes hold the same value, name them: `list m = [a: 1, b: 1]` makes `m[a]` and `m[b]`.

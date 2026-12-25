@@ -1,6 +1,6 @@
 # koreograf guides
 
-koreograf turns a short list of steps into an animated drawing of an algorithm. You write what happens,
+koreograf turns a short list of steps into an animated drawing of an algorithm or a system. You write what happens,
 one step at a time, and get a single SVG file that plays in any browser.
 
 ![Insertion sort on 5, 2, 8, 1. Each smaller number moves left, one swap at a time, until the row reads 1, 2, 5, 8.](tutorial/5-finished.svg)
@@ -18,4 +18,4 @@ against the real algorithm. You do not need to know Go.
 
 - [The cheat sheet](cheat-sheet.md) shows every action beside what it draws.
 - [The README](https://github.com/jwarner112/koreograf#notation) describes the whole notation, and how to record Go code.
-- [The examples](https://github.com/jwarner112/koreograf/tree/main/examples) cover lists, trees, heaps, hash tables and graphs.
+- [The examples](https://github.com/jwarner112/koreograf/tree/main/examples) cover lists, trees, heaps, hash tables, graphs and systems.

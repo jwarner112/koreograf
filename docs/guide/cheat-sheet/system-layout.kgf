@@ -1,0 +1,13 @@
+system
+
+User: person
+API: service
+DB: database
+User -> API
+API -> DB
+
+layout map { User API DB }
+
+step "Side by side" {
+  send User->API "GET"
+}

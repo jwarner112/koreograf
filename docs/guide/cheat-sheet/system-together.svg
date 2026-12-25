@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-d202890e" role="img" width="320" height="310" viewBox="0 0 320 310" data-settle="0 2.3" data-transition="1.2" data-duration="4.45">
+<title>System animation</title>
+<desc>Tell both</desc>
+<style>
+.koreograf-d202890e { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; max-width: 100%; height: auto; }
+@media (prefers-color-scheme: dark) {
+  .koreograf-d202890e { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
+}
+.koreograf-d202890e text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
+.koreograf-d202890e .bg { fill: var(--bg); }
+.koreograf-d202890e .title { font-size: 18px; font-weight: 600; }
+.koreograf-d202890e .caption { font-size: 15px; }
+.koreograf-d202890e .name, .koreograf-d202890e .index, .koreograf-d202890e .value, .koreograf-d202890e .weight, .koreograf-d202890e .node-name, .koreograf-d202890e .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.koreograf-d202890e .name { font-size: 16px; dominant-baseline: central; }
+.koreograf-d202890e .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+.koreograf-d202890e .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+.koreograf-d202890e .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
+.koreograf-d202890e .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
+.koreograf-d202890e .link { fill: none; stroke: var(--muted); stroke-width: 2; }
+.koreograf-d202890e .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
+.koreograf-d202890e .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-d202890e .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-d202890e .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-anchor: middle; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-d202890e .arrowhead { fill: var(--muted); }
+.koreograf-d202890e .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-d202890e .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
+.koreograf-d202890e .red { --mark: var(--red); }
+.koreograf-d202890e .blue { --mark: var(--blue); }
+.koreograf-d202890e .purple { --mark: var(--purple); }
+.koreograf-d202890e .black { --mark: var(--black-edge); }
+.koreograf-d202890e .mark.black { fill: var(--black); }
+@media (prefers-color-scheme: dark) { .koreograf-d202890e .mark.black { fill-opacity: 0.75; } }
+.koreograf-d202890e .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
+.koreograf-d202890e .component text { font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.koreograf-d202890e .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-d202890e .figure { fill: var(--edge); }
+.koreograf-d202890e .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
+.koreograf-d202890e .message rect { fill: var(--accent); }
+.koreograf-d202890e .message text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+.koreograf-d202890e .pointer path { fill: var(--accent); }
+.koreograf-d202890e .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
+.koreograf-d202890e .track { fill: var(--line); }
+.koreograf-d202890e .fill { fill: var(--accent); }
+.koreograf-d202890e .button { cursor: pointer; }
+.koreograf-d202890e .button rect { fill: var(--ink); fill-opacity: 0; }
+.koreograf-d202890e .button:hover rect { fill-opacity: 0.1; }
+.koreograf-d202890e .button path { fill: var(--ink); }
+.koreograf-d202890e .scrub { fill: transparent; cursor: pointer; touch-action: none; }
+.koreograf-d202890e .button:focus, .koreograf-d202890e .scrub:focus { outline: none; }
+.koreograf-d202890e .button:focus-visible rect, .koreograf-d202890e .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }
+</style>
+<rect class="bg" width="320" height="310" rx="12"/>
+<defs><marker id="koreograf-d202890e-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>
+<path class="link" marker-end="url(#koreograf-d202890e-arrow)" d="M146.192 80C131.692 109.402 117.192 138.804 102.693 168.206" opacity="1"></path>
+<path class="trail" d="M146.192 80C143.872 84.704 141.552 89.409 139.232 94.113" opacity="0"><animate attributeName="opacity" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.280899;0.314607;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/><animate attributeName="d" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.280899;0.516854;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M146.192 80C143.872 84.704 141.552 89.409 139.232 94.113;M146.192 80C143.872 84.704 141.552 89.409 139.232 94.113;M146.192 80C136.042 100.581 125.892 121.163 115.742 141.744;M146.192 80C136.042 100.581 125.892 121.163 115.742 141.744"/></path>
+<path class="link" marker-end="url(#koreograf-d202890e-arrow)" d="M173.808 80C188.308 109.402 202.808 138.804 217.307 168.206" opacity="1"></path>
+<path class="trail" d="M173.808 80C176.128 84.704 178.448 89.409 180.768 94.113" opacity="0"><animate attributeName="opacity" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.280899;0.314607;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/><animate attributeName="d" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.280899;0.516854;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M173.808 80C176.128 84.704 178.448 89.409 180.768 94.113;M173.808 80C176.128 84.704 178.448 89.409 180.768 94.113;M173.808 80C183.958 100.581 194.108 121.163 204.258 141.744;M173.808 80C183.958 100.581 194.108 121.163 204.258 141.744"/></path>
+<g class="message" transform="translate(139.232 0)" opacity="0"><animate attributeName="opacity" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.280899;0.314607;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/><animateTransform attributeName="transform" type="translate" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.280899;0.516854;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="139.232 0;139.232 0;115.742 0;115.742 0"/><g transform="translate(0 94.113)"><animateTransform attributeName="transform" type="translate" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.280899;0.516854;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 94.113;0 94.113;0 141.744;0 141.744"/><rect x="-38.7" y="-14" width="77.4" height="28" rx="14"/><text>welcome</text></g></g>
+<g class="message" transform="translate(180.768 0)" opacity="0"><animate attributeName="opacity" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.280899;0.314607;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/><animateTransform attributeName="transform" type="translate" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.280899;0.516854;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="180.768 0;180.768 0;204.258 0;204.258 0"/><g transform="translate(0 94.113)"><animateTransform attributeName="transform" type="translate" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.280899;0.516854;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 94.113;0 94.113;0 141.744;0 141.744"/><rect x="-38.7" y="-14" width="77.4" height="28" rx="14"/><text>sign-up</text></g></g>
+<g class="component" transform="translate(116 24)"><path class="cell" d="M8 0H80A8 8 0 0 1 88 8V48A8 8 0 0 1 80 56H8A8 8 0 0 1 0 48V8A8 8 0 0 1 8 0Z"/><text x="44" y="28">API</text></g>
+<g class="component" transform="translate(44 170)"><path class="cell" d="M8 0H80A8 28 0 0 1 80 56H8A8 28 0 0 1 8 0Z"/><path class="detail" d="M80 0A8 28 0 0 0 80 56"/><text x="40" y="28">Mail</text></g>
+<g class="component" transform="translate(188 170)"><path class="cell" d="M0 7A44 7 0 0 1 88 7V49A44 7 0 0 1 0 49Z"/><path class="detail" d="M0 7A44 7 0 0 0 88 7"/><text x="44" y="33">Log</text></g>
+<text class="caption" x="24" y="262" opacity="1"><animate attributeName="opacity" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.247191;0.274157;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></text>
+<text class="caption" x="24" y="262" opacity="0">Tell both<animate attributeName="opacity" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.247191;0.274157;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></text>
+<rect class="track" x="24" y="290" width="272" height="4" rx="2"/><rect class="fill" x="24" y="290" width="0" height="4" rx="2"><animate attributeName="width" dur="4.45s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;1.000000" keySplines="0 0 1 1" values="0;272"/></rect>
+<g class="controls" display="none">
+<g class="button" data-action="back" role="button" tabindex="0" aria-label="Previous step" transform="translate(192 241)"><rect width="32" height="32" rx="6"/><path d="M20 9v14l-9-7zM9 9h2v14H9z"/></g>
+<g class="button" data-action="play" role="button" tabindex="0" aria-label="Pause" transform="translate(228 241)"><rect width="32" height="32" rx="6"/><path class="icon-play" display="none" d="M11 8v16l13-8z"/><path class="icon-pause" d="M10 9h4v14h-4zM18 9h4v14h-4z"/></g>
+<g class="button" data-action="next" role="button" tabindex="0" aria-label="Next step" transform="translate(264 241)"><rect width="32" height="32" rx="6"/><path d="M12 9v14l9-7zM21 9h2v14h-2z"/></g>
+<rect class="scrub" role="slider" tabindex="0" aria-label="Step" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" x="24" y="282" width="272" height="20" rx="4"/>
+</g>
+<script><![CDATA[
+// Playback controls. The animation itself is SMIL and does not need this.
+(() => {
+  const root = document.currentScript?.closest("svg");
+  if (!root?.pauseAnimations) return;
+  const settle = root.dataset.settle.split(" ").map(Number);
+  const transition = Number(root.dataset.transition);
+  const duration = Number(root.dataset.duration);
+  const last = settle.length - 1;
+  const $ = (s) => root.querySelector(s);
+  const captions = [...root.querySelectorAll(".caption")].map((c) => c.firstChild?.data ?? "");
+  const scrub = $(".scrub");
+  let playing = true;
+  let target = null; // { time, step } while playing a single step
+
+  const now = () => root.getCurrentTime() % duration;
+  const start = (k) => settle[k] - transition;
+  const step = () => {
+    const t = now();
+    let k = last;
+    while (k > 0 && t < start(k)) k--;
+    return k;
+  };
+
+  function refresh() {
+    $(".icon-play").setAttribute("display", playing ? "none" : "inline");
+    $(".icon-pause").setAttribute("display", playing ? "inline" : "none");
+    $("[data-action=play]").setAttribute("aria-label", playing ? "Pause" : "Play");
+    const k = step();
+    scrub.setAttribute("aria-valuenow", k);
+    scrub.setAttribute("aria-valuetext", captions[k] || `Step ${k}`);
+  }
+  function pause() {
+    playing = false;
+    target = null;
+    root.pauseAnimations();
+  }
+  function play() {
+    playing = true;
+    target = null;
+    root.unpauseAnimations();
+  }
+  function show(k) {
+    pause();
+    root.setCurrentTime(settle[k]);
+  }
+  function next() {
+    const k = step();
+    if (k === last) return show(0);
+    playing = false;
+    if (now() < start(k + 1)) root.setCurrentTime(start(k + 1));
+    // An absolute time, so a throttled tab cannot loop past it unnoticed.
+    target = { time: root.getCurrentTime() - now() + settle[k + 1], step: k + 1 };
+    root.unpauseAnimations();
+  }
+  const back = () => show(Math.max(0, step() - 1));
+  const actions = { back, next, play: () => (playing ? pause() : play()) };
+
+  for (const b of root.querySelectorAll(".button")) {
+    const act = () => { actions[b.dataset.action](); refresh(); };
+    b.addEventListener("click", act);
+    b.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      act();
+    });
+  }
+
+  let resume = null; // while dragging: whether to play again afterwards
+  function drag(e) {
+    const box = scrub.getBoundingClientRect();
+    const f = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 0.9999);
+    root.setCurrentTime(f * duration);
+    refresh();
+  }
+  scrub.addEventListener("pointerdown", (e) => {
+    resume = playing;
+    pause();
+    scrub.setPointerCapture(e.pointerId);
+    drag(e);
+  });
+  scrub.addEventListener("pointermove", (e) => { if (resume !== null) drag(e); });
+  scrub.addEventListener("lostpointercapture", () => {
+    if (resume) play();
+    resume = null;
+    refresh();
+  });
+  scrub.addEventListener("keydown", (e) => {
+    const k = { ArrowLeft: step() - 1, ArrowRight: step() + 1, Home: 0, End: last }[e.key];
+    if (k === undefined) return;
+    e.preventDefault();
+    show(Math.min(Math.max(k, 0), last));
+    refresh();
+  });
+
+  (function tick() {
+    if (target && root.getCurrentTime() >= target.time) show(target.step);
+    if (playing || target) refresh();
+    requestAnimationFrame(tick);
+  })();
+
+  root.setAttribute("role", "group"); // role=img would hide the buttons
+  $(".controls").removeAttribute("display");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) pause();
+  refresh();
+})();
+]]></script>
+</svg>

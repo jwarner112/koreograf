@@ -1,0 +1,12 @@
+system
+
+API: service
+DB: database
+API <-> DB
+
+step "Ask" {
+  send API->DB "SELECT"
+}
+step "Reply" {
+  send DB->API "3 rows"
+}

@@ -1,0 +1,14 @@
+system
+
+User: person
+API: service "Order API"
+DB: database
+Jobs: queue
+
+User <-> API: "HTTPS"
+API - DB
+API -> Jobs
+
+step "Find the way in" {
+  highlight User<->API, API
+}

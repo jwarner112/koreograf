@@ -1,0 +1,12 @@
+system
+
+API: service
+Mail: queue
+Log: database
+API -> Mail
+API -> Log
+
+step "Tell both" {
+  send API->Mail "welcome"
+  send API->Log "sign-up"
+}

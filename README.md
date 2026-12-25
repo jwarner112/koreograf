@@ -21,7 +21,7 @@ with a [playground](https://jwarner112.github.io/koreograf/playground.html) that
 ## Notation
 
 Notation files end in `.kgf`. Each starts with its mode, the type of drawing, and an optional title. `algorithm` is for
-data structures, and [`system`](#systems) for diagrams of services. The snippets further down leave this line out.
+data structures, and [`system`](#systems) for diagrams of services.
 
 ```text
 algorithm "Example"
@@ -40,6 +40,8 @@ step "Copy" { set a[0] = a[2] }      # slides over from its source
 An array can have empty cells, for hash tables with probing and circular buffers:
 
 ```text
+algorithm
+
 array t = [_, 6, 11, _]      # _ is empty; write "_" in quotes for an underscore
 array buf[8]                 # 8 empty cells
 
@@ -57,6 +59,8 @@ step "Move 11 back" { swap t[1], t[2] }
 Lists and binary trees are made of nodes, which have links as well as values:
 
 ```text
+algorithm
+
 list l = [3, 7, 9]
 list m = [a: 1, b: 1]        # names tell equal values apart: m[a], m[b]
 tree t = [8, 3, 10, _, 6]    # level order; _ is a missing child
@@ -90,6 +94,8 @@ step "Close the gap" { tidy l }
 A matrix is a grid. Name its cells by row, then column:
 
 ```text
+algorithm
+
 matrix m = [[1, 2, 3], [4, 5, 6]]
 matrix d[4][4]               # 4 rows and 4 columns, left blank
 matrix zeros[2][3] = 0       # every cell starts as 0
@@ -103,6 +109,8 @@ step "Copy the diagonal" { highlight m[0][1]; set d[1][1] = d[0][0]; move p -> m
 Stacks, queues and heaps grow and shrink:
 
 ```text
+algorithm
+
 stack s = []
 queue q = [1, 2]             # front to back
 heap h = [2, 4, 3]           # drawn as a row and as a tree
@@ -123,6 +131,8 @@ step "Remove the root" { swap h[0], h[last]; pop h }
 A hash table has numbered buckets, each leading to a chain of nodes:
 
 ```text
+algorithm
+
 hash h[5] = [1: [6, 11], 3: [8]]    # 5 buckets; the others are empty
 hash ages[3] = [0: [ann: 41]]       # a map: 41, with its key beside it
 
@@ -142,6 +152,8 @@ step "Put 16 at the front" {
 Graphs have edges, which can be one-way and can carry a weight:
 
 ```text
+algorithm
+
 graph g = [A-B: 4, B->C, D, A: 0]   # D has no edges; A shows 0 beside its name
 
 layout g map {

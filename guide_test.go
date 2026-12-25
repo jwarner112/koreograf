@@ -46,7 +46,8 @@ func TestGuides(t *testing.T) {
 			}
 			checkSVG(t, Render(mustParse(t, string(src))))
 			for _, b := range blocks {
-				whole := strings.HasPrefix(b, "algorithm")
+				// The tutorial builds its files up in parts, but the cheat sheet's can be copied as they are.
+				whole := strings.HasPrefix(b, "algorithm") || strings.HasPrefix(b, "system") || filepath.Base(f) == "cheat-sheet.md"
 				if whole && b != string(src) || !strings.Contains(string(src), b) {
 					t.Errorf("%s: this is not in %s.kgf:\n%s", f, m[3], b)
 				}
@@ -56,6 +57,26 @@ func TestGuides(t *testing.T) {
 		if len(blocks) > 0 {
 			t.Errorf("%s: no drawing follows this:\n%s", f, blocks[0])
 		}
+	}
+}
+
+// The README's snippets are whole files too, though most are not drawn beside it.
+func TestReadmeSnippets(t *testing.T) {
+	text, err := os.ReadFile("README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	snippets := regexp.MustCompile("(?ms)^```text\n(.*?)^```$").FindAllStringSubmatch(string(text), -1)
+	if len(snippets) == 0 {
+		t.Fatal("no snippets found")
+	}
+	for _, m := range snippets {
+		s, err := Parse(m[1])
+		if err != nil {
+			t.Errorf("%v, in:\n%s", err, m[1])
+			continue
+		}
+		checkSVG(t, Render(s))
 	}
 }
 
@@ -153,7 +174,7 @@ func TestImportMapMatchesPackages(t *testing.T) {
 	}
 }
 
-// The cheat sheet's contents list every heading below it, and link nowhere else on the page.
+// The cheat sheet's contents list every heading below them, in order. Other links on the page lead to a heading.
 func TestCheatSheetContents(t *testing.T) {
 	text, err := os.ReadFile("docs/guide/cheat-sheet.md")
 	if err != nil {
@@ -166,8 +187,16 @@ func TestCheatSheetContents(t *testing.T) {
 			headings = append(headings, strings.ReplaceAll(id, " ", "-"))
 		}
 	}
-	for _, m := range regexp.MustCompile(`\]\(#([^)]+)\)`).FindAllStringSubmatch(string(text), -1) {
+	_, page, _ := strings.Cut(string(text), "## Contents\n")
+	contents, rest, _ := strings.Cut(page, "\n## ")
+	link := regexp.MustCompile(`\]\(#([^)]+)\)`)
+	for _, m := range link.FindAllStringSubmatch(contents, -1) {
 		links = append(links, m[1])
+	}
+	for _, m := range link.FindAllStringSubmatch(rest, -1) {
+		if !slices.Contains(headings, m[1]) {
+			t.Errorf("a link to #%s leads nowhere", m[1])
+		}
 	}
 	if !slices.Equal(headings, links) {
 		t.Errorf("headings are %q\ncontents link to %q", headings, links)

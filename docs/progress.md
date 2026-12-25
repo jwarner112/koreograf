@@ -4,15 +4,21 @@ Last updated 2026-12-25.
 
 ## Pick up here
 
-**`system` works**, on the branch `system`, which is pushed but not merged into `main`. It passed the browser
-checks on 2026-12-25 and looked right in light and dark, in stills of each step. Next:
+**`system` is published**, and drew correctly in the live playground on 2026-12-25. The cheat sheet has a Systems section, and
+every snippet there and in the README is a whole file, which tests check **(user)**. Weights in a graph now move off
+crossings by themselves **(user)**. Nothing is half finished.
 
-1. Merge it into `main` when the user says so, which also publishes the guides and the playground. That will be the first
-   time the workflow runs `build.sh`.
-2. Then `message` and `inspect`, under "diagram modes" below. The user liked the idea and agreed that it comes next.
+**Next: `message` and `inspect`**, the magnifying glass sketched under "diagram modes" below. The user agreed that it comes
+next. Show them the notation for a yes before building it, with these points to settle:
 
-Everything else is finished. All of `main` is
-pushed. The branch `tree-sitter-trial` holds a trial that the user has set aside for now.
+- Whether the sections are fixed as `headers` and `body`, or can have any name
+- Whether `inspect` works only while the message travels, or at any time
+- How much a card can hold before it is cut short or refused
+- How `Order.status` reads beside a component called `Order`
+
+Then, in no agreed order: a Go constructor for `system`, groups, and lines that avoid the components between their ends.
+
+`main` was pushed in full. The branch `tree-sitter-trial` holds a trial that the user has set aside for now.
 
 The user picks each piece, and was last adding features to the wishlist, which is the TODO sections below. The first
 of these is wanted soon; the others are not chosen yet:
@@ -63,7 +69,8 @@ Each has a folder in `examples` with its notation and SVG. Those with a Go progr
 `go run ./cmd/browsercheck` checks SVGs in Firefox and the real Safari app, and `-browsers ios` in
 Safari on an iOS simulator.
 
-On 2026-12-25 every example SVG passed in Firefox and in Safari on macOS, with `system` added. The iOS simulator was not run.
+On 2026-12-25 every example SVG passed in Firefox and in Safari on macOS, with `system` added, and so did the cheat
+sheet's five system drawings. The iOS simulator was not run.
 
 On 2026-12-24, after mark colours changed the styles, every example SVG and the three new cheat sheet drawings passed in
 Firefox and in Safari on macOS. The iOS simulator was not run.
@@ -78,7 +85,7 @@ on macOS, and on a simulated iPhone 18 Pro with iOS 27.3. Deliberately broken SV
 fail in each. It is separate from `go test`, because it needs the browsers and takes over the screen.
 
 - About 2 seconds after a page opens, Safari slides in a bar that takes 54 pixels off its height. So the check
-  finds each button just before pressing it. The longer steps of `system` were the first to run into this.
+  finds each button just before pressing it, and presses again if the page moved meanwhile. The longer steps of `system` were the first to run into this.
 - In an `<img>`, only the progress bar moves at first, so the check scales the picture to keep the bar in view.
 - Run Safari by itself. Once, with Firefox checks and another browser busy at the same time, `hash-table.svg` failed with
   "gave up waiting for the page to stop moving", then passed three times alone. The cause is likely but not proven.
@@ -130,13 +137,14 @@ first thought of for, and algorithms are a focused case of that. The user wants 
 a system does while an AI quickly writes the notation. So keep it short, free of coordinates, and strict, with errors
 that say how to fix them.
 
-1. `system`, the first version, on its branch:
+1. `system`, the first version:
    - [x] Lines without brackets, `DB: database "Postgres"` and `API -> DB: "TLS"`, or `<->`, and boxes sized to their text
    - [x] `send A->B "label"`, also backwards for replies. Those in one step travel together, and rest until the next
    - [x] Shapes: service, database, queue, person. Top to bottom by default, or any graph layout
    - [x] Steps held for as long as there is text to read
    - [x] Seeing it in a browser, and `browsercheck`
-   - [ ] The cheat sheet, and a Go constructor such as `NewSystem`
+   - [x] The cheat sheet
+   - [ ] A Go constructor such as `NewSystem`
 2. `message` and `inspect`, a magnifying glass on something too detailed to fit. Sketched for the user, wording not final:
 
    ```text
@@ -294,14 +302,20 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
 - A system with many parts at one stage is still wide, since a row never wraps. `map` can arrange it by hand.
 - Lists are singly linked and trees are binary.
 - Stacks are drawn sideways. Text widths are estimates, so very wide characters may not fit.
-- Lines can pass under unrelated nodes. They break on either side, but a weight can still be hidden there.
-- Weights can overlap.
+- In a system, two messages that cross on one line cover each other halfway, and a mark or highlight covers a short line's
+  arrowheads.
+- Lines can pass under unrelated nodes. They break on either side.
+- In a crowded graph, a weight may find no clear place on its edge. Labels in a system do not move off crossings yet.
 - `swap` works only within one structure. A range that should stay in place while values move needs `highlight` in
   each step, since marks move with their values.
 - Image embeds cannot respect a viewer's reduced-motion setting, because that needs the script.
 
 ## Ideas, none agreed
 
+- **Animated dashes** along a line. The user wants to keep them in mind for when more expressiveness is needed, with no use
+  chosen yet **(user)**. They could show something continuous, where a message is a single event: a stream, an open
+  connection or a repeated check. Or still dashes could show a line that is optional or broken. They would need
+  `stroke-dashoffset` in `cmd/browsercheck/probe.js`, and notation agreed first.
 - Trees with any number of children, for tries, union-find and B-trees.
 - Examples that need nothing new: union-find as an array of parents, topological sort, spanning trees, AVL trees.
 - Edges that curve around nodes in their way.

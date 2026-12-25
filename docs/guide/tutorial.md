@@ -200,7 +200,7 @@ Here, line 5 names `a[4]`, but the last cell of a four-cell array is `a[3]`.
 
 - **Change the numbers** in your file and work through the sort again. The check only works for 5, 2, 8, 1,
   unless you also change them in `examples/insertion-sort/main.go`.
-- **Draw something else.** [The notation](https://github.com/jwarner112/koreograf#notation) also has lists, trees,
-  stacks, queues, heaps, hash tables, matrices and graphs.
+- **Draw something else.** [The cheat sheet](cheat-sheet.md) also has lists, trees, stacks, queues, heaps, hash tables,
+  matrices and graphs.
 - **Share it.** The SVG is one file with nothing else to install.
   [Embedding](https://github.com/jwarner112/koreograf#embedding) explains how to put it in a page.

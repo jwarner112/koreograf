@@ -1,0 +1,6 @@
+algorithm
+
+graph g = [A-B, B-C, D]
+
+step "Add" { new g[C-D] }
+step "Remove" { remove g[A-B] }

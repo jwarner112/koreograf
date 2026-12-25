@@ -1,0 +1,13 @@
+algorithm
+
+graph g = [A-B: 4, B->C: 1]
+
+step "Follow an edge" {
+  highlight g[A-B], g[B]
+}
+step "Label a node" {
+  set g[B] = 4
+}
+step "New weight" {
+  set g[A-B] = 3
+}

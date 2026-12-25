@@ -20,11 +20,17 @@ pre { overflow-x: auto; padding: 0.875rem 1rem; border-radius: 8px; background: 
 pre code { padding: 0; background: none; }
 img, object { display: block; max-width: 100%; height: auto; }
 object { border-radius: 14px; } /* hides the white that browsers put behind the drawing's round corners */
+table { border-collapse: collapse; }
+th, td { padding: 0.375rem 1rem 0.375rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+/* Notation beside its drawing, or above it on narrow screens. */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; margin: 1rem 0; }
+.pair > * { margin: 0; min-width: 0; }
+@media (min-width: 40rem) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 summary { cursor: pointer; color: var(--accent); }
 </style>
 </head>
 <body>
-<nav><a href="{{ '/' | relative_url }}">koreograf</a><a href="{{ '/tutorial.html' | relative_url }}">Tutorial</a><a href="https://github.com/jwarner112/koreograf">GitHub</a></nav>
+<nav><a href="{{ '/' | relative_url }}">koreograf</a><a href="{{ '/tutorial.html' | relative_url }}">Tutorial</a><a href="{{ '/cheat-sheet.html' | relative_url }}">Cheat sheet</a><a href="https://github.com/jwarner112/koreograf">GitHub</a></nav>
 <main>
 {{ content }}
 </main>

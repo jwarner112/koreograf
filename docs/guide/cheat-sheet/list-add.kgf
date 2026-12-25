@@ -1,0 +1,10 @@
+algorithm
+
+list l = [3, 9]
+
+step "New node" { new l[7] }
+step "Link it in" {
+  set l[7].next = l[9]
+  set l[3].next = l[7]
+}
+step "Line them up" { tidy l }

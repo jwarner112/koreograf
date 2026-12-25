@@ -1,0 +1,7 @@
+algorithm
+
+graph g = [A-B, A-C, B-D, C-D]
+
+step "By distance from A" {
+  layout g layers from A
+}

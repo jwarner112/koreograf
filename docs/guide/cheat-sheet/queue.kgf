@@ -1,0 +1,6 @@
+algorithm
+
+queue q = [1, 2]
+
+step "Join the back" { push q 3 }
+step "Leave the front" { pop q }

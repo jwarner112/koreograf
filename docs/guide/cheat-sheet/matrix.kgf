@@ -1,0 +1,10 @@
+algorithm
+
+matrix m = [[1, 2], [3, 4]]
+
+step "Row 0, column 1" {
+  highlight m[0][1]
+}
+step "Copy it down" {
+  set m[1][1] = m[0][1]
+}

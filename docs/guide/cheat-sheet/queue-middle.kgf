@@ -1,0 +1,6 @@
+algorithm
+
+queue q = [1, 2, 4]
+
+step "Insert" { insert q[2] 3 }
+step "Remove" { remove q[1] }

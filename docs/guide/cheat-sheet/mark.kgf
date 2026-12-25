@@ -1,0 +1,9 @@
+algorithm
+
+array a = [5, 2, 8]
+
+step "Mark the 5" { mark a[0] }
+step "Still marked" {
+  highlight a[2]
+}
+step "Unmark it" { unmark a[0] }

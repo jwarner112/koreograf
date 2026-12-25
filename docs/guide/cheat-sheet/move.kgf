@@ -1,0 +1,9 @@
+algorithm
+
+array a = [5, 2, 8]
+pointer i -> a[0]
+
+step "Next" { move i -> a[1] }
+step "Past the end" {
+  move i -> a[3]
+}

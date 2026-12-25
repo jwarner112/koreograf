@@ -12,5 +12,6 @@ against the real algorithm. You do not need to know Go.
 
 ## Look things up
 
+- [The cheat sheet](cheat-sheet.md) shows every action beside what it draws.
 - [The README](https://github.com/jwarner112/koreograf#notation) describes the whole notation, and how to record Go code.
 - [The examples](https://github.com/jwarner112/koreograf/tree/main/examples) cover lists, trees, heaps, hash tables and graphs.

@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-f3da66ac" role="img" width="338" height="218" viewBox="0 0 338 218" data-settle="0 1.8 3.6 5.4" data-transition="0.7" data-duration="7.5">
+<title>Data structure animation</title>
+<desc>Go around 7; Remove it; Close the gap</desc>
+<style>
+.koreograf-f3da66ac { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --accent: #444ce7; max-width: 100%; height: auto; }
+@media (prefers-color-scheme: dark) {
+  .koreograf-f3da66ac { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --accent: #a4bcfd; }
+}
+.koreograf-f3da66ac text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
+.koreograf-f3da66ac .bg { fill: var(--bg); }
+.koreograf-f3da66ac .title { font-size: 18px; font-weight: 600; }
+.koreograf-f3da66ac .caption { font-size: 15px; }
+.koreograf-f3da66ac .name, .koreograf-f3da66ac .index, .koreograf-f3da66ac .value, .koreograf-f3da66ac .weight, .koreograf-f3da66ac .node-name, .koreograf-f3da66ac .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.koreograf-f3da66ac .name { font-size: 16px; dominant-baseline: central; }
+.koreograf-f3da66ac .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+.koreograf-f3da66ac .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+.koreograf-f3da66ac .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
+.koreograf-f3da66ac .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
+.koreograf-f3da66ac .link { fill: none; stroke: var(--muted); stroke-width: 2; }
+.koreograf-f3da66ac .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
+.koreograf-f3da66ac .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-f3da66ac .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-f3da66ac .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-anchor: middle; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-f3da66ac .arrowhead { fill: var(--muted); }
+.koreograf-f3da66ac .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-f3da66ac .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
+.koreograf-f3da66ac .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
+.koreograf-f3da66ac .pointer path { fill: var(--accent); }
+.koreograf-f3da66ac .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
+.koreograf-f3da66ac .track { fill: var(--line); }
+.koreograf-f3da66ac .fill { fill: var(--accent); }
+.koreograf-f3da66ac .button { cursor: pointer; }
+.koreograf-f3da66ac .button rect { fill: var(--ink); fill-opacity: 0; }
+.koreograf-f3da66ac .button:hover rect { fill-opacity: 0.1; }
+.koreograf-f3da66ac .button path { fill: var(--ink); }
+.koreograf-f3da66ac .scrub { fill: transparent; cursor: pointer; touch-action: none; }
+.koreograf-f3da66ac .button:focus, .koreograf-f3da66ac .scrub:focus { outline: none; }
+.koreograf-f3da66ac .button:focus-visible rect, .koreograf-f3da66ac .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }
+</style>
+<rect class="bg" width="338" height="218" rx="12"/>
+<text class="name" x="24" y="98">l</text>
+<defs><marker id="koreograf-f3da66ac-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>
+<path class="link" marker-end="url(#koreograf-f3da66ac-arrow)" d="M114 98C125.333 98 136.667 98 148 98" opacity="1"><animate attributeName="d" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.146667;0.240000;0.626667;0.720000;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M114 98C125.333 98 136.667 98 148 98;M114 98C125.333 98 136.667 98 148 98;M82 70C82 19.333 282 17.333 282 68;M82 70C82 19.333 282 17.333 282 68;M114 98C125.333 98 136.667 98 148 98;M114 98C125.333 98 136.667 98 148 98"/></path>
+<path class="link" marker-end="url(#koreograf-f3da66ac-arrow)" d="M214 98C225.333 98 236.667 98 248 98" opacity="1"><animate attributeName="d" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.626667;0.720000;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M214 98C225.333 98 236.667 98 248 98;M214 98C225.333 98 236.667 98 248 98;M182 70C182 46 182 44 182 68;M182 70C182 46 182 44 182 68"/><animate attributeName="opacity" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.386667;0.480000;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></path>
+<g transform="translate(50 0)" opacity="1"><g transform="translate(0 70)"><rect class="cell" width="64" height="56" rx="8"/><rect class="glow" width="64" height="56" rx="8" opacity="0"></rect><text class="value" x="32" y="28">3</text></g></g>
+<g transform="translate(150 0)" opacity="1"><animate attributeName="opacity" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.386667;0.480000;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/><g transform="translate(0 70)"><rect class="cell" width="64" height="56" rx="8"/><rect class="glow" width="64" height="56" rx="8" opacity="0"></rect><text class="value" x="32" y="28">7</text></g></g>
+<g transform="translate(250 0)" opacity="1"><animateTransform attributeName="transform" type="translate" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.626667;0.720000;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="250 0;250 0;150 0;150 0"/><g transform="translate(0 70)"><rect class="cell" width="64" height="56" rx="8"/><rect class="glow" width="64" height="56" rx="8" opacity="0"></rect><text class="value" x="32" y="28">9</text></g></g>
+<text class="caption" x="24" y="170" opacity="1"><animate attributeName="opacity" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.146667;0.162667;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></text>
+<text class="caption" x="24" y="170" opacity="0">Go around 7<animate attributeName="opacity" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.146667;0.162667;0.386667;0.402667;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="170" opacity="0">Remove it<animate attributeName="opacity" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.386667;0.402667;0.626667;0.642667;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="170" opacity="0">Close the gap<animate attributeName="opacity" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.626667;0.642667;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></text>
+<rect class="track" x="24" y="198" width="290" height="4" rx="2"/><rect class="fill" x="24" y="198" width="0" height="4" rx="2"><animate attributeName="width" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;1.000000" keySplines="0 0 1 1" values="0;290"/></rect>
+<g class="controls" display="none">
+<g class="button" data-action="back" role="button" tabindex="0" aria-label="Previous step" transform="translate(210 149)"><rect width="32" height="32" rx="6"/><path d="M20 9v14l-9-7zM9 9h2v14H9z"/></g>
+<g class="button" data-action="play" role="button" tabindex="0" aria-label="Pause" transform="translate(246 149)"><rect width="32" height="32" rx="6"/><path class="icon-play" display="none" d="M11 8v16l13-8z"/><path class="icon-pause" d="M10 9h4v14h-4zM18 9h4v14h-4z"/></g>
+<g class="button" data-action="next" role="button" tabindex="0" aria-label="Next step" transform="translate(282 149)"><rect width="32" height="32" rx="6"/><path d="M12 9v14l9-7zM21 9h2v14h-2z"/></g>
+<rect class="scrub" role="slider" tabindex="0" aria-label="Step" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" x="24" y="190" width="290" height="20" rx="4"/>
+</g>
+<script><![CDATA[
+// Playback controls. The animation itself is SMIL and does not need this.
+(() => {
+  const root = document.currentScript?.closest("svg");
+  if (!root?.pauseAnimations) return;
+  const settle = root.dataset.settle.split(" ").map(Number);
+  const transition = Number(root.dataset.transition);
+  const duration = Number(root.dataset.duration);
+  const last = settle.length - 1;
+  const $ = (s) => root.querySelector(s);
+  const captions = [...root.querySelectorAll(".caption")].map((c) => c.firstChild?.data ?? "");
+  const scrub = $(".scrub");
+  let playing = true;
+  let target = null; // { time, step } while playing a single step
+
+  const now = () => root.getCurrentTime() % duration;
+  const start = (k) => settle[k] - transition;
+  const step = () => {
+    const t = now();
+    let k = last;
+    while (k > 0 && t < start(k)) k--;
+    return k;
+  };
+
+  function refresh() {
+    $(".icon-play").setAttribute("display", playing ? "none" : "inline");
+    $(".icon-pause").setAttribute("display", playing ? "inline" : "none");
+    $("[data-action=play]").setAttribute("aria-label", playing ? "Pause" : "Play");
+    const k = step();
+    scrub.setAttribute("aria-valuenow", k);
+    scrub.setAttribute("aria-valuetext", captions[k] || `Step ${k}`);
+  }
+  function pause() {
+    playing = false;
+    target = null;
+    root.pauseAnimations();
+  }
+  function play() {
+    playing = true;
+    target = null;
+    root.unpauseAnimations();
+  }
+  function show(k) {
+    pause();
+    root.setCurrentTime(settle[k]);
+  }
+  function next() {
+    const k = step();
+    if (k === last) return show(0);
+    playing = false;
+    if (now() < start(k + 1)) root.setCurrentTime(start(k + 1));
+    // An absolute time, so a throttled tab cannot loop past it unnoticed.
+    target = { time: root.getCurrentTime() - now() + settle[k + 1], step: k + 1 };
+    root.unpauseAnimations();
+  }
+  const back = () => show(Math.max(0, step() - 1));
+  const actions = { back, next, play: () => (playing ? pause() : play()) };
+
+  for (const b of root.querySelectorAll(".button")) {
+    const act = () => { actions[b.dataset.action](); refresh(); };
+    b.addEventListener("click", act);
+    b.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      act();
+    });
+  }
+
+  let resume = null; // while dragging: whether to play again afterwards
+  function drag(e) {
+    const box = scrub.getBoundingClientRect();
+    const f = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 0.9999);
+    root.setCurrentTime(f * duration);
+    refresh();
+  }
+  scrub.addEventListener("pointerdown", (e) => {
+    resume = playing;
+    pause();
+    scrub.setPointerCapture(e.pointerId);
+    drag(e);
+  });
+  scrub.addEventListener("pointermove", (e) => { if (resume !== null) drag(e); });
+  scrub.addEventListener("lostpointercapture", () => {
+    if (resume) play();
+    resume = null;
+    refresh();
+  });
+  scrub.addEventListener("keydown", (e) => {
+    const k = { ArrowLeft: step() - 1, ArrowRight: step() + 1, Home: 0, End: last }[e.key];
+    if (k === undefined) return;
+    e.preventDefault();
+    show(Math.min(Math.max(k, 0), last));
+    refresh();
+  });
+
+  (function tick() {
+    if (target && root.getCurrentTime() >= target.time) show(target.step);
+    if (playing || target) refresh();
+    requestAnimationFrame(tick);
+  })();
+
+  root.setAttribute("role", "group"); // role=img would hide the buttons
+  $(".controls").removeAttribute("display");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) pause();
+  refresh();
+})();
+]]></script>
+</svg>

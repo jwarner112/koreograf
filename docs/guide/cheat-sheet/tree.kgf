@@ -1,0 +1,12 @@
+algorithm
+
+tree t = [8, 3, 10]
+
+step "New node" { new t[6] }
+step "Link it" {
+  set t[3].right = t[6]
+}
+step "Unlink 10" {
+  set t[8].right = _
+}
+step "Remove it" { remove t[10] }

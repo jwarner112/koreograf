@@ -1,0 +1,8 @@
+algorithm
+
+array a = [5, 2, 8]
+
+step "Look at two cells" {
+  highlight a[0], a[1]
+}
+step "The highlight is gone" { }

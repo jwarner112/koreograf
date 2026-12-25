@@ -1,0 +1,5 @@
+algorithm
+
+array a = [5, 2, 8]
+
+step "Write 7" { set a[1] = 7 }

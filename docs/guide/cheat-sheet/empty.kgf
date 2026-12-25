@@ -1,0 +1,6 @@
+algorithm
+
+array t = [_, 6, 11]
+
+step "Fill one" { set t[0] = 4 }
+step "Empty one" { set t[1] = _ }

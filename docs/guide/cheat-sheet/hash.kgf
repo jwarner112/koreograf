@@ -1,0 +1,12 @@
+algorithm
+
+hash h[3] = [0: [6], 1: [4]]
+
+step "7 mod 3 = 1" {
+  highlight h[bucket 1]
+}
+step "Put 7 at the front" {
+  new h[7]
+  set h[7].next = h[4]
+  set h[bucket 1] = h[7]
+}

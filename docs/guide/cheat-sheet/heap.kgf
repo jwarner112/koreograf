@@ -1,0 +1,9 @@
+algorithm
+
+heap h = [1, 3, 2]
+
+step "Add at the end" { push h 4 }
+step "Swap the ends" {
+  swap h[0], h[last]
+}
+step "Drop the last" { pop h }

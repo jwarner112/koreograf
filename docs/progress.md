@@ -84,11 +84,12 @@ In `docs/guide`, written in Markdown and published with Jekyll by GitHub Actions
 in this order:
 
 - [x] A tutorial, `tutorial.md`
-- [ ] A cheat sheet: each action's notation beside its animation. The syntax details move there from the README
+- [x] A cheat sheet, `cheat-sheet.md`: each action's notation beside its animation
+- [ ] Moving the syntax details from the README to the cheat sheet, so that the README can shrink
 - [ ] A workbook: write the steps by hand, then run `-check`. Insertion sort, reversing a list, search tree insert,
       Dijkstra, and recording Go code last
 
-The Pages build has not run yet: Jekyll is not installed locally, so the first push to `main` tries it.
+The site is live at <https://jwarner112.github.io/koreograf/>. Jekyll is not installed locally, so a push is what tries it.
 
 ## TODO: still to check
 

@@ -21,10 +21,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - run: go vet ./... && go test ./...
-      - run: GOOS=js GOARCH=wasm go vet ./cmd/playground
-      - run: sh examples/build.sh
-      - run: sh cmd/playground/build.sh
+      - run: sh build.sh
       - uses: actions/configure-pages@v6
       - uses: actions/jekyll-build-pages@v1
         with:

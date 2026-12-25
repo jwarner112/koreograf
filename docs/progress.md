@@ -7,7 +7,8 @@ Last updated 2026-12-25.
 **`system` works**, on the branch `system`, which is pushed but not merged into `main`. It passed the browser
 checks on 2026-12-25 and looked right in light and dark, in stills of each step. Next:
 
-1. Merge it into `main` when the user says so, which also publishes the guides and the playground.
+1. Merge it into `main` when the user says so, which also publishes the guides and the playground. That will be the first
+   time the workflow runs `build.sh`.
 2. Then `message` and `inspect`, under "diagram modes" below. The user liked the idea and agreed that it comes next.
 
 Everything else is finished. All of `main` is
@@ -101,7 +102,7 @@ in this order:
 - [x] A tutorial, `tutorial.md`
 - [x] A cheat sheet, `cheat-sheet.md`: each action's notation beside its animation
 - [x] A playground, `playground.html`: type notation, press Draw, and see the drawing or where the error is. Drawing only
-      on the button is the user's choice. `cmd/playground` is the compiler as WebAssembly; the workflow builds it.
+      on the button is the user's choice. `cmd/playground` is the compiler as WebAssembly; `build.sh` builds it, here and in the workflow.
       The text editor is CodeMirror, chosen by the user
 - [ ] Moving the syntax details from the README to the cheat sheet, so that the README can shrink
 - [ ] A workbook, set aside by the user for later: write the steps by hand, then check them. Insertion sort first, then

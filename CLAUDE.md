@@ -19,16 +19,18 @@ Read next: [README.md](README.md) for the notation and Go API,
 ## Commands
 
 ```sh
-go vet ./... && go test ./...                                       # always run both
+sh build.sh                                                         # after any change: draw everything again, build the playground, run every test
+go vet ./... && go test ./...                                       # quicker, while working
 go run ./cmd/koreograf -o out.svg examples/dijkstra/dijkstra.kgf    # notation to SVG
 go run ./examples/dijkstra -check examples/dijkstra/dijkstra.kgf    # check steps against the algorithm
-sh examples/build.sh                                                # rebuild every example SVG and run every check
+sh examples/build.sh                                                # only the example and guide SVGs, and the checks against recorded runs
 go run ./cmd/browsercheck                                           # check the example SVGs in Firefox and Safari
-sh cmd/playground/build.sh                                          # build the guides' playground for the browser; needs npm
+sh cmd/playground/build.sh                                          # only the playground; needs npm
 ```
 
-Run `examples/build.sh` after any change to rendering, since the example SVGs are generated files.
-Then run `browsercheck`. It takes over the Safari window for about 40 seconds. If you animate a new
+**Finish every change with `sh build.sh`.** The SVGs and the playground are generated, and publishing runs the same script. It
+fails if the playground draws anything differently from the command line. A new word in the notation also goes in
+`docs/guide/playground/editor.js`, which a test checks. After a change to rendering, also run `browsercheck`. It takes over the Safari window for about 40 seconds. If you animate a new
 attribute, teach `cmd/browsercheck/probe.js` to read it.
 
 ## How it fits together
@@ -54,7 +56,7 @@ Every file starts with a mode. `algorithm` holds every structure; in Go it is `N
 3. Draw it, and teach `check.go` to compare it and describe it in the notation's own words.
 4. Test that the recorder and the notation build an identical `Scene` (`reflect.DeepEqual`), as the existing `TestRecorded...` tests do.
 5. Add an example in its own folder, `examples/name/name.kgf`, with any Go version in `main.go` beside it.
-   Update the README, run `examples/build.sh`, and look at the result in a browser.
+   Add any new words to `docs/guide/playground/editor.js`, update the README, run `build.sh`, and look at the result in a browser.
 
 ## Things that are easy to break
 

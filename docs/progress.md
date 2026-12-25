@@ -34,7 +34,7 @@ chaining; breaks in lines that pass under shapes; matrices; `Step` split into `S
 | Go recorder | covers all of the above |
 | Checker | covers everything except emphasis and layout, which it ignores on purpose |
 
-All tests pass, and all 11 recorded examples match their hand-written steps.
+All tests pass, and all 12 recorded examples match their hand-written steps.
 
 Each has a folder in `examples` with its notation and SVG. Those with a Go program also have `main.go` and a recorded SVG.
 
@@ -48,6 +48,7 @@ Each has a folder in `examples` with its notation and SVG. Those with a Go progr
 | Hash table with chaining | `hash-table` | yes |
 | Hash table with linear probing | `linear-probing` | yes |
 | Dijkstra | `dijkstra` | yes |
+| Binary search, with ranges | `binary-search` | yes |
 | Red-black tree insert, with mark colours | `red-black-tree` | no |
 | Circular buffer, array reversal, tree rotation, brackets, tiered queues, graph BFS, all layouts | `circular-buffer`, `reverse`, `tree-rotation`, `brackets`, `tiered-queues`, `graph-bfs`, `layouts` | no |
 
@@ -270,7 +271,8 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
 - Stacks are drawn sideways. Text widths are estimates, so very wide characters may not fit.
 - Lines can pass under unrelated nodes. They break on either side, but a weight can still be hidden there.
 - Weights can overlap.
-- `swap` works only within one structure.
+- `swap` works only within one structure. A range that should stay in place while values move needs `highlight` in
+  each step, since marks move with their values.
 - Image embeds cannot respect a viewer's reduced-motion setting, because that needs the script.
 
 ## Ideas, none agreed

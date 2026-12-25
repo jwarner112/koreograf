@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-6cef2df5" role="img" width="570" height="318" viewBox="0 0 570 318" data-settle="0 1.8 3.6 5.4 7.2 9 10.8" data-transition="0.7" data-duration="12.9">
+<title>Binary search for 9</title>
+<desc>7 is in the middle; 7 is smaller than 9: search the right half; 12 is in the middle; 12 is larger than 9: search the left half; 9 is in the middle; Found it</desc>
+<style>
+.koreograf-6cef2df5 { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; max-width: 100%; height: auto; }
+@media (prefers-color-scheme: dark) {
+  .koreograf-6cef2df5 { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
+}
+.koreograf-6cef2df5 text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
+.koreograf-6cef2df5 .bg { fill: var(--bg); }
+.koreograf-6cef2df5 .title { font-size: 18px; font-weight: 600; }
+.koreograf-6cef2df5 .caption { font-size: 15px; }
+.koreograf-6cef2df5 .name, .koreograf-6cef2df5 .index, .koreograf-6cef2df5 .value, .koreograf-6cef2df5 .weight, .koreograf-6cef2df5 .node-name, .koreograf-6cef2df5 .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.koreograf-6cef2df5 .name { font-size: 16px; dominant-baseline: central; }
+.koreograf-6cef2df5 .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+.koreograf-6cef2df5 .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+.koreograf-6cef2df5 .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
+.koreograf-6cef2df5 .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
+.koreograf-6cef2df5 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
+.koreograf-6cef2df5 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
+.koreograf-6cef2df5 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-6cef2df5 .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-6cef2df5 .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-anchor: middle; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-6cef2df5 .arrowhead { fill: var(--muted); }
+.koreograf-6cef2df5 .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-6cef2df5 .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
+.koreograf-6cef2df5 .red { --mark: var(--red); }
+.koreograf-6cef2df5 .blue { --mark: var(--blue); }
+.koreograf-6cef2df5 .purple { --mark: var(--purple); }
+.koreograf-6cef2df5 .black { --mark: var(--black-edge); }
+.koreograf-6cef2df5 .mark.black { fill: var(--black); }
+@media (prefers-color-scheme: dark) { .koreograf-6cef2df5 .mark.black { fill-opacity: 0.75; } }
+.koreograf-6cef2df5 .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
+.koreograf-6cef2df5 .pointer path { fill: var(--accent); }
+.koreograf-6cef2df5 .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
+.koreograf-6cef2df5 .track { fill: var(--line); }
+.koreograf-6cef2df5 .fill { fill: var(--accent); }
+.koreograf-6cef2df5 .button { cursor: pointer; }
+.koreograf-6cef2df5 .button rect { fill: var(--ink); fill-opacity: 0; }
+.koreograf-6cef2df5 .button:hover rect { fill-opacity: 0.1; }
+.koreograf-6cef2df5 .button path { fill: var(--ink); }
+.koreograf-6cef2df5 .scrub { fill: transparent; cursor: pointer; touch-action: none; }
+.koreograf-6cef2df5 .button:focus, .koreograf-6cef2df5 .scrub:focus { outline: none; }
+.koreograf-6cef2df5 .button:focus-visible rect, .koreograf-6cef2df5 .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }
+</style>
+<rect class="bg" width="570" height="318" rx="12"/>
+<text class="title" x="24" y="38">Binary search for 9</text>
+<text class="name" x="24" y="108">a</text>
+<text class="index" x="82" y="70">0</text><rect class="slot" x="50" y="80" width="64" height="56" rx="8"/>
+<text class="index" x="154" y="70">1</text><rect class="slot" x="122" y="80" width="64" height="56" rx="8"/>
+<text class="index" x="226" y="70">2</text><rect class="slot" x="194" y="80" width="64" height="56" rx="8"/>
+<text class="index" x="298" y="70">3</text><rect class="slot" x="266" y="80" width="64" height="56" rx="8"/>
+<text class="index" x="370" y="70">4</text><rect class="slot" x="338" y="80" width="64" height="56" rx="8"/>
+<text class="index" x="442" y="70">5</text><rect class="slot" x="410" y="80" width="64" height="56" rx="8"/>
+<text class="index" x="514" y="70">6</text><rect class="slot" x="482" y="80" width="64" height="56" rx="8"/>
+<g transform="translate(50 0)" opacity="1"><g transform="translate(0 80)"><rect class="cell" width="64" height="56" rx="8"/><rect class="glow" width="64" height="56" rx="8" opacity="0"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.101550;0.224806;0.241085;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></rect><text class="value" x="32" y="28">1</text></g></g>
+<g transform="translate(122 0)" opacity="1"><g transform="translate(0 80)"><rect class="cell" width="64" height="56" rx="8"/><rect class="glow" width="64" height="56" rx="8" opacity="0"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.101550;0.224806;0.241085;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></rect><text class="value" x="32" y="28">3</text></g></g>
+<g transform="translate(194 0)" opacity="1"><g transform="translate(0 80)"><rect class="cell" width="64" height="56" rx="8"/><rect class="glow" width="64" height="56" rx="8" opacity="0"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.101550;0.224806;0.241085;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></rect><text class="value" x="32" y="28">4</text></g></g>
+<g transform="translate(266 0)" opacity="1"><g transform="translate(0 80)"><rect class="cell" width="64" height="56" rx="8"/><rect class="glow" width="64" height="56" rx="8" opacity="0"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.101550;0.224806;0.241085;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></rect><text class="value" x="32" y="28">7</text></g></g>
+<g transform="translate(338 0)" opacity="1"><g transform="translate(0 80)"><rect class="cell" width="64" height="56" rx="8"/><rect class="mark" width="64" height="56" rx="8" opacity="0"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.782946;0.799225;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></rect><rect class="glow" width="64" height="56" rx="8" opacity="0"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.101550;0.782946;0.799225;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></rect><text class="value" x="32" y="28">9</text></g></g>
+<g transform="translate(410 0)" opacity="1"><g transform="translate(0 80)"><rect class="cell" width="64" height="56" rx="8"/><rect class="glow" width="64" height="56" rx="8" opacity="0"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.101550;0.503876;0.520155;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></rect><text class="value" x="32" y="28">12</text></g></g>
+<g transform="translate(482 0)" opacity="1"><g transform="translate(0 80)"><rect class="cell" width="64" height="56" rx="8"/><rect class="glow" width="64" height="56" rx="8" opacity="0"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.101550;0.503876;0.520155;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></rect><text class="value" x="32" y="28">15</text></g></g>
+<g class="pointer" transform="translate(82 0)"><animateTransform attributeName="transform" type="translate" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.224806;0.279070;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="82 0;82 0;370 0;370 0"/><g transform="translate(0 142)"><path d="M0 0l6 8h-12z"/><text y="18">lo</text></g></g>
+<g class="pointer" transform="translate(298 0)"><animateTransform attributeName="transform" type="translate" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.364341;0.418605;0.643411;0.697674;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="298 0;298 0;442 0;442 0;370 0;370 0"/><g transform="translate(0 142)"><animateTransform attributeName="transform" type="translate" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.643411;0.697674;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 142;0 142;0 172;0 172"/><path d="M0 0l6 8h-12z"/><text y="18">mid</text></g></g>
+<g class="pointer" transform="translate(514 0)"><animateTransform attributeName="transform" type="translate" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.503876;0.558140;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="514 0;514 0;370 0;370 0"/><g transform="translate(0 142)"><animateTransform attributeName="transform" type="translate" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.503876;0.558140;0.643411;0.697674;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 142;0 142;0 172;0 172;0 202;0 202"/><path d="M0 0l6 8h-12z"/><text y="18">hi</text></g></g>
+<text class="caption" x="24" y="270" opacity="1"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.094574;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></text>
+<text class="caption" x="24" y="270" opacity="0">7 is in the middle<animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.094574;0.224806;0.234109;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="270" opacity="0">7 is smaller than 9: search the right half<animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.224806;0.234109;0.364341;0.373643;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="270" opacity="0">12 is in the middle<animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.364341;0.373643;0.503876;0.513178;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="270" opacity="0">12 is larger than 9: search the left half<animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.503876;0.513178;0.643411;0.652713;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="270" opacity="0">9 is in the middle<animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.643411;0.652713;0.782946;0.792248;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="270" opacity="0">Found it<animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.782946;0.792248;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></text>
+<rect class="track" x="24" y="298" width="522" height="4" rx="2"/><rect class="fill" x="24" y="298" width="0" height="4" rx="2"><animate attributeName="width" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;1.000000" keySplines="0 0 1 1" values="0;522"/></rect>
+<g class="controls" display="none">
+<g class="button" data-action="back" role="button" tabindex="0" aria-label="Previous step" transform="translate(442 249)"><rect width="32" height="32" rx="6"/><path d="M20 9v14l-9-7zM9 9h2v14H9z"/></g>
+<g class="button" data-action="play" role="button" tabindex="0" aria-label="Pause" transform="translate(478 249)"><rect width="32" height="32" rx="6"/><path class="icon-play" display="none" d="M11 8v16l13-8z"/><path class="icon-pause" d="M10 9h4v14h-4zM18 9h4v14h-4z"/></g>
+<g class="button" data-action="next" role="button" tabindex="0" aria-label="Next step" transform="translate(514 249)"><rect width="32" height="32" rx="6"/><path d="M12 9v14l9-7zM21 9h2v14h-2z"/></g>
+<rect class="scrub" role="slider" tabindex="0" aria-label="Step" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" x="24" y="290" width="522" height="20" rx="4"/>
+</g>
+<script><![CDATA[
+// Playback controls. The animation itself is SMIL and does not need this.
+(() => {
+  const root = document.currentScript?.closest("svg");
+  if (!root?.pauseAnimations) return;
+  const settle = root.dataset.settle.split(" ").map(Number);
+  const transition = Number(root.dataset.transition);
+  const duration = Number(root.dataset.duration);
+  const last = settle.length - 1;
+  const $ = (s) => root.querySelector(s);
+  const captions = [...root.querySelectorAll(".caption")].map((c) => c.firstChild?.data ?? "");
+  const scrub = $(".scrub");
+  let playing = true;
+  let target = null; // { time, step } while playing a single step
+
+  const now = () => root.getCurrentTime() % duration;
+  const start = (k) => settle[k] - transition;
+  const step = () => {
+    const t = now();
+    let k = last;
+    while (k > 0 && t < start(k)) k--;
+    return k;
+  };
+
+  function refresh() {
+    $(".icon-play").setAttribute("display", playing ? "none" : "inline");
+    $(".icon-pause").setAttribute("display", playing ? "inline" : "none");
+    $("[data-action=play]").setAttribute("aria-label", playing ? "Pause" : "Play");
+    const k = step();
+    scrub.setAttribute("aria-valuenow", k);
+    scrub.setAttribute("aria-valuetext", captions[k] || `Step ${k}`);
+  }
+  function pause() {
+    playing = false;
+    target = null;
+    root.pauseAnimations();
+  }
+  function play() {
+    playing = true;
+    target = null;
+    root.unpauseAnimations();
+  }
+  function show(k) {
+    pause();
+    root.setCurrentTime(settle[k]);
+  }
+  function next() {
+    const k = step();
+    if (k === last) return show(0);
+    playing = false;
+    if (now() < start(k + 1)) root.setCurrentTime(start(k + 1));
+    // An absolute time, so a throttled tab cannot loop past it unnoticed.
+    target = { time: root.getCurrentTime() - now() + settle[k + 1], step: k + 1 };
+    root.unpauseAnimations();
+  }
+  const back = () => show(Math.max(0, step() - 1));
+  const actions = { back, next, play: () => (playing ? pause() : play()) };
+
+  for (const b of root.querySelectorAll(".button")) {
+    const act = () => { actions[b.dataset.action](); refresh(); };
+    b.addEventListener("click", act);
+    b.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      act();
+    });
+  }
+
+  let resume = null; // while dragging: whether to play again afterwards
+  function drag(e) {
+    const box = scrub.getBoundingClientRect();
+    const f = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 0.9999);
+    root.setCurrentTime(f * duration);
+    refresh();
+  }
+  scrub.addEventListener("pointerdown", (e) => {
+    resume = playing;
+    pause();
+    scrub.setPointerCapture(e.pointerId);
+    drag(e);
+  });
+  scrub.addEventListener("pointermove", (e) => { if (resume !== null) drag(e); });
+  scrub.addEventListener("lostpointercapture", () => {
+    if (resume) play();
+    resume = null;
+    refresh();
+  });
+  scrub.addEventListener("keydown", (e) => {
+    const k = { ArrowLeft: step() - 1, ArrowRight: step() + 1, Home: 0, End: last }[e.key];
+    if (k === undefined) return;
+    e.preventDefault();
+    show(Math.min(Math.max(k, 0), last));
+    refresh();
+  });
+
+  (function tick() {
+    if (target && root.getCurrentTime() >= target.time) show(target.step);
+    if (playing || target) refresh();
+    requestAnimationFrame(tick);
+  })();
+
+  root.setAttribute("role", "group"); // role=img would hide the buttons
+  $(".controls").removeAttribute("display");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) pause();
+  refresh();
+})();
+]]></script>
+</svg>

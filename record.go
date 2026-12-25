@@ -171,6 +171,30 @@ func (a *Array[T]) MarkAs(color Color, indexes ...int) { a.emphasize(mark, color
 // Unmark removes marks from the elements now at these indexes.
 func (a *Array[T]) Unmark(indexes ...int) { a.emphasize(unmark, "", indexes) }
 
+// HighlightRange highlights every element from one index to another, including both.
+func (a *Array[T]) HighlightRange(from, to int) { a.Highlight(span(from, to)...) }
+
+// MarkRange marks every element from one index to another, including both. The
+// marks belong to the elements, so they leave the range if swapped out of it.
+func (a *Array[T]) MarkRange(from, to int) { a.Mark(span(from, to)...) }
+
+// MarkRangeAs is MarkRange in another color.
+func (a *Array[T]) MarkRangeAs(color Color, from, to int) { a.MarkAs(color, span(from, to)...) }
+
+// UnmarkRange removes marks from every element from one index to another, including both.
+func (a *Array[T]) UnmarkRange(from, to int) { a.Unmark(span(from, to)...) }
+
+// span lists the indexes of a range that includes both ends.
+func span(from, to int) (indexes []int) {
+	if to < from {
+		panic(fmt.Sprintf("koreograf: this range runs backwards, from %d to %d", from, to))
+	}
+	for i := from; i <= to; i++ {
+		indexes = append(indexes, i)
+	}
+	return indexes
+}
+
 func (a *Array[T]) emphasize(how emphasis, color Color, indexes []int) {
 	f := a.rec.marking(how, color)
 	for _, i := range indexes {

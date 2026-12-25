@@ -91,6 +91,35 @@ func (m *Matrix[T]) MarkAs(color Color, row, column int) { m.cells.MarkAs(color,
 // Unmark removes the mark from the element now in a cell.
 func (m *Matrix[T]) Unmark(row, column int) { m.cells.Unmark(m.index(row, column)) }
 
+// HighlightRange highlights a block of cells between two corners, including both.
+func (m *Matrix[T]) HighlightRange(row1, column1, row2, column2 int) {
+	m.cells.Highlight(m.block(row1, column1, row2, column2)...)
+}
+
+// MarkRange marks a block of cells between two corners, including both.
+func (m *Matrix[T]) MarkRange(row1, column1, row2, column2 int) {
+	m.cells.Mark(m.block(row1, column1, row2, column2)...)
+}
+
+// MarkRangeAs is MarkRange in another color.
+func (m *Matrix[T]) MarkRangeAs(color Color, row1, column1, row2, column2 int) {
+	m.cells.MarkAs(color, m.block(row1, column1, row2, column2)...)
+}
+
+// UnmarkRange removes marks from a block of cells between two corners, including both.
+func (m *Matrix[T]) UnmarkRange(row1, column1, row2, column2 int) {
+	m.cells.Unmark(m.block(row1, column1, row2, column2)...)
+}
+
+func (m *Matrix[T]) block(row1, column1, row2, column2 int) (indexes []int) {
+	for _, row := range span(row1, row2) {
+		for _, column := range span(column1, column2) {
+			indexes = append(indexes, m.index(row, column))
+		}
+	}
+	return indexes
+}
+
 // Pointer declares a named pointer to a cell. It cannot leave the matrix.
 func (m *Matrix[T]) Pointer(name string, row, column int) *MatrixPointer {
 	i := m.index(row, column)

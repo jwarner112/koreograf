@@ -31,6 +31,8 @@ rest were implementation choices and can be revisited.
 - Highlights and marks belong to elements, and pass to the new element when a cell is written.
 - **Marks have one of five named colors**, each with its own shade in light and dark mode. The names are colors, not roles such
   as `visited`, which would need their colors defined somewhere. Orange is left out because it means `highlight`. **(user)**
+- **A range is only a shorter way to list cells**, so the `Scene` does not know about it. It includes both ends, since indexes
+  name cells. **(user)** Nodes have none, because their names have no order.
 
 ## Modes and their syntax
 

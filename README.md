@@ -82,6 +82,8 @@ step "Close the gap" { tidy l }
   graph edges too.
 - `mark a[0], a[1] red` marks in a color: `red`, `blue`, `purple`, `black` or `teal`, the usual one. Marking again
   changes the color. A `mark` before the first step chooses how things start.
+- `highlight a[1..3]` is short for `a[1], a[2], a[3]`. Ranges work in `highlight`, `mark` and `unmark`, for anything
+  whose cells are numbered: in a matrix, `m[0][0..2]` is a row and `m[0..1][1..2]` a block.
 - Declare structures and pointers before the first step.
 - Pointers may sit one cell before or after a row, as in `a[-1]`.
 
@@ -187,6 +189,7 @@ koreograf.Main(rec) // adds the -o and -check flags
 `Step` shows its caption exactly as written, and `Stepf` formats it like `fmt.Sprintf`.
 
 `a.Highlight(0, 1)` and `a.Mark(0)` work like the notation, and `a.MarkAs(koreograf.Red, 0)` chooses a color.
+`a.HighlightRange(1, 3)`, `a.MarkRange`, `a.MarkRangeAs` and `a.UnmarkRange` include both ends. See `examples/binary-search`.
 
 To write a cell, use `a.Set(i, v)`, or `a.Copy(i, b, j)` to show `b[j]` sliding into place.
 

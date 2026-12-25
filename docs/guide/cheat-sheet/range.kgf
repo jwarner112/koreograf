@@ -1,0 +1,10 @@
+algorithm
+
+array a = [1, 3, 4, 7, 9]
+
+step "Cells 1 to 3" {
+  highlight a[1..3]
+}
+step "The last two" {
+  mark a[3..4] red
+}

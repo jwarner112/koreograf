@@ -70,6 +70,18 @@ func (e *ends[T]) MarkAs(color Color, indexes ...int) { e.row.MarkAs(color, inde
 // UnmarkAt removes marks from the elements now at these indexes.
 func (e *ends[T]) UnmarkAt(indexes ...int) { e.row.Unmark(indexes...) }
 
+// HighlightRange highlights every element from one index to another, including both.
+func (e *ends[T]) HighlightRange(from, to int) { e.row.HighlightRange(from, to) }
+
+// MarkRange marks every element from one index to another, including both.
+func (e *ends[T]) MarkRange(from, to int) { e.row.MarkRange(from, to) }
+
+// MarkRangeAs is MarkRange in another color.
+func (e *ends[T]) MarkRangeAs(color Color, from, to int) { e.row.MarkRangeAs(color, from, to) }
+
+// UnmarkRange removes marks from every element from one index to another, including both.
+func (e *ends[T]) UnmarkRange(from, to int) { e.row.UnmarkRange(from, to) }
+
 // Pointer declares a named pointer to index i, or just outside, like Array's.
 // It follows its element, which cannot be removed while pointed at.
 func (e *ends[T]) Pointer(name string, i int) *Pointer { return e.row.Pointer(name, i) }

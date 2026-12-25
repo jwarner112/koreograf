@@ -108,7 +108,7 @@ func lex(src string) ([]token, error) {
 			tok.kind, tok.text = punct, "-"
 		case unicode.IsDigit(r) || r == '-':
 			i++
-			for i < len(rs) && (isIdent(rs[i]) || rs[i] == '.') {
+			for i < len(rs) && (isIdent(rs[i]) || rs[i] == '.' && at(1) != '.') { // 0..3 is two numbers
 				i++
 			}
 			tok.kind, tok.text = number, string(rs[start:i])
@@ -693,32 +693,142 @@ func (p *parser) cellWithin(slack int) (Cell, error) {
 			if i < 0 || i >= size {
 				return Cell{}, at.errorf("bucket %d is out of range: %s has buckets 0 to %d", i, name.text, size-1)
 			}
-			return Cell{a, i}, p.punct("]")
+			return Cell{a, i}, p.closeNode()
+		}
+		if p.dots() {
+			return Cell{}, p.closeNode()
 		}
 		i := p.node(a, n.text)
 		if i == none {
 			return Cell{}, n.errorf("%s has no node called %s", name.text, n)
 		}
-		return Cell{a, i}, p.punct("]")
+		return Cell{a, i}, p.closeNode()
 	}
-	size := len(p.scene.current().Order[a])
 	if columns := p.scene.Structures[a].Columns; columns > 0 {
-		row, err := p.within(name.text, "row", size/columns)
+		row, err := p.within(name.text, "row", p.rows(a))
 		if err != nil {
 			return Cell{}, err
 		}
-		for _, s := range []string{"]", "["} {
-			if t := p.peek(); !p.isPunct(s) {
-				return Cell{}, t.errorf("expected a row and a column, as in %s[0][1]; found %s", name.text, t)
-			}
-			p.next()
+		if err := p.betweenIndexes(name.text); err != nil {
+			return Cell{}, err
 		}
 		column, err := p.within(name.text, "column", columns)
 		if err != nil {
 			return Cell{}, err
 		}
-		return Cell{a, row*columns + column}, p.punct("]")
+		return Cell{a, row*columns + column}, p.closeCell()
 	}
+	i, err := p.index(a, slack)
+	if err != nil {
+		return Cell{}, err
+	}
+	return Cell{a, i}, p.closeCell()
+}
+
+// cells parses a cell, or a range of them that includes both ends: "a[0..3]", or
+// "m[0..1][2]" in a matrix.
+func (p *parser) cells() ([]Cell, error) {
+	name := p.peek()
+	a := p.scene.structure(name.text)
+	if name.kind != ident || a < 0 || p.scene.Structures[a].Kind.linked() {
+		c, err := p.cell()
+		return []Cell{c}, err
+	}
+	p.next()
+	if err := p.punct("["); err != nil {
+		return nil, err
+	}
+	columns := p.scene.Structures[a].Columns
+	if columns == 0 {
+		from, to, err := p.span(func() (int, error) { return p.index(a, 0) })
+		if err != nil {
+			return nil, err
+		}
+		return row(a, from, to), p.punct("]")
+	}
+	top, bottom, err := p.span(func() (int, error) { return p.within(name.text, "row", p.rows(a)) })
+	if err != nil {
+		return nil, err
+	}
+	if err := p.betweenIndexes(name.text); err != nil {
+		return nil, err
+	}
+	from, to, err := p.span(func() (int, error) { return p.within(name.text, "column", columns) })
+	if err != nil {
+		return nil, err
+	}
+	var cells []Cell
+	for i := top; i <= bottom; i++ {
+		cells = append(cells, row(a, i*columns+from, i*columns+to)...)
+	}
+	return cells, p.punct("]")
+}
+
+// row lists the cells of a structure from one index to another.
+func row(a, from, to int) (cells []Cell) {
+	for i := from; i <= to; i++ {
+		cells = append(cells, Cell{a, i})
+	}
+	return cells
+}
+
+// span parses one index, or two joined by "..".
+func (p *parser) span(index func() (int, error)) (from, to int, err error) {
+	at := p.peek()
+	if from, err = index(); err != nil || !p.dots() {
+		return from, from, err
+	}
+	p.next()
+	p.next()
+	if to, err = index(); err == nil && to < from {
+		err = at.errorf("this range runs backwards, from %d to %d", from, to)
+	}
+	return from, to, err
+}
+
+// dots reports whether ".." is next. It is two tokens, because each "." is an
+// empty place in a map layout.
+func (p *parser) dots() bool {
+	return p.isPunct(".") && p.toks[p.pos+1].kind == punct && p.toks[p.pos+1].text == "."
+}
+
+// closeCell parses the end of a single cell.
+func (p *parser) closeCell() error {
+	if p.dots() {
+		return p.peek().errorf("ranges work only in highlight, mark and unmark")
+	}
+	return p.punct("]")
+}
+
+// closeNode parses the end of a node's name.
+func (p *parser) closeNode() error {
+	if p.dots() {
+		return p.peek().errorf("nodes and buckets have no ranges, so name each one")
+	}
+	return p.punct("]")
+}
+
+func (p *parser) rows(a int) int {
+	return len(p.scene.current().Order[a]) / p.scene.Structures[a].Columns
+}
+
+// betweenIndexes parses the "][" between a matrix's row and column.
+func (p *parser) betweenIndexes(name string) error {
+	for _, s := range []string{"]", "["} {
+		if s == "]" && p.dots() {
+			return p.closeCell()
+		}
+		if t := p.peek(); !p.isPunct(s) {
+			return t.errorf("expected a row and a column, as in %s[0][1]; found %s", name, t)
+		}
+		p.next()
+	}
+	return nil
+}
+
+// index parses a place in a row, which may be up to slack cells outside it.
+func (p *parser) index(a, slack int) (int, error) {
+	name, size := p.scene.Structures[a].Name, len(p.scene.current().Order[a])
 	if t := p.peek(); t.kind == ident {
 		i, ok := map[Kind]map[string]int{
 			KindStack: {"top": size - 1},
@@ -728,26 +838,26 @@ func (p *parser) cellWithin(slack int) (Cell, error) {
 		if ok {
 			p.next()
 			if size == 0 {
-				return Cell{}, t.errorf("%s is empty", name.text)
+				return 0, t.errorf("%s is empty", name)
 			}
-			return Cell{a, i}, p.punct("]")
+			return i, nil
 		}
 	}
 	n, err := p.expect(number, "an index")
 	if err != nil {
-		return Cell{}, err
+		return 0, err
 	}
 	i, err := strconv.Atoi(n.text)
 	if err != nil {
-		return Cell{}, n.errorf("index must be a whole number")
+		return 0, n.errorf("index must be a whole number")
 	}
 	if i < -slack || i >= size+slack {
 		if size == 0 {
-			return Cell{}, n.errorf("index %d is out of range: %s is empty", i, name.text)
+			return 0, n.errorf("index %d is out of range: %s is empty", i, name)
 		}
-		return Cell{}, n.errorf("index %d is out of range: %s has cells 0 to %d", i, name.text, size-1)
+		return 0, n.errorf("index %d is out of range: %s has cells 0 to %d", i, name, size-1)
 	}
-	return Cell{a, i}, p.punct("]")
+	return i, nil
 }
 
 // within parses a row or column number of a matrix, which has n of them.
@@ -801,11 +911,11 @@ func (p *parser) emphasize(how emphasis, f *Frame) error {
 			}
 			edges = append(edges, &f.Edges[a][i])
 		} else {
-			c, err := p.cell()
+			cs, err := p.cells()
 			if err != nil {
 				return err
 			}
-			cells = append(cells, c)
+			cells = append(cells, cs...)
 		}
 		if !p.isPunct(",") {
 			break

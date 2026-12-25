@@ -150,6 +150,28 @@ nothing.
 
 ## Arrays and matrices
 
+### Highlight or mark a range
+
+<div class="pair" markdown="1">
+
+```kgf
+array a = [1, 3, 4, 7, 9]
+
+step "Cells 1 to 3" {
+  highlight a[1..3]
+}
+step "The last two" {
+  mark a[3..4] red
+}
+```
+
+![The 3, 4 and 7 light up for one step. Then the 7 and the 9 are marked in red.](cheat-sheet/range.svg)
+
+</div>
+
+`a[1..3]` includes both ends. Ranges work in `highlight`, `mark` and `unmark`, on arrays, matrices, stacks, queues and heaps.
+A mark follows its value, so it leaves the range if that value is swapped out.
+
 ### Empty cells
 
 <div class="pair" markdown="1">
@@ -187,6 +209,26 @@ step "Copy it down" {
 </div>
 
 `matrix d[4][4]` is blank, and `matrix z[2][3] = 0` starts filled.
+
+### Range in a matrix
+
+<div class="pair" markdown="1">
+
+```kgf
+matrix m = [[1, 2, 3], [4, 5, 6]]
+
+step "Row 0" { highlight m[0][0..2] }
+step "Column 1" {
+  highlight m[0..1][1]
+}
+step "A block" {
+  mark m[0..1][1..2] blue
+}
+```
+
+![The top row lights up, then the middle column. Then the four cells on the right are marked in blue.](cheat-sheet/range-matrix.svg)
+
+</div>
 
 ## Stacks, queues and heaps
 
@@ -422,6 +464,7 @@ Choose a layout before the first step, or inside a step to rearrange the graph:
 |---|---|
 | `a[0]` | a cell of an array or heap, counting from 0 |
 | `h[last]` | the last cell of a heap |
+| `a[1..3]` | cells 1, 2 and 3, to highlight, mark or unmark |
 | `m[0][2]` | row 0, column 2 of a matrix |
 | `s[top]`, `q[front]`, `q[back]` | the ends of a stack or queue |
 | `l[7]` | the node holding 7 in a list or tree, or with key 7 in a hash table |

@@ -13,6 +13,8 @@ Go standard library only.
 go run ./cmd/koreograf -o out.svg examples/insertion-sort/insertion-sort.kgf
 ```
 
+New here? [Your first animation](docs/guide/tutorial.md) is a 10-minute tutorial.
+
 ## Notation
 
 Notation files end in `.kgf`. Each starts with its mode, the type of drawing, and an optional title. `algorithm` is the only

@@ -1,0 +1,16 @@
+algorithm "Insertion sort"
+
+array a = [5, 2, 8, 1]
+pointer i -> a[1]
+pointer j -> a[1]
+
+step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }
+step "Swap them" {
+  highlight a[1]
+  swap a[0], a[1]
+  move j -> a[0]
+}
+step "Next: insert 8" {
+  move i -> a[2]
+  move j -> a[2]
+}

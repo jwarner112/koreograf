@@ -1,0 +1,5 @@
+algorithm "Insertion sort"
+
+array a = [5, 2, 8, 1]
+
+step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }

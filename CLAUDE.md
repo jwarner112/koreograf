@@ -1,7 +1,8 @@
 # koreograf
 
 Compiles a small step notation, or a recorded Go algorithm, into one self-contained
-animated SVG. Its purpose is **studying algorithms and data structures**.
+animated SVG. Its purpose is **explaining how things work, step by step**: algorithms and data structures, and
+whole systems.
 
 Read next: [README.md](README.md) for the notation and Go API,
 [docs/progress.md](docs/progress.md) for status and what is left, and
@@ -42,8 +43,9 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 - `scene.go`: the shared model, with a full snapshot (`Frame`) per step. All state changes belong here.
 - `hash.go`, `matrix.go`: recorded hash tables and matrices. `graph.go`: graph edges and the five layouts.
 - `player.js`, `style.css`: embedded in every SVG. `main.go`: the `-o` and `-check` flags for recorded programs.
+- `system.go`, `parse_system.go`, `render_system.go`: the `system` mode, which is a graph with shapes and messages.
 
-Every file starts with a mode. `algorithm`, the only one so far, holds every structure; in Go it is `NewAlgorithm`.
+Every file starts with a mode. `algorithm` holds every structure; in Go it is `NewAlgorithm`. `system` has no Go API yet.
 
 ## Adding a structure or action
 

@@ -46,7 +46,7 @@ The agreed direction, from before a second mode exists. **(user)**
 |---|---|
 | Names, numbers, strings, `_`, comments, line endings | Declarations |
 | The mode line and title, and `step "caption"` | Which actions a step allows |
-| `->`, `-` and `: label` | Whether edges are bare lines or in brackets |
+| `->`, `-` and `: label` | Whether edges are bare lines or in brackets, and `<->` |
 | `highlight`, `mark` and styling | Its own verbs, such as `send` in `system` and `go` in `flowchart` |
 
 - A word that belongs to one mode stays an ordinary name in the others.
@@ -54,7 +54,24 @@ The agreed direction, from before a second mode exists. **(user)**
   because a system diagram may later hold data structures, reusing their rules.
 - In tree-sitter, this is one grammar whose top level is a choice of modes, each with its own rules file built from shared
   rules. The code that builds the `Scene` splits the same way.
-- `parse.go` stays whole while `algorithm` is the only mode. `system` will be the first test of where the line falls.
+- `system` has its own statements in `parse_system.go`, and shares the lexer, steps, layouts and emphasis with `parse.go`.
+
+## Systems
+
+- A system is **one graph whose nodes have shapes**, so layouts, highlights, marks and line breaks needed little new code.
+- **Messages sent in one step travel together**, need a line between the two components, and last one step. **(user)**
+- Without a chosen layout, a system goes **from top to bottom, and then left to right**, because pages scroll down. **(user)**
+  It first went left to right, which soon got too wide. Wide drawings are still possible with `map`, `at` or `layers`.
+- A message **rests on its line, just before it arrives**, so that a paused drawing still shows it. Rows and columns are
+  spaced for this, and it stays clear of components and other messages when it can.
+- `<->` is **one line with an arrowhead at each end**, only in a system. **(user)** It says that a reply is expected, but
+  replies along `->` are allowed too. In an algorithm it is an error, since two-way edges there may have two weights.
+- A message **lights the line behind it** until the next step, so a still shows which way it went. **(user)** It starts at its
+  sender's edge, not behind it, because most of a short trip would then be hidden.
+- The last step's messages **fade before new ones appear**, since a reply often starts where a message rested.
+- Steps are **held for longer when there is more to read**, up to 4 seconds. The movement takes equally long in every
+  step of a drawing, because the player works out where a step starts from that.
+- Components and lines cannot change after the first step yet, so nothing moves but the messages.
 
 ## Lines under boxes
 

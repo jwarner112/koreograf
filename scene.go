@@ -18,6 +18,7 @@ type Scene struct {
 	Values     []string     // element text, indexed by element ID
 	Origins    []int        // by element ID: the element it was copied from, or -1
 	Empty      map[int]bool // by element ID: it stands for an array's empty cell
+	Messages   []string     // what each message says, by message ID; only in a system
 	Frames     []Frame      // Frames[0] is the initial state
 }
 
@@ -25,7 +26,10 @@ type Scene struct {
 // names its mode first.
 type Mode string
 
-const ModeAlgorithm Mode = "algorithm"
+const (
+	ModeAlgorithm Mode = "algorithm"
+	ModeSystem    Mode = "system" // see system.go
+)
 
 type Kind int
 
@@ -64,10 +68,11 @@ var kindNames = map[Kind]string{
 type Structure struct {
 	Name    string
 	Kind    Kind
-	Nodes   []string // node names, in creation order; nil unless linked
-	Edges   []Edge   // of a graph, in creation order
-	Buckets int      // of a hash table: its first nodes, which hold no value
-	Columns int      // of a matrix, whose cells are in order row by row
+	Nodes   []string         // node names, in creation order; nil unless linked
+	Edges   []Edge           // of a graph, in creation order
+	Buckets int              // of a hash table: its first nodes, which hold no value
+	Columns int              // of a matrix, whose cells are in order row by row
+	Shapes  []ComponentShape // of a system's components, by node; else nil
 }
 
 // Links are the node indexes that a node points to, or none.
@@ -95,6 +100,7 @@ type Frame struct {
 	Targets   []Cell        // Targets[pointer]
 	Highlight map[int]bool  // by element ID; lasts for this step only
 	Marked    map[int]Color // by element ID; lasts until unmarked
+	Sends     []Send        // the messages that travel; for this step only
 }
 
 // Cell is a position in a structure. As a pointer target, index -1 means nothing

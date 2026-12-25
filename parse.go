@@ -24,7 +24,7 @@ const (
 	ident
 	number
 	str
-	punct // one of = [ ] { } , : . - ->
+	punct // one of = [ ] { } , : . - -> <->
 )
 
 type token struct {
@@ -100,6 +100,9 @@ func lex(src string) ([]token, error) {
 		case r == '-' && at(1) == '>':
 			i += 2
 			tok.kind, tok.text = punct, "->"
+		case r == '<' && at(1) == '-' && at(2) == '>':
+			i += 3
+			tok.kind, tok.text = punct, "<->"
 		case strings.ContainsRune("=[]{},:.", r):
 			i++
 			tok.kind, tok.text = punct, string(r)
@@ -164,6 +167,9 @@ func Parse(src string) (*Scene, error) {
 			return nil, err
 		}
 	}
+	if p.scene.Mode == ModeSystem && len(p.scene.Structures[0].Nodes) == 0 {
+		return nil, p.peek().errorf("nothing to draw: declare a component first, as in API: service")
+	}
 	if len(p.scene.Structures) == 0 {
 		return nil, p.peek().errorf("nothing to draw: declare an array or other structure first")
 	}
@@ -174,6 +180,9 @@ func Parse(src string) (*Scene, error) {
 	}
 	for _, m := range p.mapped {
 		if !slices.Contains(p.scene.Structures[m.structure].Nodes, m.name.text) {
+			if p.scene.Mode == ModeSystem {
+				return nil, p.unknown(m.name)
+			}
 			return nil, m.name.errorf("%s has no node called %s", p.scene.Structures[m.structure].Name, m.name)
 		}
 	}
@@ -184,14 +193,23 @@ func Parse(src string) (*Scene, error) {
 func (p *parser) mode() error {
 	p.skipNewlines()
 	t := p.next()
-	if t.kind != ident || t.text != string(ModeAlgorithm) {
-		return t.errorf("start with the type of drawing, as in: algorithm \"My title\"; found %s", t)
+	if t.kind != ident || t.text != string(ModeAlgorithm) && t.text != string(ModeSystem) {
+		return t.errorf("start with the type of drawing, as in: algorithm \"My title\" or system \"My title\"; found %s", t)
 	}
 	title := ""
 	if p.peek().kind == str {
 		title = p.next().text
 	}
 	p.scene = newScene(Mode(t.text), title)
+	for _, t := range p.toks {
+		if t.kind == punct && t.text == "<->" && p.scene.Mode != ModeSystem {
+			return t.errorf("<-> is only for a system: use -> or -")
+		}
+	}
+	if p.scene.Mode == ModeSystem {
+		p.placer.set(p.scene.addSystem(), topToBottom)
+		p.placedAt = t
+	}
 	return p.endOfLine()
 }
 
@@ -241,6 +259,9 @@ func (p *parser) isPunct(s string) bool {
 }
 
 func (p *parser) topLevel(t token) error {
+	if p.scene.Mode == ModeSystem {
+		return p.systemTopLevel(t)
+	}
 	if t.kind != ident {
 		return t.errorf("expected pointer, step or a structure, found %s", t)
 	}
@@ -904,7 +925,17 @@ func (p *parser) emphasize(how emphasis, f *Frame) error {
 	var cells []Cell
 	var edges []*EdgeState
 	for {
-		if p.edgeAhead() {
+		if p.scene.Mode == ModeSystem {
+			c, e, err := p.part()
+			if err != nil {
+				return err
+			}
+			if e != none {
+				edges = append(edges, &f.Edges[0][e])
+			} else {
+				cells = append(cells, c)
+			}
+		} else if p.edgeAhead() {
 			a, i, err := p.edge()
 			if err != nil {
 				return err
@@ -946,6 +977,9 @@ func (p *parser) action(f *Frame) error {
 	t := p.next()
 	if t.kind != ident {
 		return t.errorf("expected an action or \"}\", found %s", t)
+	}
+	if p.scene.Mode == ModeSystem {
+		return p.systemAction(t, f)
 	}
 	switch t.text {
 	case "highlight", "mark", "unmark":

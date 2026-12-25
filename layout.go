@@ -7,10 +7,14 @@ import (
 
 type point struct{ x, y float64 }
 
+func (p point) plus(q point) point { return point{p.x + q.x, p.y + q.y} }
+
 // layout holds the top-left corner of every cell in every frame.
 type layout struct {
 	s             *Scene
 	cellW         float64
+	widths        []float64   // of each component in a system, whose boxes differ; else nil
+	routes        [][]route   // routes[frame]: the paths of a system's messages
 	left          float64     // x of the first column
 	top           []float64   // y of each structure's first row
 	pos           [][][]point // pos[structure][frame][cell]
@@ -19,6 +23,9 @@ type layout struct {
 }
 
 func newLayout(s *Scene) *layout {
+	if s.Mode == ModeSystem {
+		return newSystemLayout(s)
+	}
 	l := &layout{s: s, cellW: 64}
 	for _, v := range append(append([]string{}, s.Values...), s.Pointers...) {
 		l.cellW = max(l.cellW, textWidth(v, 12)+20)
@@ -371,13 +378,46 @@ func (c curve) at(t float64) point {
 	return p
 }
 
+// upTo returns the part of the curve before at(t).
+func (c curve) upTo(t float64) curve {
+	mid := func(p, q point) point { return point{p.x + (q.x-p.x)*t, p.y + (q.y-p.y)*t} }
+	a, b, d := mid(c[0], c[1]), mid(c[1], c[2]), mid(c[2], c[3])
+	ab, bd := mid(a, b), mid(b, d)
+	return curve{c[0], a, ab, mid(ab, bd)}
+}
+
+func (c curve) plus(by point) curve {
+	for i := range c {
+		c[i] = c[i].plus(by)
+	}
+	return c
+}
+
 // radius is the corner radius of the box drawn at a cell.
 func (l *layout) radius(c Cell) float64 {
 	switch kind := l.s.Structures[c.Structure].Kind; {
+	case l.widths != nil:
+		return l.radiusOf(c.Index)
 	case kind == KindTree, kind == KindGraph, kind == KindHash && !l.s.isBucket(c):
 		return cellH / 2
 	}
 	return 8
+}
+
+// boxW is the width of node i's box. Only the components of a system differ.
+func (l *layout) boxW(i int) float64 {
+	if l.widths != nil {
+		return l.widths[i]
+	}
+	return l.cellW
+}
+
+// radiusOf is the corner radius of a graph's node or a system's component.
+func (l *layout) radiusOf(i int) float64 {
+	if l.widths != nil && l.s.Structures[0].Shapes[i] != ShapePerson {
+		return 8
+	}
+	return cellH / 2
 }
 
 // under reports whether a line passes beneath the box of cell c in frame k, or
@@ -385,11 +425,11 @@ func (l *layout) radius(c Cell) float64 {
 func (l *layout) under(line curve, k int, c Cell) bool {
 	const samples = 200
 	p, radius := l.pos[c.Structure][k][c.Index], l.radius(c)
-	centre := point{p.x + l.cellW/2, p.y + cellH/2}
+	centre := point{p.x + l.boxW(c.Index)/2, p.y + cellH/2}
 	for i := range samples + 1 {
 		q := line.at(float64(i) / samples)
 		// How far q is outside the box shrunk by its corner radius.
-		dx := max(0, math.Abs(q.x-centre.x)-(l.cellW/2-radius))
+		dx := max(0, math.Abs(q.x-centre.x)-(l.boxW(c.Index)/2-radius))
 		dy := max(0, math.Abs(q.y-centre.y)-(cellH/2-radius))
 		if math.Hypot(dx, dy) < radius+touching {
 			return true

@@ -90,8 +90,8 @@ func TestPlaygroundStartsWithADrawing(t *testing.T) {
 
 // The editor colors exactly the words that the parser accepts at the start of a statement.
 func TestEditorKnowsEveryKeyword(t *testing.T) {
-	want := []string{"algorithm"}
-	for _, src := range []string{"algorithm\noops", "algorithm\narray a = [1]\nstep \"\" { oops }"} {
+	want := []string{"algorithm", "system"}
+	for _, src := range []string{"algorithm\noops", "algorithm\narray a = [1]\nstep \"\" { oops }", "system\nA: service\nstep \"\" { oops }"} {
 		_, err := Parse(src)
 		m := regexp.MustCompile(`\(want (.*)\)`).FindStringSubmatch(err.Error())
 		if m == nil {

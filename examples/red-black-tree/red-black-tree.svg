@@ -1,57 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-5c731545" role="img" width="565" height="486" viewBox="0 0 565 486" data-settle="0 1.8 3.6 5.4 7.2 9 10.8" data-transition="0.7" data-duration="12.9">
+<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-692c14b6" role="img" width="565" height="486" viewBox="0 0 565 486" data-settle="0 1.8 3.6 5.4 7.2 9 10.8" data-transition="0.7" data-duration="12.9">
 <title>Red-black tree insert</title>
 <desc>Insert 5, which starts red; Its parent and uncle are red: turn them black; Insert 2; Red parent, but no uncle: rotate 10 right; 5 and 10 trade colors; No red node has a red child</desc>
 <style>
-.koreograf-5c731545 { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; max-width: 100%; height: auto; }
+.koreograf-692c14b6 { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; max-width: 100%; height: auto; }
 @media (prefers-color-scheme: dark) {
-  .koreograf-5c731545 { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
+  .koreograf-692c14b6 { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
 }
-.koreograf-5c731545 text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
-.koreograf-5c731545 .bg { fill: var(--bg); }
-.koreograf-5c731545 .title { font-size: 18px; font-weight: 600; }
-.koreograf-5c731545 .caption { font-size: 15px; }
-.koreograf-5c731545 .name, .koreograf-5c731545 .index, .koreograf-5c731545 .value, .koreograf-5c731545 .weight, .koreograf-5c731545 .node-name, .koreograf-5c731545 .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
-.koreograf-5c731545 .name { font-size: 16px; dominant-baseline: central; }
-.koreograf-5c731545 .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
-.koreograf-5c731545 .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
-.koreograf-5c731545 .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
-.koreograf-5c731545 .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
-.koreograf-5c731545 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
-.koreograf-5c731545 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
-.koreograf-5c731545 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
-.koreograf-5c731545 .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
-.koreograf-5c731545 .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-anchor: middle; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
-.koreograf-5c731545 .arrowhead { fill: var(--muted); }
-.koreograf-5c731545 .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
-.koreograf-5c731545 .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
-.koreograf-5c731545 .red { --mark: var(--red); }
-.koreograf-5c731545 .blue { --mark: var(--blue); }
-.koreograf-5c731545 .purple { --mark: var(--purple); }
-.koreograf-5c731545 .black { --mark: var(--black-edge); }
-.koreograf-5c731545 .mark.black { fill: var(--black); }
-@media (prefers-color-scheme: dark) { .koreograf-5c731545 .mark.black { fill-opacity: 0.75; } }
-.koreograf-5c731545 .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
-.koreograf-5c731545 .pointer path { fill: var(--accent); }
-.koreograf-5c731545 .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
-.koreograf-5c731545 .track { fill: var(--line); }
-.koreograf-5c731545 .fill { fill: var(--accent); }
-.koreograf-5c731545 .button { cursor: pointer; }
-.koreograf-5c731545 .button rect { fill: var(--ink); fill-opacity: 0; }
-.koreograf-5c731545 .button:hover rect { fill-opacity: 0.1; }
-.koreograf-5c731545 .button path { fill: var(--ink); }
-.koreograf-5c731545 .scrub { fill: transparent; cursor: pointer; touch-action: none; }
-.koreograf-5c731545 .button:focus, .koreograf-5c731545 .scrub:focus { outline: none; }
-.koreograf-5c731545 .button:focus-visible rect, .koreograf-5c731545 .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }
+.koreograf-692c14b6 text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
+.koreograf-692c14b6 .bg { fill: var(--bg); }
+.koreograf-692c14b6 .title { font-size: 18px; font-weight: 600; }
+.koreograf-692c14b6 .caption { font-size: 15px; }
+.koreograf-692c14b6 .name, .koreograf-692c14b6 .index, .koreograf-692c14b6 .value, .koreograf-692c14b6 .weight, .koreograf-692c14b6 .node-name, .koreograf-692c14b6 .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.koreograf-692c14b6 .name { font-size: 16px; dominant-baseline: central; }
+.koreograf-692c14b6 .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+.koreograf-692c14b6 .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+.koreograf-692c14b6 .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
+.koreograf-692c14b6 .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
+.koreograf-692c14b6 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
+.koreograf-692c14b6 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
+.koreograf-692c14b6 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-692c14b6 .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-692c14b6 .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-anchor: middle; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-692c14b6 .arrowhead { fill: var(--muted); }
+.koreograf-692c14b6 .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-692c14b6 .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
+.koreograf-692c14b6 .red { --mark: var(--red); }
+.koreograf-692c14b6 .blue { --mark: var(--blue); }
+.koreograf-692c14b6 .purple { --mark: var(--purple); }
+.koreograf-692c14b6 .black { --mark: var(--black-edge); }
+.koreograf-692c14b6 .mark.black { fill: var(--black); }
+@media (prefers-color-scheme: dark) { .koreograf-692c14b6 .mark.black { fill-opacity: 0.75; } }
+.koreograf-692c14b6 .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
+.koreograf-692c14b6 .component text { font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.koreograf-692c14b6 .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-692c14b6 .figure { fill: var(--edge); }
+.koreograf-692c14b6 .trail { fill: none; stroke: var(--accent); stroke-width: 4; }
+.koreograf-692c14b6 .message rect { fill: var(--accent); }
+.koreograf-692c14b6 .message text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+.koreograf-692c14b6 .pointer path { fill: var(--accent); }
+.koreograf-692c14b6 .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
+.koreograf-692c14b6 .track { fill: var(--line); }
+.koreograf-692c14b6 .fill { fill: var(--accent); }
+.koreograf-692c14b6 .button { cursor: pointer; }
+.koreograf-692c14b6 .button rect { fill: var(--ink); fill-opacity: 0; }
+.koreograf-692c14b6 .button:hover rect { fill-opacity: 0.1; }
+.koreograf-692c14b6 .button path { fill: var(--ink); }
+.koreograf-692c14b6 .scrub { fill: transparent; cursor: pointer; touch-action: none; }
+.koreograf-692c14b6 .button:focus, .koreograf-692c14b6 .scrub:focus { outline: none; }
+.koreograf-692c14b6 .button:focus-visible rect, .koreograf-692c14b6 .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }
 </style>
 <rect class="bg" width="565" height="486" rx="12"/>
 <text class="title" x="24" y="38">Red-black tree insert</text>
 <text class="name" x="24" y="90">t</text>
-<defs><marker id="koreograf-5c731545-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>
-<path class="link" marker-end="url(#koreograf-5c731545-arrow)" d="M109.2 118C100.133 129.333 91.067 140.667 82 152" opacity="1"><animate attributeName="d" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;0.503876;0.558140;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M109.2 118C100.133 129.333 91.067 140.667 82 152;M109.2 118C100.133 129.333 91.067 140.667 82 152;M152.4 118C143.333 129.333 134.267 140.667 125.2 152;M152.4 118C143.333 129.333 134.267 140.667 125.2 152;M195.6 118C186.533 129.333 177.467 140.667 168.4 152;M195.6 118C186.533 129.333 177.467 140.667 168.4 152;M195.6 118C172.133 129.333 148.667 140.667 125.2 152;M195.6 118C172.133 129.333 148.667 140.667 125.2 152"/></path>
-<path class="link" marker-end="url(#koreograf-5c731545-arrow)" d="M141.2 118C150.267 129.333 159.333 140.667 168.4 152" opacity="1"><animate attributeName="d" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M141.2 118C150.267 129.333 159.333 140.667 168.4 152;M141.2 118C150.267 129.333 159.333 140.667 168.4 152;M184.4 118C193.467 129.333 202.533 140.667 211.6 152;M184.4 118C193.467 129.333 202.533 140.667 211.6 152;M227.6 118C236.667 129.333 245.733 140.667 254.8 152;M227.6 118C236.667 129.333 245.733 140.667 254.8 152"/></path>
-<path class="link" marker-end="url(#koreograf-5c731545-arrow)" d="M66 210C71.333 221.333 76.667 232.667 82 244" opacity="0"><animate attributeName="d" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;0.503876;0.558140;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M66 210C71.333 221.333 76.667 232.667 82 244;M66 210C71.333 221.333 76.667 232.667 82 244;M109.2 210C100.133 221.333 91.067 232.667 82 244;M109.2 210C100.133 221.333 91.067 232.667 82 244;M152.4 210C143.333 221.333 134.267 232.667 125.2 244;M152.4 210C143.333 221.333 134.267 232.667 125.2 244;M152.4 302C143.333 252 134.267 202 125.2 152;M152.4 302C143.333 252 134.267 202 125.2 152"/><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.503876;0.558140;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></path>
-<path class="link" marker-end="url(#koreograf-5c731545-arrow)" d="M66 302C71.333 313.333 76.667 324.667 82 336" opacity="0"><animate attributeName="d" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.364341;0.418605;0.503876;0.558140;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M66 302C71.333 313.333 76.667 324.667 82 336;M66 302C71.333 313.333 76.667 324.667 82 336;M109.2 302C100.133 313.333 91.067 324.667 82 336;M109.2 302C100.133 313.333 91.067 324.667 82 336;M109.2 210C100.133 221.333 91.067 232.667 82 244;M109.2 210C100.133 221.333 91.067 232.667 82 244"/><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.364341;0.418605;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path>
-<path class="link" marker-end="url(#koreograf-5c731545-arrow)" d="M98 302C92.667 252 87.333 202 82 152" opacity="0"><animate attributeName="d" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;0.503876;0.558140;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M98 302C92.667 252 87.333 202 82 152;M98 302C92.667 252 87.333 202 82 152;M98 302C107.067 252 116.133 202 125.2 152;M98 302C107.067 252 116.133 202 125.2 152;M141.2 302C150.267 252 159.333 202 168.4 152;M141.2 302C150.267 252 159.333 202 168.4 152;M141.2 210C150.267 221.333 159.333 232.667 168.4 244;M141.2 210C150.267 221.333 159.333 232.667 168.4 244"/><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.503876;0.558140;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path>
+<defs><marker id="koreograf-692c14b6-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>
+<path class="link" marker-end="url(#koreograf-692c14b6-arrow)" d="M109.2 118C100.133 129.333 91.067 140.667 82 152" opacity="1"><animate attributeName="d" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;0.503876;0.558140;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M109.2 118C100.133 129.333 91.067 140.667 82 152;M109.2 118C100.133 129.333 91.067 140.667 82 152;M152.4 118C143.333 129.333 134.267 140.667 125.2 152;M152.4 118C143.333 129.333 134.267 140.667 125.2 152;M195.6 118C186.533 129.333 177.467 140.667 168.4 152;M195.6 118C186.533 129.333 177.467 140.667 168.4 152;M195.6 118C172.133 129.333 148.667 140.667 125.2 152;M195.6 118C172.133 129.333 148.667 140.667 125.2 152"/></path>
+<path class="link" marker-end="url(#koreograf-692c14b6-arrow)" d="M141.2 118C150.267 129.333 159.333 140.667 168.4 152" opacity="1"><animate attributeName="d" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M141.2 118C150.267 129.333 159.333 140.667 168.4 152;M141.2 118C150.267 129.333 159.333 140.667 168.4 152;M184.4 118C193.467 129.333 202.533 140.667 211.6 152;M184.4 118C193.467 129.333 202.533 140.667 211.6 152;M227.6 118C236.667 129.333 245.733 140.667 254.8 152;M227.6 118C236.667 129.333 245.733 140.667 254.8 152"/></path>
+<path class="link" marker-end="url(#koreograf-692c14b6-arrow)" d="M66 210C71.333 221.333 76.667 232.667 82 244" opacity="0"><animate attributeName="d" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;0.503876;0.558140;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M66 210C71.333 221.333 76.667 232.667 82 244;M66 210C71.333 221.333 76.667 232.667 82 244;M109.2 210C100.133 221.333 91.067 232.667 82 244;M109.2 210C100.133 221.333 91.067 232.667 82 244;M152.4 210C143.333 221.333 134.267 232.667 125.2 244;M152.4 210C143.333 221.333 134.267 232.667 125.2 244;M152.4 302C143.333 252 134.267 202 125.2 152;M152.4 302C143.333 252 134.267 202 125.2 152"/><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.503876;0.558140;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></path>
+<path class="link" marker-end="url(#koreograf-692c14b6-arrow)" d="M66 302C71.333 313.333 76.667 324.667 82 336" opacity="0"><animate attributeName="d" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.364341;0.418605;0.503876;0.558140;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M66 302C71.333 313.333 76.667 324.667 82 336;M66 302C71.333 313.333 76.667 324.667 82 336;M109.2 302C100.133 313.333 91.067 324.667 82 336;M109.2 302C100.133 313.333 91.067 324.667 82 336;M109.2 210C100.133 221.333 91.067 232.667 82 244;M109.2 210C100.133 221.333 91.067 232.667 82 244"/><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.364341;0.418605;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path>
+<path class="link" marker-end="url(#koreograf-692c14b6-arrow)" d="M98 302C92.667 252 87.333 202 82 152" opacity="0"><animate attributeName="d" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;0.503876;0.558140;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M98 302C92.667 252 87.333 202 82 152;M98 302C92.667 252 87.333 202 82 152;M98 302C107.067 252 116.133 202 125.2 152;M98 302C107.067 252 116.133 202 125.2 152;M141.2 302C150.267 252 159.333 202 168.4 152;M141.2 302C150.267 252 159.333 202 168.4 152;M141.2 210C150.267 221.333 159.333 232.667 168.4 244;M141.2 210C150.267 221.333 159.333 232.667 168.4 244"/><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.503876;0.558140;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path>
 <g transform="translate(93.2 0)" opacity="1"><animateTransform attributeName="transform" type="translate" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="93.2 0;93.2 0;136.4 0;136.4 0;179.6 0;179.6 0"/><g transform="translate(0 62)"><rect class="cell" width="64" height="56" rx="28"/><rect class="mark black" width="64" height="56" rx="28" opacity="1"></rect><rect class="glow" width="64" height="56" rx="28" opacity="0"></rect><text class="value" x="32" y="28">20</text></g></g>
 <g transform="translate(50 0)" opacity="1"><animateTransform attributeName="transform" type="translate" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="50 0;50 0;93.2 0;93.2 0;136.4 0;136.4 0"/><g transform="translate(0 154)"><animateTransform attributeName="transform" type="translate" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.503876;0.558140;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 154;0 154;0 246;0 246"/><rect class="cell" width="64" height="56" rx="28"/><rect class="mark red" width="64" height="56" rx="28" opacity="1"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.224806;0.241085;0.643411;0.659690;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0;1;1"/></rect><rect class="mark black" width="64" height="56" rx="28" opacity="0"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.224806;0.241085;0.643411;0.659690;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></rect><rect class="glow" width="64" height="56" rx="28" opacity="0"></rect><text class="value" x="32" y="28">10</text></g></g>
 <g transform="translate(136.4 0)" opacity="1"><animateTransform attributeName="transform" type="translate" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085271;0.139535;0.364341;0.418605;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="136.4 0;136.4 0;179.6 0;179.6 0;222.8 0;222.8 0"/><g transform="translate(0 154)"><rect class="cell" width="64" height="56" rx="28"/><rect class="mark red" width="64" height="56" rx="28" opacity="1"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.224806;0.241085;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></rect><rect class="mark black" width="64" height="56" rx="28" opacity="0"><animate attributeName="opacity" dur="12.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.224806;0.241085;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></rect><rect class="glow" width="64" height="56" rx="28" opacity="0"></rect><text class="value" x="32" y="28">30</text></g></g>

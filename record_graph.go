@@ -109,7 +109,7 @@ func (g *Graph) AddArrow(from, to *GraphNode, label string) *GraphEdge {
 func (g *Graph) addEdge(from, to *GraphNode, directed bool, label string) *GraphEdge {
 	from.check(g)
 	to.check(g)
-	i, err := g.rec.scene.addEdge(g.id, Edge{from.at, to.at, directed}, label)
+	i, err := g.rec.scene.addEdge(g.id, Edge{From: from.at, To: to.at, Directed: directed}, label)
 	if err != nil {
 		panic("koreograf: " + err.Error())
 	}

@@ -11,6 +11,7 @@ import (
 type Edge struct {
 	From, To int
 	Directed bool
+	Both     bool // in a system: arrowheads at both ends, and not Directed
 }
 
 // EdgeState is an edge in one frame.
@@ -95,16 +96,16 @@ func (p *placer) settle(s *Scene) error {
 		var shape Shape
 		var nodes []int // shape index to node
 		index := make([]int, len(st.Nodes))
-		for i, name := range st.Nodes {
+		for i, node := range st.Nodes {
 			if f.alive(a, i) {
 				index[i] = len(nodes)
 				nodes = append(nodes, i)
-				shape.Nodes = append(shape.Nodes, name)
+				shape.Nodes = append(shape.Nodes, node)
 			}
 		}
 		for i, e := range st.Edges {
 			if f.Edges[a][i].Exists {
-				shape.Edges = append(shape.Edges, Edge{index[e.From], index[e.To], e.Directed})
+				shape.Edges = append(shape.Edges, Edge{index[e.From], index[e.To], e.Directed, e.Both})
 			}
 		}
 		l := p.layouts[a]
@@ -116,12 +117,12 @@ func (p *placer) settle(s *Scene) error {
 			err = fmt.Errorf("the layout placed %d of %d nodes", len(points), len(nodes))
 		}
 		if err != nil {
-			return fmt.Errorf("cannot lay out %s: %w", st.Name, err)
+			return fmt.Errorf("cannot lay out %s: %w", systemOr(st), err)
 		}
 		low := Point{math.Inf(1), math.Inf(1)}
 		for _, q := range points {
 			if math.IsNaN(q.X+q.Y) || math.IsInf(q.X+q.Y, 0) {
-				return fmt.Errorf("cannot lay out %s: the layout gave an impossible position", st.Name)
+				return fmt.Errorf("cannot lay out %s: the layout gave an impossible position", systemOr(st))
 			}
 			low.X, low.Y = min(low.X, q.X), min(low.Y, q.Y)
 		}
@@ -134,6 +135,14 @@ func (p *placer) settle(s *Scene) error {
 		delete(p.pending, a)
 	}
 	return nil
+}
+
+// systemOr names a structure in an error. A system has no name of its own.
+func systemOr(st Structure) string {
+	if st.Shapes != nil {
+		return "the system"
+	}
+	return st.Name
 }
 
 // At puts each named node at a position of your choice.

@@ -20,8 +20,8 @@ with a [playground](https://jwarner112.github.io/koreograf/playground.html) that
 
 ## Notation
 
-Notation files end in `.kgf`. Each starts with its mode, the type of drawing, and an optional title. `algorithm` is the only
-mode so far. The snippets further down leave this line out.
+Notation files end in `.kgf`. Each starts with its mode, the type of drawing, and an optional title. `algorithm` is for
+data structures, and [`system`](#systems) for diagrams of services. The snippets further down leave this line out.
 
 ```text
 algorithm "Example"
@@ -169,6 +169,29 @@ Choose a layout before the first step, or inside a step to rearrange the graph:
 Otherwise nodes stay put, unless one is added: then the current layout runs again.
 
 ![One graph, five layouts](examples/layouts/layouts.svg)
+
+### Systems
+
+`system` draws the parts of a system, and the messages between them:
+
+```text
+system "Saving an order"
+
+API: service "Order API"          # or database, queue, person; the label is optional
+DB: database
+API <-> DB: "TLS"                 # a line, which can also have a label
+
+step "Save it" { send API->DB "INSERT" }
+step "It is safe" { send DB->API "ok"; mark DB }    # replies go back along the same line
+```
+
+- Lines are `->` for one way, `<->` for both, or `-` for no arrows. A message can go either way along any of them.
+- Messages in one step travel together, lighting the line behind them, and are gone after it. `highlight`, `mark` and `unmark` take components and lines.
+- Components go from top to bottom along the lines, since pages scroll that way, and side by side where lines branch. For
+  a wide drawing, choose a graph layout before the first step, as in `layout map { API DB }`.
+- Steps last longer when there is more to read. There is no Go API for systems yet.
+
+![Placing an order](examples/placing-an-order/placing-an-order.svg)
 
 ## Recording Go code
 

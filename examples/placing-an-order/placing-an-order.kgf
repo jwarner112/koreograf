@@ -1,0 +1,27 @@
+system "Placing an order"
+
+User: person
+API: service "Order API"
+DB: database "Postgres"
+Jobs: queue
+Worker: service
+Email: service "Email provider"
+
+User <-> API
+API <-> DB
+API -> Jobs
+Jobs -> Worker
+Worker <-> Email
+
+step "A customer places an order" { send User->API "POST /orders" }
+step "The API saves it" { send API->DB "INSERT" }
+step "Once it is saved, the receipt can wait in a queue" {
+  send DB->API "ok"
+  send API->Jobs "receipt"
+}
+step "The customer is not kept waiting for the email" {
+  send API->User "201 Created"
+  send Jobs->Worker "receipt"
+}
+step "The email provider is down" { mark Email red; send Worker->Email "receipt" }
+step "The order is safe, and the receipt can be retried" { mark DB; send Email->Worker "503" }

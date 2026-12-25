@@ -62,13 +62,7 @@ func (l *layout) named(a int) bool {
 // edge draws one edge through all frames.
 func (r *renderer) edge(a, i int) {
 	e := r.s.Structures[a].Edges[i]
-	// Edges in both directions between two nodes bow apart.
-	bow := 0.0
-	for _, o := range r.s.Structures[a].Edges {
-		if e.Directed && o.Directed && o.From == e.To && o.To == e.From && e.From != e.To {
-			bow = 18
-		}
-	}
+	bow := r.bow(a, e)
 
 	n := len(r.s.Frames)
 	lines, ends := make([]curve, n), make([][2]int, n)
@@ -78,6 +72,9 @@ func (r *renderer) edge(a, i int) {
 	var marked []Color
 	for k, f := range r.s.Frames {
 		line, middle := r.edgePath(r.pos[a][k][e.From], r.pos[a][k][e.To], e, bow)
+		if r.widths != nil {
+			middle = r.beside(e, line, middle)
+		}
 		lines[k], ends[k] = line, [2]int{e.From, e.To}
 		paths, middles = append(paths, line.String()), append(middles, middle)
 		var st EdgeState
@@ -96,21 +93,25 @@ func (r *renderer) edge(a, i int) {
 	if e.Directed {
 		marker = fmt.Sprintf(` marker-end="url(#%s-arrow)"`, r.class)
 	}
+	if e.Both {
+		marker = fmt.Sprintf(` marker-start="url(#%s-arrow-back)" marker-end="url(#%[1]s-arrow)"`, r.class)
+	}
 	done := r.gaps(fmt.Sprintf("%d-%d", a, i), a, lines, ends, exists)
 	fmt.Fprintf(r, `<path class="link"%s d="%s" opacity="%s">`, marker, paths[0], num(exists[0]))
-	r.animateText("d", changes(paths, transition), ease)
-	r.animate("opacity", changes(exists, transition), "0 0 1 1")
+	r.animateText("d", changes(r.timing, paths, r.transition), ease)
+	r.animate("opacity", changes(r.timing, exists, r.transition), "0 0 1 1")
 	r.WriteString("</path>\n")
 	for _, over := range append(markLayers("link-mark", marked), overlay{"link-glow", glow}) {
 		if !slices.Contains(over.visible, 1) {
 			continue
 		}
 		fmt.Fprintf(r, `<path class="%s" d="%s" opacity="%s">`, over.class, paths[0], num(over.visible[0]))
-		r.animateText("d", changes(paths, transition), ease)
-		r.animate("opacity", changes(over.visible, transition*0.3), "0 0 1 1")
+		r.animateText("d", changes(r.timing, paths, r.transition), ease)
+		r.animate("opacity", changes(r.timing, over.visible, r.transition*0.3), "0 0 1 1")
 		r.WriteString("</path>\n")
 	}
 
+	r.trails(i) // only a system has any
 	done()
 
 	// One text per distinct label, cross-fading.
@@ -128,6 +129,17 @@ func (r *renderer) edge(a, i int) {
 	}
 }
 
+// bow is how far an edge curves aside. Edges in both directions between two
+// nodes bow apart.
+func (l *layout) bow(a int, e Edge) float64 {
+	for _, o := range l.s.Structures[a].Edges {
+		if e.Directed && o.Directed && o.From == e.To && o.To == e.From && e.From != e.To {
+			return 18
+		}
+	}
+	return 0
+}
+
 // movingText draws text that moves and fades between frames.
 func (r *renderer) movingText(class, text string, at []point, visible []float64) {
 	var xs, ys []float64
@@ -135,18 +147,18 @@ func (r *renderer) movingText(class, text string, at []point, visible []float64)
 		xs, ys = append(xs, p.x), append(ys, p.y)
 	}
 	fmt.Fprintf(r, `<g transform="translate(%s 0)" opacity="%s">`, num(xs[0]), num(visible[0]))
-	r.animate("x", changes(xs, transition), ease)
-	r.animate("opacity", changes(visible, transition), "0 0 1 1")
+	r.animate("x", changes(r.timing, xs, r.transition), ease)
+	r.animate("opacity", changes(r.timing, visible, r.transition), "0 0 1 1")
 	fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0]))
-	r.animate("y", changes(ys, transition), ease)
+	r.animate("y", changes(r.timing, ys, r.transition), ease)
 	fmt.Fprintf(r, `<text class="%s">%s</text></g></g>`+"\n", class, esc(text))
 }
 
 // edgePath returns an edge's path, always one cubic curve, and its midpoint.
 // p and q are the corners of the nodes it joins.
 func (l *layout) edgePath(p, q point, e Edge, bow float64) (curve, point) {
-	a := point{p.x + l.cellW/2, p.y + cellH/2}
-	b := point{q.x + l.cellW/2, q.y + cellH/2}
+	a := point{p.x + l.boxW(e.From)/2, p.y + cellH/2}
+	b := point{q.x + l.boxW(e.To)/2, q.y + cellH/2}
 	if e.From == e.To {
 		top := a.y - cellH/2
 		return curve{{a.x - 12, top}, {a.x - 26, top - loopH*4/3}, {a.x + 26, top - loopH*4/3}, {a.x + 12, top - 2}},
@@ -155,9 +167,13 @@ func (l *layout) edgePath(p, q point, e Edge, bow float64) (curve, point) {
 	d := math.Max(math.Hypot(b.x-a.x, b.y-a.y), 1)
 	ux, uy := (b.x-a.x)/d, (b.y-a.y)/d
 	start, end := a, b
-	if e.Directed { // stop at the outline, so the arrowhead shows
-		t := min(l.outline(ux, uy), d/2-1)
+	if e.Directed || e.Both { // stop at the outline, so the arrowhead shows
+		t := min(outline(l.boxW(e.From), l.radiusOf(e.From), ux, uy), d/2-1)
+		if e.Both {
+			t += 2
+		}
 		start = point{a.x + ux*t, a.y + uy*t}
+		t = min(outline(l.boxW(e.To), l.radiusOf(e.To), ux, uy), d/2-1)
 		end = point{b.x - ux*(t+2), b.y - uy*(t+2)}
 	}
 	side := point{-uy * bow, ux * bow} // keeps each direction on its own side
@@ -168,15 +184,18 @@ func (l *layout) edgePath(p, q point, e Edge, bow float64) (curve, point) {
 		point{(start.x+end.x)/2 + side.x*0.75, (start.y+end.y)/2 + side.y*0.75}
 }
 
-// outline is the distance from a node's centre to its rounded edge in the
+// outline is the distance from the centre of a box to its rounded edge in the
 // direction of a unit vector.
-func (l *layout) outline(ux, uy float64) float64 {
-	const radius = cellH / 2
-	flat := l.cellW/2 - radius // half the straight part of the pill
+func outline(width, radius, ux, uy float64) float64 {
 	ux, uy = math.Abs(ux), math.Abs(uy)
-	if uy > 0 && ux*radius/uy <= flat {
-		return radius / uy
+	x, y := width/2-radius, cellH/2-radius // where the corners start to curve
+	if ux > 0 && uy*width/2/ux <= y {
+		return width / 2 / ux
 	}
-	// Where the ray meets the circle at the end of the flat part.
-	return ux*flat + math.Sqrt(max(0, radius*radius-uy*uy*flat*flat))
+	if uy > 0 && ux*cellH/2/uy <= x {
+		return cellH / 2 / uy
+	}
+	// Where the ray meets the circle at the corner.
+	along := ux*x + uy*y
+	return along + math.Sqrt(max(0, along*along-x*x-y*y+radius*radius))
 }

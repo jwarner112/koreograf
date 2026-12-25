@@ -44,7 +44,7 @@ func (p *parser) graphItems(a int) error {
 			if err != nil {
 				return err
 			}
-			if _, err := p.scene.addEdge(a, Edge{from, mention(second), directed}, label); err != nil {
+			if _, err := p.scene.addEdge(a, Edge{From: from, To: mention(second), Directed: directed}, label); err != nil {
 				return first.errorf("%v", err)
 			}
 			return nil
@@ -161,6 +161,11 @@ func (p *parser) layout(keyword token) error {
 	if a < 0 || p.scene.Structures[a].Kind != KindGraph {
 		return name.errorf("no graph named %q", name.text)
 	}
+	return p.layoutOf(a, keyword)
+}
+
+// layoutOf parses the layout itself, which is all that a system needs.
+func (p *parser) layoutOf(a int, keyword token) error {
 	kind, err := p.expect(ident, "a layout")
 	if err != nil {
 		return err

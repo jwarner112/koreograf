@@ -1,0 +1,220 @@
+package koreograf
+
+import (
+	"bytes"
+	"errors"
+	"math"
+	"os"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestSystemSteps(t *testing.T) {
+	s := mustParse(t, `system "T"
+		A: service "The A"
+		step: queue
+		A -> step: "TLS"
+		step "one" { send A->step "hi"; send step->A "ok"; mark A red; highlight A->step }
+		step "two" {}`)
+	if s.Mode != ModeSystem || s.Title != "T" {
+		t.Errorf("mode %q, title %q", s.Mode, s.Title)
+	}
+	if got := s.Structures[0].Shapes; !reflect.DeepEqual(got, []ComponentShape{ShapeService, ShapeQueue}) {
+		t.Errorf("shapes %v", got)
+	}
+	if !reflect.DeepEqual(s.Values, []string{"The A", "step"}) || !reflect.DeepEqual(s.Messages, []string{"hi", "ok"}) {
+		t.Errorf("labels %q, messages %q", s.Values, s.Messages)
+	}
+	one, two := s.Frames[1], s.Frames[2]
+	if want := []Send{{0, 0, false}, {1, 0, true}}; !reflect.DeepEqual(one.Sends, want) {
+		t.Errorf("sends %v, want %v", one.Sends, want)
+	}
+	if len(two.Sends) != 0 {
+		t.Error("messages should last one step")
+	}
+	if !one.Edges[0][0].Highlight || two.Edges[0][0].Highlight || two.Marked[0] != Red {
+		t.Error("highlights should last one step, and marks longer")
+	}
+	checkSVG(t, Render(s))
+}
+
+func TestTwoWayLines(t *testing.T) {
+	s := mustParse(t, `system
+		A: service
+		B: service
+		C: service
+		A <-> B: "TLS"
+		B -> C
+		step "x" { send A->B "one"; send B->A "two"; mark B<->A; highlight A<->B }`)
+	if want := []Edge{{From: 0, To: 1, Both: true}, {From: 1, To: 2, Directed: true}}; !reflect.DeepEqual(s.Structures[0].Edges, want) {
+		t.Errorf("edges %v", s.Structures[0].Edges)
+	}
+	f := s.Frames[1]
+	if want := []Send{{0, 0, false}, {1, 0, true}}; !reflect.DeepEqual(f.Sends, want) || f.Edges[0][0].Marked != Teal || !f.Edges[0][0].Highlight {
+		t.Errorf("sends %v, line %v", f.Sends, f.Edges[0][0])
+	}
+	svg := Render(s)
+	checkSVG(t, svg)
+	if starts, ends := bytes.Count(svg, []byte("marker-start=")), bytes.Count(svg, []byte("marker-end=")); starts != 1 || ends != 2 {
+		t.Errorf("%d lines start with an arrowhead and %d end with one, want 1 and 2", starts, ends)
+	}
+	for src, col := range map[string]int{"algorithm\ngraph g = [A<->B]": 13, "algorithm\ngraph g = [A-B]; step \"x\" { mark g[A<->B] }": 37} {
+		var e *Error
+		if _, err := Parse(src); !errors.As(err, &e) || !strings.Contains(e.Msg, "only for a system") || e.Line != 2 || e.Col != col {
+			t.Errorf("%q: got %v", src, err)
+		}
+	}
+}
+
+func TestSystemErrors(t *testing.T) {
+	const start = "system\nA: service\nB: queue\nC: person\nA -> B\n"
+	for _, c := range []struct {
+		src, msg  string
+		line, col int
+	}{
+		{"system", "nothing to draw", 1, 7},
+		{"system\nA: servce", "expected service, database, queue or person", 2, 4},
+		{"system\nA: service\nA: queue", "already declared", 3, 1},
+		{"system\narray a = [1]", "expected a component", 2, 1},
+		{"system\nA: service\nA -> B", "no component called B", 3, 6},
+		{"system\nA: service\nA -> A", "two different", 3, 1},
+		{start + "B -> C -> A", "expected end of line", 6, 8},
+		{start + "A - B", "already joined", 6, 1},
+		{start + "A <-> B", "already joined", 6, 1},
+		{start + "B <-> C\nmark B-C", "no line B-C", 7, 6},
+		{start + `mark A<->B`, "no line A<->B", 6, 6},
+		{start + `step "x" { send A<->B "hi" }`, "which way", 6, 18},
+		{start + "layout map { A B C X }", "no component called X", 6, 20},
+		{start + "layout map { A B }", "C has no position", 6, 1},
+		{start + `step "x" { send A->C "hi" }`, "no line joins A and C", 6, 17},
+		{start + `step "x" { send A->D "hi" }`, "no component called D", 6, 20},
+		{start + `step "x" { send A-B "hi" }`, "which way", 6, 18},
+		{start + `step "x" { send A->B Order }`, "message in quotes", 6, 22},
+		{start + `step "x" { highlight B->A }`, "no line B->A", 6, 22},
+		{start + `step "x" { swap A, B }`, "unknown action", 6, 12},
+		{start + "step \"x\" {}\nD: service", "before the first step", 7, 1},
+		{start + "step \"x\" {}\nB -> C", "before the first step", 7, 1},
+	} {
+		_, err := Parse(c.src)
+		var e *Error
+		if !errors.As(err, &e) {
+			t.Errorf("%q: got error %v", c.src, err)
+			continue
+		}
+		if !strings.Contains(e.Msg, c.msg) || e.Line != c.line || e.Col != c.col {
+			t.Errorf("%q: got %v, want %d:%d ... %s", c.src, e, c.line, c.col, c.msg)
+		}
+	}
+}
+
+func TestTopToBottom(t *testing.T) {
+	for _, c := range []struct {
+		name  string
+		shape Shape
+		want  []Point
+	}{
+		{"a branch that rejoins comes after its longest side",
+			Shape{Nodes: []string{"A", "B", "C", "D"}, Edges: []Edge{{0, 1, true, false}, {1, 2, true, false}, {0, 3, true, false}, {2, 3, true, false}}},
+			[]Point{{0, 0}, {0, 1}, {0, 2}, {0, 3}}},
+		{"a loop back is ignored",
+			Shape{Nodes: []string{"A", "B", "C"}, Edges: []Edge{{0, 1, true, false}, {1, 2, true, false}, {2, 0, true, false}}},
+			[]Point{{0, 0}, {0, 1}, {0, 2}}},
+		{"siblings spread out evenly, and what follows is straight under",
+			Shape{Nodes: []string{"A", "B", "C", "D"}, Edges: []Edge{{0, 1, true, false}, {0, 2, true, false}, {2, 3, true, false}}},
+			[]Point{{0, 0}, {-0.5, 1}, {0.5, 1}, {0.5, 2}}},
+		{"separate parts do not overlap",
+			Shape{Nodes: []string{"A", "B", "C"}},
+			[]Point{{-1, 0}, {0, 0}, {1, 0}}},
+	} {
+		got, err := topToBottom(c.shape)
+		if err != nil || !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: got %v, %v, want %v", c.name, got, err, c.want)
+		}
+	}
+}
+
+// Messages must rest where they can be read: inside the drawing, and clear of
+// components and of each other.
+func TestMessagesRestInTheOpen(t *testing.T) {
+	order, err := os.ReadFile("examples/placing-an-order/placing-an-order.kgf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, src := range map[string]string{
+		"the example": string(order),
+		"both ways":   "system\nA: service\nB: service\nA -> B\nB -> A\nstep \"\" { send A->B \"a long request\"; send B->A \"a long reply\" }",
+		"one line":    "system\nA: service\nB: service\nA - B\nstep \"\" { send A->B \"request\"; send B->A \"reply\"; send A->B \"another\" }",
+		"wide":        "system\nA: service\nB: service\nC: database\nA -> B: \"TLS\"\nB -> C\nlayout map { A B C }\nstep \"\" { send A->B \"a long request\"; send B->C \"INSERT\" }",
+		"vertical":    "system\nA: service\nB: service\nA -> B: \"TLS\"\nlayout map {\nA\nB\n}\nstep \"\" { send A->B \"a message wider than its component\"; send B->A \"ok\" }",
+		"fan in":      "system\nA: person\nB: person\nC: person\nD: database\nA -> D\nB -> D\nC -> D\nstep \"\" { send A->D \"write one\"; send B->D \"write two\"; send C->D \"write three\" }",
+	} {
+		s := mustParse(t, src)
+		l := newLayout(s)
+		type box struct{ x, y, w, h float64 } // a centre and a size
+		apart := func(a, b box) bool {
+			return math.Abs(a.x-b.x) >= (a.w+b.w)/2 || math.Abs(a.y-b.y) >= (a.h+b.h)/2
+		}
+		for k, f := range s.Frames {
+			var boxes []box
+			for i, p := range l.pos[0][k] {
+				boxes = append(boxes, box{p.x + l.widths[i]/2, p.y + cellH/2, l.widths[i], cellH})
+			}
+			for i, m := range f.Sends {
+				at := l.routes[k][i].to
+				boxes = append(boxes, box{at.x, at.y, messageW(s.Messages[m.Message]), messageH})
+			}
+			for i, m := range f.Sends {
+				at, e := l.routes[k][i], l.s.Structures[0].Edges[m.Edge]
+				start := box{at.from.x, at.from.y, messageW(s.Messages[m.Message]), messageH}
+				if from := boxes[e.From+e.To-m.arrives(e)]; !apart(start, from) {
+					t.Errorf("%s, step %d: %v starts behind its sender %v", name, k, start, from)
+				}
+				if far := math.Hypot(at.after[3].x-at.to.x, at.after[3].y-at.to.y); far > 0.01 {
+					t.Errorf("%s, step %d: the trail ends %v from the message", name, k, far)
+				}
+				if trip := math.Hypot(at.to.x-at.from.x, at.to.y-at.from.y); len(f.Sends) == 1 && trip < 40 {
+					t.Errorf("%s, step %d: a trip of %v is too short to follow", name, k, trip)
+				}
+			}
+			for i, b := range boxes {
+				if b.x < b.w/2 || b.y < b.h/2 || b.x+b.w/2 > l.width || b.y+b.h/2 > l.height {
+					t.Errorf("%s, step %d: %v is outside the %v by %v drawing", name, k, b, l.width, l.height)
+				}
+				for _, other := range boxes[:i] {
+					if !apart(b, other) {
+						t.Errorf("%s, step %d: %v covers %v", name, k, b, other)
+					}
+				}
+			}
+		}
+		checkSVG(t, Render(s))
+	}
+}
+
+func TestSystemStepsAreHeldForReading(t *testing.T) {
+	long := strings.Repeat("long ", 12)
+	s := mustParse(t, "system\nA: service\nstep \"short\" {}\nstep \""+long+"\" {}\nstep \""+strings.Repeat(long, 9)+"\" {}")
+	if a, b, c := s.holdOf(s.Frames[1]), s.holdOf(s.Frames[2]), s.holdOf(s.Frames[3]); a != hold || b != 3 || c != 4 {
+		t.Errorf("held for %v, %v and %v seconds, want %v, 3 and 4", a, b, c, hold)
+	}
+}
+
+func TestSystemsHaveNoCheck(t *testing.T) {
+	s := mustParse(t, "system\nA: service")
+	if err := Check(s, s); err == nil || !strings.Contains(err.Error(), "only an algorithm") {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestSystemEscapesText(t *testing.T) {
+	svg := Render(mustParse(t, `system
+		A: service "<b>"
+		B: service
+		A -> B: "</text>"
+		step "x" { send A->B "]]><script>" }`))
+	checkSVG(t, svg)
+	if n := bytes.Count(svg, []byte("<script>")); n != 1 {
+		t.Errorf("got %d script tags, want only the player", n)
+	}
+}

@@ -22,7 +22,7 @@ func TestGraphParse(t *testing.T) {
 	if !reflect.DeepEqual(st.Nodes, []string{"1", "2", "3", "D", "E"}) {
 		t.Errorf("nodes %v", st.Nodes)
 	}
-	if want := []Edge{{0, 1, false}, {1, 2, true}, {2, 1, true}, {4, 3, true}}; !reflect.DeepEqual(st.Edges, want) {
+	if want := []Edge{{0, 1, false, false}, {1, 2, true, false}, {2, 1, true, false}, {4, 3, true, false}}; !reflect.DeepEqual(st.Edges, want) {
 		t.Errorf("edges %v, want %v", st.Edges, want)
 	}
 	if want := []EdgeState{{Exists: true, Label: "5", Highlight: true}, {Exists: true, Label: "x y"}, {}, {Exists: true, Label: "-3"}}; !reflect.DeepEqual(s.Frames[1].Edges[0], want) {
@@ -87,7 +87,7 @@ func TestGraphErrors(t *testing.T) {
 }
 
 func TestLayoutsKeepNodesApart(t *testing.T) {
-	edges := []Edge{{0, 1, false}, {1, 2, true}, {2, 3, false}, {3, 0, false}, {4, 5, false}, {0, 2, false}, {6, 6, true}}
+	edges := []Edge{{0, 1, false, false}, {1, 2, true, false}, {2, 3, false, false}, {3, 0, false, false}, {4, 5, false, false}, {0, 2, false, false}, {6, 6, true, false}}
 	s := Shape{Nodes: strings.Split("A B C D E F G H", " "), Edges: edges}
 	for name, l := range map[string]Layout{"circle": Circle, "layers": Layers("A"), "force": Force} {
 		for n := range len(s.Nodes) + 1 {
@@ -150,7 +150,7 @@ func TestOutlineMeetsThePill(t *testing.T) {
 	l := &layout{cellW: 100}
 	for deg, want := range map[float64]float64{0: 50, 90: 28, 180: 50} {
 		sin, cos := math.Sincos(deg * math.Pi / 180)
-		if got := l.outline(cos, sin); math.Abs(got-want) > 0.01 {
+		if got := outline(l.cellW, cellH/2, cos, sin); math.Abs(got-want) > 0.01 {
 			t.Errorf("at %v degrees: %v, want %v", deg, got, want)
 		}
 	}

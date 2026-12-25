@@ -51,8 +51,39 @@ const (
 	farLift  = cellH + 8.0 // longer swaps clear the cells in between
 )
 
-func startOf(frame int) float64  { return settleOf(frame) - transition }
-func settleOf(frame int) float64 { return float64(frame) * (hold + transition) }
+// timing says when each step happens. Steps can be held for different times, but
+// every step of a drawing moves for equally long, which the player relies on.
+type timing struct {
+	transition float64
+	settle     []float64 // by frame: when its movement has finished
+	duration   float64
+}
+
+func newTiming(s *Scene) timing {
+	t := timing{transition: transition}
+	if s.Mode == ModeSystem {
+		t.transition = travel
+	}
+	at := 0.0
+	for _, f := range s.Frames {
+		t.settle = append(t.settle, at)
+		at += s.holdOf(f) + t.transition
+	}
+	t.duration = at - t.transition + endHold
+	return t
+}
+
+func (t timing) startOf(frame int) float64  { return t.settle[frame] - t.transition }
+func (t timing) settleOf(frame int) float64 { return t.settle[frame] }
+
+// textW is the width that the title and captions need.
+func (s *Scene) textW() float64 {
+	width := max(320, textWidth(s.Title, 11)+2*margin)
+	for _, f := range s.Frames {
+		width = max(width, textWidth(f.Caption, 9)+2*margin+buttonsW)
+	}
+	return width
+}
 
 // ease is the SMIL spline for all movement.
 const ease = "0.45 0 0.55 1"
@@ -60,20 +91,16 @@ const ease = "0.45 0 0.55 1"
 type renderer struct {
 	bytes.Buffer
 	*layout
-	duration float64
-	class    string
+	timing
+	class string
 }
 
 // Render draws the scene as a standalone SVG. Playback is declarative (SMIL),
 // so it runs where scripts are blocked; the embedded script only adds controls.
 func Render(s *Scene) []byte {
-	last := len(s.Frames) - 1
-	r := &renderer{layout: newLayout(s), duration: settleOf(last) + hold + endHold}
+	r := &renderer{layout: newLayout(s), timing: newTiming(s)}
 
-	width := max(320, r.width, textWidth(s.Title, 11)+2*margin)
-	for _, f := range s.Frames {
-		width = max(width, textWidth(f.Caption, 9)+2*margin+buttonsW)
-	}
+	width := max(r.width, s.textW())
 	footer := r.layout.height
 	height := footer + footerH
 
@@ -84,13 +111,16 @@ func Render(s *Scene) []byte {
 
 	settles := make([]string, len(s.Frames))
 	for k := range settles {
-		settles[k] = num(settleOf(k))
+		settles[k] = num(r.settleOf(k))
 	}
 	fmt.Fprintf(r, `<svg xmlns="http://www.w3.org/2000/svg" class="%s" role="img" width="%s" height="%s" viewBox="0 0 %[2]s %[3]s" data-settle="%s" data-transition="%s" data-duration="%s">`+"\n",
-		class, num(width), num(height), strings.Join(settles, " "), num(transition), num(r.duration))
+		class, num(width), num(height), strings.Join(settles, " "), num(r.transition), num(r.duration))
 	name := s.Title
 	if name == "" {
 		name = "Data structure animation"
+		if s.Mode == ModeSystem {
+			name = "System animation"
+		}
 	}
 	var captions []string
 	for _, f := range s.Frames[1:] {
@@ -103,10 +133,14 @@ func Render(s *Scene) []byte {
 	if s.Title != "" {
 		fmt.Fprintf(r, `<text class="title" x="%s" y="%s">%s</text>`+"\n", num(margin), num(margin+14), esc(s.Title))
 	}
-	r.structures()
-	r.arrows()
-	r.elements()
-	r.pointers()
+	if s.Mode == ModeSystem {
+		r.system()
+	} else {
+		r.structures()
+		r.arrows()
+		r.elements()
+		r.pointers()
+	}
 	r.footer(width, footer)
 	fmt.Fprintf(r, "<script><![CDATA[\n%s]]></script>\n</svg>\n", playerJS)
 	return r.Bytes()
@@ -177,10 +211,10 @@ func (r *renderer) endLabel(a int, name string, y float64, last bool) {
 		visible = append(visible, shown)
 	}
 	fmt.Fprintf(r, `<g transform="translate(%s 0)" opacity="%s">`, num(xs[0]), num(visible[0]))
-	r.animate("x", changes(xs, transition), ease)
-	r.animate("opacity", changes(visible, transition), "0 0 1 1")
+	r.animate("x", changes(r.timing, xs, r.transition), ease)
+	r.animate("opacity", changes(r.timing, visible, r.transition), "0 0 1 1")
 	fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0]))
-	r.animate("y", changes(ys, transition), ease)
+	r.animate("y", changes(r.timing, ys, r.transition), ease)
 	fmt.Fprintf(r, `<text class="index">%s</text></g></g>`+"\n", name)
 }
 
@@ -201,7 +235,7 @@ func (r *renderer) heapEdges(a int) {
 		parent := r.tree[a][(i-1)/2]
 		fmt.Fprintf(r, `<path class="link" d="M%s %sL%s %s" opacity="%s">`, num(parent.x+r.cellW/2), num(parent.y+cellH/2),
 			num(p.x+r.cellW/2), num(p.y+cellH/2), num(visible[0]))
-		r.animate("opacity", changes(visible, transition), "0 0 1 1")
+		r.animate("opacity", changes(r.timing, visible, r.transition), "0 0 1 1")
 		r.WriteString("</path>\n")
 	}
 }
@@ -211,7 +245,7 @@ func (r *renderer) arrows() {
 	for a, st := range r.s.Structures {
 		if st.Kind.linked() && !marker {
 			marker = true
-			fmt.Fprintf(r, `<defs><marker id="%s-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>`+"\n", r.class)
+			fmt.Fprintf(r, `<defs>%s</defs>`+"\n", r.arrowhead())
 		}
 		if st.Kind == KindGraph {
 			r.graph(a)
@@ -224,6 +258,11 @@ func (r *renderer) arrows() {
 		}
 		r.nodeNames(a)
 	}
+}
+
+// arrowhead defines the marker that ends directed lines.
+func (r *renderer) arrowhead() string {
+	return fmt.Sprintf(`<marker id="%s-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker>`, r.class)
 }
 
 // arrow draws one link of one node through all frames: it swings to a new
@@ -264,14 +303,14 @@ func (r *renderer) arrow(a, i, field int) {
 		if paths[k] == paths[k-1] {
 			continue
 		}
-		keys = append(keys, key[string]{startOf(k), paths[k-1]})
+		keys = append(keys, key[string]{r.startOf(k), paths[k-1]})
 		if targets[k-1] != none && r.flips(a, k, i, targets[k-1], targets[k]) {
-			keys = append(keys, key[string]{startOf(k) + transition/2, r.upright(a, k, i).String()})
+			keys = append(keys, key[string]{r.startOf(k) + r.transition/2, r.upright(a, k, i).String()})
 		}
-		keys = append(keys, key[string]{settleOf(k), paths[k]})
+		keys = append(keys, key[string]{r.settleOf(k), paths[k]})
 	}
 	r.animateText("d", keys, ease)
-	r.animate("opacity", changes(visible, transition), "0 0 1 1")
+	r.animate("opacity", changes(r.timing, visible, r.transition), "0 0 1 1")
 	r.WriteString("</path>\n")
 	done()
 }
@@ -307,12 +346,12 @@ func (r *renderer) gaps(id string, a int, lines []curve, ends [][2]int, visible 
 			xs, ys = append(xs, p.x-gapW), append(ys, p.y-gapW)
 		}
 		fmt.Fprintf(r, `<g transform="translate(%s 0)" opacity="%s">`, num(xs[0]), num(crossed[i][0]))
-		r.animate("x", changes(xs, transition), ease)
-		r.animate("opacity", changes(crossed[i], transition), "0 0 1 1")
+		r.animate("x", changes(r.timing, xs, r.transition), ease)
+		r.animate("opacity", changes(r.timing, crossed[i], r.transition), "0 0 1 1")
 		fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0]))
-		r.animate("y", changes(ys, transition), ease)
+		r.animate("y", changes(r.timing, ys, r.transition), ease)
 		fmt.Fprintf(r, `<rect width="%s" height="%s" rx="%s" fill="#000"/></g></g>`,
-			num(r.cellW+2*gapW), num(cellH+2*gapW), num(r.radius(Cell{a, i})+gapW))
+			num(r.boxW(i)+2*gapW), num(cellH+2*gapW), num(r.radius(Cell{a, i})+gapW))
 	}
 	fmt.Fprintf(r, `</mask><g mask="url(#%s-gaps-%s)">`+"\n", r.class, id)
 	return func() { r.WriteString("</g>\n") }
@@ -392,40 +431,40 @@ func (r *renderer) element(id int, inTree bool) {
 		}
 		// Appear already marked if written over a marked value, and leave so.
 		marked = append(marked, frames[min(max(k, first), last)].Marked[id])
-		t := startOf(k)
+		t := r.startOf(k)
 		sideways := swapped && p.x == prev.x && p.y != prev.y
 		if sideways || p.x != prev.x {
 			xs = append(xs, key[float64]{t, prev.x})
 			if sideways {
-				xs = append(xs, key[float64]{t + transition/2, p.x + math.Copysign(r.aside(), p.y-prev.y)})
+				xs = append(xs, key[float64]{t + r.transition/2, p.x + math.Copysign(r.aside(), p.y-prev.y)})
 			}
-			xs = append(xs, key[float64]{t + transition, p.x})
+			xs = append(xs, key[float64]{t + r.transition, p.x})
 		}
 		if swapped || p.y != prev.y {
 			ys = append(ys, key[float64]{t, prev.y})
 			if swapped && !sideways {
-				ys = append(ys, key[float64]{t + transition/2, (prev.y+p.y)/2 + r.lift(home.Structure, prev, p)})
+				ys = append(ys, key[float64]{t + r.transition/2, (prev.y+p.y)/2 + r.lift(home.Structure, prev, p)})
 			}
-			ys = append(ys, key[float64]{t + transition, p.y})
+			ys = append(ys, key[float64]{t + r.transition, p.y})
 		}
 		prev = p
 	}
 
 	shown := []key[float64]{{0, 1}}
 	if first > 0 {
-		fade := transition
+		fade := r.transition
 		if copied {
 			fade = instant
 		}
-		shown = []key[float64]{{0, 0}, {startOf(first), 0}, {startOf(first) + fade, 1}}
+		shown = []key[float64]{{0, 0}, {r.startOf(first), 0}, {r.startOf(first) + fade, 1}}
 	}
 	if last < len(frames)-1 {
 		c, next := cells[last], frames[last+1]
 		if kind != KindQueue && next.alive(c.Structure, c.Index) && !r.s.Empty[next.Order[c.Structure][c.Index]] {
-			t := settleOf(last + 1) // stay until the replacement has covered it
+			t := r.settleOf(last + 1) // stay until the replacement has covered it
 			shown = append(shown, key[float64]{t, 1}, key[float64]{t + instant, 0})
 		} else {
-			shown = append(shown, key[float64]{startOf(last + 1), 1}, key[float64]{settleOf(last + 1), 0})
+			shown = append(shown, key[float64]{r.startOf(last + 1), 1}, key[float64]{r.settleOf(last + 1), 0})
 		}
 	}
 
@@ -445,11 +484,11 @@ func (r *renderer) element(id int, inTree bool) {
 	}
 	for _, m := range markLayers("mark", marked) {
 		fmt.Fprintf(r, `<rect class="%s" %s opacity="%s">`, m.class, box, num(m.visible[0]))
-		r.animate("opacity", changes(m.visible, transition*0.3), "0 0 1 1")
+		r.animate("opacity", changes(r.timing, m.visible, r.transition*0.3), "0 0 1 1")
 		r.WriteString("</rect>")
 	}
 	fmt.Fprintf(r, `<rect class="glow" %s opacity="%s">`, box, num(glow[0]))
-	r.animate("opacity", changes(glow, transition*0.3), "0 0 1 1")
+	r.animate("opacity", changes(r.timing, glow, r.transition*0.3), "0 0 1 1")
 	r.WriteString("</rect>")
 	if !r.s.Empty[id] {
 		fmt.Fprintf(r, `<text class="value" x="%s" y="%s">%s</text>`, num(r.cellW/2), num(cellH/2), esc(r.s.Values[id]))
@@ -498,9 +537,9 @@ func (r *renderer) pointers() {
 			ys = append(ys, at.y+cellH+6+float64(slot)*pointerH)
 		}
 		fmt.Fprintf(r, `<g class="pointer" transform="translate(%s 0)">`, num(xs[0]))
-		r.animate("x", changes(xs, transition), ease)
+		r.animate("x", changes(r.timing, xs, r.transition), ease)
 		fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0]))
-		r.animate("y", changes(ys, transition), ease)
+		r.animate("y", changes(r.timing, ys, r.transition), ease)
 		fmt.Fprintf(r, `<path d="M0 0l6 8h-12z"/><text y="18">%s</text></g></g>`+"\n", esc(name))
 	}
 }
@@ -510,7 +549,7 @@ func (r *renderer) footer(width, y float64) {
 		visible := make([]float64, len(r.s.Frames))
 		visible[k] = 1
 		fmt.Fprintf(r, `<text class="caption" x="%s" y="%s" opacity="%s">%s`, num(margin), num(y+16), num(visible[0]), esc(f.Caption))
-		r.animate("opacity", changes(visible, 0.12), "0 0 1 1")
+		r.animate("opacity", changes(r.timing, visible, 0.12), "0 0 1 1")
 		r.WriteString("</text>\n")
 	}
 
@@ -542,11 +581,11 @@ type key[T any] struct {
 
 // changes turns one value per frame into keys that hold between steps and
 // change over the first `over` seconds of a step.
-func changes[T comparable](values []T, over float64) []key[T] {
+func changes[T comparable](t timing, values []T, over float64) []key[T] {
 	keys := []key[T]{{0, values[0]}}
 	for k := 1; k < len(values); k++ {
 		if values[k] != values[k-1] {
-			keys = append(keys, key[T]{startOf(k), values[k-1]}, key[T]{startOf(k) + over, values[k]})
+			keys = append(keys, key[T]{t.startOf(k), values[k-1]}, key[T]{t.startOf(k) + over, values[k]})
 		}
 	}
 	return keys

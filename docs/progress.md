@@ -1,12 +1,17 @@
 # Progress
 
-Last updated 2026-12-23.
+Last updated 2026-12-25.
 
 ## Pick up here
 
-Nothing is half finished. `main` has everything up to `_` instead of `nil`. The branch `tree-sitter-trial` is one commit
-ahead of it, with a trial that the user has set aside for now. Only the first
-commit of `main` has been pushed.
+**`system` works**, on the branch `system`, which is pushed but not merged into `main`. It passed the browser
+checks on 2026-12-25 and looked right in light and dark, in stills of each step. Next:
+
+1. Merge it into `main` when the user says so, which also publishes the guides and the playground.
+2. Then `message` and `inspect`, under "diagram modes" below. The user liked the idea and agreed that it comes next.
+
+Everything else is finished. All of `main` is
+pushed. The branch `tree-sitter-trial` holds a trial that the user has set aside for now.
 
 The user picks each piece, and was last adding features to the wishlist, which is the TODO sections below. The first
 of these is wanted soon; the others are not chosen yet:
@@ -16,7 +21,7 @@ of these is wanted soon; the others are not chosen yet:
 2. Doubly linked lists, trees with any number of children, and skip lists.
 3. A speed button in the player, asked for by the user "for later".
 4. Command line and editor tools, also asked for by the user "for later".
-5. The diagram modes and styling, which wait until the user returns to them.
+5. Styling, which waits until the user returns to it.
 
 Done on 2026-12-23, in order: modes, with everything existing moved under `algorithm`; hash tables with
 chaining; breaks in lines that pass under shapes; matrices; `Step` split into `Step` and `Stepf`; empty array cells;
@@ -27,7 +32,7 @@ chaining; breaks in lines that pass under shapes; matrices; `Step` split into `S
 
 | Area | State |
 |---|---|
-| Modes | `algorithm`, which holds everything below |
+| Modes | `algorithm`, which holds everything below, and a first version of `system` |
 | Structures | arrays (with empty cells), matrices, linked lists, binary trees, stacks, queues, heaps, graphs, hash tables with chaining |
 | Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `move`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
 | Graph layouts | `circle`, `map`, `at`, `layers`, `force`, or a Go function |
@@ -56,6 +61,8 @@ Each has a folder in `examples` with its notation and SVG. Those with a Go progr
 
 `go run ./cmd/browsercheck` checks SVGs in Firefox and the real Safari app, and `-browsers ios` in
 Safari on an iOS simulator.
+
+On 2026-12-25 every example SVG passed in Firefox and in Safari on macOS, with `system` added. The iOS simulator was not run.
 
 On 2026-12-24, after mark colours changed the styles, every example SVG and the three new cheat sheet drawings passed in
 Firefox and in Safari on macOS. The iOS simulator was not run.
@@ -114,30 +121,43 @@ The site is live at <https://jwarner112.github.io/koreograf/>. Jekyll is not ins
 
 ## TODO: diagram modes
 
-Agreed in outline with the user; the notation is a sketch. Planned order, with 1 and 2 as separate commits:
+**Why this matters (user):** animated diagrams in place of slide decks and hand-made animations are what koreograf was
+first thought of for, and algorithms are a focused case of that. The user wants to draw full systems, and to dictate what
+a system does while an AI quickly writes the notation. So keep it short, free of coordinates, and strict, with errors
+that say how to fix them.
 
-1. Shared base
-   - [ ] Node and edge lines without brackets: `DB: database "Postgres"`, `API -> DB: "INSERT"`
-   - [ ] A size per node. `cellW` is shared by the whole drawing, so this touches layout, edge ends and highlights
-   - [ ] Room for edge labels, which long ones now lose behind the nodes (`graphGap` is fixed)
-2. `system`: messages travel along edges, several at once
-   - [ ] `send A->B "label"`, also backwards along an edge for replies. It lasts one step, like `Highlight`
-   - [ ] Travel along an edge, perhaps with `animateMotion`; teach `probe.js` to read it
-   - [ ] Shapes: service, database, queue, person. Left to right by default
-   - [ ] Perhaps longer steps, so that message labels can be read
-   - [ ] An example, and a Go constructor such as `NewSystem`
+1. `system`, the first version, on its branch:
+   - [x] Lines without brackets, `DB: database "Postgres"` and `API -> DB: "TLS"`, or `<->`, and boxes sized to their text
+   - [x] `send A->B "label"`, also backwards for replies. Those in one step travel together, and rest until the next
+   - [x] Shapes: service, database, queue, person. Top to bottom by default, or any graph layout
+   - [x] Steps held for as long as there is text to read
+   - [x] Seeing it in a browser, and `browsercheck`
+   - [ ] The cheat sheet, and a Go constructor such as `NewSystem`
+2. `message` and `inspect`, a magnifying glass on something too detailed to fit. Sketched for the user, wording not final:
+
+   ```text
+   message Order "POST /orders" {
+     headers { "Content-Type": "application/json" }
+     body { item: "Lamp"; status: "new" }
+   }
+   step "A customer places an order" { send User->API Order; inspect Order }
+   step "The API accepts it" { set Order.status = "accepted"; inspect Order; highlight Order.status }
+   ```
+
+   - [ ] `inspect` opens a card for one step, in space kept for it beside or below, with a line that follows the message
+   - [ ] The same message can travel several times, and change on the way
+   - [ ] Sections go one level deep. It cannot open on hover or click, because images run no script
+   - [ ] Later, `inspect Jobs` could show a real queue filling up: data structures inside a system
+   - Ready for it: `Send` refers to a message by ID, `holdOf` gives each step its own length, and messages rest
 3. `flowchart`: one current box moves and leaves a trail
    - [ ] `go box`, which is an error if no edge leads there, and lights the edge on the way
    - [ ] Shapes: process, decision, terminal, input/output
-   - [ ] A top-to-bottom layout by longest path, ignoring loops back. `layers` uses the shortest, so
-         boxes where branches rejoin can land too early
+   - [ ] Reuse `topToBottom` in `system.go`, a layout by longest path
    - [ ] An example, and a Go constructor such as `NewFlowchart`
 4. Later
-   - [ ] Curved edges that leave and enter at chosen sides
+   - [ ] Curved edges that leave and enter at chosen sides, and lines that avoid the components between their ends
    - [ ] Groups, such as a box around several services
-   - [ ] Data structures inside a system diagram, such as a queue that fills up
-
-When `system` arrives, widen "studying algorithms" in `CLAUDE.md` to cover diagrams.
+   - [ ] Changing a system during a step: new components and lines, or another layout
 
 ## TODO: styling options
 
@@ -267,6 +287,7 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
 
 ## Known limits
 
+- A system with many parts at one stage is still wide, since a row never wraps. `map` can arrange it by hand.
 - Lists are singly linked and trees are binary.
 - Stacks are drawn sideways. Text widths are estimates, so very wide characters may not fit.
 - Lines can pass under unrelated nodes. They break on either side, but a weight can still be hidden there.

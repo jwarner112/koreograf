@@ -1,5 +1,25 @@
 # Cheat sheet
 
+## Contents
+
+- **[How to read this page](#how-to-read-this-page)**
+- **[Basics](#basics)**
+- **[Any structure](#any-structure)**: [highlight](#highlight-for-one-step) · [mark](#mark-until-you-unmark) · [mark
+  in a color](#mark-in-a-color) · [swap](#swap) · [set a value](#set-a-value) · [copy a value](#copy-a-value) · [move
+  a pointer](#move-a-pointer)
+- **[Arrays and matrices](#arrays-and-matrices)**: [ranges](#highlight-or-mark-a-range) · [empty cells](#empty-cells)
+  · [matrix](#matrix) · [ranges in a matrix](#range-in-a-matrix)
+- **[Stacks, queues and heaps](#stacks-queues-and-heaps)**: [stack](#stack) · [queue](#queue) · [queue, in the
+  middle](#queue-in-the-middle) · [heap](#heap)
+- **[Lists and trees](#lists-and-trees)**: [add to a list](#add-to-a-list) · [remove from a list](#remove-from-a-list)
+  · [change a tree](#change-a-tree)
+- **[Hash tables](#hash-tables)**: [add to a bucket](#add-to-a-bucket)
+- **[Graphs](#graphs)**: [nodes and weights](#nodes-and-weights) · [add and remove edges](#add-and-remove-edges) ·
+  [rearrange a graph](#rearrange-a-graph)
+- **[Naming parts](#naming-parts)**
+
+## How to read this page
+
 Every action, with the notation beside what it draws. If koreograf is new to you, start with
 [the tutorial](tutorial.md).
 
@@ -9,10 +29,6 @@ On [the website](https://jwarner112.github.io/koreograf/cheat-sheet.html), press
 ```sh
 go run ./cmd/koreograf -o out.svg steps.kgf
 ```
-
-**On this page:** [Basics](#basics) · [Any structure](#any-structure) · [Arrays and matrices](#arrays-and-matrices) ·
-[Stacks, queues and heaps](#stacks-queues-and-heaps) · [Lists and trees](#lists-and-trees) · [Hash tables](#hash-tables) ·
-[Graphs](#graphs) · [Naming parts](#naming-parts)
 
 ## Basics
 

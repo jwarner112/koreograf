@@ -152,3 +152,24 @@ func TestImportMapMatchesPackages(t *testing.T) {
 		t.Errorf("the import map has %v\nnpm installs %v", imports.Imports, want)
 	}
 }
+
+// The cheat sheet's contents list every heading below it, and link nowhere else on the page.
+func TestCheatSheetContents(t *testing.T) {
+	text, err := os.ReadFile("docs/guide/cheat-sheet.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var headings, links []string
+	for _, m := range regexp.MustCompile(`(?m)^###? (.*)$`).FindAllStringSubmatch(string(text), -1) {
+		if m[1] != "Contents" {
+			id := regexp.MustCompile(`[^\w -]`).ReplaceAllString(strings.ToLower(m[1]), "")
+			headings = append(headings, strings.ReplaceAll(id, " ", "-"))
+		}
+	}
+	for _, m := range regexp.MustCompile(`\]\(#([^)]+)\)`).FindAllStringSubmatch(string(text), -1) {
+		links = append(links, m[1])
+	}
+	if !slices.Equal(headings, links) {
+		t.Errorf("headings are %q\ncontents link to %q", headings, links)
+	}
+}

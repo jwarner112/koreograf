@@ -4,6 +4,7 @@ Every action, with the notation beside what it draws. If koreograf is new to you
 [the tutorial](tutorial.md).
 
 Each snippet leaves out the first line of its file, which is `algorithm`, or `algorithm "A title"` to show a title.
+On [the website](https://jwarner112.github.io/koreograf/cheat-sheet.html), press play to start a drawing.
 
 ```sh
 go run ./cmd/koreograf -o out.svg steps.kgf

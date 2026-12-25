@@ -42,6 +42,14 @@ for (const img of document.querySelectorAll('main img[src$=".svg"]')) {
   object.type = "image/svg+xml";
   object.data = img.src;
   object.setAttribute("aria-label", img.alt);
+  // Drawings beside notation come many to a page, so they wait at the start until someone presses play.
+  if (img.closest(".pair")) object.addEventListener("load", () => {
+    const svg = object.contentDocument?.documentElement;
+    const button = svg?.querySelector('[data-action=play][aria-label="Pause"]');
+    if (!button) return; // already paused, for a reader who prefers reduced motion
+    button.dispatchEvent(new MouseEvent("click"));
+    svg.setCurrentTime(0);
+  });
   img.replaceWith(object);
   object.append(img);
 }

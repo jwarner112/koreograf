@@ -18,6 +18,7 @@ const (
 	systemGap   = 56.0 // the least space between rows and between columns
 	besideLine  = 24.0 // from a line between columns to its label
 	labelLine   = 20.0 // height of a label
+	arrowLength = 10.5 // how far an arrowhead covers its line
 	labelRune   = 9.0  // estimated widths of a letter
 	messageRune = 8.2
 )
@@ -244,7 +245,12 @@ func (l *layout) route(f Frame) (out []route) {
 		}
 		start = min(start, end)
 		resting = append(resting, rest)
-		out = append(out, route{line.at(start), rest.c, line.upTo(start), line.upTo(end)})
+		// The line behind the message, leaving out an arrowhead that points at its sender.
+		head := 0.0
+		if e.Both || m.Back && e.Directed {
+			head = arrowLength / max(arrowLength, math.Hypot(line[3].x-line[0].x, line[3].y-line[0].y))
+		}
+		out = append(out, route{line.at(start), rest.c, line.between(head, start), line.between(head, end)})
 	}
 	return out
 }

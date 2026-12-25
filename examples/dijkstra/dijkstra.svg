@@ -34,7 +34,7 @@
 .koreograf-d24fb445 .component text { font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
 .koreograf-d24fb445 .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
 .koreograf-d24fb445 .figure { fill: var(--edge); }
-.koreograf-d24fb445 .trail { fill: none; stroke: var(--accent); stroke-width: 4; }
+.koreograf-d24fb445 .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
 .koreograf-d24fb445 .message rect { fill: var(--accent); }
 .koreograf-d24fb445 .message text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
 .koreograf-d24fb445 .pointer path { fill: var(--accent); }

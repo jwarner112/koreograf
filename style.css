@@ -31,7 +31,7 @@ ROOT .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-w
 ROOT .component text { font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
 ROOT .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
 ROOT .figure { fill: var(--edge); }
-ROOT .trail { fill: none; stroke: var(--accent); stroke-width: 4; }
+ROOT .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
 ROOT .message rect { fill: var(--accent); }
 ROOT .message text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
 ROOT .pointer path { fill: var(--accent); }

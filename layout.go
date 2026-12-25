@@ -386,6 +386,19 @@ func (c curve) upTo(t float64) curve {
 	return curve{c[0], a, ab, mid(ab, bd)}
 }
 
+// between returns the part of the curve from at(from) to at(to).
+func (c curve) between(from, to float64) curve {
+	if from >= to {
+		p := c.at(to)
+		return curve{p, p, p, p}
+	}
+	c = c.upTo(to)
+	slices.Reverse(c[:])
+	c = c.upTo(1 - from/to)
+	slices.Reverse(c[:])
+	return c
+}
+
 func (c curve) plus(by point) curve {
 	for i := range c {
 		c[i] = c[i].plus(by)

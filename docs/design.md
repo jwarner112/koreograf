@@ -68,8 +68,9 @@ The agreed direction, from before a second mode exists. **(user)**
   spaced for this, and it stays clear of components and other messages when it can.
 - `<->` is **one line with an arrowhead at each end**, only in a system. **(user)** It says that a reply is expected, but
   replies along `->` are allowed too. In an algorithm it is an error, since two-way edges there may have two weights.
-- A message **lights the line behind it** until the next step, so a still shows which way it went. **(user)** It starts at its
-  sender's edge, not behind it, because most of a short trip would then be hidden.
+- A message **lights the line behind it** until the next step, so a still shows which way it went. **(user)** This
+  recolours the line at its own width, up to any arrowhead, since a wider trail showed its square ends. **(user)**
+  The message starts at its sender's edge, not behind it, because most of a short trip would then be hidden.
 - The last step's messages **fade before new ones appear**, since a reply often starts where a message rested.
 - Steps are **held for longer when there is more to read**, up to 4 seconds. The movement takes equally long in every
   step of a drawing, because the player works out where a step starts from that.

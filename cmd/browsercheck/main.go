@@ -245,7 +245,14 @@ func checkControls(b browser, url string) error {
 		p := c.measure()
 		return [2]float64{p.Scrub.Left + f*p.Scrub.Width, p.Scrub.Y}
 	}
-	c.point(move(at(0.25)), object{"type": "pointerDown", "button": 0})
+	for range 3 {
+		before := at(0.25)
+		c.point(move(before), object{"type": "pointerDown", "button": 0})
+		if c.err != nil || at(0.25) == before {
+			break
+		}
+		c.point(object{"type": "pointerUp", "button": 0}) // the page moved meanwhile, so press again
+	}
 	c.near("pressing the progress bar", 0.25*p.Duration, 0.01*p.Duration)
 	c.point(move(at(0.75)), object{"type": "pointerUp", "button": 0})
 	c.near("dragging the progress bar", 0.75*p.Duration, 0.01*p.Duration)
@@ -328,7 +335,8 @@ func (c *controls) click(button string, find func(page) [2]float64) {
 		if c.err == nil {
 			c.err = c.b.script(`window.clicked = ""`, nil)
 		}
-		c.point(move(find(c.measure())), object{"type": "pointerDown", "button": 0}, object{"type": "pointerUp", "button": 0})
+		at := find(c.measure())
+		c.point(move(at), object{"type": "pointerDown", "button": 0}, object{"type": "pointerUp", "button": 0})
 		if c.err != nil {
 			return
 		}
@@ -341,6 +349,9 @@ func (c *controls) click(button string, find func(page) [2]float64) {
 			return
 		}
 		if clicked != "" {
+			if find(c.measure()) != at {
+				continue // the page moved between measuring and clicking
+			}
 			c.err = fmt.Errorf("a click on %s landed on %s", button, clicked)
 			return
 		}

@@ -89,8 +89,10 @@ in this order:
       on the button is the user's choice. `cmd/playground` is the compiler as WebAssembly; the workflow builds it.
       The text editor is CodeMirror, chosen by the user
 - [ ] Moving the syntax details from the README to the cheat sheet, so that the README can shrink
-- [ ] A workbook: write the steps by hand, then run `-check`. Insertion sort, reversing a list, search tree insert,
-      Dijkstra, and recording Go code last
+- [ ] A workbook, set aside by the user for later: write the steps by hand, then check them. Insertion sort first, then
+      reversing a list, search tree insert, Dijkstra, and recording Go code last. Proposed, not agreed: run it in the browser
+      with the playground's editor and a Check button, comparing against a stored solution that a test keeps equal to the
+      recorded run. `Check` only needs two `Scene`s, so the algorithm itself need not run there. The Go lesson cannot
 
 The site is live at <https://jwarner112.github.io/koreograf/>. Jekyll is not installed locally, so a push is what tries it.
 

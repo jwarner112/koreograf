@@ -9,7 +9,7 @@ import (
 // Main gives a program that records an algorithm its command line:
 //
 //	-o file.svg        write the animation (default: standard output)
-//	-check mine.steps  compare hand-written steps with the recorded run
+//	-check mine.kgf    compare hand-written steps with the recorded run
 func Main(r *Recorder) {
 	out := flag.String("o", "", "write the animation to this file (default stdout)")
 	check := flag.String("check", "", "compare these hand-written steps with the recorded run")

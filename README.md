@@ -10,12 +10,12 @@ Go standard library only.
 ![Insertion sort](examples/insertion-sort.svg)
 
 ```sh
-go run ./cmd/koreograf -o out.svg examples/insertion-sort.steps
+go run ./cmd/koreograf -o out.svg examples/insertion-sort.kgf
 ```
 
 ## Notation
 
-Every file starts with its mode, the type of drawing, and an optional title. `algorithm` is the only
+Notation files end in `.kgf`. Each starts with its mode, the type of drawing, and an optional title. `algorithm` is the only
 mode so far. The snippets further down leave this line out.
 
 ```text
@@ -218,7 +218,7 @@ for _, e := range g.Node("A").Edges() {
 Write the steps by hand, then compare them with a recorded run on the same input:
 
 ```sh
-go run ./examples/insertionsort -check examples/insertion-sort.steps
+go run ./examples/insertionsort -check examples/insertion-sort.kgf
 ```
 
 It reports the first step where you and the algorithm differ. It compares swaps, writes,

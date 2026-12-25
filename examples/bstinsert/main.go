@@ -1,7 +1,7 @@
 // Inserting into a binary search tree, recorded as it runs.
 //
 //	go run ./examples/bstinsert -o insert.svg
-//	go run ./examples/bstinsert -check examples/bst-insert.steps
+//	go run ./examples/bstinsert -check examples/bst-insert.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

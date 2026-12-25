@@ -18,8 +18,8 @@ Read next: [README.md](README.md) for the notation and Go API,
 
 ```sh
 go vet ./... && go test ./...                              # always run both
-go run ./cmd/koreograf -o out.svg examples/dijkstra.steps    # notation to SVG
-go run ./examples/dijkstra -check examples/dijkstra.steps  # check steps against the algorithm
+go run ./cmd/koreograf -o out.svg examples/dijkstra.kgf    # notation to SVG
+go run ./examples/dijkstra -check examples/dijkstra.kgf    # check steps against the algorithm
 sh examples/build.sh                                       # rebuild every example SVG and run every check
 go run ./cmd/browsercheck                                  # check the example SVGs in Firefox and Safari
 ```

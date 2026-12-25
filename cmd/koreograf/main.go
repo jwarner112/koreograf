@@ -13,7 +13,7 @@ import (
 func main() {
 	out := flag.String("o", "", "output file (default stdout)")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "usage: koreograf [-o out.svg] [file.steps]\nReads standard input when no file is given.")
+		fmt.Fprintln(os.Stderr, "usage: koreograf [-o out.svg] [file.kgf]\nReads standard input when no file is given.")
 		flag.PrintDefaults()
 	}
 	flag.Parse()

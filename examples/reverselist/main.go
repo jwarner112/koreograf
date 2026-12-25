@@ -1,7 +1,7 @@
 // Reversing a linked list, recorded as it runs.
 //
 //	go run ./examples/reverselist -o reverse.svg
-//	go run ./examples/reverselist -check examples/reverse-list.steps
+//	go run ./examples/reverselist -check examples/reverse-list.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

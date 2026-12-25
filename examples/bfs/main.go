@@ -1,7 +1,7 @@
 // Breadth-first traversal of a tree, recorded as it runs.
 //
 //	go run ./examples/bfs -o bfs.svg
-//	go run ./examples/bfs -check examples/bfs.steps
+//	go run ./examples/bfs -check examples/bfs.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

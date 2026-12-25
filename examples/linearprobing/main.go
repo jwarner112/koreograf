@@ -1,7 +1,7 @@
 // A hash table with linear probing, recorded as it runs.
 //
 //	go run ./examples/linearprobing -o probing.svg
-//	go run ./examples/linearprobing -check examples/linear-probing.steps
+//	go run ./examples/linearprobing -check examples/linear-probing.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

@@ -1,13 +1,14 @@
 #!/bin/sh
 # Rebuilds every example SVG and checks each recorded algorithm against its
-# hand-written steps. A Go example is named like its .kgf file, without hyphens.
+# hand-written steps. An example's folder and .kgf file have the same name, and
+# main.go beside them records it in Go.
 set -e
 cd "$(dirname "$0")/.."
-for steps in examples/*.kgf; do
-	name=$(basename "$steps" .kgf)
-	go run ./cmd/koreograf -o "examples/$name.svg" "$steps"
-	program=examples/$(echo "$name" | tr -d -)
-	if [ -f "$program/main.go" ]; then
-		go run "./$program" -o "examples/$name-recorded.svg" -check "$steps"
+for dir in examples/*/; do
+	name=$(basename "$dir")
+	example=examples/$name/$name
+	go run ./cmd/koreograf -o "$example.svg" "$example.kgf"
+	if [ -f "examples/$name/main.go" ]; then
+		go run "./examples/$name" -o "$example-recorded.svg" -check "$example.kgf"
 	fi
 done

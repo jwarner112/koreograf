@@ -2,7 +2,7 @@
 // found so far.
 //
 //	go run ./examples/dijkstra -o dijkstra.svg
-//	go run ./examples/dijkstra -check examples/dijkstra.kgf
+//	go run ./examples/dijkstra -check examples/dijkstra/dijkstra.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

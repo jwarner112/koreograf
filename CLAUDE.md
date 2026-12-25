@@ -17,11 +17,11 @@ Read next: [README.md](README.md) for the notation and Go API,
 ## Commands
 
 ```sh
-go vet ./... && go test ./...                              # always run both
-go run ./cmd/koreograf -o out.svg examples/dijkstra.kgf    # notation to SVG
-go run ./examples/dijkstra -check examples/dijkstra.kgf    # check steps against the algorithm
-sh examples/build.sh                                       # rebuild every example SVG and run every check
-go run ./cmd/browsercheck                                  # check the example SVGs in Firefox and Safari
+go vet ./... && go test ./...                                       # always run both
+go run ./cmd/koreograf -o out.svg examples/dijkstra/dijkstra.kgf    # notation to SVG
+go run ./examples/dijkstra -check examples/dijkstra/dijkstra.kgf    # check steps against the algorithm
+sh examples/build.sh                                                # rebuild every example SVG and run every check
+go run ./cmd/browsercheck                                           # check the example SVGs in Firefox and Safari
 ```
 
 Run `examples/build.sh` after any change to rendering, since the example SVGs are generated files.
@@ -49,7 +49,8 @@ Every file starts with a mode. `algorithm`, the only one so far, holds every str
 2. Expose it in the parser and the recorder.
 3. Draw it, and teach `check.go` to compare it and describe it in the notation's own words.
 4. Test that the recorder and the notation build an identical `Scene` (`reflect.DeepEqual`), as the existing `TestRecorded...` tests do.
-5. Add an example, update the README, run `examples/build.sh`, and look at the result in a browser.
+5. Add an example in its own folder, `examples/name/name.kgf`, with any Go version in `main.go` beside it.
+   Update the README, run `examples/build.sh`, and look at the result in a browser.
 
 ## Things that are easy to break
 

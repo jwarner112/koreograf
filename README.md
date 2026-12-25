@@ -7,10 +7,10 @@ code. Each animation is one self-contained SVG file.
 
 Go standard library only.
 
-![Insertion sort](examples/insertion-sort.svg)
+![Insertion sort](examples/insertion-sort/insertion-sort.svg)
 
 ```sh
-go run ./cmd/koreograf -o out.svg examples/insertion-sort.kgf
+go run ./cmd/koreograf -o out.svg examples/insertion-sort/insertion-sort.kgf
 ```
 
 ## Notation
@@ -47,7 +47,7 @@ step "Move 11 back" { swap t[1], t[2] }
 - Empty cells can be highlighted, marked, pointed at and swapped, but not copied from.
 - Only arrays have them. The cells of a matrix can be blank instead.
 
-![Hash table with linear probing](examples/linear-probing.svg)
+![Hash table with linear probing](examples/linear-probing/linear-probing.svg)
 
 Lists and binary trees are made of nodes, which have links as well as values:
 
@@ -89,7 +89,7 @@ pointer p -> m[0][2]
 step "Copy the diagonal" { highlight m[0][1]; set d[1][1] = d[0][0]; move p -> m[1][2] }
 ```
 
-![Edit distance](examples/edit-distance.svg)
+![Edit distance](examples/edit-distance/edit-distance.svg)
 
 Stacks, queues and heaps grow and shrink:
 
@@ -128,7 +128,7 @@ step "Put 16 at the front" {
 - `h[bucket 1]` is a bucket, and `h[6]` is the node with key 6. You work out the bucket yourself.
 - Chains arrange themselves when links change. A node that no bucket leads to waits in a row below.
 
-![Hash table with chaining](examples/hash-table.svg)
+![Hash table with chaining](examples/hash-table/hash-table.svg)
 
 Graphs have edges, which can be one-way and can carry a weight:
 
@@ -145,7 +145,7 @@ step "Change" { set g[A-B] = 3; remove g[B->C]; new g[C-D] = 1 }
 step "Same graph, new shape" { layout g layers from A }
 ```
 
-![Dijkstra's shortest paths](examples/dijkstra.svg)
+![Dijkstra's shortest paths](examples/dijkstra/dijkstra.svg)
 
 Choose a layout before the first step, or inside a step to rearrange the graph:
 
@@ -159,7 +159,7 @@ Choose a layout before the first step, or inside a step to rearrange the graph:
 
 Otherwise nodes stay put, unless one is added: then the current layout runs again.
 
-![One graph, five layouts](examples/layouts.svg)
+![One graph, five layouts](examples/layouts/layouts.svg)
 
 ## Recording Go code
 
@@ -183,15 +183,15 @@ To write a cell, use `a.Set(i, v)`, or `a.Copy(i, b, j)` to show `b[j]` sliding 
 
 `NewEmptyArray[int](rec, "t", 7)` makes an array of empty cells. `a.Clear(i)` empties a cell, and `a.IsEmpty(i)`
 asks about one; reading it gives the zero value. Before the first `Step`, `Set` and `Clear` choose what the array
-starts with. See `examples/linearprobing`.
+starts with. See `examples/linear-probing`.
 
 `NewMatrix(rec, "m", rows)` takes a slice of rows, and `NewBlankMatrix[int](rec, "d", 4, 4)` a size. Their
 methods take a row and a column: `d.Set(i, j, v)`, or `d.Copy(i, j, d, i-1, j-1)` to slide a value over.
-See `examples/editdistance`.
+See `examples/edit-distance`.
 
 For nodes, `NewList` and `NewTree` give you real linked nodes with `Next`, `SetNext`,
-`Left`, `SetLeft` and so on. See `insertionsort`, `mergesort`, `reverselist` and
-`bstinsert` in `examples` for whole algorithms.
+`Left`, `SetLeft` and so on. See `insertion-sort`, `merge-sort`, `reverse-list` and
+`bst-insert` in `examples` for whole algorithms.
 
 `NewStack`, `NewQueue` and `NewHeap` have `Push` and `Pop`; a queue also has `Insert` and
 `Remove`, and a heap has every array method. `Pointer.MoveTo` moves a pointer to another row.
@@ -199,7 +199,7 @@ A stack or queue can hold the nodes themselves, as in `examples/bfs`, and a push
 slides over from its place in the tree.
 
 `NewHash[int, string](rec, "h", 5)` makes a hash table with int keys and string values. You write the
-hash function, and link its nodes with `Bucket`, `SetBucket`, `Next` and `SetNext`. See `examples/hashtable`.
+hash function, and link its nodes with `Bucket`, `SetBucket`, `Next` and `SetNext`. See `examples/hash-table`.
 
 `NewGraph` takes the same list of edges as the notation, and `g.Layout` takes `Map`, `At`,
 `Circle`, `Layers`, `Force` or your own function:
@@ -218,7 +218,7 @@ for _, e := range g.Node("A").Edges() {
 Write the steps by hand, then compare them with a recorded run on the same input:
 
 ```sh
-go run ./examples/insertionsort -check examples/insertion-sort.kgf
+go run ./examples/insertion-sort -check examples/insertion-sort/insertion-sort.kgf
 ```
 
 It reports the first step where you and the algorithm differ. It compares swaps, writes,

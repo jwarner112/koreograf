@@ -1,7 +1,7 @@
 // Merge sort, recorded as it runs.
 //
-//	go run ./examples/mergesort -o sort.svg
-//	go run ./examples/mergesort -check examples/merge-sort.kgf
+//	go run ./examples/merge-sort -o sort.svg
+//	go run ./examples/merge-sort -check examples/merge-sort/merge-sort.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

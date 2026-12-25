@@ -155,7 +155,7 @@ func TestRenderWithoutSteps(t *testing.T) {
 }
 
 func TestExamples(t *testing.T) {
-	files, _ := filepath.Glob("examples/*.kgf")
+	files, _ := filepath.Glob("examples/*/*.kgf")
 	if len(files) == 0 {
 		t.Fatal("no examples found")
 	}

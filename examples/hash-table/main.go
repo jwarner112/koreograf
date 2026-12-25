@@ -1,7 +1,7 @@
 // A hash table with chaining, recorded as it runs.
 //
-//	go run ./examples/hashtable -o hash.svg
-//	go run ./examples/hashtable -check examples/hash-table.kgf
+//	go run ./examples/hash-table -o hash.svg
+//	go run ./examples/hash-table -check examples/hash-table/hash-table.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

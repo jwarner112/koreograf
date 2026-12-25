@@ -1,7 +1,7 @@
 // Edit distance by dynamic programming, recorded as it runs.
 //
-//	go run ./examples/editdistance -o edit.svg
-//	go run ./examples/editdistance -check examples/edit-distance.kgf
+//	go run ./examples/edit-distance -o edit.svg
+//	go run ./examples/edit-distance -check examples/edit-distance/edit-distance.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

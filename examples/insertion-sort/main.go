@@ -1,7 +1,7 @@
 // Insertion sort, recorded as it runs.
 //
-//	go run ./examples/insertionsort -o sort.svg
-//	go run ./examples/insertionsort -check examples/insertion-sort.kgf
+//	go run ./examples/insertion-sort -o sort.svg
+//	go run ./examples/insertion-sort -check examples/insertion-sort/insertion-sort.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

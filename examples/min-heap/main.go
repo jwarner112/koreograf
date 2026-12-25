@@ -1,7 +1,7 @@
 // Adding to a min-heap and removing its minimum, recorded as it runs.
 //
-//	go run ./examples/minheap -o heap.svg
-//	go run ./examples/minheap -check examples/min-heap.kgf
+//	go run ./examples/min-heap -o heap.svg
+//	go run ./examples/min-heap -check examples/min-heap/min-heap.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

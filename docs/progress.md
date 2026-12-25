@@ -36,17 +36,19 @@ chaining; breaks in lines that pass under shapes; matrices; `Step` split into `S
 
 All tests pass, and all 11 recorded examples match their hand-written steps.
 
-| Example | Notation | Go |
+Each has a folder in `examples` with its notation and SVG. Those with a Go program also have `main.go` and a recorded SVG.
+
+| Example | Folder | Go |
 |---|---|---|
-| Insertion sort, merge sort | `insertion-sort`, `merge-sort` | `insertionsort`, `mergesort` |
-| Reverse a list | `reverse-list` | `reverselist` |
-| Search tree insert, tree traversal | `bst-insert`, `bfs` | `bstinsert`, `bfs` |
-| Min-heap, sorted priority queue | `min-heap`, `sorted-queue` | `minheap`, `sortedqueue` |
-| Edit distance | `edit-distance` | `editdistance` |
-| Hash table with chaining | `hash-table` | `hashtable` |
-| Hash table with linear probing | `linear-probing` | `linearprobing` |
-| Dijkstra | `dijkstra` | `dijkstra` |
-| Circular buffer, array reversal, tree rotation, brackets, tiered queues, graph BFS, all layouts | `circular-buffer`, `reverse`, `tree-rotation`, `brackets`, `tiered-queues`, `graph-bfs`, `layouts` | none |
+| Insertion sort, merge sort | `insertion-sort`, `merge-sort` | yes |
+| Reverse a list | `reverse-list` | yes |
+| Search tree insert, tree traversal | `bst-insert`, `bfs` | yes |
+| Min-heap, sorted priority queue | `min-heap`, `sorted-queue` | yes |
+| Edit distance | `edit-distance` | yes |
+| Hash table with chaining | `hash-table` | yes |
+| Hash table with linear probing | `linear-probing` | yes |
+| Dijkstra | `dijkstra` | yes |
+| Circular buffer, array reversal, tree rotation, brackets, tiered queues, graph BFS, all layouts | `circular-buffer`, `reverse`, `tree-rotation`, `brackets`, `tiered-queues`, `graph-bfs`, `layouts` | no |
 
 ## Browser checks
 

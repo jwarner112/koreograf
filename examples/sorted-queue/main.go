@@ -1,7 +1,7 @@
 // A priority queue kept as a sorted queue, recorded as it runs.
 //
-//	go run ./examples/sortedqueue -o queue.svg
-//	go run ./examples/sortedqueue -check examples/sorted-queue.kgf
+//	go run ./examples/sorted-queue -o queue.svg
+//	go run ./examples/sorted-queue -check examples/sorted-queue/sorted-queue.kgf
 package main
 
 import "github.com/jwarner112/koreograf"

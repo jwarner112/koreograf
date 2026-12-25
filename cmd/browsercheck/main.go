@@ -36,7 +36,7 @@ func main() {
 
 func run(names, files []string) error {
 	if len(files) == 0 {
-		files, _ = filepath.Glob("examples/*.svg")
+		files, _ = filepath.Glob("examples/*/*.svg")
 	}
 	if len(files) == 0 {
 		return fmt.Errorf("no SVG files: name some, or run this from the project folder")

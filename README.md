@@ -80,6 +80,8 @@ step "Close the gap" { tidy l }
 - `highlight a[0]` picks out an element for one step. `mark a[0]` lasts until `unmark a[0]`.
   Both belong to the element, so they follow it through swaps. They work on nodes and
   graph edges too.
+- `mark a[0], a[1] red` marks in a color: `red`, `blue`, `purple`, `black` or `teal`, the usual one. Marking again
+  changes the color. A `mark` before the first step chooses how things start.
 - Declare structures and pointers before the first step.
 - Pointers may sit one cell before or after a row, as in `a[-1]`.
 
@@ -183,6 +185,8 @@ koreograf.Main(rec) // adds the -o and -check flags
 ```
 
 `Step` shows its caption exactly as written, and `Stepf` formats it like `fmt.Sprintf`.
+
+`a.Highlight(0, 1)` and `a.Mark(0)` work like the notation, and `a.MarkAs(koreograf.Red, 0)` chooses a color.
 
 To write a cell, use `a.Set(i, v)`, or `a.Copy(i, b, j)` to show `b[j]` sliding into place.
 

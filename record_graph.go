@@ -156,17 +156,20 @@ func (n *GraphNode) Show(value any) {
 }
 
 // Highlight marks the node for the current step.
-func (n *GraphNode) Highlight() { n.emphasize(highlight) }
+func (n *GraphNode) Highlight() { n.emphasize(highlight, "") }
 
 // Mark marks the node until it is unmarked.
-func (n *GraphNode) Mark() { n.emphasize(mark) }
+func (n *GraphNode) Mark() { n.emphasize(mark, Teal) }
+
+// MarkAs is Mark in another color. Marking again changes the color.
+func (n *GraphNode) MarkAs(color Color) { n.emphasize(mark, color) }
 
 // Unmark removes the mark.
-func (n *GraphNode) Unmark() { n.emphasize(unmark) }
+func (n *GraphNode) Unmark() { n.emphasize(unmark, "") }
 
-func (n *GraphNode) emphasize(how emphasis) {
+func (n *GraphNode) emphasize(how emphasis, color Color) {
 	n.check(n.graph)
-	n.graph.rec.change().emphasize(how, Cell{n.graph.id, n.at})
+	n.graph.rec.marking(how, color).emphasize(how, color, Cell{n.graph.id, n.at})
 }
 
 func (n *GraphNode) check(g *Graph) {
@@ -246,16 +249,19 @@ func (e *GraphEdge) SetLabel(label string) {
 }
 
 // Highlight marks the edge for the current step.
-func (e *GraphEdge) Highlight() { e.emphasize(highlight) }
+func (e *GraphEdge) Highlight() { e.emphasize(highlight, "") }
 
 // Mark marks the edge until it is unmarked.
-func (e *GraphEdge) Mark() { e.emphasize(mark) }
+func (e *GraphEdge) Mark() { e.emphasize(mark, Teal) }
+
+// MarkAs is Mark in another color. Marking again changes the color.
+func (e *GraphEdge) MarkAs(color Color) { e.emphasize(mark, color) }
 
 // Unmark removes the mark.
-func (e *GraphEdge) Unmark() { e.emphasize(unmark) }
+func (e *GraphEdge) Unmark() { e.emphasize(unmark, "") }
 
-func (e *GraphEdge) emphasize(how emphasis) {
+func (e *GraphEdge) emphasize(how emphasis, color Color) {
 	e.check()
-	e.graph.rec.change()
-	e.state().emphasize(how)
+	e.graph.rec.marking(how, color)
+	e.state().emphasize(how, color)
 }

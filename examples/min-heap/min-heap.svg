@@ -2,9 +2,9 @@
 <title>Min-heap: add 1, then remove the minimum</title>
 <desc>Add 1 in the last place; 1 is smaller than its parent 3: swap; 1 is smaller than its parent 2: swap; To remove 1, swap it with the last cell; Remove it; 3 is bigger than its smaller child 2: swap</desc>
 <style>
-.koreograf-e141e375 { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --accent: #444ce7; max-width: 100%; height: auto; }
+.koreograf-e141e375 { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; max-width: 100%; height: auto; }
 @media (prefers-color-scheme: dark) {
-  .koreograf-e141e375 { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --accent: #a4bcfd; }
+  .koreograf-e141e375 { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
 }
 .koreograf-e141e375 text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
 .koreograf-e141e375 .bg { fill: var(--bg); }
@@ -24,6 +24,12 @@
 .koreograf-e141e375 .arrowhead { fill: var(--muted); }
 .koreograf-e141e375 .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
 .koreograf-e141e375 .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
+.koreograf-e141e375 .red { --mark: var(--red); }
+.koreograf-e141e375 .blue { --mark: var(--blue); }
+.koreograf-e141e375 .purple { --mark: var(--purple); }
+.koreograf-e141e375 .black { --mark: var(--black-edge); }
+.koreograf-e141e375 .mark.black { fill: var(--black); }
+@media (prefers-color-scheme: dark) { .koreograf-e141e375 .mark.black { fill-opacity: 0.75; } }
 .koreograf-e141e375 .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
 .koreograf-e141e375 .pointer path { fill: var(--accent); }
 .koreograf-e141e375 .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }

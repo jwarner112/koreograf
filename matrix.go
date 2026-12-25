@@ -85,6 +85,9 @@ func (m *Matrix[T]) Highlight(row, column int) { m.cells.Highlight(m.index(row, 
 // elements through swaps.
 func (m *Matrix[T]) Mark(row, column int) { m.cells.Mark(m.index(row, column)) }
 
+// MarkAs is Mark in another color. Marking again changes the color.
+func (m *Matrix[T]) MarkAs(color Color, row, column int) { m.cells.MarkAs(color, m.index(row, column)) }
+
 // Unmark removes the mark from the element now in a cell.
 func (m *Matrix[T]) Unmark(row, column int) { m.cells.Unmark(m.index(row, column)) }
 

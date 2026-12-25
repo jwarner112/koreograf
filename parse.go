@@ -273,12 +273,17 @@ func (p *parser) topLevel(t token) error {
 			return t.errorf("put a later layout inside a step")
 		}
 		err = p.layout(t)
+	case "mark":
+		if len(p.scene.Frames) > 1 {
+			return t.errorf("put a later mark inside a step")
+		}
+		err = p.emphasize(mark, p.scene.current())
 	case "pointer":
 		err = p.pointer()
 	case "step":
 		err = p.step()
 	default:
-		return t.errorf("unknown statement %q (want array, list, tree, stack, queue, heap, graph, hash, matrix, layout, pointer or step)", t.text)
+		return t.errorf("unknown statement %q (want array, list, tree, stack, queue, heap, graph, hash, matrix, layout, mark, pointer or step)", t.text)
 	}
 	if err != nil {
 		return err
@@ -783,6 +788,50 @@ func (p *parser) step() error {
 	}
 }
 
+// emphasize parses what follows highlight, mark or unmark: cells and edges, and
+// for a mark perhaps a color.
+func (p *parser) emphasize(how emphasis, f *Frame) error {
+	var cells []Cell
+	var edges []*EdgeState
+	for {
+		if p.edgeAhead() {
+			a, i, err := p.edge()
+			if err != nil {
+				return err
+			}
+			edges = append(edges, &f.Edges[a][i])
+		} else {
+			c, err := p.cell()
+			if err != nil {
+				return err
+			}
+			cells = append(cells, c)
+		}
+		if !p.isPunct(",") {
+			break
+		}
+		p.next()
+	}
+	color := Teal
+	if t := p.peek(); t.kind == ident {
+		color = Color(t.text)
+		if !slices.Contains(colors, color) {
+			return t.errorf("unknown color %q (want teal, red, blue, purple or black)", t.text)
+		}
+		if how != mark {
+			return t.errorf("only mark takes a color, not %s", how)
+		}
+		p.next()
+	}
+	for _, c := range cells {
+		f.emphasize(how, color, c)
+	}
+	for _, e := range edges {
+		e.emphasize(how, color)
+	}
+	return nil
+}
+
 func (p *parser) action(f *Frame) error {
 	t := p.next()
 	if t.kind != ident {
@@ -790,25 +839,7 @@ func (p *parser) action(f *Frame) error {
 	}
 	switch t.text {
 	case "highlight", "mark", "unmark":
-		for {
-			if p.edgeAhead() {
-				a, i, err := p.edge()
-				if err != nil {
-					return err
-				}
-				f.Edges[a][i].emphasize(emphasis(t.text))
-			} else {
-				c, err := p.cell()
-				if err != nil {
-					return err
-				}
-				f.emphasize(emphasis(t.text), c)
-			}
-			if !p.isPunct(",") {
-				return nil
-			}
-			p.next()
-		}
+		return p.emphasize(emphasis(t.text), f)
 	case "swap":
 		a, err := p.cell()
 		if err != nil {

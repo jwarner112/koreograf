@@ -32,17 +32,20 @@ func (n *core[T]) SetValue(v T) {
 }
 
 // Highlight marks the node's value for the current step.
-func (n *core[T]) Highlight() { n.emphasize(highlight) }
+func (n *core[T]) Highlight() { n.emphasize(highlight, "") }
 
 // Mark marks the node's value until it is unmarked.
-func (n *core[T]) Mark() { n.emphasize(mark) }
+func (n *core[T]) Mark() { n.emphasize(mark, Teal) }
+
+// MarkAs is Mark in another color. Marking again changes the color.
+func (n *core[T]) MarkAs(color Color) { n.emphasize(mark, color) }
 
 // Unmark removes the mark.
-func (n *core[T]) Unmark() { n.emphasize(unmark) }
+func (n *core[T]) Unmark() { n.emphasize(unmark, "") }
 
-func (n *core[T]) emphasize(how emphasis) {
+func (n *core[T]) emphasize(how emphasis, color Color) {
 	n.check()
-	n.rec.change().emphasize(how, n.cell)
+	n.rec.marking(how, color).emphasize(how, color, n.cell)
 }
 
 func (n *core[T]) copyFrom(from *core[T]) {

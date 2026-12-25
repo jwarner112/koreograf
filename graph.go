@@ -18,7 +18,7 @@ type EdgeState struct {
 	Exists    bool
 	Label     string // usually a weight
 	Highlight bool   // lasts for this step only
-	Marked    bool   // lasts until unmarked
+	Marked    Color  // empty for none; lasts until unmarked
 }
 
 // joins reports whether e is what "from-to" or "from->to" refers to.

@@ -1,6 +1,9 @@
 package koreograf
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // Recorder builds a Scene from a running algorithm. Declare
 // structures and pointers first, then call Step or Stepf before each group of changes.
@@ -53,6 +56,18 @@ func (r *Recorder) checkDeclare(name string) {
 func (r *Recorder) change() *Frame {
 	if len(r.scene.Frames) == 1 {
 		panic("koreograf: call Step before making changes")
+	}
+	return r.scene.current()
+}
+
+// marking returns the frame that a highlight, mark or unmark applies to. Marks
+// may also be made before the first Step, to choose how things start.
+func (r *Recorder) marking(how emphasis, color Color) *Frame {
+	if how != mark {
+		return r.change()
+	}
+	if !slices.Contains(colors, color) {
+		panic(fmt.Sprintf("koreograf: unknown color %q", color))
 	}
 	return r.scene.current()
 }
@@ -144,19 +159,22 @@ func (a *Array[T]) Copy(i int, from *Array[T], j int) {
 }
 
 // Highlight marks the elements now at these indexes for the current step.
-func (a *Array[T]) Highlight(indexes ...int) { a.emphasize(highlight, indexes) }
+func (a *Array[T]) Highlight(indexes ...int) { a.emphasize(highlight, "", indexes) }
 
 // Mark marks the elements now at these indexes until they are unmarked. Marks
 // follow their elements through swaps.
-func (a *Array[T]) Mark(indexes ...int) { a.emphasize(mark, indexes) }
+func (a *Array[T]) Mark(indexes ...int) { a.emphasize(mark, Teal, indexes) }
+
+// MarkAs is Mark in another color. Marking again changes the color.
+func (a *Array[T]) MarkAs(color Color, indexes ...int) { a.emphasize(mark, color, indexes) }
 
 // Unmark removes marks from the elements now at these indexes.
-func (a *Array[T]) Unmark(indexes ...int) { a.emphasize(unmark, indexes) }
+func (a *Array[T]) Unmark(indexes ...int) { a.emphasize(unmark, "", indexes) }
 
-func (a *Array[T]) emphasize(how emphasis, indexes []int) {
-	f := a.rec.change()
+func (a *Array[T]) emphasize(how emphasis, color Color, indexes []int) {
+	f := a.rec.marking(how, color)
 	for _, i := range indexes {
-		f.emphasize(how, Cell{a.id, i})
+		f.emphasize(how, color, Cell{a.id, i})
 	}
 }
 

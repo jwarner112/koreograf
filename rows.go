@@ -64,6 +64,9 @@ func (e *ends[T]) HighlightAt(indexes ...int) { e.row.Highlight(indexes...) }
 // MarkAt marks the elements now at these indexes until they are unmarked.
 func (e *ends[T]) MarkAt(indexes ...int) { e.row.Mark(indexes...) }
 
+// MarkAs is MarkAt in another color. Marking again changes the color.
+func (e *ends[T]) MarkAs(color Color, indexes ...int) { e.row.MarkAs(color, indexes...) }
+
 // UnmarkAt removes marks from the elements now at these indexes.
 func (e *ends[T]) UnmarkAt(indexes ...int) { e.row.Unmark(indexes...) }
 

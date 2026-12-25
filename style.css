@@ -1,7 +1,7 @@
 
-ROOT { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --accent: #444ce7; max-width: 100%; height: auto; }
+ROOT { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; max-width: 100%; height: auto; }
 @media (prefers-color-scheme: dark) {
-  ROOT { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --accent: #a4bcfd; }
+  ROOT { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
 }
 ROOT text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
 ROOT .bg { fill: var(--bg); }
@@ -21,6 +21,12 @@ ROOT .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-a
 ROOT .arrowhead { fill: var(--muted); }
 ROOT .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
 ROOT .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
+ROOT .red { --mark: var(--red); }
+ROOT .blue { --mark: var(--blue); }
+ROOT .purple { --mark: var(--purple); }
+ROOT .black { --mark: var(--black-edge); }
+ROOT .mark.black { fill: var(--black); }
+@media (prefers-color-scheme: dark) { ROOT .mark.black { fill-opacity: 0.75; } }
 ROOT .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
 ROOT .pointer path { fill: var(--accent); }
 ROOT .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }

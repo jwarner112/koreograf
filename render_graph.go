@@ -74,7 +74,8 @@ func (r *renderer) edge(a, i int) {
 	lines, ends := make([]curve, n), make([][2]int, n)
 	var paths, labels []string
 	var middles []point
-	var exists, glow, marked []float64
+	var exists, glow []float64
+	var marked []Color
 	for k, f := range r.s.Frames {
 		line, middle := r.edgePath(r.pos[a][k][e.From], r.pos[a][k][e.To], e, bow)
 		lines[k], ends[k] = line, [2]int{e.From, e.To}
@@ -84,7 +85,10 @@ func (r *renderer) edge(a, i int) {
 			st = f.Edges[a][i]
 		}
 		exists, glow = append(exists, truth(st.Exists)), append(glow, truth(st.Highlight && st.Exists))
-		marked = append(marked, truth(st.Marked && st.Exists))
+		if !st.Exists {
+			st.Marked = ""
+		}
+		marked = append(marked, st.Marked)
 		labels = append(labels, st.Label)
 	}
 
@@ -97,10 +101,7 @@ func (r *renderer) edge(a, i int) {
 	r.animateText("d", changes(paths, transition), ease)
 	r.animate("opacity", changes(exists, transition), "0 0 1 1")
 	r.WriteString("</path>\n")
-	for _, over := range []struct {
-		class   string
-		visible []float64
-	}{{"link-mark", marked}, {"link-glow", glow}} {
+	for _, over := range append(markLayers("link-mark", marked), overlay{"link-glow", glow}) {
 		if !slices.Contains(over.visible, 1) {
 			continue
 		}

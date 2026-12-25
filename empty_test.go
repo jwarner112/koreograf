@@ -31,7 +31,7 @@ func TestEmptyCells(t *testing.T) {
 		}
 	}
 	f := s.Frames[1]
-	if !f.Highlight[f.Order[0][3]] || !f.Marked[f.Order[0][2]] {
+	if !f.Highlight[f.Order[0][3]] || f.Marked[f.Order[0][2]] != Teal {
 		t.Error("emphasis should stay on a filled cell, and follow an empty one through a swap")
 	}
 	checkSVG(t, Render(s))

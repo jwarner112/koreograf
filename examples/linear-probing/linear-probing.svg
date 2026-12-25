@@ -2,9 +2,9 @@
 <title>Hash table with linear probing</title>
 <desc>Add 15: 15 mod 7 = 1, so try cell 1; 8 is in the way: try the next cell; Cell 2 is empty, so put 15 there; Add 22: 22 mod 7 = 1, so try cell 1; 8 is in the way: try the next cell; 15 is in the way: try the next cell; 10 is in the way: try the next cell; Cell 4 is empty, so put 22 there; Remove 8: 8 mod 7 = 1, so try cell 1; Found 8: empty its cell; 15 belongs in cell 1, and the gap would hide it; Move 15 into the gap; 10 belongs in cell 3, so it can stay; 22 belongs in cell 1, and the gap would hide it; Move 22 into the gap; Cell 5 is empty, so nothing else can be hidden</desc>
 <style>
-.koreograf-1ee2873e { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --accent: #444ce7; max-width: 100%; height: auto; }
+.koreograf-1ee2873e { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; max-width: 100%; height: auto; }
 @media (prefers-color-scheme: dark) {
-  .koreograf-1ee2873e { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --accent: #a4bcfd; }
+  .koreograf-1ee2873e { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
 }
 .koreograf-1ee2873e text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
 .koreograf-1ee2873e .bg { fill: var(--bg); }
@@ -24,6 +24,12 @@
 .koreograf-1ee2873e .arrowhead { fill: var(--muted); }
 .koreograf-1ee2873e .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
 .koreograf-1ee2873e .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
+.koreograf-1ee2873e .red { --mark: var(--red); }
+.koreograf-1ee2873e .blue { --mark: var(--blue); }
+.koreograf-1ee2873e .purple { --mark: var(--purple); }
+.koreograf-1ee2873e .black { --mark: var(--black-edge); }
+.koreograf-1ee2873e .mark.black { fill: var(--black); }
+@media (prefers-color-scheme: dark) { .koreograf-1ee2873e .mark.black { fill-opacity: 0.75; } }
 .koreograf-1ee2873e .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
 .koreograf-1ee2873e .pointer path { fill: var(--accent); }
 .koreograf-1ee2873e .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }

@@ -29,6 +29,8 @@ rest were implementation choices and can be revisited.
 - Every structure is a set of cells holding elements. Lists, trees and graphs add named nodes,
   so `highlight`, `mark`, `swap`, `set` and `move` work everywhere without special cases.
 - Highlights and marks belong to elements, and pass to the new element when a cell is written.
+- **Marks have one of five named colors**, each with its own shade in light and dark mode. The names are colors, not roles such
+  as `visited`, which would need their colors defined somewhere. Orange is left out because it means `highlight`. **(user)**
 
 ## Modes and their syntax
 

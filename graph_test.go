@@ -259,14 +259,14 @@ func TestMarksLast(t *testing.T) {
 	for k, want := range []string{"", "1", "1", "9", ""} {
 		got := ""
 		for _, id := range s.Frames[k].Order[0] {
-			if s.Frames[k].Marked[id] {
+			if s.Frames[k].Marked[id] != "" {
 				got += s.Values[id]
 			}
 		}
 		if got != want {
 			t.Errorf("frame %d: marked %q, want %q", k, got, want)
 		}
-		if edge := s.Frames[k].Edges[1][0].Marked; edge != (k >= 1 && k <= 3) {
+		if edge := s.Frames[k].Edges[1][0].Marked == Teal; edge != (k >= 1 && k <= 3) {
 			t.Errorf("frame %d: edge marked is %v", k, edge)
 		}
 	}

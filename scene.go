@@ -94,7 +94,7 @@ type Frame struct {
 	Slots     [][]int       // Slots[structure][node] is a list node's place in the row
 	Targets   []Cell        // Targets[pointer]
 	Highlight map[int]bool  // by element ID; lasts for this step only
-	Marked    map[int]bool  // by element ID; lasts until unmarked
+	Marked    map[int]Color // by element ID; lasts until unmarked
 }
 
 // Cell is a position in a structure. As a pointer target, index -1 means nothing
@@ -102,7 +102,7 @@ type Frame struct {
 type Cell struct{ Structure, Index int }
 
 func newScene(mode Mode, title string) *Scene {
-	return &Scene{Mode: mode, Title: title, Empty: map[int]bool{}, Frames: []Frame{{Highlight: map[int]bool{}, Marked: map[int]bool{}}}}
+	return &Scene{Mode: mode, Title: title, Empty: map[int]bool{}, Frames: []Frame{{Highlight: map[int]bool{}, Marked: map[int]Color{}}}}
 }
 
 func (s *Scene) structure(name string) int {
@@ -226,11 +226,14 @@ func (s *Scene) write(c Cell, text string, origin int) {
 	}
 	id := s.addElement(text, s.settled(origin))
 	f.Order[c.Structure][c.Index] = id
-	for _, set := range []map[int]bool{f.Highlight, f.Marked} {
-		if set[old] { // the cell keeps its emphasis when its value changes
-			delete(set, old)
-			set[id] = true
-		}
+	// The cell keeps its emphasis when its value changes.
+	if f.Highlight[old] {
+		delete(f.Highlight, old)
+		f.Highlight[id] = true
+	}
+	if color, ok := f.Marked[old]; ok {
+		delete(f.Marked, old)
+		f.Marked[id] = color
 	}
 }
 
@@ -342,23 +345,40 @@ const (
 	unmark    emphasis = "unmark"
 )
 
-func (f *Frame) emphasize(how emphasis, c Cell) {
+// Color is the color of a mark. Highlights have a color of their own.
+type Color string
+
+const (
+	Teal   Color = "teal" // the usual color
+	Red    Color = "red"
+	Blue   Color = "blue"
+	Purple Color = "purple"
+	Black  Color = "black"
+)
+
+var colors = []Color{Teal, Red, Blue, Purple, Black}
+
+// emphasize changes how a cell's element looks. Only marks have a color.
+func (f *Frame) emphasize(how emphasis, color Color, c Cell) {
 	id := f.Order[c.Structure][c.Index]
 	switch how {
 	case highlight:
 		f.Highlight[id] = true
 	case mark:
-		f.Marked[id] = true
+		f.Marked[id] = color
 	case unmark:
 		delete(f.Marked, id)
 	}
 }
 
-func (e *EdgeState) emphasize(how emphasis) {
-	if how == highlight {
+func (e *EdgeState) emphasize(how emphasis, color Color) {
+	switch how {
+	case highlight:
 		e.Highlight = true
-	} else {
-		e.Marked = how == mark
+	case mark:
+		e.Marked = color
+	case unmark:
+		e.Marked = ""
 	}
 }
 

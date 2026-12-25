@@ -39,17 +39,20 @@ func (h *Hash[K, V]) SetBucket(i int, n *HashNode[K, V]) {
 }
 
 // HighlightBucket marks bucket i for the current step.
-func (h *Hash[K, V]) HighlightBucket(i int) { h.emphasize(highlight, i) }
+func (h *Hash[K, V]) HighlightBucket(i int) { h.emphasize(highlight, "", i) }
 
 // MarkBucket marks bucket i until it is unmarked.
-func (h *Hash[K, V]) MarkBucket(i int) { h.emphasize(mark, i) }
+func (h *Hash[K, V]) MarkBucket(i int) { h.emphasize(mark, Teal, i) }
+
+// MarkBucketAs is MarkBucket in another color. Marking again changes the color.
+func (h *Hash[K, V]) MarkBucketAs(color Color, i int) { h.emphasize(mark, color, i) }
 
 // UnmarkBucket removes the mark from bucket i.
-func (h *Hash[K, V]) UnmarkBucket(i int) { h.emphasize(unmark, i) }
+func (h *Hash[K, V]) UnmarkBucket(i int) { h.emphasize(unmark, "", i) }
 
-func (h *Hash[K, V]) emphasize(how emphasis, i int) {
+func (h *Hash[K, V]) emphasize(how emphasis, color Color, i int) {
 	_ = h.buckets[i] // panics if out of range
-	h.rec.change().emphasize(how, Cell{h.id, i})
+	h.rec.marking(how, color).emphasize(how, color, Cell{h.id, i})
 }
 
 // New creates an unlinked node. Its key is drawn beside its value, unless every

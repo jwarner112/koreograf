@@ -345,7 +345,7 @@ func (r *renderer) element(id int, inTree bool) {
 	if first < 0 {
 		return // overwritten or removed within the step that wrote it
 	}
-	if r.s.Empty[id] && !slices.ContainsFunc(frames, func(f Frame) bool { return f.Highlight[id] || f.Marked[id] }) {
+	if r.s.Empty[id] && !slices.ContainsFunc(frames, func(f Frame) bool { return f.Highlight[id] || f.Marked[id] != "" }) {
 		return // the slot behind it already shows an empty cell
 	}
 	home := cells[first]
@@ -371,7 +371,8 @@ func (r *renderer) element(id int, inTree bool) {
 		}
 	}
 
-	var glow, marked []float64
+	var glow []float64
+	var marked []Color
 	xs, ys := []key[float64]{{0, birth.x}}, []key[float64]{{0, birth.y}}
 	prev := birth
 	for k := range frames {
@@ -390,7 +391,7 @@ func (r *renderer) element(id int, inTree bool) {
 			glow[k] = 1
 		}
 		// Appear already marked if written over a marked value, and leave so.
-		marked = append(marked, truth(frames[min(max(k, first), last)].Marked[id]))
+		marked = append(marked, frames[min(max(k, first), last)].Marked[id])
 		t := startOf(k)
 		sideways := swapped && p.x == prev.x && p.y != prev.y
 		if sideways || p.x != prev.x {
@@ -442,9 +443,9 @@ func (r *renderer) element(id int, inTree bool) {
 	if !r.s.Empty[id] {
 		fmt.Fprintf(r, `<rect class="cell" %s/>`, box)
 	}
-	if slices.Contains(marked, 1) {
-		fmt.Fprintf(r, `<rect class="mark" %s opacity="%s">`, box, num(marked[0]))
-		r.animate("opacity", changes(marked, transition*0.3), "0 0 1 1")
+	for _, m := range markLayers("mark", marked) {
+		fmt.Fprintf(r, `<rect class="%s" %s opacity="%s">`, m.class, box, num(m.visible[0]))
+		r.animate("opacity", changes(m.visible, transition*0.3), "0 0 1 1")
 		r.WriteString("</rect>")
 	}
 	fmt.Fprintf(r, `<rect class="glow" %s opacity="%s">`, box, num(glow[0]))
@@ -454,6 +455,31 @@ func (r *renderer) element(id int, inTree bool) {
 		fmt.Fprintf(r, `<text class="value" x="%s" y="%s">%s</text>`, num(r.cellW/2), num(cellH/2), esc(r.s.Values[id]))
 	}
 	r.WriteString("</g></g>\n")
+}
+
+// overlay is something drawn over a shape in some frames.
+type overlay struct {
+	class   string
+	visible []float64
+}
+
+// markLayers returns an overlay for each color that a mark ever has, so that a
+// change of color is a cross-fade.
+func markLayers(class string, marked []Color) (layers []overlay) {
+	for _, color := range colors {
+		if !slices.Contains(marked, color) {
+			continue
+		}
+		layer := overlay{class: class}
+		if color != Teal {
+			layer.class += " " + string(color)
+		}
+		for _, m := range marked {
+			layer.visible = append(layer.visible, truth(m == color))
+		}
+		layers = append(layers, layer)
+	}
+	return layers
 }
 
 func (r *renderer) pointers() {

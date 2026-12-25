@@ -20,7 +20,7 @@ func TestHashParse(t *testing.T) {
 	if one.Links[0][0][next] != 5 || one.Links[0][3][next] != none || !one.Highlight[one.Order[0][2]] {
 		t.Errorf("after s: %+v", one)
 	}
-	if two.Links[0][2][next] != none || two.Targets[0] != (Cell{0, 4}) || !two.Marked[two.Order[0][0]] {
+	if two.Links[0][2][next] != none || two.Targets[0] != (Cell{0, 4}) || two.Marked[two.Order[0][0]] != Teal {
 		t.Errorf("after t: %+v", two)
 	}
 	checkSVG(t, Render(s))

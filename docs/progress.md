@@ -48,12 +48,16 @@ Each has a folder in `examples` with its notation and SVG. Those with a Go progr
 | Hash table with chaining | `hash-table` | yes |
 | Hash table with linear probing | `linear-probing` | yes |
 | Dijkstra | `dijkstra` | yes |
+| Red-black tree insert, with mark colours | `red-black-tree` | no |
 | Circular buffer, array reversal, tree rotation, brackets, tiered queues, graph BFS, all layouts | `circular-buffer`, `reverse`, `tree-rotation`, `brackets`, `tiered-queues`, `graph-bfs`, `layouts` | no |
 
 ## Browser checks
 
 `go run ./cmd/browsercheck` checks SVGs in Firefox and the real Safari app, and `-browsers ios` in
 Safari on an iOS simulator.
+
+On 2026-12-24, after mark colours changed the styles, every example SVG and the three new cheat sheet drawings passed in
+Firefox and in Safari on macOS. The iOS simulator was not run.
 
 On 2026-12-23 all 29 example SVGs passed in Firefox, after the last change to rendering. Safari ran only the seven
 new ones that day (`hash-table`, `edit-distance`, `linear-probing`, their recorded versions, and `circular-buffer`) and
@@ -143,7 +147,8 @@ an optional struct such as `StylingOptions`. The syntax and names are not design
 - [ ] Lines (links, edges, arrowheads): colour, width, opacity, dashes
 - [ ] Background: colour, partly or fully transparent
 - [ ] Text: colour, size, font
-- [ ] Emphasis: highlight and mark colours, with more than one mark colour
+- [x] Five mark colours, as in `mark a[0] red`
+- [ ] Emphasis: the highlight colour, and other mark colours
 - [ ] Other visible parts: pointers, captions, title, progress bar and buttons
 
 To settle first:
@@ -265,14 +270,13 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
 - Stacks are drawn sideways. Text widths are estimates, so very wide characters may not fit.
 - Lines can pass under unrelated nodes. They break on either side, but a weight can still be hidden there.
 - Weights can overlap.
-- `swap` works only within one structure. There is one mark colour.
+- `swap` works only within one structure.
 - Image embeds cannot respect a viewer's reduced-motion setting, because that needs the script.
 
 ## Ideas, none agreed
 
 - Trees with any number of children, for tries, union-find and B-trees.
 - Examples that need nothing new: union-find as an array of parents, topological sort, spanning trees, AVL trees.
-  Red-black trees need a second mark colour first.
 - Edges that curve around nodes in their way.
 
 ## Practical notes

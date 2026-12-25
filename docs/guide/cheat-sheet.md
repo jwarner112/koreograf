@@ -59,6 +59,30 @@ step "Unmark it" { unmark a[0] }
 
 </div>
 
+### Mark in a color
+
+<div class="pair" markdown="1">
+
+```kgf
+array a = [5, 2, 8, 1]
+mark a[0] blue
+
+step "Red" { mark a[1], a[2] red }
+step "A new color" {
+  mark a[1] purple
+}
+step "Unmark both" {
+  unmark a[1], a[2]
+}
+```
+
+![The 5 starts out blue. The 2 and the 8 turn red, the 2 changes to purple, and then both marks are removed.](cheat-sheet/mark-color.svg)
+
+</div>
+
+The colors are `red`, `blue`, `purple`, `black` and `teal`, which a plain `mark` uses. A mark can also come before the first
+step.
+
 ### Swap
 
 <div class="pair" markdown="1">

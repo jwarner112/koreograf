@@ -92,7 +92,8 @@ type renderer struct {
 	bytes.Buffer
 	*layout
 	timing
-	class string
+	class   string
+	weights [][]point // of the graph being drawn, by frame and edge
 }
 
 // Render draws the scene as a standalone SVG. Playback is declarative (SMIL),

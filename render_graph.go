@@ -8,6 +8,7 @@ import (
 
 // graph draws a graph's edges and node names.
 func (r *renderer) graph(a int) {
+	r.weights = r.placeWeights(a)
 	for i := range r.s.Structures[a].Edges {
 		r.edge(a, i)
 	}
@@ -74,6 +75,8 @@ func (r *renderer) edge(a, i int) {
 		line, middle := r.edgePath(r.pos[a][k][e.From], r.pos[a][k][e.To], e, bow)
 		if r.widths != nil {
 			middle = r.beside(e, line, middle)
+		} else {
+			middle = r.weights[k][i]
 		}
 		lines[k], ends[k] = line, [2]int{e.From, e.To}
 		paths, middles = append(paths, line.String()), append(middles, middle)
@@ -127,6 +130,85 @@ func (r *renderer) edge(a, i int) {
 		}
 		r.movingText("weight", label, middles, visible)
 	}
+}
+
+// placeWeights chooses where each edge's weight goes in each frame: halfway along,
+// or as near to that as keeps it clear of other edges, weights and nodes. Where two
+// edges cross, a weight on the crossing could belong to either.
+//
+// It allows for every edge and weight there will ever be, so that weights move only
+// when nodes do.
+func (l *layout) placeWeights(a int) [][]point {
+	edges, frames := l.s.Structures[a].Edges, l.s.Frames
+	widths := make([]float64, len(edges)) // 0 if it never has a weight
+	for _, f := range frames {
+		for i, e := range f.Edges[a] {
+			if e.Label != "" {
+				widths[i] = max(widths[i], textWidth(e.Label, 8.5))
+			}
+		}
+	}
+	const height, samples, farthest = 14.0, 60, 0.3
+	const tight, roomy = 4.0, 14.0 // space around a weight
+	out := make([][]point, len(frames))
+	for k := range frames {
+		if k > 0 && slices.Equal(l.pos[a][k], l.pos[a][k-1]) {
+			out[k] = out[k-1]
+			continue
+		}
+		lines := make([]curve, len(edges))
+		out[k] = make([]point, len(edges))
+		for i, e := range edges {
+			lines[i], out[k][i] = l.edgePath(l.pos[a][k][e.From], l.pos[a][k][e.To], e, l.bow(a, e))
+		}
+		// conflicts counts what is too near a weight at p. Weights are placed in order.
+		conflicts := func(i int, p point, apart float64) (n int) {
+			w, h := widths[i]/2+apart, height/2+apart
+			for j, line := range lines {
+				if j == i {
+					continue
+				}
+				for s := range samples + 1 {
+					if q := line.at(float64(s) / samples); math.Abs(q.x-p.x) < w && math.Abs(q.y-p.y) < h {
+						n++
+						break
+					}
+				}
+				if q := out[k][j]; j < i && widths[j] > 0 && math.Abs(q.x-p.x) < w+widths[j]/2 && math.Abs(q.y-p.y) < h+height/2 {
+					n++
+				}
+			}
+			for node, q := range l.pos[a][k] {
+				if math.Abs(q.x+l.boxW(node)/2-p.x) < w+l.boxW(node)/2 && math.Abs(q.y+cellH/2-p.y) < h+cellH/2 {
+					n++
+				}
+			}
+			return n
+		}
+		for i, e := range edges {
+			if widths[i] == 0 || e.From == e.To {
+				continue
+			}
+			// Halfway is fine even if it is tight, but one that has to move goes well clear if it can.
+			halfway := out[k][i]
+			for _, apart := range []float64{roomy, tight} {
+				out[k][i] = halfway
+				best := conflicts(i, halfway, tight)
+				for off := 0.02; off <= farthest && best > 0; off += 0.02 {
+					for _, t := range []float64{0.5 - off, 0.5 + off} {
+						p := lines[i].at(t)
+						if n := conflicts(i, p, apart); n < best {
+							best, out[k][i] = n, p
+						}
+					}
+				}
+				if best == 0 {
+					break
+				}
+			}
+		}
+	}
+	return out
 }
 
 // bow is how far an edge curves aside. Edges in both directions between two

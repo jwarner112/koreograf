@@ -85,6 +85,9 @@ The agreed direction, from before a second mode exists. **(user)**
 
 ## Behaviour
 
+- **Weights move off crossings by themselves.** **(user)** A weight sits halfway along its edge, or as near to that as keeps it
+  clear of other edges, weights and nodes. There is no notation for an offset, since it would have to be worked out again
+  after every `layout`. All the edges there will ever be count, so weights move only when nodes do.
 - **Swaps** arc: rightward movers pass above, leftward movers below.
 - **Lists** keep their nodes in place until `tidy`, so relinking stays readable.
 - **Trees** lay themselves out on every step, using in-order position for x, so rotations glide.

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -304,4 +305,39 @@ func TestRecordedMarksMatchNotation(t *testing.T) {
 	if err := Check(mustParse(t, "algorithm\narray a = [1, 2]\nstep \"z\" { mark a[1] }"), r.Scene()); err != nil {
 		t.Errorf("the checker should ignore marks: %v", err)
 	}
+}
+
+func TestWeightsKeepClearOfOtherEdges(t *testing.T) {
+	s := mustParse(t, `algorithm
+		graph g = [A-B: 1, B-C: 2, C-D: 3, D-A: 4, A-C: 55, B-D: 66]
+		layout g map { A B
+			D C }
+		step "x" { highlight g[A-C] }`)
+	l := newLayout(s)
+	at := l.placeWeights(0)
+	line := func(i int) curve {
+		e, p := s.Structures[0].Edges[i], l.pos[0][0]
+		c, _ := l.edgePath(p[e.From], p[e.To], e, 0)
+		return c
+	}
+	for i := range 4 { // nothing crosses the sides, so their weights stay halfway
+		if want := line(i).at(0.5); math.Hypot(at[0][i].x-want.x, at[0][i].y-want.y) > 0.01 {
+			t.Errorf("weight %d moved from %v to %v for no reason", i, want, at[0][i])
+		}
+	}
+	for i, other := range map[int]int{4: 5, 5: 4} {
+		own, near := math.Inf(1), math.Inf(1)
+		for n := range 1001 {
+			p, q := line(i).at(float64(n)/1000), line(other).at(float64(n)/1000)
+			own = min(own, math.Hypot(p.x-at[0][i].x, p.y-at[0][i].y))
+			near = min(near, math.Hypot(q.x-at[0][i].x, q.y-at[0][i].y))
+		}
+		if own > 0.5 || near < 11 {
+			t.Errorf("weight %d is %v from its own edge and %v from the one it crosses", i, own, near)
+		}
+	}
+	if !slices.Equal(at[0], at[1]) {
+		t.Error("weights moved though the nodes did not")
+	}
+	checkSVG(t, Render(s))
 }

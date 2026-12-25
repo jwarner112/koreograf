@@ -198,7 +198,7 @@ func startSafari() (browser, error) {
 		}
 		return nil, err
 	}
-	if err := s.call("POST", s.session+"/window/rect", object{"width": 1000, "height": 900}, nil); err != nil {
+	if err := s.call("POST", s.session+"/window/rect", object{"x": 0, "y": 0, "width": 1000, "height": 900}, nil); err != nil {
 		s.close()
 		return nil, err
 	}

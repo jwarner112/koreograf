@@ -89,7 +89,8 @@ func serve(files []string) (string, error) {
 			fmt.Fprint(w, `<!DOCTYPE html><meta name="viewport" content="width=device-width"><body style="margin: 0">`)
 			switch r.URL.RawQuery {
 			case "img":
-				fmt.Fprintf(w, `<img src="%d.svg">`, i)
+				// All of it has to be in view, as at first only the progress bar moves.
+				fmt.Fprintf(w, `<img src="%d.svg" style="max-width: 100vw; max-height: 100vh">`, i)
 			case "object":
 				fmt.Fprintf(w, `<object type="image/svg+xml" data="%d.svg"></object>`, i)
 			case "inline":
@@ -228,19 +229,22 @@ func checkControls(b browser, url string) error {
 	last := p.Settle[len(p.Settle)-1]
 	c := &controls{b: b}
 	c.plays("after opening", true)
-	c.click("play", p.Play)
+	c.click("play", func(p page) [2]float64 { return p.Play })
 	c.plays("after clicking pause", false)
 	c.focus(".scrub")
 	c.key(keyHome)
 	c.stopsAt("the Home key", 0)
-	c.click("next", p.Next)
+	c.click("next", func(p page) [2]float64 { return p.Next })
 	c.stopsAt("next", p.Settle[1])
-	c.click("back", p.Back)
+	c.click("back", func(p page) [2]float64 { return p.Back })
 	c.stopsAt("back", 0)
 	c.focus(".scrub") // the click moved the focus to the button
 	c.key(keyEnd)
 	c.stopsAt("the End key", last)
-	at := func(f float64) [2]float64 { return [2]float64{p.Scrub.Left + f*p.Scrub.Width, p.Scrub.Y} }
+	at := func(f float64) [2]float64 {
+		p := c.measure()
+		return [2]float64{p.Scrub.Left + f*p.Scrub.Width, p.Scrub.Y}
+	}
 	c.point(move(at(0.25)), object{"type": "pointerDown", "button": 0})
 	c.near("pressing the progress bar", 0.25*p.Duration, 0.01*p.Duration)
 	c.point(move(at(0.75)), object{"type": "pointerUp", "button": 0})
@@ -265,6 +269,30 @@ func (c *controls) time() (t float64) {
 		c.err = c.b.script("return document.querySelector('svg').getCurrentTime()", &t)
 	}
 	return t
+}
+
+// measure finds where the controls are now. Do it just before each press: about 2
+// seconds after opening a page, Safari slides a bar in that moves everything up.
+func (c *controls) measure() (p page) {
+	if c.err != nil {
+		return p
+	}
+	var before page
+	var failed error
+	c.err = waitFor(5*time.Second, "the controls to stop moving", func() bool {
+		before, p = p, page{}
+		if failed = c.b.script(readPage, &p); failed != nil {
+			return true
+		}
+		if p.Scrub.Width > 0 && p.Scrub == before.Scrub && p.Play == before.Play {
+			return true
+		}
+		return false
+	})
+	if failed != nil {
+		c.err = failed
+	}
+	return p
 }
 
 func (c *controls) focus(selector string) {
@@ -295,12 +323,12 @@ func move(to [2]float64) object {
 // click presses a button. The simulated tap is sometimes lost on iOS, so it asks
 // the page whether the click arrived, to tell that apart from a button that fails.
 // Holding the tap for longer is worse: safaridriver then taps the previous position.
-func (c *controls) click(button string, at [2]float64) {
+func (c *controls) click(button string, find func(page) [2]float64) {
 	for range 3 {
 		if c.err == nil {
 			c.err = c.b.script(`window.clicked = ""`, nil)
 		}
-		c.point(move(at), object{"type": "pointerDown", "button": 0}, object{"type": "pointerUp", "button": 0})
+		c.point(move(find(c.measure())), object{"type": "pointerDown", "button": 0}, object{"type": "pointerUp", "button": 0})
 		if c.err != nil {
 			return
 		}

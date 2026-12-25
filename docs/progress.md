@@ -76,6 +76,9 @@ On 2026-12-22 all 22 example SVGs of the time passed in Firefox 162, in Safari 2
 on macOS, and on a simulated iPhone 18 Pro with iOS 27.3. Deliberately broken SVGs were confirmed to
 fail in each. It is separate from `go test`, because it needs the browsers and takes over the screen.
 
+- About 2 seconds after a page opens, Safari slides in a bar that takes 54 pixels off its height. So the check
+  finds each button just before pressing it. The longer steps of `system` were the first to run into this.
+- In an `<img>`, only the progress bar moves at first, so the check scales the picture to keep the bar in view.
 - Run Safari by itself. Once, with Firefox checks and another browser busy at the same time, `hash-table.svg` failed with
   "gave up waiting for the page to stop moving", then passed three times alone. The cause is likely but not proven.
 - Safari's driver must be at least as new as the simulator. Safari 27.0.1 refused iOS 27.3 with

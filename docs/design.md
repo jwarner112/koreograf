@@ -13,6 +13,10 @@ rest were implementation choices and can be revisited.
   separate web player that includes the compiler. The guides' playground is that: the SVGs themselves still compute nothing.
 - The playground compiles in a worker, and gives up after 5 seconds or 2 MB, because one extra digit in a size can ask
   for a drawing that would freeze the page.
+- Its editor is **CodeMirror**. **(user)** The site serves it, rather than another company's server, because the page says that
+  nothing is sent anywhere. An import map finds each package's one module, so there is no bundler. npm is needed only to build
+  the site, and the versions are pinned in `cmd/playground/package-lock.json`. A plain text box remains if it fails to load.
+- Its colors come from a few lines in `editor.js`, not a grammar. The tree-sitter grammar could replace them later.
 
 ## Model
 

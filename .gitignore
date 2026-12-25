@@ -1,3 +1,5 @@
 # Built by cmd/playground/build.sh
 /docs/guide/playground/koreograf.wasm
 /docs/guide/playground/wasm_exec.js
+/docs/guide/playground/codemirror/
+/cmd/playground/node_modules/

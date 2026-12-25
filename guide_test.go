@@ -1,10 +1,13 @@
 package koreograf
 
 import (
+	"encoding/json"
 	"html"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -83,4 +86,69 @@ func TestPlaygroundStartsWithADrawing(t *testing.T) {
 		t.Fatal("no text box found")
 	}
 	checkSVG(t, Render(mustParse(t, html.UnescapeString(string(m[1])))))
+}
+
+// The editor colors exactly the words that the parser accepts at the start of a statement.
+func TestEditorKnowsEveryKeyword(t *testing.T) {
+	want := []string{"algorithm"}
+	for _, src := range []string{"algorithm\noops", "algorithm\narray a = [1]\nstep \"\" { oops }"} {
+		_, err := Parse(src)
+		m := regexp.MustCompile(`\(want (.*)\)`).FindStringSubmatch(err.Error())
+		if m == nil {
+			t.Fatalf("no list of words in %q", err)
+		}
+		for _, w := range regexp.MustCompile(`\w+`).FindAllString(m[1], -1) {
+			if w != "a" && w != "or" && !slices.Contains(want, w) {
+				want = append(want, w)
+			}
+		}
+	}
+	js, err := os.ReadFile("docs/guide/playground/editor.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?s)keywords = new Set\((.*?)\.split`).FindSubmatch(js)
+	if m == nil {
+		t.Fatal("no keywords found in editor.js")
+	}
+	got := regexp.MustCompile(`\w+`).FindAllString(string(m[1]), -1)
+	slices.Sort(want)
+	slices.Sort(got)
+	if !slices.Equal(got, want) {
+		t.Errorf("editor.js has %v\nthe parser has %v", got, want)
+	}
+}
+
+// The page's import map must name every package that npm installs, or the editor will not load.
+func TestImportMapMatchesPackages(t *testing.T) {
+	page, err := os.ReadFile("docs/guide/playground.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?s)<script type="importmap">(.*?)</script>`).FindSubmatch(page)
+	if m == nil {
+		t.Fatal("no import map found")
+	}
+	var imports struct{ Imports map[string]string }
+	if err := json.Unmarshal(m[1], &imports); err != nil {
+		t.Fatal(err)
+	}
+	text, err := os.ReadFile("cmd/playground/package-lock.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lock struct{ Packages map[string]any }
+	if err := json.Unmarshal(text, &lock); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{}
+	for path := range lock.Packages {
+		if name, ok := strings.CutPrefix(path, "node_modules/"); ok {
+			flat := strings.ReplaceAll(strings.TrimPrefix(name, "@"), "/", "-")
+			want[name] = "./playground/codemirror/" + flat + ".js"
+		}
+	}
+	if len(want) == 0 || !maps.Equal(imports.Imports, want) {
+		t.Errorf("the import map has %v\nnpm installs %v", imports.Imports, want)
+	}
 }

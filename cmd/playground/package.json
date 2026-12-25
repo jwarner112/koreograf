@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "The editor on the playground page, copied into docs/guide by build.sh",
+  "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
+    "@lezer/highlight": "1.2.5"
+  }
+}

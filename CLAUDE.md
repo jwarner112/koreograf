@@ -5,7 +5,8 @@ animated SVG. Its purpose is **studying algorithms and data structures**.
 
 Read next: [README.md](README.md) for the notation and Go API,
 [docs/progress.md](docs/progress.md) for status and what is left, and
-[docs/design.md](docs/design.md) before changing how anything works.
+[docs/design.md](docs/design.md) before changing how anything works. The guides for users are in `docs/guide`, which
+`.github/workflows/pages.yml` publishes to GitHub Pages. `TestGuides` checks that their `kgf` blocks match their drawings.
 
 ## Rules from the user
 

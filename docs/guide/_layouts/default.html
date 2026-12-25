@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title and page.title != site.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+<style>
+:root { color-scheme: light dark; --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --code: #f2f4f7; --accent: #444ce7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --code: #202736; --accent: #a4bcfd; }
+}
+body { margin: 0 auto; max-width: 44rem; padding: 1.5rem 1.25rem 4rem; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 ui-sans-serif, system-ui, sans-serif; }
+nav { display: flex; gap: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+h1, h2 { line-height: 1.25; }
+h2 { margin-top: 2.5rem; }
+a { color: var(--accent); }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9375rem; }
+code { padding: 0.1em 0.3em; border-radius: 4px; background: var(--code); }
+pre { overflow-x: auto; padding: 0.875rem 1rem; border-radius: 8px; background: var(--code); line-height: 1.5; }
+pre code { padding: 0; background: none; }
+img, object { display: block; max-width: 100%; height: auto; }
+object { border-radius: 14px; } /* hides the white that browsers put behind the drawing's round corners */
+summary { cursor: pointer; color: var(--accent); }
+</style>
+</head>
+<body>
+<nav><a href="{{ '/' | relative_url }}">koreograf</a><a href="{{ '/tutorial.html' | relative_url }}">Tutorial</a><a href="https://github.com/jwarner112/koreograf">GitHub</a></nav>
+<main>
+{{ content }}
+</main>
+<script>
+// Browsers disable scripts in images, so show each drawing as an object, which has controls. The image stays
+// inside as the fallback, and is what readers without scripts see.
+for (const img of document.querySelectorAll('main img[src$=".svg"]')) {
+  const object = document.createElement("object");
+  object.type = "image/svg+xml";
+  object.data = img.src;
+  object.setAttribute("aria-label", img.alt);
+  img.replaceWith(object);
+  object.append(img);
+}
+</script>
+</body>
+</html>

@@ -78,6 +78,18 @@ fail in each. It is separate from `go test`, because it needs the browsers and t
   controls are checked with the SVG inline in a page. Pause, next and dragging were tried by hand on
   `dijkstra.svg` opened directly, and work, though the buttons are small.
 
+## Guides
+
+In `docs/guide`, written in Markdown and published with Jekyll by GitHub Actions on each push to `main`. Agreed with the user
+in this order:
+
+- [x] A tutorial, `tutorial.md`
+- [ ] A cheat sheet: each action's notation beside its animation. The syntax details move there from the README
+- [ ] A workbook: write the steps by hand, then run `-check`. Insertion sort, reversing a list, search tree insert,
+      Dijkstra, and recording Go code last
+
+The Pages build has not run yet: Jekyll is not installed locally, so the first push to `main` tries it.
+
 ## TODO: still to check
 
 - [ ] A physical iPhone

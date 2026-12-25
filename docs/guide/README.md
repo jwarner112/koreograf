@@ -10,6 +10,10 @@ one step at a time, and get a single SVG file that plays in any browser.
 [Your first animation](tutorial.md) takes about 10 minutes. You draw an array, sort it by hand, and check your steps
 against the real algorithm. You do not need to know Go.
 
+## Try it without installing
+
+[The playground](https://jwarner112.github.io/koreograf/playground.html) draws the steps you type, in your browser.
+
 ## Look things up
 
 - [The cheat sheet](cheat-sheet.md) shows every action beside what it draws.

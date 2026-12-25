@@ -10,7 +10,7 @@
   :root { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --code: #202736; --accent: #a4bcfd; }
 }
 body { margin: 0 auto; max-width: 44rem; padding: 1.5rem 1.25rem 4rem; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 ui-sans-serif, system-ui, sans-serif; }
-nav { display: flex; gap: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
 h1, h2 { line-height: 1.25; }
 h2 { margin-top: 2.5rem; }
 a { color: var(--accent); }
@@ -30,7 +30,7 @@ summary { cursor: pointer; color: var(--accent); }
 </style>
 </head>
 <body>
-<nav><a href="{{ '/' | relative_url }}">koreograf</a><a href="{{ '/tutorial.html' | relative_url }}">Tutorial</a><a href="{{ '/cheat-sheet.html' | relative_url }}">Cheat sheet</a><a href="https://github.com/jwarner112/koreograf">GitHub</a></nav>
+<nav><a href="{{ '/' | relative_url }}">koreograf</a><a href="{{ '/tutorial.html' | relative_url }}">Tutorial</a><a href="{{ '/cheat-sheet.html' | relative_url }}">Cheat sheet</a><a href="{{ '/playground.html' | relative_url }}">Playground</a><a href="https://github.com/jwarner112/koreograf">GitHub</a></nav>
 <main>
 {{ content }}
 </main>

@@ -10,7 +10,9 @@ rest were implementation choices and can be revisited.
   player seeking for free. **(user: must work both as a static embed and interactively)**
 - The controls start hidden, and the script reveals them, so images never show dead buttons.
 - Everything is computed at compile time. Letting viewers type their own input would need a
-  separate web player that includes the compiler.
+  separate web player that includes the compiler. The guides' playground is that: the SVGs themselves still compute nothing.
+- The playground compiles in a worker, and gives up after 5 seconds or 2 MB, because one extra digit in a size can ask
+  for a drawing that would freeze the page.
 
 ## Model
 

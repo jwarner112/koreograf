@@ -15,7 +15,8 @@ go run ./cmd/koreograf -o out.svg examples/insertion-sort/insertion-sort.kgf
 
 New here? [Your first animation](docs/guide/tutorial.md) is a 10-minute tutorial, and the
 [cheat sheet](docs/guide/cheat-sheet.md) shows every action beside what it draws. Both are also at
-<https://jwarner112.github.io/koreograf/>, where the drawings have controls.
+<https://jwarner112.github.io/koreograf/>, where the drawings have controls,
+with a [playground](https://jwarner112.github.io/koreograf/playground.html) that needs nothing installed.
 
 ## Notation
 

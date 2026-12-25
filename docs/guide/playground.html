@@ -1,0 +1,162 @@
+---
+layout: default
+title: Playground
+---
+<style>
+.playground label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+.playground textarea { box-sizing: border-box; display: block; width: 100%; height: 17rem; padding: 0.875rem 1rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--code); color: var(--ink); font: 0.9375rem/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow: auto; resize: vertical; tab-size: 2; }
+.playground button { margin: 1rem 0; padding: 0.5rem 1.5rem; border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
+.playground button:disabled { opacity: 0.6; cursor: default; }
+.playground textarea:focus-visible, .playground button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#drawing { position: relative; }
+#drawing .loading { position: absolute; visibility: hidden; }
+.error { margin: 0 0 1rem; padding: 0.25rem 1rem; border-left: 4px solid #f04438; border-radius: 4px; background: var(--code); }
+.error h2 { margin: 0.75rem 0 0; font-size: 1.0625rem; }
+.error p { margin: 0.25rem 0 0.75rem; }
+.error pre { padding: 0; }
+</style>
+
+<h1>Playground</h1>
+
+<p>Write steps, then press Draw. Nothing is sent anywhere: koreograf runs in your browser. The
+<a href="cheat-sheet.html">cheat sheet</a> lists everything you can write.</p>
+
+<noscript><p>The playground needs JavaScript. <a href="tutorial.html">The tutorial</a> shows how to run koreograf
+yourself.</p></noscript>
+
+<div class="playground">
+<label for="source">Steps</label>
+<textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">
+algorithm "My first drawing"
+
+array a = [5, 2, 8, 1]
+pointer i -> a[1]
+
+step "Is 2 smaller than 5? Yes" {
+  highlight a[0], a[1]
+}
+step "Swap them" {
+  swap a[0], a[1]
+  move i -> a[0]
+}
+</textarea>
+<button id="draw" type="button">Draw</button>
+<div id="error" role="alert"></div>
+<div id="drawing"></div>
+</div>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const source = $("source"), button = $("draw"), error = $("error"), drawing = $("drawing");
+  const tooBig = "This is too big to draw here. Try something smaller, or run koreograf on your own computer.";
+  let worker, ready, timer, drawn = "";
+
+  function start() {
+    ready = false;
+    worker = new Worker("playground/worker.js");
+    worker.onmessage = ({ data }) => {
+      if (data.ready) {
+        ready = true;
+        if (button.disabled) limit(); // Draw was pressed while koreograf was loading
+        return;
+      }
+      if (data.failed) return failed();
+      if (data.error) showError(data.error);
+      else if (data.svg.length > 2e6) showError(tooBig);
+      else showDrawing(data.svg);
+      finish();
+    };
+    worker.onerror = failed;
+  }
+
+  function failed() {
+    worker.terminate();
+    worker = null; // the next press of Draw tries again
+    showError("koreograf could not load. Check your connection, then press Draw to try again.");
+    finish();
+  }
+
+  function limit() {
+    timer = setTimeout(() => {
+      worker.terminate();
+      start();
+      showError(tooBig);
+      finish();
+    }, 5000);
+  }
+
+  function finish() {
+    clearTimeout(timer);
+    button.disabled = false;
+    button.textContent = "Draw";
+  }
+
+  function clearError() {
+    error.replaceChildren();
+    source.removeAttribute("aria-invalid");
+  }
+
+  function removeDrawings(except) {
+    for (const object of [...drawing.children]) {
+      if (object === except) continue;
+      URL.revokeObjectURL(object.data);
+      object.remove();
+    }
+  }
+
+  function add(parent, tag, text) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+
+  // Most errors start with a line and column, as in "5:53: index 4 is out of range".
+  function showError(message) {
+    clearError();
+    removeDrawings();
+    const box = add(error, "div", "");
+    box.className = "error";
+    const at = message.match(/^(\d+):(\d+): ([^]*)$/);
+    if (!at) {
+      add(box, "h2", "Nothing was drawn");
+      add(box, "p", message);
+      return;
+    }
+    const line = drawn.split("\n")[at[1] - 1] ?? "";
+    const before = [...line].slice(0, at[2] - 1).join("");
+    source.setAttribute("aria-invalid", "true");
+    add(box, "h2", `Problem on line ${at[1]}, column ${at[2]}`);
+    add(box, "p", at[3]);
+    if (!line.trim()) return;
+    const pre = add(box, "pre", line + "\n" + before.replace(/[^\t]/g, " ") + "^");
+    pre.setAttribute("aria-hidden", "true"); // the heading says the same
+  }
+
+  function showDrawing(svg) {
+    clearError();
+    const object = document.createElement("object"); // unlike an image, it has controls
+    object.type = "image/svg+xml";
+    object.data = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    object.setAttribute("aria-label", "Your drawing");
+    object.className = "loading"; // the last drawing stays until this one is ready
+    object.addEventListener("load", () => {
+      removeDrawings(object);
+      object.className = "";
+      object.scrollIntoView({ block: "nearest" });
+    });
+    drawing.append(object);
+  }
+
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    button.textContent = "Drawing…";
+    drawn = source.value;
+    if (!worker) start();
+    if (ready) limit();
+    worker.postMessage(drawn);
+  });
+  start();
+}
+</script>

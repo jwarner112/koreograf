@@ -1,6 +1,7 @@
 package koreograf
 
 import (
+	"html"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -69,4 +70,17 @@ func TestTutorialAnswerIsTheExample(t *testing.T) {
 	if string(answer) != string(example) {
 		t.Error("the tutorial's answer differs from examples/insertion-sort")
 	}
+}
+
+// The playground should not greet anyone with an error.
+func TestPlaygroundStartsWithADrawing(t *testing.T) {
+	page, err := os.ReadFile("docs/guide/playground.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?s)<textarea[^>]*>\n(.*?)</textarea>`).FindSubmatch(page)
+	if m == nil {
+		t.Fatal("no text box found")
+	}
+	checkSVG(t, Render(mustParse(t, html.UnescapeString(string(m[1])))))
 }

@@ -85,6 +85,8 @@ in this order:
 
 - [x] A tutorial, `tutorial.md`
 - [x] A cheat sheet, `cheat-sheet.md`: each action's notation beside its animation
+- [x] A playground, `playground.html`: type notation, press Draw, and see the drawing or where the error is. Drawing only
+      on the button is the user's choice. `cmd/playground` is the compiler as WebAssembly; the workflow builds it
 - [ ] Moving the syntax details from the README to the cheat sheet, so that the README can shrink
 - [ ] A workbook: write the steps by hand, then run `-check`. Insertion sort, reversing a list, search tree insert,
       Dijkstra, and recording Go code last

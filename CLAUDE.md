@@ -23,6 +23,7 @@ go run ./cmd/koreograf -o out.svg examples/dijkstra/dijkstra.kgf    # notation t
 go run ./examples/dijkstra -check examples/dijkstra/dijkstra.kgf    # check steps against the algorithm
 sh examples/build.sh                                                # rebuild every example SVG and run every check
 go run ./cmd/browsercheck                                           # check the example SVGs in Firefox and Safari
+sh cmd/playground/build.sh                                          # build the guides' playground for the browser
 ```
 
 Run `examples/build.sh` after any change to rendering, since the example SVGs are generated files.

@@ -88,6 +88,9 @@ The agreed direction, from before a second mode exists. **(user)**
 - **Weights move off crossings by themselves.** **(user)** A weight sits halfway along its edge, or as near to that as keeps it
   clear of other edges, weights and nodes. There is no notation for an offset, since it would have to be worked out again
   after every `layout`. All the edges there will ever be count, so weights move only when nodes do.
+- **`[]` finds by number and `{}` by name.** **(user)** `a[0]` is a cell and `h[1]` a bucket, while `l{7}`, `h{7}` and
+  `g{A-B}` are nodes and edges. With `[]` for both, `l[1]` looked like the second node of a list. Declarations keep `[]`,
+  since they list contents. Braces also hold steps and maps, but a lookup's brace always follows a structure's name.
 - **Swaps** arc: rightward movers pass above, leftward movers below.
 - **Lists** keep their nodes in place until `tidy`, so relinking stays readable.
 - **Trees** lay themselves out on every step, using in-order position for x, so rotations glide.

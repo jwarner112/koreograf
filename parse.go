@@ -682,10 +682,25 @@ func (p *parser) isWord(word string) bool {
 		return false
 	}
 	after := p.toks[p.pos+1] // eof always follows
-	return after.kind != punct || after.text != "["
+	return after.kind != punct || after.text != "[" && after.text != "{"
 }
 
-// cell parses "a[0]" or "l[name]" and checks that it exists.
+// open parses the bracket after a structure's name: "{" where nodes have names,
+// or "[" where cells have numbers.
+func (p *parser) open(a int) error {
+	st, t := p.scene.Structures[a], p.peek()
+	switch {
+	case st.Kind.linked() && t.kind == punct && t.text == "[":
+		return t.errorf("nodes go in braces, as in %s{A}", st.Name)
+	case st.Kind.linked():
+		return p.punct("{")
+	case t.kind == punct && t.text == "{":
+		return t.errorf("%s has numbered cells, which go in square brackets, as in %s[0]", st.Name, st.Name)
+	}
+	return p.punct("[")
+}
+
+// cell parses "a[0]", "l{name}" or a bucket, "h[1]", and checks that it exists.
 func (p *parser) cell() (Cell, error) { return p.cellWithin(0) }
 
 // cellWithin also accepts indexes up to slack cells outside a row.
@@ -698,32 +713,31 @@ func (p *parser) cellWithin(slack int) (Cell, error) {
 	if a < 0 {
 		return Cell{}, name.errorf("nothing named %q has been declared", name.text)
 	}
-	if err := p.punct("["); err != nil {
+	st := p.scene.Structures[a]
+	if st.Buckets > 0 && p.isPunct("[") {
+		p.next()
+		i, err := p.within(name.text, "bucket", st.Buckets)
+		if err != nil {
+			return Cell{}, err
+		}
+		return Cell{a, i}, p.closeNode("]")
+	}
+	if err := p.open(a); err != nil {
 		return Cell{}, err
 	}
-	if p.scene.Structures[a].Kind.linked() {
+	if st.Kind.linked() {
 		n, err := p.value()
 		if err != nil {
 			return Cell{}, err
 		}
-		if size := p.scene.Structures[a].Buckets; size > 0 && n.kind == ident && n.text == "bucket" && !p.isPunct("]") {
-			i, at, err := p.whole("a bucket number")
-			if err != nil {
-				return Cell{}, err
-			}
-			if i < 0 || i >= size {
-				return Cell{}, at.errorf("bucket %d is out of range: %s has buckets 0 to %d", i, name.text, size-1)
-			}
-			return Cell{a, i}, p.closeNode()
-		}
 		if p.dots() {
-			return Cell{}, p.closeNode()
+			return Cell{}, p.closeNode("}")
 		}
 		i := p.node(a, n.text)
 		if i == none {
 			return Cell{}, n.errorf("%s has no node called %s", name.text, n)
 		}
-		return Cell{a, i}, p.closeNode()
+		return Cell{a, i}, p.closeNode("}")
 	}
 	if columns := p.scene.Structures[a].Columns; columns > 0 {
 		row, err := p.within(name.text, "row", p.rows(a))
@@ -756,7 +770,7 @@ func (p *parser) cells() ([]Cell, error) {
 		return []Cell{c}, err
 	}
 	p.next()
-	if err := p.punct("["); err != nil {
+	if err := p.open(a); err != nil {
 		return nil, err
 	}
 	columns := p.scene.Structures[a].Columns
@@ -821,12 +835,12 @@ func (p *parser) closeCell() error {
 	return p.punct("]")
 }
 
-// closeNode parses the end of a node's name.
-func (p *parser) closeNode() error {
+// closeNode parses the bracket that ends a node's name or a bucket's number.
+func (p *parser) closeNode(bracket string) error {
 	if p.dots() {
 		return p.peek().errorf("nodes and buckets have no ranges, so name each one")
 	}
-	return p.punct("]")
+	return p.punct(bracket)
 }
 
 func (p *parser) rows(a int) int {
@@ -881,7 +895,7 @@ func (p *parser) index(a, slack int) (int, error) {
 	return i, nil
 }
 
-// within parses a row or column number of a matrix, which has n of them.
+// within parses the number of a matrix's row or column, or of a bucket, where there are n of them.
 func (p *parser) within(name, what string, n int) (int, error) {
 	i, at, err := p.whole("a " + what + " number")
 	if err == nil && (i < 0 || i >= n) {
@@ -1060,14 +1074,14 @@ func (p *parser) action(f *Frame) error {
 		if err != nil {
 			return err
 		}
-		if err := p.punct("["); err != nil {
+		if err := p.open(a); err != nil {
 			return err
 		}
 		name, err := p.value()
 		if err != nil {
 			return err
 		}
-		if err := p.punct("]"); err != nil {
+		if err := p.punct("}"); err != nil {
 			return err
 		}
 		_, err = p.newNode(a, name, "=")
@@ -1144,7 +1158,7 @@ func (p *parser) nodeStructure() (int, token, error) {
 	return a, name, nil
 }
 
-// link parses ".next = l[b]" or ".next = _" after a node.
+// link parses ".next = l{b}" or ".next = _" after a node.
 func (p *parser) link(f *Frame, from Cell) error {
 	p.next() // the dot
 	name, err := p.expect(ident, "a link name")
@@ -1165,7 +1179,7 @@ func (p *parser) link(f *Frame, from Cell) error {
 	return p.linkTo(f, from, field)
 }
 
-// linkTo parses "= l[b]" or "= _" after a link.
+// linkTo parses "= l{b}" or "= _" after a link.
 func (p *parser) linkTo(f *Frame, from Cell, field int) error {
 	if err := p.punct("="); err != nil {
 		return err
@@ -1193,7 +1207,7 @@ func (p *parser) linkTo(f *Frame, from Cell, field int) error {
 	return nil
 }
 
-// set parses "a[0] = 5", "a[0] = _", "a[0] = b[1]", "l[a].next = l[b]" or "h[bucket 1] = h[a]" after the keyword.
+// set parses "a[0] = 5", "a[0] = _", "a[0] = b[1]", "l{a}.next = l{b}" or "h[1] = h{a}" after the keyword.
 func (p *parser) set(f *Frame) error {
 	at := p.peek()
 	if p.edgeAhead() {
@@ -1244,7 +1258,7 @@ func (p *parser) set(f *Frame) error {
 // the element copied, or none.
 func (p *parser) source(f *Frame) (string, int, error) {
 	v := p.peek()
-	if after := p.toks[min(p.pos+1, len(p.toks)-1)]; v.kind == ident && after.kind == punct && after.text == "[" {
+	if after := p.toks[min(p.pos+1, len(p.toks)-1)]; v.kind == ident && after.kind == punct && (after.text == "[" || after.text == "{") {
 		src, err := p.cell()
 		if err != nil {
 			return "", none, err

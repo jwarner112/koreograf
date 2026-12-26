@@ -1,31 +1,31 @@
 algorithm "Red-black tree insert"
 
 tree t = [20, 10, 30]
-mark t[20] black
-mark t[10], t[30] red
+mark t{20} black
+mark t{10}, t{30} red
 
 step "Insert 5, which starts red" {
-  new t[5]
-  set t[10].left = t[5]
-  mark t[5] red
-  highlight t[5]
+  new t{5}
+  set t{10}.left = t{5}
+  mark t{5} red
+  highlight t{5}
 }
 step "Its parent and uncle are red: turn them black" {
-  mark t[10], t[30] black
+  mark t{10}, t{30} black
 }
 step "Insert 2" {
-  new t[2]
-  set t[5].left = t[2]
-  mark t[2] red
-  highlight t[2]
+  new t{2}
+  set t{5}.left = t{2}
+  mark t{2} red
+  highlight t{2}
 }
 step "Red parent, but no uncle: rotate 10 right" {
-  set t[10].left = _
-  set t[5].right = t[10]
-  set t[20].left = t[5]
+  set t{10}.left = _
+  set t{5}.right = t{10}
+  set t{20}.left = t{5}
 }
 step "5 and 10 trade colors" {
-  mark t[5] black
-  mark t[10] red
+  mark t{5} black
+  mark t{10} red
 }
 step "No red node has a red child" { }

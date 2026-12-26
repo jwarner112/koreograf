@@ -56,22 +56,23 @@ step "Move 11 back" { swap t[1], t[2] }
 
 ![Hash table with linear probing](examples/linear-probing/linear-probing.svg)
 
-Lists and binary trees are made of nodes, which have links as well as values:
+Lists and binary trees are made of nodes, which have links as well as values. Numbered cells go in square brackets, as in
+`a[0]`, and named nodes in braces, as in `l{7}`:
 
 ```text
 algorithm
 
 list l = [3, 7, 9]
-list m = [a: 1, b: 1]        # names tell equal values apart: m[a], m[b]
+list m = [a: 1, b: 1]        # names tell equal values apart: m{a}, m{b}
 tree t = [8, 3, 10, _, 6]    # level order; _ is a missing child
-pointer cur -> t[8]
+pointer cur -> t{8}
 pointer prev -> _            # at nothing, drawn as a box marked null
 
 step "Insert 4" {
-  new t[4]                   # or: new t[x] = 4
-  set t[6].left = t[4]
+  new t{4}                   # or: new t{x} = 4
+  set t{6}.left = t{4}
 }
-step "Unlink 7" { set l[3].next = l[9]; remove l[7] }
+step "Unlink 7" { set l{3}.next = l{9}; remove l{7} }
 step "Close the gap" { tidy l }
 ```
 
@@ -136,15 +137,15 @@ algorithm
 hash h[5] = [1: [6, 11], 3: [8]]    # 5 buckets; the others are empty
 hash ages[3] = [0: [ann: 41]]       # a map: 41, with its key beside it
 
-step "16 mod 5 = 1" { highlight h[bucket 1] }
+step "16 mod 5 = 1" { highlight h[1] }
 step "Put 16 at the front" {
-  new h[16]                         # or, in a map: new ages[bob] = 7
-  set h[16].next = h[6]
-  set h[bucket 1] = h[16]           # or _, to empty the bucket
+  new h{16}                         # or, in a map: new ages{bob} = 7
+  set h{16}.next = h{6}
+  set h[1] = h{16}                  # or _, to empty the bucket
 }
 ```
 
-- `h[bucket 1]` is a bucket, and `h[6]` is the node with key 6. You work out the bucket yourself.
+- `h[1]` is a bucket, and `h{6}` is the node with key 6. You work out the bucket yourself.
 - Chains arrange themselves when links change. A node that no bucket leads to waits in a row below.
 
 ![Hash table with chaining](examples/hash-table/hash-table.svg)
@@ -161,8 +162,8 @@ layout g map {
   . B D
 }
 
-step "Follow" { highlight g[A-B], g[B]; set g[B] = 4 }
-step "Change" { set g[A-B] = 3; remove g[B->C]; new g[C-D] = 1 }
+step "Follow" { highlight g{A-B}, g{B}; set g{B} = 4 }
+step "Change" { set g{A-B} = 3; remove g{B->C}; new g{C-D} = 1 }
 step "Same graph, new shape" { layout g layers from A }
 ```
 

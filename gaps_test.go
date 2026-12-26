@@ -18,9 +18,9 @@ func TestLinesBreakUnderBoxes(t *testing.T) {
 		{"past, not under", "algorithm\ngraph g = [A->C, B]\nlayout g map {\nA . C\n. B .\n}", 0},
 		{"grazing", "algorithm\ngraph g = [A-C, B]\nlayout g at [A: 0 0, B: 1 0.27, C: 2 0]", 1},
 		{"only later", "algorithm\ngraph g = [A->C, B]\nlayout g map {\nA . C\n. B .\n}\nstep \"s\" { layout g map { A B C } }", 1},
-		{"a hidden line", "algorithm\ngraph g = [A->C, B]\nlayout g map {\nA . C\n. B .\n}\nstep \"s\" { remove g[A->C]; layout g map { A B C } }", 0},
-		{"a hidden node", row + "step \"s\" { remove g[B] }", 1},
-		{"in a hash table", "algorithm\nhash h[2] = [0: [a], 1: [b]]\nstep \"s\" { new h[c]; set h[c].next = h[a] }", 1},
+		{"a hidden line", "algorithm\ngraph g = [A->C, B]\nlayout g map {\nA . C\n. B .\n}\nstep \"s\" { remove g{A->C}; layout g map { A B C } }", 0},
+		{"a hidden node", row + "step \"s\" { remove g{B} }", 1},
+		{"in a hash table", "algorithm\nhash h[2] = [0: [a], 1: [b]]\nstep \"s\" { new h{c}; set h{c}.next = h{a} }", 1},
 		{"a tidy list", "algorithm\nlist l = [1, 2, 3]", 0},
 		{"a tree", "algorithm\ntree t = [4, 2, 6, 1, 3, 5, 7]", 0},
 	} {

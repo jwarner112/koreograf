@@ -102,7 +102,7 @@ func TestRecordedRowsMatchNotation(t *testing.T) {
 		stack s = []
 		queue q = [1, 2]
 		heap h = [3]
-		step "a" { push s t[5]; push h h[0]; push q 4 }
+		step "a" { push s t{5}; push h h[0]; push q 4 }
 		step "b" { highlight s[top]; pop s; pop q; pop h }`)
 	if err := Check(want, r.Scene()); err != nil {
 		t.Error(err)

@@ -10,10 +10,10 @@ func TestMarkColors(t *testing.T) {
 	s := mustParse(t, `algorithm
 		array a = [1, 2, 3]
 		graph g = [A-B, red]
-		mark a[0], a[1], g[A-B] red
-		step "recolor" { mark a[1] black; mark a[2], g[red] }
+		mark a[0], a[1], g{A-B} red
+		step "recolor" { mark a[1] black; mark a[2], g{red} }
 		step "swap and write" { swap a[0], a[2]; set a[1] = 9 }
-		step "clear" { unmark a[1], a[2], g[A-B] }`)
+		step "clear" { unmark a[1], a[2], g{A-B} }`)
 	for k, want := range [][]Color{{Red, Red, ""}, {Red, Black, Teal}, {Teal, Black, Red}, {Teal, "", ""}} {
 		f := s.Frames[k]
 		var got []Color
@@ -81,15 +81,15 @@ func TestRecordedMarkColorsMatchNotation(t *testing.T) {
 		graph g = [A-B]
 		hash h[2]
 		mark a[0] red
-		mark l[4]
-		mark g[A-B] blue
+		mark l{4}
+		mark g{A-B} blue
 		step "x" {
 			mark a[0], a[1] black
 			mark q[front] purple
 			mark m[0][1] blue
-			mark l[4] red
-			mark g[A] teal
-			mark h[bucket 1] red
+			mark l{4} red
+			mark g{A} teal
+			mark h[1] red
 		}`)
 	if !reflect.DeepEqual(r.Scene(), want) {
 		t.Errorf("recorded %+v\nwant %+v", r.Scene(), want)

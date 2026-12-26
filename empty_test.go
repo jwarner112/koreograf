@@ -45,9 +45,9 @@ func TestEmptyCellErrors(t *testing.T) {
 		"push s _":        "only arrays have empty cells",
 		"set h[0] = _":    "only arrays have empty cells",
 		"set m[0][0] = _": "only arrays have empty cells",
-		"set l[a] = _":    "only arrays have empty cells",
-		"new l[b] = _":    "only arrays have empty cells",
-		"new l[_]":        "cannot be called _",
+		"set l{a} = _":    "only arrays have empty cells",
+		"new l{b} = _":    "only arrays have empty cells",
+		"new l{_}":        "cannot be called _",
 	} {
 		_, err := Parse(head + "step \"s\" { " + body + " }")
 		if err == nil || !strings.Contains(err.Error(), want) {
@@ -170,8 +170,8 @@ func TestCheckEmptyCells(t *testing.T) {
 }
 
 func TestNothingIsAnUnderscore(t *testing.T) {
-	const head = "algorithm\narray a = [1]\nlist l = [x, y]\nhash h[1] = [0: [z]]\npointer p -> l[x]\n"
-	s := mustParse(t, head+`step "s" { set l[x].next = _; set h[bucket 0] = _; move p -> _; set a[0] = nil }`)
+	const head = "algorithm\narray a = [1]\nlist l = [x, y]\nhash h[1] = [0: [z]]\npointer p -> l{x}\n"
+	s := mustParse(t, head+`step "s" { set l{x}.next = _; set h[0] = _; move p -> _; set a[0] = nil }`)
 	f := s.Frames[1]
 	if f.Links[1][0][next] != none || f.Links[2][0][next] != none || f.Targets[0] != (Cell{1, none}) {
 		t.Errorf("both links and the pointer should lead nowhere: %+v", f)
@@ -182,7 +182,7 @@ func TestNothingIsAnUnderscore(t *testing.T) {
 	if n := strings.Count(string(Render(s)), ">null</text>"); n != 1 {
 		t.Errorf("got %d places labelled null, want one, for the list whose pointer uses it", n)
 	}
-	for _, body := range []string{"set l[x].next = nil", "set h[bucket 0] = nil", "move p -> nil"} {
+	for _, body := range []string{"set l{x}.next = nil", "set h[0] = nil", "move p -> nil"} {
 		_, err := Parse(head + "step \"s\" { " + body + " }")
 		if err == nil || !strings.Contains(err.Error(), "write _ for nothing, not nil") {
 			t.Errorf("%s: got %v", body, err)

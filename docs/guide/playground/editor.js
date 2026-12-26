@@ -12,19 +12,23 @@ export const keywords = new Set(
 );
 
 const notation = StreamLanguage.define({
-  startState: () => ({ start: true }), // at the start of a statement?
+  startState: () => ({ start: true, caption: false }), // at the start of a statement? just after a string?
   token(stream, state) {
     if (stream.sol()) state.start = true;
     if (stream.eatSpace()) return null;
     if (stream.match(/^#.*/)) return "comment";
-    const start = state.start;
-    state.start = false;
-    if (stream.match(/^"(?:[^"\\]|\\.)*"?/)) return "string";
+    const { start, caption } = state;
+    state.start = state.caption = false;
+    if (stream.match(/^"(?:[^"\\]|\\.)*"?/)) {
+      state.caption = true;
+      return "string";
+    }
     if (stream.match(/^\d+(?:\.\d+)?/)) return "number";
     const word = stream.match(/^[\p{L}_][\p{L}\p{N}_]*/u);
     if (word) return start && keywords.has(word[0]) ? "keyword" : null;
     const c = stream.next();
-    state.start = c === "{" || c === ";";
+    // A step's brace follows its caption. Others hold a node's name or a map.
+    state.start = (c === "{" && caption) || c === ";";
     return null;
   },
 });

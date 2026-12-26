@@ -364,10 +364,10 @@ algorithm
 
 list l = [3, 9]
 
-step "New node" { new l[7] }
+step "New node" { new l{7} }
 step "Link it in" {
-  set l[7].next = l[9]
-  set l[3].next = l[7]
+  set l{7}.next = l{9}
+  set l{3}.next = l{7}
 }
 step "Line them up" { tidy l }
 ```
@@ -386,9 +386,9 @@ algorithm
 list l = [3, 7, 9]
 
 step "Go around 7" {
-  set l[3].next = l[9]
+  set l{3}.next = l{9}
 }
-step "Remove it" { remove l[7] }
+step "Remove it" { remove l{7} }
 step "Close the gap" { tidy l }
 ```
 
@@ -407,14 +407,14 @@ algorithm
 
 tree t = [8, 3, 10]
 
-step "New node" { new t[6] }
+step "New node" { new t{6} }
 step "Link it" {
-  set t[3].right = t[6]
+  set t{3}.right = t{6}
 }
 step "Unlink 10" {
-  set t[8].right = _
+  set t{8}.right = _
 }
-step "Remove it" { remove t[10] }
+step "Remove it" { remove t{10} }
 ```
 
 ![A node holding 6 appears and becomes the right child of 3. The 10 is then unlinked from the 8 and removed.](cheat-sheet/tree.svg)
@@ -435,12 +435,12 @@ algorithm
 hash h[3] = [0: [6], 1: [4]]
 
 step "7 mod 3 = 1" {
-  highlight h[bucket 1]
+  highlight h[1]
 }
 step "Put 7 at the front" {
-  new h[7]
-  set h[7].next = h[4]
-  set h[bucket 1] = h[7]
+  new h{7}
+  set h{7}.next = h{4}
+  set h[1] = h{7}
 }
 ```
 
@@ -448,7 +448,7 @@ step "Put 7 at the front" {
 
 </div>
 
-For a map, write `hash ages[3] = [0: [ann: 41]]` and `new ages[bob] = 7`.
+For a map, write `hash ages[3] = [0: [ann: 41]]` and `new ages{bob} = 7`.
 
 ## Graphs
 
@@ -462,13 +462,13 @@ algorithm
 graph g = [A-B: 4, B->C: 1]
 
 step "Follow an edge" {
-  highlight g[A-B], g[B]
+  highlight g{A-B}, g{B}
 }
 step "Label a node" {
-  set g[B] = 4
+  set g{B} = 4
 }
 step "New weight" {
-  set g[A-B] = 3
+  set g{A-B} = 3
 }
 ```
 
@@ -487,8 +487,8 @@ algorithm
 
 graph g = [A-B, B-C, D]
 
-step "Add" { new g[C-D] }
-step "Remove" { remove g[A-B] }
+step "Add" { new g{C-D} }
+step "Remove" { remove g{A-B} }
 ```
 
 ![An edge appears between C and D, then the edge between A and B disappears.](cheat-sheet/graph-edges.svg)
@@ -664,6 +664,8 @@ too, without the `g`, but only before the first step.
 
 ## Naming parts
 
+Square brackets hold a number, counting from 0. Braces hold a name, such as a node's value or key.
+
 | Write | For |
 |---|---|
 | `a[0]` | a cell of an array or heap, counting from 0 |
@@ -671,10 +673,11 @@ too, without the `g`, but only before the first step.
 | `a[1..3]` | cells 1, 2 and 3, to highlight, mark or unmark |
 | `m[0][2]` | row 0, column 2 of a matrix |
 | `s[top]`, `q[front]`, `q[back]` | the ends of a stack or queue |
-| `l[7]` | the node holding 7 in a list or tree, or with key 7 in a hash table |
-| `l[7].next`, `t[8].left`, `t[8].right` | a node's links |
-| `h[bucket 1]` | a bucket of a hash table |
-| `g[A]`, `g[A-B]`, `g[B->C]` | a node or edge of a graph |
+| `l{7}` | the node holding 7 in a list or tree |
+| `h{7}` | the node with key 7 in a hash table |
+| `l{7}.next`, `t{8}.left`, `t{8}.right` | a node's links |
+| `h[1]` | bucket 1 of a hash table, counting from 0 |
+| `g{A}`, `g{A-B}`, `g{B->C}` | a node or edge of a graph |
 | `API`, `API->DB`, `API<->DB`, `API-DB` | a part or line of a system |
 
-If two nodes hold the same value, name them: `list m = [a: 1, b: 1]` makes `m[a]` and `m[b]`.
+If two nodes hold the same value, name them: `list m = [a: 1, b: 1]` makes `m{a}` and `m{b}`.

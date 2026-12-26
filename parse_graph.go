@@ -82,13 +82,13 @@ func (p *parser) label(sep string) (string, error) {
 	return v.text, err
 }
 
-// edgeAhead reports whether what follows is an edge like g[A-B].
+// edgeAhead reports whether what follows is an edge like g{A-B}.
 func (p *parser) edgeAhead() bool {
 	if len(p.toks) < p.pos+4 {
 		return false
 	}
 	t := p.toks[p.pos:]
-	return t[0].kind == ident && t[1].kind == punct && t[1].text == "[" && t[2].isValue() &&
+	return t[0].kind == ident && t[1].kind == punct && t[1].text == "{" && t[2].isValue() &&
 		t[3].kind == punct && (t[3].text == "-" || t[3].text == "->")
 }
 
@@ -113,7 +113,7 @@ func (p *parser) ends() (int, Edge, token, error) {
 			e.Directed, _ = p.joint()
 		}
 	}
-	return a, e, name, p.punct("]")
+	return a, e, name, p.punct("}")
 }
 
 // edge parses an existing edge.

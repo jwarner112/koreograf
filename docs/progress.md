@@ -237,7 +237,7 @@ algorithms drawn in real time **(user)**. The language server needs it. The step
 - `lex` reads `-` by looking at the character before it, to tell `A-B` from `-5`. A grammar should leave that to the
   parser instead.
 - Today `parse.go` changes the `Scene` as it reads each token, drops comments, and stops at the first error.
-- Some meaning depends on declarations: `x[a]` is a node in a list, but an error in an array. The grammar should accept
+- Some meaning depends on declarations: `x{a}` is a node in a list, but an error in an array. The grammar should accept
   both, and leave the difference to step 3.
 - Doing this before new modes or structures saves moving their parsing over later.
 - Make the mode a choice at the top of the grammar from the start, as [design.md](design.md#modes-and-their-syntax) says.
@@ -253,6 +253,7 @@ cases, and broken copies of the examples.
 - v0.59.0, the latest full release, was right on every valid file, but recovered differently from 405 of the broken ones.
 - Make the tables from `parser.c` with `ts2go`. Making them from `grammar.json` with `grammargen` gave wrong trees for 22
   valid files, in both versions. All of them name a bucket, as in `h[bucket 2]`.
+- The branch is older than the change to `l{7}` for nodes and `h[2]` for buckets, so its grammar needs both.
 - The grammar accepts all that `parse.go` does, except a structure named `_`. What only `parse.go` rejects is about
   meaning, such as an index out of range or an undeclared name.
 - In broken files, its first error is on the line that `parse.go` names in 523 of 537. It says where, but not what is

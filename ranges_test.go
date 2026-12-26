@@ -41,19 +41,19 @@ func TestRangesEqualLists(t *testing.T) {
 
 func TestRangeErrors(t *testing.T) {
 	for src, want := range map[string]string{
-		"highlight a[3..1]":        "this range runs backwards, from 3 to 1",
-		"highlight a[2..4]":        "index 4 is out of range: a has cells 0 to 3",
-		"highlight a[-1..2]":       "index -1 is out of range",
-		"highlight a[0..]":         "expected an index",
-		"highlight a[0..1.5]":      "index must be a whole number",
-		"highlight m[0..2][0]":     "row 2 is out of range",
-		"highlight m[0][2..0]":     "this range runs backwards",
-		"highlight m[0..1]":        "expected a row and a column",
-		"highlight l[1..2]":        "nodes and buckets have no ranges",
-		"highlight g[A..B]":        "nodes and buckets have no ranges",
-		"highlight t[bucket 0..1]": "nodes and buckets have no ranges",
-		"swap a[0..1], a[2]":       "ranges work only in highlight, mark and unmark",
-		"set m[0..1][0] = 1":       "ranges work only in highlight, mark and unmark",
+		"highlight a[3..1]":    "this range runs backwards, from 3 to 1",
+		"highlight a[2..4]":    "index 4 is out of range: a has cells 0 to 3",
+		"highlight a[-1..2]":   "index -1 is out of range",
+		"highlight a[0..]":     "expected an index",
+		"highlight a[0..1.5]":  "index must be a whole number",
+		"highlight m[0..2][0]": "row 2 is out of range",
+		"highlight m[0][2..0]": "this range runs backwards",
+		"highlight m[0..1]":    "expected a row and a column",
+		"highlight l{1..2}":    "nodes and buckets have no ranges",
+		"highlight g{A..B}":    "nodes and buckets have no ranges",
+		"highlight t[0..1]":    "nodes and buckets have no ranges",
+		"swap a[0..1], a[2]":   "ranges work only in highlight, mark and unmark",
+		"set m[0..1][0] = 1":   "ranges work only in highlight, mark and unmark",
 	} {
 		_, err := Parse(rangeStructures + `step "x" { ` + src + " }")
 		if err == nil || !strings.Contains(err.Error(), want) {

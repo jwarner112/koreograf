@@ -2,14 +2,14 @@ algorithm "Rotate right around y"
 
 tree t = [y, x, C, A, B]
 
-step "x moves above y" { highlight t[x], t[y] }
+step "x moves above y" { highlight t{x}, t{y} }
 step "B changes parent, order is unchanged" {
-  highlight t[x], t[y]
-  set t[y].left = t[B]
-  set t[x].right = t[y]
+  highlight t{x}, t{y}
+  set t{y}.left = t{B}
+  set t{x}.right = t{y}
 }
 step "Rotate back the other way" {
-  highlight t[x], t[y]
-  set t[x].right = t[B]
-  set t[y].left = t[x]
+  highlight t{x}, t{y}
+  set t{x}.right = t{B}
+  set t{y}.left = t{x}
 }

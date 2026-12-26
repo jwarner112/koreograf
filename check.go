@@ -383,18 +383,18 @@ func (c checker) describe(from, to state) string {
 		}
 		for _, e := range old.edges {
 			if !slices.ContainsFunc(now.edges, func(n edgeText) bool { return n.ends == e.ends }) {
-				add("remove %s[%s]", st.Name, e.ends)
+				add("remove %s{%s}", st.Name, e.ends)
 			}
 		}
 		for _, e := range now.edges {
 			i := slices.IndexFunc(old.edges, func(o edgeText) bool { return o.ends == e.ends })
 			switch {
 			case i < 0 && e.label == "":
-				add("new %s[%s]", st.Name, e.ends)
+				add("new %s{%s}", st.Name, e.ends)
 			case i < 0:
-				add("new %s[%s] = %s", st.Name, e.ends, literal(e.label))
+				add("new %s{%s} = %s", st.Name, e.ends, literal(e.label))
 			case old.edges[i].label != e.label:
-				add("set %s[%s] = %s", st.Name, e.ends, literal(e.label))
+				add("set %s{%s} = %s", st.Name, e.ends, literal(e.label))
 			}
 		}
 		for i := range now.links {
@@ -550,13 +550,13 @@ func (c checker) cell(from, to state, t Cell) string {
 		return "_"
 	}
 	if t.Index < st.Buckets {
-		return fmt.Sprintf("%s[bucket %d]", st.Name, t.Index)
+		return fmt.Sprintf("%s[%d]", st.Name, t.Index)
 	}
 	names := from.parts[t.Structure].names
 	if t.Index >= len(names) {
 		names = to.parts[t.Structure].names
 	}
-	return fmt.Sprintf("%s[%s]", st.Name, literal(names[t.Index]))
+	return fmt.Sprintf("%s{%s}", st.Name, literal(names[t.Index]))
 }
 
 // notation writes an element as the notation would: _ if it is an empty cell.

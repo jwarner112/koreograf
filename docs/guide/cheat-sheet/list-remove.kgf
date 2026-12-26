@@ -3,7 +3,7 @@ algorithm
 list l = [3, 7, 9]
 
 step "Go around 7" {
-  set l[3].next = l[9]
+  set l{3}.next = l{9}
 }
-step "Remove it" { remove l[7] }
+step "Remove it" { remove l{7} }
 step "Close the gap" { tidy l }

@@ -18,6 +18,10 @@ next. Show them the notation for a yes before building it, with these points to 
 
 Then, in no agreed order: a Go constructor for `system`, groups, and lines that avoid the components between their ends.
 
+**Trying out `system`** began on 2026-12-25: the user names kinds of systems, and Claude draws them. A payment's lifecycle and
+Twitter are done, and [experiments.md](experiments.md) has the results and their notation. Nothing has been changed because of
+them yet, and the user has not chosen whether to add either as an example.
+
 `main` was pushed in full. The branch `tree-sitter-trial` holds a trial that the user has set aside for now.
 
 The user picks each piece, and was last adding features to the wishlist, which is the TODO sections below. The first

@@ -18,7 +18,8 @@ type Scene struct {
 	Values     []string     // element text, indexed by element ID
 	Origins    []int        // by element ID: the element it was copied from, or -1
 	Empty      map[int]bool // by element ID: it stands for an array's empty cell
-	Messages   []string     // what each message says, by message ID; only in a system
+	Messages   []Message    // by message ID; only in a system
+	Inspectors []string     // names; only in a system
 	Frames     []Frame      // Frames[0] is the initial state
 }
 
@@ -43,6 +44,7 @@ const (
 	KindGraph
 	KindHash
 	KindMatrix
+	KindProperties // of a component or message, which has the same name; see system.go
 )
 
 // linked reports whether cells are named nodes, not places in a row.
@@ -59,6 +61,7 @@ func (k Kind) grows() bool { return k.ends() || k == KindHeap }
 var kindNames = map[Kind]string{
 	KindArray: "array", KindList: "list", KindTree: "tree",
 	KindStack: "stack", KindQueue: "queue", KindHeap: "heap", KindGraph: "graph", KindHash: "hash", KindMatrix: "matrix",
+	KindProperties: "properties",
 }
 
 // Structure is anything that holds elements in cells. The cells of lists and
@@ -68,7 +71,7 @@ var kindNames = map[Kind]string{
 type Structure struct {
 	Name    string
 	Kind    Kind
-	Nodes   []string         // node names, in creation order; nil unless linked
+	Nodes   []string         // node names, in creation order, or the names of properties; else nil
 	Edges   []Edge           // of a graph, in creation order
 	Buckets int              // of a hash table: its first nodes, which hold no value
 	Columns int              // of a matrix, whose cells are in order row by row
@@ -101,6 +104,7 @@ type Frame struct {
 	Highlight map[int]bool  // by element ID; lasts for this step only
 	Marked    map[int]Color // by element ID; lasts until unmarked
 	Sends     []Send        // the messages that travel; for this step only
+	Inspects  []int         // Inspects[inspector] is the structure it shows, or none; lasts until closed
 }
 
 // Cell is a position in a structure. As a pointer target, index -1 means nothing
@@ -327,7 +331,8 @@ func (s *Scene) size(a int) int {
 // addFrame appends a copy of the last frame, without its highlights.
 func (s *Scene) addFrame(caption string) *Frame {
 	last := s.current()
-	f := Frame{Caption: caption, Targets: slices.Clone(last.Targets), Highlight: map[int]bool{}, Marked: maps.Clone(last.Marked)}
+	f := Frame{Caption: caption, Targets: slices.Clone(last.Targets), Highlight: map[int]bool{}, Marked: maps.Clone(last.Marked),
+		Inspects: slices.Clone(last.Inspects)}
 	for a := range last.Order {
 		f.Order = append(f.Order, slices.Clone(last.Order[a]))
 		f.Links = append(f.Links, slices.Clone(last.Links[a]))

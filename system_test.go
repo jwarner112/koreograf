@@ -23,7 +23,7 @@ func TestSystemSteps(t *testing.T) {
 	if got := s.Structures[0].Shapes; !reflect.DeepEqual(got, []ComponentShape{ShapeService, ShapeQueue}) {
 		t.Errorf("shapes %v", got)
 	}
-	if !reflect.DeepEqual(s.Values, []string{"The A", "step"}) || !reflect.DeepEqual(s.Messages, []string{"hi", "ok"}) {
+	if !reflect.DeepEqual(s.Values, []string{"The A", "step"}) || !reflect.DeepEqual(s.Messages, []Message{{"", "hi"}, {"", "ok"}}) {
 		t.Errorf("labels %q, messages %q", s.Values, s.Messages)
 	}
 	one, two := s.Frames[1], s.Frames[2]
@@ -74,7 +74,7 @@ func TestSystemErrors(t *testing.T) {
 		line, col int
 	}{
 		{"system", "nothing to draw", 1, 7},
-		{"system\nA: servce", "expected service, database, queue or person", 2, 4},
+		{"system\nA: servce", "expected service, database, queue, person, message or inspector", 2, 4},
 		{"system\nA: service\nA: queue", "already declared", 3, 1},
 		{"system\narray a = [1]", "expected a component", 2, 1},
 		{"system\nA: service\nA -> B", "no component called B", 3, 6},
@@ -142,12 +142,14 @@ func TestMessagesRestInTheOpen(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, src := range map[string]string{
-		"the example": string(order),
-		"both ways":   "system\nA: service\nB: service\nA -> B\nB -> A\nstep \"\" { send A->B \"a long request\"; send B->A \"a long reply\" }",
-		"one line":    "system\nA: service\nB: service\nA - B\nstep \"\" { send A->B \"request\"; send B->A \"reply\"; send A->B \"another\" }",
-		"wide":        "system\nA: service\nB: service\nC: database\nA -> B: \"TLS\"\nB -> C\nlayout map { A B C }\nstep \"\" { send A->B \"a long request\"; send B->C \"INSERT\" }",
-		"vertical":    "system\nA: service\nB: service\nA -> B: \"TLS\"\nlayout map {\nA\nB\n}\nstep \"\" { send A->B \"a message wider than its component\"; send B->A \"ok\" }",
-		"fan in":      "system\nA: person\nB: person\nC: person\nD: database\nA -> D\nB -> D\nC -> D\nstep \"\" { send A->D \"write one\"; send B->D \"write two\"; send C->D \"write three\" }",
+		"the example":    string(order),
+		"both ways":      "system\nA: service\nB: service\nA -> B\nB -> A\nstep \"\" { send A->B \"a long request\"; send B->A \"a long reply\" }",
+		"one line":       "system\nA: service\nB: service\nA - B\nstep \"\" { send A->B \"request\"; send B->A \"reply\"; send A->B \"another\" }",
+		"wide":           "system\nA: service\nB: service\nC: database\nA -> B: \"TLS\"\nB -> C\nlayout map { A B C }\nstep \"\" { send A->B \"a long request\"; send B->C \"INSERT\" }",
+		"vertical":       "system\nA: service\nB: service\nA -> B: \"TLS\"\nlayout map {\nA\nB\n}\nstep \"\" { send A->B \"a message wider than its component\"; send B->A \"ok\" }",
+		"windows beside": inspected + "step \"\" { send A->B M; inspect M via L; inspect B via K }",
+		"windows below":  inspected + "layout map { A B C }\nstep \"\" { send A->B M; inspect M via L; inspect B via K }",
+		"fan in":         "system\nA: person\nB: person\nC: person\nD: database\nA -> D\nB -> D\nC -> D\nstep \"\" { send A->D \"write one\"; send B->D \"write two\"; send C->D \"write three\" }",
 	} {
 		s := mustParse(t, src)
 		l := newLayout(s)
@@ -162,11 +164,11 @@ func TestMessagesRestInTheOpen(t *testing.T) {
 			}
 			for i, m := range f.Sends {
 				at := l.routes[k][i].to
-				boxes = append(boxes, box{at.x, at.y, messageW(s.Messages[m.Message]), messageH})
+				boxes = append(boxes, box{at.x, at.y, messageW(s.Messages[m.Message].Text), messageH})
 			}
 			for i, m := range f.Sends {
 				at, e := l.routes[k][i], l.s.Structures[0].Edges[m.Edge]
-				start := box{at.from.x, at.from.y, messageW(s.Messages[m.Message]), messageH}
+				start := box{at.from.x, at.from.y, messageW(s.Messages[m.Message].Text), messageH}
 				if from := boxes[e.From+e.To-m.arrives(e)]; !apart(start, from) {
 					t.Errorf("%s, step %d: %v starts behind its sender %v", name, k, start, from)
 				}
@@ -176,6 +178,9 @@ func TestMessagesRestInTheOpen(t *testing.T) {
 				if trip := math.Hypot(at.to.x-at.from.x, at.to.y-at.from.y); len(f.Sends) == 1 && trip < 40 {
 					t.Errorf("%s, step %d: a trip of %v is too short to follow", name, k, trip)
 				}
+			}
+			for _, w := range l.windows {
+				boxes = append(boxes, box{w.at.x + w.w/2, w.at.y + w.h/2, w.w, w.h})
 			}
 			for i, b := range boxes {
 				if b.x < b.w/2 || b.y < b.h/2 || b.x+b.w/2 > l.width || b.y+b.h/2 > l.height {
@@ -195,7 +200,7 @@ func TestMessagesRestInTheOpen(t *testing.T) {
 func TestSystemStepsAreHeldForReading(t *testing.T) {
 	long := strings.Repeat("long ", 12)
 	s := mustParse(t, "system\nA: service\nstep \"short\" {}\nstep \""+long+"\" {}\nstep \""+strings.Repeat(long, 9)+"\" {}")
-	if a, b, c := s.holdOf(s.Frames[1]), s.holdOf(s.Frames[2]), s.holdOf(s.Frames[3]); a != hold || b != 3 || c != 4 {
+	if a, b, c := s.holdOf(1), s.holdOf(2), s.holdOf(3); a != hold || b != 3 || c != 4 {
 		t.Errorf("held for %v, %v and %v seconds, want %v, 3 and 4", a, b, c, hold)
 	}
 }

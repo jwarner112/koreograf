@@ -206,6 +206,31 @@ step "It is safe" { send DB->API "ok"; mark DB }    # replies go back along the 
 
 ![Placing an order](examples/placing-an-order/placing-an-order.svg)
 
+Components and messages can have properties, which an inspector shows in a window of its own:
+
+```text
+system "What is inside an order"
+
+API: service
+DB: database { table: "orders"; rows: 41 }           # numbers, or text in quotes
+Order: message "INSERT" { item: "Lamp"; status: "new" }
+Lens: inspector
+API -> DB
+
+step "Save it" { send API->DB Order; inspect Order via Lens }     # a declared message has no quotes
+step "It is accepted" { set Order.status = "accepted"; highlight Order.status }
+step "One more row" { inspect DB via Lens; set DB.rows = 42 }
+step "Done" { close Lens }
+```
+
+- An inspector stays open until you `close` it or point it at something else. Its place is kept free while it is closed.
+- A dashed line joins it to what it shows. For a message, that is only while the message travels.
+- A message must be sent before it can be inspected, or in the same step. It can be sent more than once.
+- Components, messages and inspectors share one set of names. Quote a property's name if it is not a single word, as in
+  `Order."Content-Type"`. A property's name and value can have 40 letters together.
+
+![What is inside an order](examples/inspecting-an-order/inspecting-an-order.svg)
+
 ## Recording Go code
 
 Write the real algorithm against a recorded array, and each run produces its own steps:

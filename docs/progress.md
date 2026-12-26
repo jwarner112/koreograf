@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 2026-12-25.
+Last updated 2026-12-26.
 
 ## Pick up here
 
@@ -8,15 +8,10 @@ Last updated 2026-12-25.
 every snippet there and in the README is a whole file, which tests check **(user)**. Weights in a graph now move off
 crossings by themselves **(user)**. Nothing is half finished.
 
-**Next: `message` and `inspect`**, the magnifying glass sketched under "diagram modes" below. The user agreed that it comes
-next. Show them the notation for a yes before building it, with these points to settle:
+**`message` and `inspect` are built**: flat properties on components and messages, and inspectors
+that hold until `close`. The user agreed to the notation on 2026-12-26.
 
-- Whether the sections are fixed as `headers` and `body`, or can have any name
-- Whether `inspect` works only while the message travels, or at any time
-- How much a card can hold before it is cut short or refused
-- How `Order.status` reads beside a component called `Order`
-
-Then, in no agreed order: a Go constructor for `system`, groups, and lines that avoid the components between their ends.
+Next, in no agreed order: a Go constructor for `system`, groups, and lines that avoid the components between their ends.
 
 **Trying out `system`** began on 2026-12-25: the user names kinds of systems, and Claude draws them. A payment's lifecycle and
 Twitter are done, and [experiments.md](experiments.md) has the results and their notation. Nothing has been changed because of
@@ -45,6 +40,7 @@ chaining; breaks in lines that pass under shapes; matrices; `Step` split into `S
 |---|---|
 | Modes | `algorithm`, which holds everything below, and a first version of `system` |
 | Structures | arrays (with empty cells), matrices, linked lists, binary trees, stacks, queues, heaps, graphs, hash tables with chaining |
+| System actions | `send`, `set`, `inspect`, `close`, and `highlight`, `mark`, `unmark` |
 | Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `move`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
 | Graph layouts | `circle`, `map`, `at`, `layers`, `force`, or a Go function |
 | Go recorder | covers all of the above |
@@ -72,6 +68,9 @@ Each has a folder in `examples` with its notation and SVG. Those with a Go progr
 
 `go run ./cmd/browsercheck` checks SVGs in Firefox and the real Safari app, and `-browsers ios` in
 Safari on an iOS simulator.
+
+On 2026-12-26 every example SVG passed in Firefox and in Safari on macOS, with inspectors added, and so did the cheat sheet's
+drawing of one. The iOS simulator was not run.
 
 On 2026-12-25 every example SVG passed in Firefox and in Safari on macOS, with `system` added, and so did the cheat
 sheet's five system drawings. The iOS simulator was not run.
@@ -149,22 +148,12 @@ that say how to fix them.
    - [x] Seeing it in a browser, and `browsercheck`
    - [x] The cheat sheet
    - [ ] A Go constructor such as `NewSystem`
-2. `message` and `inspect`, a magnifying glass on something too detailed to fit. Sketched for the user, wording not final:
-
-   ```text
-   message Order "POST /orders" {
-     headers { "Content-Type": "application/json" }
-     body { item: "Lamp"; status: "new" }
-   }
-   step "A customer places an order" { send User->API Order; inspect Order }
-   step "The API accepts it" { set Order.status = "accepted"; inspect Order; highlight Order.status }
-   ```
-
-   - [ ] `inspect` opens a card for one step, in space kept for it beside or below, with a line that follows the message
-   - [ ] The same message can travel several times, and change on the way
-   - [ ] Sections go one level deep. It cannot open on hover or click, because images run no script
-   - [ ] Later, `inspect Jobs` could show a real queue filling up: data structures inside a system
-   - Ready for it: `Send` refers to a message by ID, `holdOf` gives each step its own length, and messages rest
+2. `message` and `inspect`, built on 2026-12-26. See [design.md](design.md#systems)
+   - [x] Inspectors, declared ahead, with a line that follows a message
+   - [x] Declared messages, which can travel several times and change on the way
+   - [x] Properties on components and messages, one level deep
+   - [ ] Deeper values, perhaps once there is a formal grammar **(user)**
+   - [ ] Other contents, such as a real queue filling up inside `Jobs`. See "Ideas"
 3. `flowchart`: one current box moves and leaves a trail
    - [ ] `go box`, which is an error if no edge leads there, and lights the edge on the way
    - [ ] Shapes: process, decision, terminal, input/output
@@ -317,6 +306,14 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
 
 ## Ideas, none agreed
 
+- **Drawings inside drawings (user)**, thinking aloud and not expected soon: an inspector as a general viewer, for a system in
+  which one service contains a flowchart, one path of that publishes to a queue, and inside the queue is another system, with
+  the algorithm that stores its messages.
+  - Ready for it: `inspect X via Lens` means "show what is inside X", an inspector does not declare what it shows, and a dot
+    means "inside", so `push Jobs.waiting "receipt"` could follow.
+  - Not ready: a file has one mode, and a system is one graph, so a `Scene` would have to hold others. All of them should share one
+    timeline, driven by the outer steps. Several levels will not be readable as windows within windows.
+  - Suggested first step: one algorithm structure inside a component.
 - **Animated dashes** along a line. The user wants to keep them in mind for when more expressiveness is needed, with no use
   chosen yet **(user)**. They could show something continuous, where a message is a single event: a stream, an open
   connection or a repeated check. Or still dashes could show a line that is optional or broken. They would need

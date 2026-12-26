@@ -46,6 +46,7 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 - `hash.go`, `matrix.go`: recorded hash tables and matrices. `graph.go`: graph edges and the five layouts.
 - `player.js`, `style.css`: embedded in every SVG. `main.go`: the `-o` and `-check` flags for recorded programs.
 - `system.go`, `parse_system.go`, `render_system.go`: the `system` mode, which is a graph with shapes and messages.
+  `render_inspector.go` draws the windows that show properties.
 
 Every file starts with a mode. `algorithm` holds every structure; in Go it is `NewAlgorithm`. `system` has no Go API yet.
 

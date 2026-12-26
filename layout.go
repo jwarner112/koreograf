@@ -15,6 +15,8 @@ type layout struct {
 	cellW         float64
 	widths        []float64   // of each component in a system, whose boxes differ; else nil
 	routes        [][]route   // routes[frame]: the paths of a system's messages
+	windows       []window    // a system's inspectors, if they are ever open
+	windowsBelow  bool        // or else beside it
 	left          float64     // x of the first column
 	top           []float64   // y of each structure's first row
 	pos           [][][]point // pos[structure][frame][cell]

@@ -1,0 +1,20 @@
+system "What is inside an order"
+
+User: person
+API: service "Order API"
+DB: database "Postgres" { table: "orders"; rows: 41 }
+Order: message "POST /orders" {
+  item: "Lamp"
+  quantity: 2
+  status: "new"
+}
+Lens: inspector
+
+User <-> API
+API <-> DB
+
+step "A customer places an order" { send User->API Order; inspect Order via Lens }
+step "The API accepts it" { set Order.status = "accepted"; highlight Order.status }
+step "The same order goes to the database" { send API->DB Order }
+step "Now the table has one more row" { inspect DB via Lens; set DB.rows = 42; highlight DB.rows }
+step "The customer hears that it worked" { close Lens; send DB->API "ok"; send API->User "201 Created" }

@@ -8,7 +8,7 @@ import { tags } from "@lezer/highlight";
 // The words that can start a statement. Anywhere else they are ordinary names.
 export const keywords = new Set(
   ("algorithm system step pointer array list tree stack queue heap graph hash matrix layout " +
-    "highlight mark unmark swap set move push pop insert new remove tidy send").split(" "),
+    "highlight mark unmark swap set move push pop insert new remove tidy send inspect close").split(" "),
 );
 
 const notation = StreamLanguage.define({
@@ -25,7 +25,8 @@ const notation = StreamLanguage.define({
     }
     if (stream.match(/^\d+(?:\.\d+)?/)) return "number";
     const word = stream.match(/^[\p{L}_][\p{L}\p{N}_]*/u);
-    if (word) return start && keywords.has(word[0]) ? "keyword" : null;
+    // Before a colon it is a name, as in a system's "queue: service" or a property.
+    if (word) return start && keywords.has(word[0]) && !stream.match(/^\s*:/, false) ? "keyword" : null;
     const c = stream.next();
     // A step's brace follows its caption. Others hold a node's name or a map.
     state.start = (c === "{" && caption) || c === ";";

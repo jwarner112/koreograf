@@ -69,7 +69,7 @@ func newSystemLayout(s *Scene) *layout {
 		for _, m := range f.Sends {
 			for i, e := range st.Edges { // lines both ways between two components share their space
 				if o := st.Edges[m.Edge]; e.joins(o.From, o.To, e.Directed) || e.joins(o.To, o.From, e.Directed) {
-					w[i] += messageW(s.Messages[m.Message]) + messageGap
+					w[i] += messageW(s.Messages[m.Message].Text) + messageGap
 					n[i]++
 				}
 			}
@@ -171,7 +171,7 @@ func newSystemLayout(s *Scene) *layout {
 	for k, f := range s.Frames {
 		for i, m := range f.Sends {
 			for _, at := range []point{l.routes[k][i].from, l.routes[k][i].to} {
-				include(at, messageW(s.Messages[m.Message]), messageH)
+				include(at, messageW(s.Messages[m.Message].Text), messageH)
 			}
 		}
 	}
@@ -180,6 +180,10 @@ func newSystemLayout(s *Scene) *layout {
 			line, middle := l.edgePath(cells[e.From], cells[e.To], e, l.bow(0, e))
 			include(l.beside(e, line, middle), textWidth(label, labelRune), labelLine)
 		}
+	}
+	l.placeWindows(low, high)
+	for _, w := range l.windows {
+		include(w.at.plus(point{w.w / 2, w.h / 2}), w.w, w.h)
 	}
 	top := margin
 	if s.Title != "" {
@@ -195,6 +199,9 @@ func newSystemLayout(s *Scene) *layout {
 		for i, r := range routes {
 			routes[i] = route{r.from.plus(by), r.to.plus(by), r.before.plus(by), r.after.plus(by)}
 		}
+	}
+	for i := range l.windows {
+		l.windows[i].at = l.windows[i].at.plus(by)
 	}
 	l.top, l.tree = []float64{top}, [][]point{nil}
 	l.height = high.y + by.y + rowGap
@@ -225,7 +232,7 @@ func (l *layout) route(f Frame) (out []route) {
 			from, to = to, from
 			slices.Reverse(line[:])
 		}
-		w := messageW(l.s.Messages[m.Message])
+		w := messageW(l.s.Messages[m.Message].Text)
 		rest, end := box{line.at(0.5), w, messageH}, 0.5
 		const samples = 200
 		for i := range samples + 1 {
@@ -264,7 +271,7 @@ func (l *layout) beside(e Edge, line curve, middle point) point {
 	return point{middle.x, middle.y - besideLine}
 }
 
-// system draws lines and trails, then messages, then components.
+// system draws lines and trails, then messages, components and inspectors.
 func (r *renderer) system() {
 	back := ""
 	if slices.ContainsFunc(r.s.Structures[0].Edges, func(e Edge) bool { return e.Both }) {
@@ -272,17 +279,19 @@ func (r *renderer) system() {
 		back = fmt.Sprintf(`<marker id="%s-arrow-back" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 0l-8 4 8 4z"/></marker>`, r.class)
 	}
 	fmt.Fprintf(r, `<defs>%s%s</defs>`+"\n", r.arrowhead(), back)
+	r.tethers()
 	for i := range r.s.Structures[0].Edges {
 		r.edge(0, i)
 	}
 	for k, f := range r.s.Frames {
 		for i, m := range f.Sends {
-			r.message(k, r.routes[k][i], r.s.Messages[m.Message])
+			r.message(k, r.routes[k][i], r.s.Messages[m.Message].Text)
 		}
 	}
 	for i := range r.s.Structures[0].Nodes {
 		r.component(i)
 	}
+	r.inspectors()
 }
 
 func (t timing) fade() float64 { return t.transition / 8 }
@@ -293,12 +302,9 @@ func (t timing) departs(k int) float64 { return t.startOf(k) + t.fade() }
 // during shows something for frame k only. It appears once whatever the frame
 // before showed has gone, since a reply often starts where a message rested.
 func (r *renderer) during(k int) []key[float64] {
-	fade := r.fade()
-	keys := []key[float64]{{0, 0}, {r.departs(k), 0}, {r.departs(k) + fade, 1}}
-	if k+1 < len(r.s.Frames) {
-		keys = append(keys, key[float64]{r.startOf(k + 1), 1}, key[float64]{r.startOf(k+1) + fade, 0})
-	}
-	return keys
+	only := make([]bool, len(r.s.Frames))
+	only[k] = true
+	return r.spells(only)
 }
 
 // trails light up an edge behind each message that travels along it.

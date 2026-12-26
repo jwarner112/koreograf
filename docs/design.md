@@ -75,6 +75,15 @@ The agreed direction, from before a second mode exists. **(user)**
 - Steps are **held for longer when there is more to read**, up to 4 seconds. The movement takes equally long in every
   step of a drawing, because the player works out where a step starts from that.
 - Components and lines cannot change after the first step yet, so nothing moves but the messages.
+- **An inspector shows what is inside something**, not only its properties, so that contents could later be a queue or another
+  diagram without a new command. `inspect` and `via` are the user's words. **(user)**
+- It is **declared ahead**, so that the drawing keeps room for it, sized for the largest thing it ever shows. **(user)**
+- It **stays open until closed or pointed elsewhere**, like `mark`, so that a change can be watched in an open window. **(user)**
+- Its line to a message is drawn **only while the message travels**, since messages last one step. The window stays.
+- **Properties are flat**: names with numbers or quoted text. Deeper values can wait. **(user)** In the `Scene` they are a
+  structure (`KindProperties`) with the same name as its owner, so writing, highlights and marks need no special case.
+- Components, messages and inspectors **share one set of names**, so `Order.status` means one thing.
+- Windows go below a system that is wider than it is tall, and otherwise beside it.
 
 ## Lines under boxes
 

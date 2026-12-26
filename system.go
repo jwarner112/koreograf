@@ -7,7 +7,11 @@ import (
 
 // A system is drawn from one graph, whose nodes are its components. So layouts,
 // highlights, marks and the breaks in lines are those of any other graph.
-// Messages are what it adds.
+// Messages, and inspectors that show what is inside something, are what it adds.
+//
+// Whatever has contents shares its name with the structure that holds them. For
+// now that is always a list of properties, whose values are elements like those
+// of any other structure.
 
 // ComponentShape is how a component of a system is drawn.
 type ComponentShape string
@@ -22,8 +26,7 @@ const (
 var componentShapes = []ComponentShape{ShapeService, ShapeDatabase, ShapeQueue, ShapePerson}
 
 // Send is a message travelling along an edge. It rests where it arrives until
-// the next step. A message has an ID of its own, so that one could later be sent
-// several times, or be looked at more closely.
+// the next step. A message that was declared can be sent several times.
 type Send struct {
 	Message int
 	Edge    int
@@ -38,6 +41,9 @@ func (m Send) arrives(e Edge) int {
 	return e.To
 }
 
+// Message is what a message says. Only one that was declared has a name.
+type Message struct{ Name, Text string }
+
 func (s *Scene) addSystem() int {
 	a := s.addStructure(KindGraph, "")
 	s.Structures[a].Shapes = []ComponentShape{}
@@ -49,9 +55,39 @@ func (s *Scene) addComponent(name string, shape ComponentShape, label string) {
 	s.Structures[0].Shapes = append(s.Structures[0].Shapes, shape)
 }
 
-// send starts a new message in the newest frame. It reports false if no line
-// joins the two components.
-func (s *Scene) send(from, to int, text string) bool {
+// addMessage returns the new message's ID.
+func (s *Scene) addMessage(name, text string) int {
+	s.Messages = append(s.Messages, Message{name, text})
+	return len(s.Messages) - 1
+}
+
+// message finds a declared message by name.
+func (s *Scene) message(name string) int {
+	return slices.IndexFunc(s.Messages, func(m Message) bool { return name != "" && m.Name == name })
+}
+
+func (s *Scene) addInspector(name string) {
+	s.Inspectors = append(s.Inspectors, name)
+	f := s.current()
+	f.Inspects = append(f.Inspects, none)
+}
+
+// addProperties gives the component or message called name its contents.
+func (s *Scene) addProperties(name string, keys, values []string) {
+	a := s.addRow(KindProperties, name, values)
+	s.Structures[a].Nodes = keys
+}
+
+// sent reports whether a message has been sent by the newest frame.
+func (s *Scene) sent(message int) bool {
+	return slices.ContainsFunc(s.Frames, func(f Frame) bool {
+		return slices.ContainsFunc(f.Sends, func(m Send) bool { return m.Message == message })
+	})
+}
+
+// send starts a message on its way in the newest frame. It reports false if no
+// line joins the two components.
+func (s *Scene) send(from, to, message int) bool {
 	edge, back := s.edge(0, from, to, true), false
 	if edge == none {
 		edge = s.edge(0, from, to, false)
@@ -63,22 +99,36 @@ func (s *Scene) send(from, to int, text string) bool {
 		}
 		back = s.Structures[0].Edges[edge].From != from
 	}
-	s.Messages = append(s.Messages, text)
 	f := s.current()
-	f.Sends = append(f.Sends, Send{len(s.Messages) - 1, edge, back})
+	f.Sends = append(f.Sends, Send{message, edge, back})
 	return true
 }
 
-// holdOf is how long to rest on a frame, in seconds. In a system it depends on
-// how much there is to read.
-func (s *Scene) holdOf(f Frame) float64 {
+// holdOf is how long to rest on frame k, in seconds. In a system it depends on
+// how much there is to read that was not there before.
+func (s *Scene) holdOf(k int) float64 {
 	if s.Mode != ModeSystem {
 		return hold
 	}
 	const perRune, longest = 0.05, 4.0
+	f := s.Frames[k]
 	n := utf8.RuneCountInString(f.Caption)
 	for _, m := range f.Sends {
-		n += utf8.RuneCountInString(s.Messages[m.Message])
+		n += utf8.RuneCountInString(s.Messages[m.Message].Text)
+	}
+	for w, a := range f.Inspects {
+		if a == none {
+			continue
+		}
+		opened := s.Frames[k-1].Inspects[w] != a // nothing is open in the first frame
+		for i, id := range f.Order[a] {
+			if opened {
+				n += utf8.RuneCountInString(s.Structures[a].Nodes[i])
+			}
+			if opened || s.Frames[k-1].Order[a][i] != id {
+				n += utf8.RuneCountInString(s.Values[id])
+			}
+		}
 	}
 	return min(max(hold, float64(n)*perRune), longest)
 }

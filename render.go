@@ -65,9 +65,9 @@ func newTiming(s *Scene) timing {
 		t.transition = travel
 	}
 	at := 0.0
-	for _, f := range s.Frames {
+	for k := range s.Frames {
 		t.settle = append(t.settle, at)
-		at += s.holdOf(f) + t.transition
+		at += s.holdOf(k) + t.transition
 	}
 	t.duration = at - t.transition + endHold
 	return t

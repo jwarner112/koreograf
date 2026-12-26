@@ -34,6 +34,14 @@ ROOT .figure { fill: var(--edge); }
 ROOT .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
 ROOT .message rect { fill: var(--accent); }
 ROOT .message text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+ROOT .tether { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+ROOT .tether-end { fill: var(--muted); }
+ROOT .window { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+ROOT .rule { fill: none; stroke: var(--line); }
+ROOT .inspector text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; dominant-baseline: central; }
+ROOT .inspector .heading { font-size: 14px; font-weight: 600; }
+ROOT .inspector .key { fill: var(--muted); }
+ROOT .inspector .mark, ROOT .inspector .glow { stroke-width: 1.5; }
 ROOT .pointer path { fill: var(--accent); }
 ROOT .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
 ROOT .track { fill: var(--line); }

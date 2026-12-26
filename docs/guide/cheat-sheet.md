@@ -17,8 +17,8 @@
 - **[Graphs](#graphs)**: [nodes and weights](#nodes-and-weights) · [add and remove edges](#add-and-remove-edges) ·
   [rearrange a graph](#rearrange-a-graph)
 - **[Systems](#systems)**: [parts and lines](#parts-and-lines) · [send a message](#send-a-message) · [send several at
-  once](#send-several-at-once) · [mark a part or a line](#mark-a-part-or-a-line) · [arrange a
-  system](#arrange-a-system)
+  once](#send-several-at-once) · [mark a part or a line](#mark-a-part-or-a-line) · [look
+  inside](#look-inside) · [arrange a system](#arrange-a-system)
 - **[Naming parts](#naming-parts)**
 
 ## How to read this page
@@ -635,6 +635,51 @@ step "Fixed" {
 
 `highlight`, `mark` and `unmark` work as they do for [any structure](#any-structure). Write a line as you declared it.
 
+### Look inside
+
+<div class="pair" markdown="1">
+
+```kgf
+system
+
+API: service
+DB: database {
+  rows: 41
+}
+Order: message "INSERT" {
+  item: "Lamp"
+  status: "new"
+}
+Lens: inspector
+API -> DB
+
+step "Look inside a message" {
+  send API->DB Order
+  inspect Order via Lens
+}
+step "Change it" {
+  set Order.status = "saved"
+  highlight Order.status
+}
+step "Look inside the database" {
+  inspect DB via Lens
+  set DB.rows = 42
+}
+step "Done" {
+  close Lens
+}
+```
+
+![A window opens beside the system and lists what is in the message, joined to it by a dashed line that follows it. The status changes from new to saved, the window then shows the database's rows, and it closes.](cheat-sheet/system-inspect.svg)
+
+</div>
+
+A part or a message can have properties: numbers, or text in quotes. An inspector shows them until you `close` it or point it at
+something else. Its line to a message is there only while the message travels. Declare several inspectors to compare things.
+
+A message with a name can be sent more than once. Write one property as `Order.status`, or `Order."Content-Type"` if its name
+needs quotes. `highlight`, `mark` and `unmark` work on properties too.
+
 ### Arrange a system
 
 <div class="pair" markdown="1">
@@ -679,5 +724,6 @@ Square brackets hold a number, counting from 0. Braces hold a name, such as a no
 | `h[1]` | bucket 1 of a hash table, counting from 0 |
 | `g{A}`, `g{A-B}`, `g{B->C}` | a node or edge of a graph |
 | `API`, `API->DB`, `API<->DB`, `API-DB` | a part or line of a system |
+| `Order.status` | a property of a part or message in a system |
 
 If two nodes hold the same value, name them: `list m = [a: 1, b: 1]` makes `m{a}` and `m{b}`.

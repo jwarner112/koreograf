@@ -140,6 +140,7 @@ type parser struct {
 	placer   placer
 	placedAt token   // what to blame if a layout fails
 	mapped   []named // nodes named by layouts, which may be created later
+	early    []token // messages inspected in this step before being sent
 }
 
 type named struct {
@@ -922,6 +923,9 @@ func (p *parser) step() error {
 		p.skipNewlines()
 		if p.isPunct("}") {
 			p.next()
+			if err := p.allSent(); err != nil {
+				return err
+			}
 			return p.settle()
 		}
 		if err := p.action(f); err != nil {

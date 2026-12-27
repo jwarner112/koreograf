@@ -7,9 +7,18 @@ title: Playground
 @media (prefers-color-scheme: dark) { :root { --string: #75e0a7; --number: #fdb022; } }
 .playground label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
 .playground textarea { box-sizing: border-box; width: 100%; height: 17rem; padding: 0.875rem 1rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--code); color: var(--ink); font: 0.9375rem/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow: auto; resize: vertical; tab-size: 2; }
-.playground button { margin: 1rem 0; padding: 0.5rem 1.5rem; border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
+.playground button { padding: 0.5rem 1.5rem; border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
 .playground button:disabled { opacity: 0.6; cursor: default; }
 .playground textarea:focus-visible, .playground button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.starters, .draw { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 1rem 0; }
+.starters[hidden] { display: none; }
+.playground .starters button { padding: 0.25rem 0.875rem; border: 1px solid var(--accent); background: none; color: var(--accent); }
+.playground .draw { gap: 0.5rem 1.5rem; }
+#download { padding: 0.4375rem 1.5rem; border: 1px solid var(--accent); border-radius: 8px; font-weight: 600; text-decoration: none; }
+#download[hidden] { display: none; }
+#download:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.playground .draw label { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-weight: 400; cursor: pointer; }
+.draw input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--accent); }
 #editor { height: 17rem; overflow: hidden; resize: vertical; border: 1px solid var(--muted); border-radius: 8px; background: var(--code); }
 #editor:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 #editor .cm-editor { height: 100%; outline: none; }
@@ -37,34 +46,73 @@ title: Playground
 
 <h1>Playground</h1>
 
-<p>Write steps, then press Draw. Nothing is sent anywhere: koreograf runs in your browser. The
-<a href="cheat-sheet.html">cheat sheet</a> lists everything you can write. The editor suggests words as you type: press Enter to accept one, or Escape to
-close the list. Control-Space asks for suggestions.</p>
+<p>Pick something to start from, change the steps, then press Draw. Nothing is sent anywhere: koreograf runs in your browser.</p>
 
-<noscript><p>The playground needs JavaScript. <a href="tutorial.html">The tutorial</a> shows how to run koreograf
-yourself.</p></noscript>
+<noscript><p>The playground needs JavaScript. <a href="https://github.com/jwarner112/koreograf#readme">The README</a> shows how
+to run koreograf yourself.</p></noscript>
 
 <div class="playground">
+<div class="starters" role="group" aria-labelledby="starters-label" hidden>
+<span id="starters-label">Get started:</span>
+<button type="button" data-starter="algorithm">Algorithm</button>
+<button type="button" data-starter="system">System diagram</button>
+<button type="button" data-starter="flowchart">Flowchart</button>
+</div>
 <label id="source-label" for="source">Steps</label>
 <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">
-algorithm "My first drawing"
+algorithm "My first algorithm"
 
 array a = [5, 2, 8, 1]
-pointer i -> a[1]
 
-step "Is 2 smaller than 5? Yes" {
-  highlight a[0], a[1]
-}
+step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }
 step "Swap them" {
+  highlight a[1]
   swap a[0], a[1]
-  move i -> a[0]
 }
 </textarea>
 <div id="editor" hidden></div>
+<div class="draw">
 <button id="draw" type="button">Draw</button>
+<a id="download" hidden>Download SVG</a>
+<label><input id="auto" type="checkbox" autocomplete="off"> Auto-render every second</label>
+</div>
 <div id="error" role="alert"></div>
 <div id="drawing"></div>
 </div>
+
+<p>The editor suggests words as you type: press Enter to accept one, or Escape to close the list. Control-Space asks for
+suggestions. The <a href="cheat-sheet.html">cheat sheet</a> lists everything you can write.</p>
+
+<!-- The text box above holds the algorithm starter. Each starter is also the first drawing of its tutorial. -->
+<script type="text/plain" id="starter-system">
+system "My first system"
+
+User: person
+API: service
+DB: database
+
+User <-> API
+API <-> DB
+
+step "Someone opens their profile" { send User->API "GET /profile" }
+step "The API looks it up" { send API->DB "SELECT" }
+</script>
+<script type="text/plain" id="starter-flowchart">
+flowchart "My first flowchart"
+
+Start: terminal "The lamp is off"
+Plugged: decision "Plugged in?"
+Plug: process "Plug it in"
+Bulb: process "Change the bulb"
+
+Start -> Plugged
+Plugged -> Plug: "no"
+Plugged -> Bulb: "yes"
+
+step "The lamp does not work" { visit Start }
+step "Is it plugged in?" { visit Plugged }
+step "No, so plug it in" { visit Plug }
+</script>
 
 <script type="importmap">
 { "imports": {
@@ -86,9 +134,18 @@ step "Swap them" {
 <script>
 {
   const $ = (id) => document.getElementById(id);
-  const source = $("source"), button = $("draw"), error = $("error"), drawing = $("drawing");
+  const source = $("source"), button = $("draw"), error = $("error"), drawing = $("drawing"), auto = $("auto"), download = $("download");
   const tooBig = "This is too big to draw here. Try something smaller, or run koreograf on your own computer.";
-  let worker, ready, timer, editor, drawn = "";
+  const starters = {
+    algorithm: source.defaultValue,
+    system: $("starter-system").textContent.trimStart(),
+    flowchart: $("starter-flowchart").textContent.trimStart(),
+  };
+  let worker, ready, timer, editor, drawn;
+  let busy = false; // waiting for a drawing
+  let quiet = false; // drawing by itself, so leave the page where it is
+  let outdated = false; // the text was replaced while it was being drawn
+  let again = false; // Draw was pressed meanwhile, so draw the new text next
 
   function start() {
     ready = false;
@@ -96,10 +153,11 @@ step "Swap them" {
     worker.onmessage = ({ data }) => {
       if (data.ready) {
         ready = true;
-        if (button.disabled) limit(); // Draw was pressed while koreograf was loading
+        if (busy) limit(); // a drawing was asked for while koreograf was loading
         return;
       }
       if (data.failed) return failed();
+      if (outdated) return finish();
       if (data.problems) showProblems(data.problems);
       else if (data.error) showError(data.error);
       else if (data.svg.length > 2e6) showError(tooBig);
@@ -127,6 +185,9 @@ step "Swap them" {
 
   function finish() {
     clearTimeout(timer);
+    const next = again;
+    busy = outdated = again = false;
+    if (next) return draw();
     button.disabled = false;
     button.textContent = "Draw";
   }
@@ -143,6 +204,13 @@ step "Swap them" {
       URL.revokeObjectURL(object.data);
       object.remove();
     }
+    if (!except) download.hidden = true;
+  }
+
+  // Names the file after the drawing's title.
+  function fileName(steps) {
+    const title = steps.match(/^(?:\s|#.*)*[a-z]+[ \t]+"((?:[^"\\\n]|\\.)*)"/)?.[1] ?? "";
+    return (title.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.join("-") || "drawing") + ".svg";
   }
 
   function add(parent, tag, text) {
@@ -154,7 +222,7 @@ step "Swap them" {
 
   function errorBox(title) {
     clearError();
-    removeDrawings();
+    if (!quiet) removeDrawings(); // while someone types, the last good drawing stays
     const box = add(error, "div", "");
     box.className = "error";
     add(box, "h2", title);
@@ -162,7 +230,7 @@ step "Swap them" {
   }
 
   function showError(message) {
-    add(errorBox("Nothing was drawn"), "p", message);
+    add(errorBox("This could not be drawn"), "p", message);
   }
 
   function showProblems(problems) {
@@ -170,7 +238,7 @@ step "Swap them" {
     const one = problems.length === 1;
     const box = errorBox(one ? `Problem on ${where(problems[0])}` : `${problems.length} problems`);
     source.setAttribute("aria-invalid", "true");
-    if (editor?.text() === drawn) editor.showErrors(problems);
+    if (editor?.text() === drawn) editor.showErrors(problems, !quiet);
     const list = one ? box : add(box, "ol", "");
     const lines = drawn.split("\n");
     for (const problem of problems) {
@@ -192,22 +260,69 @@ step "Swap them" {
     object.data = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     object.setAttribute("aria-label", "Your drawing");
     object.className = "loading"; // the last drawing stays until this one is ready
+    const still = quiet, name = fileName(drawn);
     object.addEventListener("load", () => {
       removeDrawings(object);
       object.className = "";
-      object.scrollIntoView({ block: "nearest" });
+      download.href = object.data;
+      download.download = name;
+      download.hidden = false;
+      if (!still) object.scrollIntoView({ block: "nearest" });
     });
     drawing.append(object);
   }
 
-  button.addEventListener("click", () => {
-    button.disabled = true;
-    button.textContent = "Drawing…";
-    drawn = editor ? editor.text() : source.value;
+  const text = () => (editor ? editor.text() : source.value);
+
+  function draw() {
+    busy = true;
+    drawn = text();
     if (!worker) start();
     if (ready) limit();
     worker.postMessage(drawn);
+  }
+
+  button.addEventListener("click", () => {
+    quiet = false;
+    button.disabled = true;
+    button.textContent = "Drawing…";
+    if (!busy) draw();
+    else if (drawn !== text()) outdated = again = true;
   });
+
+  // Drawing the same text again would only send the animation back to its start.
+  function drawChanges() {
+    if (busy || text() === drawn) return;
+    quiet = true;
+    draw();
+  }
+  let clock;
+  auto.addEventListener("change", () => {
+    clearInterval(clock);
+    if (!auto.checked) return;
+    drawChanges();
+    clock = setInterval(drawChanges, 1000);
+  });
+
+  function useStarter(name) {
+    if (editor) editor.replace(starters[name]);
+    else source.value = starters[name];
+    outdated = busy;
+    drawn = undefined;
+    clearError();
+    removeDrawings();
+  }
+  for (const choice of document.querySelectorAll("[data-starter]")) {
+    choice.addEventListener("click", () => {
+      const own = !Object.values(starters).includes(text());
+      if (own && !confirm("Replace your steps with this starter?")) return;
+      useStarter(choice.dataset.starter);
+    });
+  }
+  document.querySelector(".starters").hidden = false;
+  // The tutorials link to a starter, as in playground.html#system.
+  const wanted = location.hash.slice(1);
+  if (Object.hasOwn(starters, wanted)) useStarter(wanted);
   start();
 
   // The plain text box works by itself, and stays if the editor cannot load.

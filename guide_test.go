@@ -2,7 +2,6 @@ package koreograf
 
 import (
 	"encoding/json"
-	"html"
 	"maps"
 	"os"
 	"path/filepath"
@@ -46,7 +45,7 @@ func TestGuides(t *testing.T) {
 			}
 			checkSVG(t, Render(mustParse(t, string(src))))
 			for _, b := range blocks {
-				// The tutorial builds its files up in parts, but the cheat sheet's can be copied as they are.
+				// The tutorials build their files up in parts, but the cheat sheet's can be copied as they are.
 				whole := strings.HasPrefix(b, "algorithm") || strings.HasPrefix(b, "system") || strings.HasPrefix(b, "flowchart") || filepath.Base(f) == "cheat-sheet.md"
 				if whole && b != string(src) || !strings.Contains(string(src), b) {
 					t.Errorf("%s: this is not in %s.kgf:\n%s", f, m[3], b)
@@ -80,10 +79,10 @@ func TestReadmeSnippets(t *testing.T) {
 	}
 }
 
-// The tutorial tells readers that its answer matches the recorded algorithm,
-// which build.sh checks for the example.
+// The algorithm tutorial ends with the example that build.sh checks against the recorded algorithm, so its
+// answer sorts correctly.
 func TestTutorialAnswerIsTheExample(t *testing.T) {
-	answer, err := os.ReadFile("docs/guide/tutorial/5-finished.kgf")
+	answer, err := os.ReadFile("docs/guide/draw-an-algorithm/3-finished.kgf")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,17 +95,28 @@ func TestTutorialAnswerIsTheExample(t *testing.T) {
 	}
 }
 
-// The playground should not greet anyone with an error.
-func TestPlaygroundStartsWithADrawing(t *testing.T) {
+// Each starter in the playground is the first drawing of its tutorial, which TestGuides draws.
+func TestPlaygroundStarters(t *testing.T) {
 	page, err := os.ReadFile("docs/guide/playground.html")
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := regexp.MustCompile(`(?s)<textarea[^>]*>\n(.*?)</textarea>`).FindSubmatch(page)
-	if m == nil {
-		t.Fatal("no text box found")
+	for tutorial, tag := range map[string]string{
+		"draw-an-algorithm":     `<textarea[^>]*>\n(.*?)</textarea>`,
+		"draw-a-system-diagram": `<script type="text/plain" id="starter-system">\n(.*?)</script>`,
+		"draw-a-flowchart":      `<script type="text/plain" id="starter-flowchart">\n(.*?)</script>`,
+	} {
+		want, err := os.ReadFile("docs/guide/" + tutorial + "/1-starter.kgf")
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := regexp.MustCompile("(?s)" + tag).FindSubmatch(page)
+		if m == nil {
+			t.Errorf("no starter found for %s", tutorial)
+		} else if string(m[1]) != string(want) {
+			t.Errorf("the starter differs from %s/1-starter.kgf:\n%s", tutorial, m[1])
+		}
 	}
-	checkSVG(t, Render(mustParse(t, html.UnescapeString(string(m[1])))))
 }
 
 // The editor suggests exactly the words that the parser accepts in each place, and colors those that start a statement.

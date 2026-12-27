@@ -25,8 +25,8 @@
 
 ## How to read this page
 
-Every action, with the notation beside what it draws. If koreograf is new to you, start with
-[the tutorial](tutorial.md).
+Every action, with the notation beside what it draws. If koreograf is new to you, start by
+drawing [an algorithm](draw-an-algorithm.md), [a system diagram](draw-a-system-diagram.md) or [a flowchart](draw-a-flowchart.md).
 
 Each snippet is a whole file, so you can paste it into
 [the playground](https://jwarner112.github.io/koreograf/playground.html) or save it and run the command below.

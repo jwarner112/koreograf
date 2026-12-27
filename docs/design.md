@@ -23,6 +23,13 @@ rest were implementation choices and can be revisited.
   would have to cope with half-written statements. While someone types a value it suggests nothing, and a finished word closes
   the list, so that Enter starts a new line. Tab still leaves the editor, except while filling in a new step.
 
+- **The site leads with the playground, not the Go recorder.** **(user)** Its front page is brief, and its tutorials are use cases in
+  the first person, such as "I want to draw a flowchart", followed in the playground. The recorder is described in the README.
+- Each tutorial begins with the playground's starter for its mode, and `playground.html#system` opens with that starter. A test
+  keeps them the same.
+- **Auto-render** redraws once a second while its box is ticked. **(user)** It is off at first, skips text that has not changed,
+  since that would restart the animation, and leaves the last good drawing up while a step is half written.
+
 ## Model
 
 - Every file declares a **mode** first, as Mermaid does, so that each type of drawing can have its own words.

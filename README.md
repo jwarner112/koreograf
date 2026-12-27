@@ -13,10 +13,10 @@ Go standard library only.
 go run ./cmd/koreograf -o out.svg examples/insertion-sort/insertion-sort.kgf
 ```
 
-New here? [Your first animation](docs/guide/tutorial.md) is a 10-minute tutorial, and the
-[cheat sheet](docs/guide/cheat-sheet.md) shows every action beside what it draws. Both are also at
-<https://jwarner112.github.io/koreograf/>, where the drawings have controls,
-with a [playground](https://jwarner112.github.io/koreograf/playground.html) that needs nothing installed.
+New here? Try the [playground](https://jwarner112.github.io/koreograf/playground.html), which needs nothing installed. Its tutorials
+show how to draw [an algorithm](docs/guide/draw-an-algorithm.md), [a system diagram](docs/guide/draw-a-system-diagram.md) and
+[a flowchart](docs/guide/draw-a-flowchart.md), and the [cheat sheet](docs/guide/cheat-sheet.md) shows every action beside what it
+draws. All of them are at <https://jwarner112.github.io/koreograf/>, where the drawings have controls.
 
 ## Notation
 

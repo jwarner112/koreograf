@@ -1,3 +1,0 @@
-algorithm "Insertion sort"
-
-array a = [5, 2, 8, 1]

@@ -1,0 +1,11 @@
+system "My first system"
+
+User: person
+API: service
+DB: database
+
+User <-> API
+API <-> DB
+
+step "Someone opens their profile" { send User->API "GET /profile" }
+step "The API looks it up" { send API->DB "SELECT" }

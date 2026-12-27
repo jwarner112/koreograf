@@ -104,15 +104,19 @@ export function createEditor(parent, text, labelID) {
   });
   return {
     text: () => view.state.doc.toString(),
+    replace: (text) => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text }, selection: { anchor: 0 }, scrollIntoView: true }),
     focus: () => view.focus(),
     clearErrors: () => view.dispatch({ effects: setErrors.of(null) }),
     // The compiler counts columns in whole characters, and CodeMirror in UTF-16 units.
-    showErrors(problems) {
+    showErrors(problems, scroll) {
       const at = problems.filter(({ line }) => line <= view.state.doc.lines).map(({ line, column }) => {
         const { from, text } = view.state.doc.line(line);
         return from + [...text].slice(0, column - 1).join("").length;
       });
-      if (at.length) view.dispatch({ effects: [setErrors.of(at), EditorView.scrollIntoView(at[0])] });
+      if (!at.length) return;
+      const effects = [setErrors.of(at)];
+      if (scroll) effects.push(EditorView.scrollIntoView(at[0]));
+      view.dispatch({ effects });
     },
   };
 }

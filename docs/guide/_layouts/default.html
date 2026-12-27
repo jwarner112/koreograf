@@ -11,6 +11,12 @@
 }
 body { margin: 0 auto; max-width: 44rem; padding: 1.5rem 1.25rem 4rem; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 ui-sans-serif, system-ui, sans-serif; }
 nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+nav > a:first-child { font-weight: 700; }
+nav details { position: relative; }
+nav ul { position: absolute; z-index: 10; left: -1rem; width: max-content; max-width: 80vw; margin: 0.5rem 0 0; padding: 0.5rem 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: 0 4px 16px rgb(0 0 0 / 0.15); list-style: none; }
+nav li a { display: block; padding: 0.375rem 1rem; }
+@media (max-width: 40rem) { nav { position: relative; } nav details { position: static; } nav ul { left: 0; } } /* keeps the menu on a phone's screen */
+footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; }
 h1, h2 { line-height: 1.25; }
 h2 { margin-top: 2.5rem; }
 a { color: var(--accent); }
@@ -30,11 +36,30 @@ summary { cursor: pointer; color: var(--accent); }
 </style>
 </head>
 <body>
-<nav><a href="{{ '/' | relative_url }}">koreograf</a><a href="{{ '/tutorial.html' | relative_url }}">Tutorial</a><a href="{{ '/cheat-sheet.html' | relative_url }}">Cheat sheet</a><a href="{{ '/playground.html' | relative_url }}">Playground</a><a href="https://github.com/jwarner112/koreograf">GitHub</a></nav>
+<nav><a href="{{ '/' | relative_url }}">koreograf</a>
+<details>
+<summary>Use cases</summary>
+<ul>
+<li><a href="{{ '/draw-an-algorithm.html' | relative_url }}">I want to draw an algorithm</a></li>
+<li><a href="{{ '/draw-a-system-diagram.html' | relative_url }}">I want to draw a system diagram</a></li>
+<li><a href="{{ '/draw-a-flowchart.html' | relative_url }}">I want to draw a flowchart</a></li>
+</ul>
+</details>
+<a href="{{ '/cheat-sheet.html' | relative_url }}">Cheat sheet</a><a href="{{ '/playground.html' | relative_url }}">Playground</a><a href="https://github.com/jwarner112/koreograf">GitHub</a></nav>
 <main>
 {{ content }}
 </main>
+<footer>© 2026 Jessie Warner. koreograf is free software under the <a href="https://github.com/jwarner112/koreograf#license">GPL, version 3 or later</a>. The drawings you make are yours to share.</footer>
 <script>
+// Close the menu on a click elsewhere, or on Escape.
+const menu = document.querySelector("nav details");
+document.addEventListener("click", (e) => { if (!menu.contains(e.target)) menu.open = false; });
+menu.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !menu.open) return;
+  menu.open = false;
+  menu.querySelector("summary").focus();
+});
+
 // Browsers disable scripts in images, so show each drawing as an object, which has controls. The image stays
 // inside as the fallback, and is what readers without scripts see.
 for (const img of document.querySelectorAll('main img[src$=".svg"]')) {

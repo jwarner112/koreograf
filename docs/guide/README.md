@@ -1,21 +1,19 @@
-# koreograf guides
+# koreograf
 
-koreograf turns a short list of steps into an animated drawing of an algorithm, a system or a flowchart. You write what happens,
-one step at a time, and get a single SVG file that plays in any browser.
+koreograf turns a short list of steps into an animated drawing. Its goal is to make it easy to explain how something works, one
+step at a time.
 
-![Insertion sort on 5, 2, 8, 1. Each smaller number moves left, one swap at a time, until the row reads 1, 2, 5, 8.](tutorial/5-finished.svg)
+![A request for a profile misses the cache, so the API asks the database and saves a copy. The second request is answered from the cache.](draw-a-system-diagram/4-finished.svg)
 
-## Start here
+You write what happens, and koreograf does the arranging and animating. It draws algorithms and data structures, system diagrams,
+and flowcharts. Each drawing is a single SVG file that plays in any modern browser.
 
-[Your first animation](tutorial.md) takes about 10 minutes. You draw an array, sort it by hand, and check your steps
-against the real algorithm. You do not need to know Go.
+**[Open the playground](https://jwarner112.github.io/koreograf/playground.html)** to try it. There is nothing to install.
 
-## Try it without installing
+## Use cases
 
-[The playground](https://jwarner112.github.io/koreograf/playground.html) draws the steps you type, in your browser.
+- [I want to draw an algorithm](draw-an-algorithm.md)
+- [I want to draw a system diagram](draw-a-system-diagram.md)
+- [I want to draw a flowchart](draw-a-flowchart.md)
 
-## Look things up
-
-- [The cheat sheet](cheat-sheet.md) shows every action beside what it draws.
-- [The README](https://github.com/jwarner112/koreograf#notation) describes the whole notation, and how to record Go code.
-- [The examples](https://github.com/jwarner112/koreograf/tree/main/examples) cover lists, trees, heaps, hash tables, graphs, systems and flowcharts.
+To look something up, [the cheat sheet](cheat-sheet.md) shows every action beside what it draws.

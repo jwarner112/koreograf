@@ -1,0 +1,22 @@
+flowchart "Fixing a lamp"
+
+Start: terminal "The lamp is off"
+Plugged: decision "Plugged in?"
+Plug: process "Plug it in"
+Bulb: process "Change the bulb"
+Works: decision "Working?"
+Done: terminal "Enjoy the light"
+
+Start -> Plugged
+Plugged -> Plug: "no"
+Plugged -> Bulb: "yes"
+Plug -> Works
+Bulb -> Works
+Works -> Done: "yes"
+Works -> Plugged: "no"
+
+step "The lamp does not work" { visit Start }
+step "Is it plugged in?" { visit Plugged }
+step "No, so plug it in" { visit Plug }
+step "Does it work now?" { visit Works }
+step "Still dark, so start again" { visit Plugged }

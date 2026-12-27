@@ -1,4 +1,4 @@
-algorithm "Insertion sort"
+algorithm "My first algorithm"
 
 array a = [5, 2, 8, 1]
 

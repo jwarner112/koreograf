@@ -18,6 +18,13 @@ title: Playground
 #editor .cm-gutters { border: 0; background: var(--code); color: var(--muted); }
 #editor .error-line { background: color-mix(in srgb, var(--bad) 15%, transparent); }
 #editor .error-mark { text-decoration: underline wavy var(--bad); text-underline-offset: 0.25em; }
+#editor .cm-tooltip { border: 1px solid var(--muted); border-radius: 8px; background: var(--bg); color: var(--ink); overflow: hidden; }
+#editor .cm-tooltip-autocomplete > ul { font: 0.9375rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+#editor .cm-tooltip-autocomplete > ul > li { padding: 0.125rem 0.75rem; }
+#editor .cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--accent); color: var(--bg); }
+#editor .cm-completionDetail { color: var(--muted); }
+#editor li[aria-selected] .cm-completionDetail { color: inherit; }
+#editor .cm-snippetField { background: color-mix(in srgb, var(--accent) 15%, transparent); }
 #drawing { position: relative; }
 #drawing .loading { position: absolute; visibility: hidden; }
 .error { margin: 0 0 1rem; padding: 0.25rem 1rem; border-left: 4px solid var(--bad); border-radius: 4px; background: var(--code); }
@@ -31,7 +38,8 @@ title: Playground
 <h1>Playground</h1>
 
 <p>Write steps, then press Draw. Nothing is sent anywhere: koreograf runs in your browser. The
-<a href="cheat-sheet.html">cheat sheet</a> lists everything you can write.</p>
+<a href="cheat-sheet.html">cheat sheet</a> lists everything you can write. The editor suggests words as you type: press Enter to accept one, or Escape to
+close the list. Control-Space asks for suggestions.</p>
 
 <noscript><p>The playground needs JavaScript. <a href="tutorial.html">The tutorial</a> shows how to run koreograf
 yourself.</p></noscript>
@@ -60,6 +68,7 @@ step "Swap them" {
 
 <script type="importmap">
 { "imports": {
+  "@codemirror/autocomplete": "./playground/codemirror/codemirror-autocomplete.js",
   "@codemirror/commands": "./playground/codemirror/codemirror-commands.js",
   "@codemirror/language": "./playground/codemirror/codemirror-language.js",
   "@codemirror/state": "./playground/codemirror/codemirror-state.js",

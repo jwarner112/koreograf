@@ -32,7 +32,7 @@ sh cmd/playground/build.sh                                          # only the p
 
 **Finish every change with `sh build.sh`.** The SVGs and the playground are generated, and publishing runs the same script. It
 fails if the playground draws anything differently from the command line. A new word in the notation also goes in
-`docs/guide/playground/editor.js`, which a test checks. After a change to rendering, also run `browsercheck`. **Ask the user first, every time**: it takes over the Safari window for about 40 seconds. If you animate a new
+`docs/guide/playground/suggest.js`, which a test checks. After a change to rendering, also run `browsercheck`. **Ask the user first, every time**: it takes over the Safari window for about 40 seconds. If you animate a new
 attribute, teach `cmd/browsercheck/probe.js` to read it.
 
 ## How it fits together
@@ -65,7 +65,7 @@ Every file starts with a mode. `algorithm` holds every structure; in Go it is `N
 3. Draw it, and teach `check.go` to compare it and describe it in the notation's own words.
 4. Test that the recorder and the notation build an identical `Scene` (`reflect.DeepEqual`), as the existing `TestRecorded...` tests do.
 5. Add an example in its own folder, `examples/name/name.kgf`, with any Go version in `main.go` beside it.
-   Add any new words to `docs/guide/playground/editor.js`, update the README, run `build.sh`, and look at the result in a browser.
+   Add any new words to `docs/guide/playground/suggest.js`, update the README, run `build.sh`, and look at the result in a browser.
 
 ## Things that are easy to break
 

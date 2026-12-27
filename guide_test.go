@@ -109,34 +109,45 @@ func TestPlaygroundStartsWithADrawing(t *testing.T) {
 	checkSVG(t, Render(mustParse(t, html.UnescapeString(string(m[1])))))
 }
 
-// The editor colors exactly the words that the parser accepts at the start of a statement.
+// The editor suggests exactly the words that the parser accepts in each place, and colors those that start a statement.
 func TestEditorKnowsEveryKeyword(t *testing.T) {
-	want := []string{"algorithm", "system", "flowchart"}
-	for _, src := range []string{"algorithm\noops", "algorithm\narray a = [1]\nstep \"\" { oops }", "system\nA: service\nstep \"\" { oops }", "flowchart\nA: process\nstep \"\" { oops }"} {
-		_, err := Parse(src)
-		m := regexp.MustCompile(`\(want (.*)\)`).FindStringSubmatch(err.Error())
-		if m == nil {
-			t.Fatalf("no list of words in %q", err)
-		}
-		for _, w := range regexp.MustCompile(`\w+`).FindAllString(m[1], -1) {
-			if w != "a" && w != "or" && !slices.Contains(want, w) {
-				want = append(want, w)
-			}
-		}
-	}
-	js, err := os.ReadFile("docs/guide/playground/editor.js")
+	js, err := os.ReadFile("docs/guide/playground/suggest.js")
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := regexp.MustCompile(`(?s)keywords = new Set\((.*?)\.split`).FindSubmatch(js)
-	if m == nil {
-		t.Fatal("no keywords found in editor.js")
-	}
-	got := regexp.MustCompile(`\w+`).FindAllString(string(m[1]), -1)
-	slices.Sort(want)
-	slices.Sort(got)
-	if !slices.Equal(got, want) {
-		t.Errorf("editor.js has %v\nthe parser has %v", got, want)
+	for _, c := range []struct{ mode, list, src string }{
+		{"algorithm", "declare", "algorithm\noops"},
+		{"algorithm", "act", "algorithm\narray a = [1]\nstep \"\" { oops }"},
+		{"system", "declare", "system\noops"},
+		{"system", "act", "system\nA: service\nstep \"\" { oops }"},
+		{"system", "shapes", "system\nA: oops"},
+		{"flowchart", "declare", "flowchart\noops"},
+		{"flowchart", "act", "flowchart\nA: process\nstep \"\" { oops }"},
+		{"flowchart", "shapes", "flowchart\nA: oops"},
+		{"", "layouts", "system\nA: service\nlayout oops"},
+		{"", "colors", "system\nA: service\nmark A oops"},
+	} {
+		// The parser's message ends with the words it wanted. Before them may be examples, as in "a line such as A -> B".
+		_, err := Parse(c.src)
+		m := regexp.MustCompile(`(?:want |expected |, )(\w+(?:, \w+)* or \w+)\b`).FindStringSubmatch(err.Error())
+		if m == nil {
+			t.Fatalf("no list of words in %q", err)
+		}
+		want := regexp.MustCompile(`, | or `).Split(m[1], -1)
+		pattern := `const ` + c.list + ` = "(.*?)"`
+		if c.mode != "" {
+			pattern = `(?s)\n  ` + c.mode + `: \{[^}]*?` + c.list + `: "(.*?)"`
+		}
+		found := regexp.MustCompile(pattern).FindSubmatch(js)
+		if found == nil {
+			t.Fatalf("no %s %s in suggest.js", c.mode, c.list)
+		}
+		got := strings.Fields(string(found[1]))
+		slices.Sort(want)
+		slices.Sort(got)
+		if !slices.Equal(got, want) {
+			t.Errorf("%s %s: suggest.js has %v\nthe parser has %v", c.mode, c.list, got, want)
+		}
 	}
 }
 

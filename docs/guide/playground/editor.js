@@ -1,15 +1,14 @@
-// The playground's text editor: CodeMirror, with koreograf's notation in color and a mark where an error is.
+// The playground's text editor: CodeMirror, with koreograf's notation in color, suggestions, and a mark where an error is.
+import { autocompletion, snippetCompletion } from "@codemirror/autocomplete";
 import { EditorState, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { HighlightStyle, StreamLanguage, syntaxHighlighting } from "@codemirror/language";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { tags } from "@lezer/highlight";
+import { suggest, words } from "./suggest.js";
 
 // The words that can start a statement. Anywhere else they are ordinary names.
-export const keywords = new Set(
-  ("algorithm system flowchart step pointer array list tree stack queue heap graph hash matrix layout " +
-    "highlight mark unmark swap set move push pop insert new remove tidy send inspect close visit").split(" "),
-);
+const keywords = new Set(Object.entries(words).flatMap(([mode, { declare, act }]) => [mode, ...`${declare} ${act}`.split(" ")]));
 
 const notation = StreamLanguage.define({
   startState: () => ({ start: true, caption: false }), // at the start of a statement? just after a string?
@@ -41,6 +40,19 @@ const colors = HighlightStyle.define([
   { tag: tags.comment, color: "var(--muted)" },
 ]);
 
+const suggestions = autocompletion({
+  icons: false,
+  override: [
+    ({ state, pos, explicit }) => {
+      const found = suggest(state.doc.toString(), pos, explicit);
+      return found && {
+        from: found.from,
+        options: found.options.map(({ snippet, ...option }) => (snippet ? snippetCompletion(snippet, option) : option)),
+      };
+    },
+  ],
+});
+
 const setErrors = StateEffect.define(); // a position, or null for none
 const errorMarks = StateField.define({
   create: () => Decoration.none,
@@ -68,6 +80,7 @@ const errorMarks = StateField.define({
 });
 
 // Tab keeps its usual job of moving to the next control, so that nobody using a keyboard is stuck in the editor.
+// Enter accepts a suggestion. Only while filling in a new step does Tab move within the text.
 export function createEditor(parent, text, labelID) {
   const view = new EditorView({
     parent,
@@ -80,6 +93,7 @@ export function createEditor(parent, text, labelID) {
         EditorState.tabSize.of(2),
         notation,
         syntaxHighlighting(colors),
+        suggestions,
         errorMarks,
         EditorView.contentAttributes.compute([errorMarks], (state) => ({
           "aria-labelledby": labelID,

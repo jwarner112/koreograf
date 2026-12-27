@@ -121,7 +121,7 @@ in this order:
 - [x] A cheat sheet, `cheat-sheet.md`: each action's notation beside its animation
 - [x] A playground, `playground.html`: type notation, press Draw, and see the drawing or where the error is. Drawing only
       on the button is the user's choice. `cmd/playground` is the compiler as WebAssembly; `build.sh` builds it, here and in the workflow.
-      The text editor is CodeMirror, chosen by the user
+      The text editor is CodeMirror, chosen by the user. It suggests words and declared names, from `suggest.js`
 - [ ] Moving the syntax details from the README to the cheat sheet, so that the README can shrink
 - [ ] A workbook, set aside by the user for later: write the steps by hand, then check them. Insertion sort first, then
       reversing a list, search tree insert, Dijkstra, and recording Go code last. Proposed, not agreed: run it in the browser

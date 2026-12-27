@@ -9,6 +9,9 @@ Go standard library only.
 
 ![Insertion sort](examples/insertion-sort/insertion-sort.svg)
 
+Each SVG contains a small script that adds playback controls, on pages that let it run. Elsewhere, such as in a GitHub README
+like this one, the same file is an image that plays by itself and loops. [Embedding](#embedding) says which way gives which.
+
 ```sh
 go run ./cmd/koreograf -o out.svg examples/insertion-sort/insertion-sort.kgf
 ```

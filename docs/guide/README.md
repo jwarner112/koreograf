@@ -8,6 +8,9 @@ step at a time.
 You write what happens, and koreograf does the arranging and animating. It draws algorithms and data structures, system diagrams,
 and flowcharts. Each drawing is a single SVG file that plays in any modern browser.
 
+The SVG contains a small script that adds playback controls, on pages that let it run, as on koreograf's site. Elsewhere, such
+as in a GitHub README, the same file is an image that plays by itself and loops.
+
 **[Open the playground](https://jwarner112.github.io/koreograf/playground.html)** to try it. There is nothing to install.
 
 ## Use cases

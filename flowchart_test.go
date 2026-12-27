@@ -17,7 +17,7 @@ func TestFlowchartVisits(t *testing.T) {
 		A -> visit: "go"
 		visit -> A
 		step "one" { visit A }
-		step "two" { visit visit; mark A->visit red; highlight visit }
+		step "two" { visit visit; mark from A to visit red; highlight visit }
 		step "three" {}
 		step "four" { visit A }`)
 	if s.Mode != ModeFlowchart || s.Title != "T" || !reflect.DeepEqual(s.Values, []string{"The A", "visit"}) {
@@ -55,11 +55,14 @@ func TestFlowchartErrors(t *testing.T) {
 		{start + `step "x" { visit A: "z" }`, "9:21: no line leads to the first box that is visited, so leave out the label"},
 		{start + `step "x" { visit A: }`, `9:21: expected a value, found "}"`},
 		{start + "A <-> C", `9:3: a flowchart's lines go one way, so use ->, with a second line for a way back; found "<->"`},
-		{start + "mark A - B", `9:8: a flowchart's lines go one way, so use ->, with a second line for a way back; found "-"`},
+		{start + "mark A - B", `9:8: arrows only draw lines: name one with "from" and "to", as in highlight from A to B; found "-"`},
+		{start + "A --> B: \"x\"", "9:1: lines from A to B are drawn as one, so give them all the same arrow"},
+		{start + `step "x" { visit from A to B }`, "9:18: name only the box to visit, since the way there starts from the last one"},
+		{start + "mark A to B", `9:6: expected "from", as in highlight from A to B, found "A"`},
 		{start + "layout map { A B C }", "9:1: cannot lay out the flowchart: D has no position"},
 		{start + `step "x" { visit A->B }`, "9:19: name only the box to visit, since the way there starts from the last one"},
 		{start + `step "x" { visit E }`, "9:18: there is no box called E: declare it first, as in E: process"},
-		{start + `step "x" { send A->B "hi" }`, `9:12: unknown action "send" (want visit, highlight, mark or unmark)`},
+		{start + `step "x" { send "hi" from A to B }`, `9:12: unknown action "send" (want visit, highlight, mark or unmark)`},
 		{start + `step "x" { visit A; visit B }`, "9:27: a step can visit only one box: visit B in a step of its own"},
 		{start + "step \"x\" { visit A }\nstep \"y\" { visit A }", "10:18: A is already being visited, and no line leads from it to itself"},
 		{start + "step \"x\" { visit A }\nstep \"y\" { visit C }", "10:18: no line leads from A to C: from there you can visit B"},
@@ -195,7 +198,7 @@ func TestFlowchartAnswers(t *testing.T) {
 		step "2" { visit A }
 		step "3" { visit B: "maybe" }
 		step "4" { visit A }
-		step "5" { visit B: no; mark A->B red }`)
+		step "5" { visit B: no; mark from A to B red }`)
 	st := s.Structures[0]
 	if want := [][]string{{"no", "maybe"}, {""}, {"<wait>"}}; !reflect.DeepEqual(st.Answers, want) || len(st.Edges) != 3 {
 		t.Errorf("answers %q on %d edges, want %q", st.Answers, len(st.Edges), want)

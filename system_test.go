@@ -15,7 +15,7 @@ func TestSystemSteps(t *testing.T) {
 		A: service "The A"
 		step: queue
 		A -> step: "TLS"
-		step "one" { send A->step "hi"; send step->A "ok"; mark A red; highlight A->step }
+		step "one" { send "hi" from A to step; send "ok" from step to A; mark A red; highlight from A to step }
 		step "two" {}`)
 	if s.Mode != ModeSystem || s.Title != "T" {
 		t.Errorf("mode %q, title %q", s.Mode, s.Title)
@@ -46,7 +46,7 @@ func TestTwoWayLines(t *testing.T) {
 		C: service
 		A <-> B: "TLS"
 		B -> C
-		step "x" { send A->B "one"; send B->A "two"; mark B<->A; highlight A<->B }`)
+		step "x" { send "one" from A to B; send "two" from B to A; mark from B to A; highlight from A to B }`)
 	if want := []Edge{{From: 0, To: 1, Both: true}, {From: 1, To: 2, Directed: true}}; !reflect.DeepEqual(s.Structures[0].Edges, want) {
 		t.Errorf("edges %v", s.Structures[0].Edges)
 	}
@@ -82,16 +82,23 @@ func TestSystemErrors(t *testing.T) {
 		{start + "B -> C -> A", "expected end of line", 6, 8},
 		{start + "A - B", "already joined", 6, 1},
 		{start + "A <-> B", "already joined", 6, 1},
-		{start + "B <-> C\nmark B-C", "no line B-C", 7, 6},
-		{start + `mark A<->B`, "no line A<->B", 6, 6},
-		{start + `step "x" { send A<->B "hi" }`, "which way", 6, 18},
+		{start + "B <-> C\nmark B-C", `name one with "from" and "to"`, 7, 7},
+		{start + `mark A<->B`, `name one with "from" and "to"`, 6, 7},
+		{start + `step "x" { send A<->B "hi" }`, `name one with "from" and "to", as in send "hi" from A to B`, 6, 18},
 		{start + "layout map { A B C X }", "no component called X", 6, 20},
 		{start + "layout map { A B }", "C has no position", 6, 1},
-		{start + `step "x" { send A->C "hi" }`, "no line joins A and C", 6, 17},
-		{start + `step "x" { send A->D "hi" }`, "no component called D", 6, 20},
-		{start + `step "x" { send A-B "hi" }`, "which way", 6, 18},
-		{start + `step "x" { send A->B Order }`, "message in quotes", 6, 22},
-		{start + `step "x" { highlight B->A }`, "no line B->A", 6, 22},
+		{start + `step "x" { send "hi" from A to C }`, "no line joins A and C", 6, 27},
+		{start + `step "x" { send "hi" from A to D }`, "no component called D", 6, 32},
+		{start + `step "x" { send "hi" from A->B }`, `expected "to"`, 6, 28},
+		{start + `step "x" { send Order from A to B }`, "message in quotes", 6, 17},
+		{start + `step "x" { send from A to B Order }`, "message in quotes", 6, 29},
+		{start + `step "x" { send Order from A to D }`, "no message called Order", 6, 17},
+		{start + `step "x" { send from A to D Order }`, "no component called D", 6, 27},
+		{start + `step "x" { send from A to B }`, "expected the message", 6, 29},
+		{start + `step "x" { highlight from B to A }`, "no line from B to A, only one from A to B", 6, 27},
+		{start + `step "x" { highlight A to B }`, `expected "from", as in highlight from A to B, found "A"`, 6, 22},
+		{start + `step "x" { highlight from A B }`, `expected "to", as in highlight from A to B, found "B"`, 6, 29},
+		{start + `step "x" { highlight from A->B }`, `expected "to"`, 6, 28},
 		{start + `step "x" { swap A, B }`, "unknown action", 6, 12},
 		{start + "step \"x\" {}\nD: service", "before the first step", 7, 1},
 		{start + "step \"x\" {}\nB -> C", "before the first step", 7, 1},
@@ -115,13 +122,13 @@ func TestTopToBottom(t *testing.T) {
 		want  []Point
 	}{
 		{"a branch that rejoins comes after its longest side",
-			Shape{Nodes: []string{"A", "B", "C", "D"}, Edges: []Edge{{0, 1, true, false}, {1, 2, true, false}, {0, 3, true, false}, {2, 3, true, false}}},
+			Shape{Nodes: []string{"A", "B", "C", "D"}, Edges: []Edge{{From: 0, To: 1, Directed: true}, {From: 1, To: 2, Directed: true}, {From: 0, To: 3, Directed: true}, {From: 2, To: 3, Directed: true}}},
 			[]Point{{0, 0}, {0, 1}, {0, 2}, {0, 3}}},
 		{"a loop back is ignored",
-			Shape{Nodes: []string{"A", "B", "C"}, Edges: []Edge{{0, 1, true, false}, {1, 2, true, false}, {2, 0, true, false}}},
+			Shape{Nodes: []string{"A", "B", "C"}, Edges: []Edge{{From: 0, To: 1, Directed: true}, {From: 1, To: 2, Directed: true}, {From: 2, To: 0, Directed: true}}},
 			[]Point{{0, 0}, {0, 1}, {0, 2}}},
 		{"siblings spread out evenly, and what follows is straight under",
-			Shape{Nodes: []string{"A", "B", "C", "D"}, Edges: []Edge{{0, 1, true, false}, {0, 2, true, false}, {2, 3, true, false}}},
+			Shape{Nodes: []string{"A", "B", "C", "D"}, Edges: []Edge{{From: 0, To: 1, Directed: true}, {From: 0, To: 2, Directed: true}, {From: 2, To: 3, Directed: true}}},
 			[]Point{{0, 0}, {-0.5, 1}, {0.5, 1}, {0.5, 2}}},
 		{"separate parts do not overlap",
 			Shape{Nodes: []string{"A", "B", "C"}},
@@ -143,13 +150,13 @@ func TestMessagesRestInTheOpen(t *testing.T) {
 	}
 	for name, src := range map[string]string{
 		"the example":    string(order),
-		"both ways":      "system\nA: service\nB: service\nA -> B\nB -> A\nstep \"\" { send A->B \"a long request\"; send B->A \"a long reply\" }",
-		"one line":       "system\nA: service\nB: service\nA - B\nstep \"\" { send A->B \"request\"; send B->A \"reply\"; send A->B \"another\" }",
-		"wide":           "system\nA: service\nB: service\nC: database\nA -> B: \"TLS\"\nB -> C\nlayout map { A B C }\nstep \"\" { send A->B \"a long request\"; send B->C \"INSERT\" }",
-		"vertical":       "system\nA: service\nB: service\nA -> B: \"TLS\"\nlayout map {\nA\nB\n}\nstep \"\" { send A->B \"a message wider than its component\"; send B->A \"ok\" }",
-		"windows beside": inspected + "step \"\" { send A->B M; inspect M via L; inspect B via K }",
-		"windows below":  inspected + "layout map { A B C }\nstep \"\" { send A->B M; inspect M via L; inspect B via K }",
-		"fan in":         "system\nA: person\nB: person\nC: person\nD: database\nA -> D\nB -> D\nC -> D\nstep \"\" { send A->D \"write one\"; send B->D \"write two\"; send C->D \"write three\" }",
+		"both ways":      "system\nA: service\nB: service\nA -> B\nB -> A\nstep \"\" { send \"a long request\" from A to B; send \"a long reply\" from B to A }",
+		"one line":       "system\nA: service\nB: service\nA - B\nstep \"\" { send \"request\" from A to B; send \"reply\" from B to A; send \"another\" from A to B }",
+		"wide":           "system\nA: service\nB: service\nC: database\nA -> B: \"TLS\"\nB -> C\nlayout map { A B C }\nstep \"\" { send \"a long request\" from A to B; send \"INSERT\" from B to C }",
+		"vertical":       "system\nA: service\nB: service\nA -> B: \"TLS\"\nlayout map {\nA\nB\n}\nstep \"\" { send from A to B \"a message wider than its component\"; send \"ok\" from B to A }",
+		"windows beside": inspected + "step \"\" { send M from A to B; inspect M via L; inspect B via K }",
+		"windows below":  inspected + "layout map { A B C }\nstep \"\" { send M from A to B; inspect M via L; inspect B via K }",
+		"fan in":         "system\nA: person\nB: person\nC: person\nD: database\nA -> D\nB -> D\nC -> D\nstep \"\" { send \"write one\" from A to D; send \"write two\" from B to D; send \"write three\" from C to D }",
 	} {
 		s := mustParse(t, src)
 		l := newLayout(s)
@@ -217,7 +224,7 @@ func TestSystemEscapesText(t *testing.T) {
 		A: service "<b>"
 		B: service
 		A -> B: "</text>"
-		step "x" { send A->B "]]><script>" }`))
+		step "x" { send "]]><script>" from A to B }`))
 	checkSVG(t, svg)
 	if n := bytes.Count(svg, []byte("<script>")); n != 1 {
 		t.Errorf("got %d script tags, want only the player", n)

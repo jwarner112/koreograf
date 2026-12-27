@@ -144,6 +144,17 @@ func (t token) leftOver(inStep bool) error {
 	return t.errorf("expected end of line, found %s", t)
 }
 
+// isWord reports whether a token is a certain word, without quotes.
+func (t token) isWord(word string) bool { return t.kind == ident && t.text == word }
+
+// atTo reports whether "to" is next, as in from A to B, which is how a step names a line.
+func (r *reader) atTo() bool { return r.peek().isWord("to") }
+
+// arrowInStep explains a symbol that draws a line, where a line is only named.
+func (t token) arrowInStep(example string) error {
+	return t.errorf("arrows only draw lines: name one with \"from\" and \"to\", as in %s; found %s", example, t)
+}
+
 // color reads the color that may end a mark. Without one, the token is not found.
 func (r *reader) color(how emphasis) (token, error) {
 	t := r.peek()
@@ -197,7 +208,7 @@ func (r *reader) readArrangement() (l arrangement, err error) {
 		l.cells = r.toks[start:r.pos]
 		r.next()
 		for i, t := range l.cells {
-			if t.kind != newline && !t.isValue() && (t.kind != punct || t.text != ".") {
+			if t.kind != newline && !t.isValue() && !t.is(".") && !t.is("..") {
 				l.cells = l.cells[:i]
 				return l, t.notOnMap()
 			}
@@ -299,7 +310,7 @@ func (r *reader) strayed(start int) bool {
 	return t.is("}") || r.began && (t.kind == punct || t.kind == ident && slices.Contains(actions, t.text))
 }
 
-var actions = strings.Fields("highlight mark unmark swap set move push pop insert new remove tidy layout send inspect close visit")
+var actions = strings.Fields("highlight mark unmark swap set point push pop insert new remove tidy layout send inspect close visit")
 
 func (t token) isOpenString() bool { return t.kind == invalid && strings.HasPrefix(t.text, "\"") }
 

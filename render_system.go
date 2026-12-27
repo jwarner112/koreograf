@@ -19,6 +19,7 @@ const (
 	besideLine  = 24.0 // from a line between columns to its label
 	labelLine   = 20.0 // height of a label
 	arrowLength = 10.5 // how far an arrowhead covers its line
+	thickArrow  = 13.5 // and a thick line
 	labelRune   = 9.0  // estimated widths of a letter
 	messageRune = 8.2
 )
@@ -289,7 +290,7 @@ func (l *layout) route(f Frame) (out []route) {
 		// The line behind the message, leaving out an arrowhead that points at its sender.
 		head := 0.0
 		if e.Both || m.Back && e.Directed {
-			head = arrowLength / max(arrowLength, math.Hypot(line[3].x-line[0].x, line[3].y-line[0].y))
+			head = e.head() / max(e.head(), math.Hypot(line[3].x-line[0].x, line[3].y-line[0].y))
 		}
 		out = append(out, route{line.at(start), rest.c, line.between(head, start), line.between(head, end)})
 	}
@@ -307,12 +308,7 @@ func (l *layout) beside(e Edge, line curve, middle point) point {
 
 // system draws lines and trails, then messages, components and inspectors.
 func (r *renderer) system() {
-	back := ""
-	if slices.ContainsFunc(r.s.Structures[0].Edges, func(e Edge) bool { return e.Both }) {
-		// Its own marker, as turning one round with orient="auto-start-reverse" is newer.
-		back = fmt.Sprintf(`<marker id="%s-arrow-back" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 0l-8 4 8 4z"/></marker>`, r.class)
-	}
-	fmt.Fprintf(r, `<defs>%s%s</defs>`+"\n", r.arrowhead(), back)
+	fmt.Fprintf(r, "<defs>%s</defs>\n", r.arrowheads())
 	r.tethers()
 	for i := range r.s.Structures[0].Edges {
 		r.edge(0, i)
@@ -349,7 +345,7 @@ func (r *renderer) trails(edge int) {
 				continue
 			}
 			before, after := at.before.String(), at.after.String()
-			fmt.Fprintf(r, `<path class="trail" d="%s" opacity="0">`, before)
+			fmt.Fprintf(r, `<path class="trail%s" d="%s" opacity="0">`, r.s.Structures[0].Edges[edge].trail(), before)
 			r.animate("opacity", r.during(k), "0 0 1 1")
 			if before != after {
 				r.animateText("d", []key[string]{{0, before}, {r.departs(k), before}, {r.settleOf(k), after}}, ease)

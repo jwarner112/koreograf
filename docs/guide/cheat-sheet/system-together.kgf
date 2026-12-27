@@ -7,6 +7,6 @@ API -> Mail
 API -> Log
 
 step "Tell both" {
-  send API->Mail "welcome"
-  send API->Log "sign-up"
+  send "welcome" from API to Mail
+  send "sign-up" from API to Log
 }

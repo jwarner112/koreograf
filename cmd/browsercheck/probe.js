@@ -35,6 +35,7 @@ function compare(a, time) {
   const el = a.parentElement, want = expected(a, time), name = a.getAttribute("attributeName");
   switch (name) {
     case "opacity": return [[Number(getComputedStyle(el).opacity)], want];
+    case "stroke-dashoffset": return [[parseFloat(getComputedStyle(el).strokeDashoffset)], want];
     case "width": return [[el.width.animVal.value], want];
     case "transform": {
       const m = el.transform.animVal.getItem(0).matrix;

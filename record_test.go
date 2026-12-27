@@ -13,12 +13,12 @@ func TestRecorderMatchesNotation(t *testing.T) {
 	r.Stepf("swap %d", 1)
 	a.Highlight(0)
 	a.Swap(0, 2)
-	p.Move(2)
+	p.PointAt(2)
 	r.Step("done")
 	want := mustParse(t, `algorithm "T"
 		array a = [3, 1, 2]
 		pointer p -> a[0]
-		step "swap 1" { highlight a[0]; swap a[0], a[2]; move p -> a[2] }
+		step "swap 1" { highlight a[0]; swap a[0], a[2]; point p at a[2] }
 		step "done" {}`)
 	if !reflect.DeepEqual(r.Scene(), want) {
 		t.Errorf("got %+v\nwant %+v", r.Scene(), want)
@@ -68,26 +68,26 @@ func TestCheck(t *testing.T) {
 		array a = [7, 7, 1]
 		pointer i -> a[0]
 		step "look" { highlight a[0] }
-		step "first" { swap a[0], a[1]; move i -> a[1] }
+		step "first" { swap a[0], a[1]; point i at a[1] }
 		step "second" { swap a[1], a[2] }`)
 	const head = "algorithm\narray a = [7, 7, 1]\npointer i -> a[0]\n"
 	for _, c := range []struct{ name, src, want string }{
-		{"same", head + `step "x" { move i -> a[1]; swap a[1], a[0] }
+		{"same", head + `step "x" { point i at a[1]; swap a[1], a[0] }
 			step "note" {}
 			step "y" { swap a[1], a[2] }`, ""},
 		{"undeclared pointer is ignored", `algorithm
 			array a = [7, 7, 1]
 			step "x" { swap a[0], a[1] }
 			step "y" { swap a[1], a[2] }`, ""},
-		{"wrong swap", head + `step "x" { swap a[0], a[1]; move i -> a[1] }
+		{"wrong swap", head + `step "x" { swap a[0], a[1]; point i at a[1] }
 			step "y" { swap a[0], a[2] }`,
 			"you, step 2 \"y\": swap a[0], a[2]\n  algorithm, step 3 \"second\": swap a[1], a[2]"},
-		{"missed swap of equal values", head + `step "x" { move i -> a[1] }`,
-			"algorithm, step 2 \"first\": swap a[0], a[1]; move i -> a[1]"},
-		{"too short", head + `step "x" { swap a[0], a[1]; move i -> a[1] }`, "end too early"},
-		{"too long", head + `step "x" { swap a[0], a[1]; move i -> a[1] }
+		{"missed swap of equal values", head + `step "x" { point i at a[1] }`,
+			"algorithm, step 2 \"first\": swap a[0], a[1]; point i at a[1]"},
+		{"too short", head + `step "x" { swap a[0], a[1]; point i at a[1] }`, "end too early"},
+		{"too long", head + `step "x" { swap a[0], a[1]; point i at a[1] }
 			step "y" { swap a[1], a[2] }
-			step "z" { move i -> a[2] }`, "already finished"},
+			step "z" { point i at a[2] }`, "already finished"},
 		{"other input", "algorithm\narray a = [1, 2]", "you have [1, 2], the algorithm has [7, 7, 1]"},
 		{"other pointer start", "algorithm\narray a = [7, 7, 1]\npointer i -> a[2]", "you have a[2], the algorithm has a[0]"},
 		{"unknown array", "algorithm\narray z = [1]", "no array named"},

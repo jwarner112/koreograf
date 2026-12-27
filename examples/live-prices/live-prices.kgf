@@ -1,0 +1,15 @@
+system "Live prices"
+
+App: person
+API: service
+Feed: service "Price feed"
+Log: database "Price log"
+
+App <-> API
+Feed ..>> API: "prices"
+API --> Log: "every minute"
+
+step "Prices stream in all the time" { highlight from Feed to API }
+step "Now and then, they are saved" { send "42 prices" from API to Log }
+step "Someone asks for one" { send "GET /price/lamp" from App to API }
+step "The API already has the latest" { send from API to App "200 OK, 19.99, a second old" }

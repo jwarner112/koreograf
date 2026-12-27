@@ -15,7 +15,7 @@ func main() {
 	for i.Index() < q.Len() && q.At(i.Index()) <= v {
 		rec.Stepf("%d goes after %d", v, q.At(i.Index()))
 		q.HighlightAt(i.Index())
-		i.Move(i.Index() + 1)
+		i.PointAt(i.Index() + 1)
 	}
 	rec.Stepf("Insert %d here", v)
 	q.Insert(i.Index(), v)

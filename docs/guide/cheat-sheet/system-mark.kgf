@@ -8,8 +8,8 @@ step "The database fails" {
   mark DB red
 }
 step "So does the line to it" {
-  mark API->DB red
+  mark from API to DB red
 }
 step "Fixed" {
-  unmark DB, API->DB
+  unmark DB, from API to DB
 }

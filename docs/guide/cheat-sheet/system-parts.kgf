@@ -10,5 +10,5 @@ API - DB
 API -> Jobs
 
 step "Find the way in" {
-  highlight User<->API, API
+  highlight from User to API, API
 }

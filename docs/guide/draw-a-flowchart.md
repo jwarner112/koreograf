@@ -11,15 +11,18 @@ you are already there. Then press **Draw**.
 ```kgf
 flowchart "My first flowchart"
 
+# The boxes
 Start: terminal "The lamp is off"
 Plugged: decision "Plugged in?"
 Plug: process "Plug it in"
 Bulb: process "Change the bulb"
 
+# The lines between them
 Start -> Plugged
 Plugged -> Plug: "no"
 Plugged -> Bulb: "yes"
 
+# Each step has a caption, then the box to visit
 step "The lamp does not work" { visit Start }
 step "Is it plugged in?" { visit Plugged }
 step "No, so plug it in" { visit Plug }
@@ -31,6 +34,7 @@ step "No, so plug it in" { visit Plug }
 - Next come the boxes. Each has a name, a shape and the text to show. A `terminal` is a start or an end, a `decision` asks a
   question, and a `process` is something to do.
 - `Plugged -> Plug: "no"` draws a line with a label. You never say where anything goes: koreograf arranges it.
+- `#` starts a comment, which is only for people reading the steps.
 - A `step` has a caption in quotes, then the actions that happen during it. `visit` moves on to a box, and lights up the line on
   the way.
 
@@ -96,6 +100,7 @@ Try it before opening the answer.
 ```kgf
 flowchart "Fixing a lamp"
 
+# The boxes
 Start: terminal "The lamp is off"
 Plugged: decision "Plugged in?"
 Plug: process "Plug it in"
@@ -103,6 +108,7 @@ Bulb: process "Change the bulb"
 Works: decision "Working?"
 Done: terminal "Enjoy the light"
 
+# The lines between them
 Start -> Plugged
 Plugged -> Plug: "no"
 Plugged -> Bulb: "yes"
@@ -111,6 +117,7 @@ Bulb -> Works
 Works -> Done: "yes"
 Works -> Plugged: "no"
 
+# Each step has a caption, then the box to visit
 step "The lamp does not work" { visit Start }
 step "Is it plugged in?" { visit Plugged }
 step "No, so plug it in" { visit Plug }

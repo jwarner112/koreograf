@@ -5,19 +5,19 @@ pointer prev -> _
 pointer cur -> l{1}
 pointer next -> l{1}
 
-step "Remember what follows 1" { move next -> l{2} }
+step "Remember what follows 1" { point next at l{2} }
 step "Point 1 backwards" { highlight l{1}; set l{1}.next = _ }
-step "Advance" { move prev -> l{1}; move cur -> l{2} }
+step "Advance" { point prev at l{1}; point cur at l{2} }
 
-step "Remember what follows 2" { move next -> l{3} }
+step "Remember what follows 2" { point next at l{3} }
 step "Point 2 backwards" { highlight l{2}; set l{2}.next = l{1} }
-step "Advance" { move prev -> l{2}; move cur -> l{3} }
+step "Advance" { point prev at l{2}; point cur at l{3} }
 
-step "Remember what follows 3" { move next -> l{4} }
+step "Remember what follows 3" { point next at l{4} }
 step "Point 3 backwards" { highlight l{3}; set l{3}.next = l{2} }
-step "Advance" { move prev -> l{3}; move cur -> l{4} }
+step "Advance" { point prev at l{3}; point cur at l{4} }
 
-step "Nothing follows 4" { move next -> _ }
+step "Nothing follows 4" { point next at _ }
 step "Point 4 backwards" { highlight l{4}; set l{4}.next = l{3} }
-step "Advance: cur has run off the end, so stop" { move prev -> l{4}; move cur -> _ }
+step "Advance: cur has run off the end, so stop" { point prev at l{4}; point cur at _ }
 step "Tidy up: prev is the new head" { tidy l }

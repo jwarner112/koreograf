@@ -1,7 +1,7 @@
 # I want to draw a system diagram
 
-In this tutorial you draw a web service in the playground, and show what a cache does for it. It takes about 10 minutes, and there
-is nothing to install.
+In this tutorial you follow a request through a web service in the playground, look inside its messages, and show what a cache
+does for it. It takes about 10 minutes, and there is nothing to install.
 
 ## 1. Start with the starter
 
@@ -9,80 +9,104 @@ is nothing to install.
 you are already there. Then press **Draw**.
 
 ```kgf
-system "My first system"
+system "Loading a profile"
 
+# The parts
 User: person
 API: service
 DB: database
+Cache: database
 
+# Messages with something inside
+Request: message "GET /profile" {
+  user: "ada"
+  format: "JSON"
+}
+Record: message "1 row" {
+  name: "Ada"
+  plan: "free"
+}
+# A window to look inside them
+Lens: inspector
+
+# The lines between the parts
 User <-> API
 API <-> DB
+API -> Cache
 
-step "Someone opens their profile" { send User->API "GET /profile" }
-step "The API looks it up" { send API->DB "SELECT" }
-```
-
-![A person, a service and a database, joined by two lines. A message goes from the person to the API, then another from the API to the database.](draw-a-system-diagram/1-starter.svg)
-
-- The first line says what kind of drawing this is, and gives it a title.
-- Next come the parts. Each has a name and a shape: `person`, `service`, `database` or `queue`.
-- `User <-> API` draws a line with an arrowhead at both ends. You never say where anything goes: koreograf arranges it.
-- A `step` has a caption in quotes, then the actions that happen during it. `send` makes a message travel along a line.
-
-The buttons below the drawing go back a step, play or pause, and go forward a step. You can also drag the bar.
-
-## 2. Send the replies
-
-To see changes as you make them, tick **Auto-render**. Otherwise, press **Draw** after each one.
-
-Messages can go either way along a line. Add two steps at the end, so that the answer comes back:
-
-```kgf
-step "The database answers" { send DB->API "1 row" }
-step "The profile appears" { send API->User "200 OK" }
-```
-
-![After the two messages go down, a reply travels back up from the database to the API, and another from there to the person.](draw-a-system-diagram/2-replies.svg)
-
-If you leave out a line that a message needs, the playground marks the place and says what is missing, as in "no line joins API
-and DB".
-
-## 3. Add a cache
-
-Asking the database every time is slow, so the API will keep copies in a cache. Replace everything with this:
-
-```kgf
-system "Loading a profile"
-
-User: person
-API: service "Profile API"
-DB: database "Postgres"
-Cache: database "Redis"
-
-User <-> API
-API <-> DB
-API <-> Cache
-
-step "Someone opens their profile" { send User->API "GET /profile" }
-step "The API tries the cache first" { send API->Cache "GET" }
-step "It is not there" { send Cache->API "miss" }
-step "So the API asks the database" { send API->DB "SELECT" }
-step "The database answers" { send DB->API "1 row" }
+# Each step has a caption, then what happens
+step "Someone opens their profile" {
+  send Request from User to API
+  inspect Request via Lens
+}
+# A simple message is only a label
+step "The API looks it up" { send "SELECT" from API to DB }
+step "The database finds the record" {
+  send Record from DB to API
+  inspect Record via Lens
+}
 step "The API saves a copy, and replies" {
-  send API->Cache "SET"
-  send API->User "200 OK"
+  close Lens
+  send "response" from API to Cache
+  send "200 OK" from API to User
 }
 ```
 
-![The cache is now beside the database. The API asks it first, gets a miss, and then asks the database. At the end, one message goes to the cache while another goes to the person.](draw-a-system-diagram/3-cache.svg)
+![A person, an API, a database and a cache, joined by lines. A request travels to the API while a window lists what is in it. The API asks the database, and the window changes to the record that comes back. Then the window closes, and one message goes to the cache while another goes to the person.](draw-a-system-diagram/1-starter.svg)
 
-The text after a shape is shown instead of the name. In the last step, two messages travel at the same time. If one has to
-wait for another, put it in a later step.
+- The first line says what kind of drawing this is, and gives it a title.
+- Next come the parts. Each has a name and a shape: `person`, `service`, `database` or `queue`.
+- `Request` and `Record` are messages with something inside: a label, then properties in braces.
+- `Lens` is an inspector, a window that shows what is inside a part or a message.
+- `User <-> API` draws a line with an arrowhead at both ends, and `API -> Cache` with one. You never say where anything goes:
+  koreograf arranges it.
+- `#` starts a comment, which is only for people reading the steps.
+- A `step` has a caption in quotes, then the actions that happen during it. They animate together, so in the last step two
+  messages travel at the same time.
 
-## 4. Show the cache working
+`send` makes a message travel along a line. If all it needs is a label, write that in quotes, as in
+`send "response" from API to Cache`. Declare a message only to look inside it, change it or send it again.
 
-Now the same person opens their profile again, and the cache has it. Add the steps for this second visit yourself. Two more
-actions help to point things out:
+`inspect Request via Lens` opens the window. It stays open until you point it at something else, as the third step does, or
+`close` it.
+
+The buttons below the drawing go back a step, play or pause, and go forward a step. You can also drag the bar.
+
+## 2. Change what a message holds
+
+To see changes as you make them, tick **Auto-render**. Otherwise, press **Draw** after each one.
+
+Give the record one more property, so that it reads:
+
+```kgf
+Record: message "1 row" {
+  name: "Ada"
+  plan: "free"
+  visits: 41
+}
+```
+
+Then add a step before the last one. `set` changes a property, and `highlight` lights it up for one step:
+
+```kgf
+step "The API counts the visit" {
+  set Record.visits = 42
+  highlight Record.visits
+}
+```
+
+![After the record arrives, the visits in the window change from 41 to 42 and light up.](draw-a-system-diagram/2-change.svg)
+
+If you misspell a name or leave out a line that a message needs, the playground marks the place and says what is wrong, as in
+"no line joins API and DB".
+
+## 3. Show the cache working
+
+Now the same person opens their profile again, and the cache has it. Messages will come back from the cache too, so first
+change its line to `API <-> Cache`.
+
+Then add the steps for this second visit yourself. You can send `Request` and `Record` again, and two more actions help to point
+things out:
 
 - `highlight DB` lights up a part for one step.
 - `mark Cache` colors a part until you `unmark` it. For another color, write `mark Cache red`.
@@ -95,43 +119,72 @@ Try it before opening the answer.
 ```kgf
 system "Loading a profile"
 
+# The parts
 User: person
-API: service "Profile API"
-DB: database "Postgres"
-Cache: database "Redis"
+API: service
+DB: database
+Cache: database
 
+# Messages with something inside
+Request: message "GET /profile" {
+  user: "ada"
+  format: "JSON"
+}
+Record: message "1 row" {
+  name: "Ada"
+  plan: "free"
+  visits: 41
+}
+# A window to look inside them
+Lens: inspector
+
+# The lines between the parts
 User <-> API
 API <-> DB
 API <-> Cache
 
-step "Someone opens their profile" { send User->API "GET /profile" }
-step "The API tries the cache first" { send API->Cache "GET" }
-step "It is not there" { send Cache->API "miss" }
-step "So the API asks the database" { send API->DB "SELECT" }
-step "The database answers" { send DB->API "1 row" }
-step "The API saves a copy, and replies" {
-  send API->Cache "SET"
-  send API->User "200 OK"
+# Each step has a caption, then what happens
+step "Someone opens their profile" {
+  send Request from User to API
+  inspect Request via Lens
 }
-step "They open it again" { send User->API "GET /profile" }
-step "The API tries the cache first" { send API->Cache "GET" }
+# A simple message is only a label
+step "The API looks it up" { send "SELECT" from API to DB }
+step "The database finds the record" {
+  send Record from DB to API
+  inspect Record via Lens
+}
+step "The API counts the visit" {
+  set Record.visits = 42
+  highlight Record.visits
+}
+step "The API saves a copy, and replies" {
+  close Lens
+  send "response" from API to Cache
+  send "200 OK" from API to User
+}
+step "They open it again" { send Request from User to API }
+step "The API tries the cache first" { send "GET" from API to Cache }
 step "This time it is there" {
   mark Cache
-  send Cache->API "hit"
+  send Record from Cache to API
+  inspect Record via Lens
 }
 step "The database had nothing to do" {
+  close Lens
   highlight DB
-  send API->User "200 OK"
+  send "200 OK" from API to User
 }
 ```
 
-![The first request misses the cache and goes to the database. The second is answered by the cache, which is marked, while the database has nothing to do.](draw-a-system-diagram/4-finished.svg)
+![The first request goes to the database, and a copy of the record is saved. The second is answered by the cache, which is marked, while the database has nothing to do.](draw-a-system-diagram/3-finished.svg)
 
 </details>
 
 ## Where to go next
 
-- **Look inside.** [The cheat sheet](cheat-sheet.md#look-inside) shows how to open a window on what a message or a database holds.
+- **Look inside other things.** [The cheat sheet](cheat-sheet.md#look-inside) shows an inspector on a database, which can have
+  properties too.
 - **Draw your own.** Replace the parts with those of a system you know, then tell the story of one request.
 - **Keep it.** Press **Download SVG** to save the drawing. Copy your steps into a text file too, since the playground forgets
   them when you close it.

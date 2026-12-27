@@ -17,7 +17,7 @@ Component = name ":" Shape [ string ] [ Properties ] .
 Shape     = "service" | "database" | "queue" | "person" .
 Message   = name ":" "message" [ string ] [ Properties ] .
 Inspector = name ":" "inspector" .
-Line      = name ( "->" | "<->" | "-" ) name [ ":" Value ] .
+Line      = name ( OneWay | BothWays | NoWay ) name [ ":" Value ] .
 
 Properties = "{" { End } Property { End [ Property ] } "}" .
 Property   = Key ":" Content .
@@ -32,7 +32,8 @@ SystemStep   = "step" string "{" [ SystemAction ] { End [ SystemAction ] } "}" .
 SystemAction = Send | SetProperty | Inspect | Close
              | SystemHighlight | SystemMark | SystemUnmark .
 
-Send        = "send" name "->" name ( string | name ) .         // the text, or a declared message
+Send        = "send" ( Sent Route | Route Sent ) .              // whichever reads better
+Sent        = string | name .                                   // the text, or a declared message
 SetProperty = "set" Owned "=" Content .
 Inspect     = "inspect" name "via" name .
 Close       = "close" name .
@@ -41,5 +42,5 @@ SystemHighlight = "highlight" SystemParts .
 SystemMark      = "mark" SystemParts [ Color ] .
 SystemUnmark    = "unmark" SystemParts .
 SystemParts     = SystemPart { "," SystemPart } .
-SystemPart      = name | Owned | name ( "->" | "<->" | "-" ) name .
+SystemPart      = name | Owned | Route .                        // a line, whatever it looks like
 Owned           = name "." Key .                                // a property, as in Order.status

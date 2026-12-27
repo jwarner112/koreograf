@@ -13,11 +13,11 @@ func TestFirstErrorWins(t *testing.T) {
 		{"meaning, on an earlier line", start + "A -> C\nmark ,", "5:6: there is no component called C"},
 		{"syntax, on an earlier line", start + "mark ,\nA -> C", "5:6: expected the name of a component"},
 		{"meaning, earlier in a line", start + `C -> A: ,`, "5:1: there is no component called C"},
-		{"meaning, earlier in a step", start + `step "x" { send A->C "hi"; swap }`, "5:20: there is no component called C"},
+		{"meaning, earlier in a step", start + `step "x" { send "hi" from A to C; swap }`, "5:32: there is no component called C"},
 		{"meaning, earlier in an action", start + `step "x" { set C.x 5 }`, "5:16: expected the name of a component or message"},
 		{"meaning, before text left over", start + "A -> B B", "5:1: A and B are already joined"},
 		{"syntax, inside a line joined already", start + "A -> B: ,", "5:9: expected a value"},
-		{"a missing arrow, before an unknown name", start + `step "x" { send C B }`, `5:19: expected "->"`},
+		{"a missing word, before an unknown name", start + `step "x" { send "hi" from C B }`, `5:29: expected "to"`},
 		{"a step cut short, before what its end would check", start + "M: message { a: 1 }\nL: inspector\nstep \"x\" { inspect M via L", `7:27: expected end of line or "}"`},
 	} {
 		if _, err := Parse(c.src); err == nil || !strings.HasPrefix(err.Error(), c.want) {
@@ -28,7 +28,7 @@ func TestFirstErrorWins(t *testing.T) {
 
 // The tree can be built without a scene, for names that mean nothing.
 func TestSystemSyntaxTree(t *testing.T) {
-	tree := mustRead(t, "system\nX -> Y: 5\nstep \"s\" { send X->Y Z; mark X.k red }")
+	tree := mustRead(t, "system\nX -> Y: 5\nstep \"s\" { send Z from X to Y; mark X.k red }")
 	if len(tree) != 2 {
 		t.Fatalf("got %d statements, want 2", len(tree))
 	}

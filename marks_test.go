@@ -10,10 +10,10 @@ func TestMarkColors(t *testing.T) {
 	s := mustParse(t, `algorithm
 		array a = [1, 2, 3]
 		graph g = [A-B, red]
-		mark a[0], a[1], g{A-B} red
+		mark a[0], a[1], g{from A to B} red
 		step "recolor" { mark a[1] black; mark a[2], g{red} }
 		step "swap and write" { swap a[0], a[2]; set a[1] = 9 }
-		step "clear" { unmark a[1], a[2], g{A-B} }`)
+		step "clear" { unmark a[1], a[2], g{from A to B} }`)
 	for k, want := range [][]Color{{Red, Red, ""}, {Red, Black, Teal}, {Teal, Black, Red}, {Teal, "", ""}} {
 		f := s.Frames[k]
 		var got []Color
@@ -82,7 +82,7 @@ func TestRecordedMarkColorsMatchNotation(t *testing.T) {
 		hash h[2]
 		mark a[0] red
 		mark l{4}
-		mark g{A-B} blue
+		mark g{from A to B} blue
 		step "x" {
 			mark a[0], a[1] black
 			mark q[front] purple

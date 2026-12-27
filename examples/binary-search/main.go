@@ -18,7 +18,7 @@ func main() {
 	for lo <= hi {
 		mid := (lo + hi) / 2
 		rec.Stepf("%d is in the middle", a.At(mid))
-		midAt.Move(mid)
+		midAt.PointAt(mid)
 		a.HighlightRange(lo, hi)
 
 		if a.At(mid) == target {
@@ -29,11 +29,11 @@ func main() {
 		if a.At(mid) < target {
 			rec.Stepf("%d is smaller than %d: search the right half", a.At(mid), target)
 			lo = mid + 1
-			loAt.Move(lo)
+			loAt.PointAt(lo)
 		} else {
 			rec.Stepf("%d is larger than %d: search the left half", a.At(mid), target)
 			hi = mid - 1
-			hiAt.Move(hi)
+			hiAt.PointAt(hi)
 		}
 		if lo <= hi {
 			a.HighlightRange(lo, hi)

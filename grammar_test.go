@@ -333,7 +333,7 @@ func firstBad(p *parser, tree []statement) error {
 	return nil
 }
 
-var roughToken = regexp.MustCompile(`"(?:[^"\\\n]|\\.)*"|<->|->|[\pL_][\pL\d_]*|\d[\w]*(?:\.\d+)?|\n|\S`)
+var roughToken = regexp.MustCompile(`"(?:[^"\\\n]|\\.)*"|<(?:-{1,2}|\.\.|=)>|(?:--|\.\.)>{0,2}|->|=>|==|[\pL_][\pL\d_]*|\d[\w]*(?:\.\d+)?|\n|\S`)
 
 func TestReaderFollowsGrammar(t *testing.T) {
 	g := wholeGrammar(t)
@@ -376,6 +376,8 @@ func TestReaderFollowsGrammar(t *testing.T) {
 		"algorithm\nstep \"\" { set l{a}.other = _ }", "algorithm\nstep \"\" { set l{a}.next = h[0] }", "algorithm\nstep \"\" { set a[0].next = _ }",
 		"system\n_: service", "system\nA: service { _: 1 }", "system\nstep \"\" {}\nA: service",
 		"flowchart\nA: service", "flowchart\nA <-> B", "flowchart\nA: process { a: 1 }", "flowchart\nstep \"\" {}\nA -> B", "flowchart\nstep \"\" { visit A->B }",
+		"algorithm\npointer p to a[0]", "algorithm\nstep \"\" { point p -> a[0] }", "algorithm\nstep \"\" { highlight g{A-B} }", "algorithm\nstep \"\" { new g{A to B} }",
+		"system\nA to B", "system\nmark A->B", "system\nmark A to B", "system\nmark from A", "system\nmark from A to", "algorithm\nstep \"\" { mark g{A to B} }", "algorithm\nstep \"\" { new g{from A->B} }", "flowchart\nmark A to B", "system\nstep \"\" { send A->B \"m\" }", "system\nstep \"\" { send \"m\" from A to B \"m\" }", "flowchart\nA .. B",
 	} {
 		if g.follows(t, src) {
 			t.Errorf("this should not be allowed:\n%s", src)
@@ -383,7 +385,7 @@ func TestReaderFollowsGrammar(t *testing.T) {
 	}
 	// Every kind of statement, with each token in turn replaced by every symbol, or
 	// left out. Chance alone would rarely try the wrong symbol in the right place.
-	symbols := append(strings.Fields("-> <-> - , : . = [ ] { } ; _ x 1"), `"s"`, "\n", "")
+	symbols := append(strings.Fields("-> => == <=> point at <-> - --> <--> -->> -- ..> <..> ..>> .. to from , : . = [ ] { } ; _ x 1"), `"s"`, "\n", "")
 	for _, kind := range []struct{ rule, before, after string }{
 		{"AlgorithmDeclaration", "algorithm\n", ""}, {"AlgorithmAction", "algorithm\nstep \"\" {", "}"},
 		{"SystemDeclaration", "system\n", ""}, {"SystemAction", "system\nstep \"\" {", "}"},
@@ -408,7 +410,7 @@ func TestReaderFollowsGrammar(t *testing.T) {
 	}
 	// Damage uses each word equally often, and also those that only the code knows,
 	// in case one was added there and not in the grammar.
-	words := strings.Fields("-> <-> - , : . = [ ] { } ; _")
+	words := strings.Fields("-> => == <=> point at <-> - --> <--> -->> -- ..> <..> ..>> .. to from , : . = [ ] { } ; _")
 	for _, src := range sources {
 		words = append(words, roughToken.FindAllString(src, -1)...)
 	}

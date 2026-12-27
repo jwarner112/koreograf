@@ -20,7 +20,7 @@ func main() {
 	for cur != nil {
 		rec.Stepf("Remember what follows %d", cur.Value())
 		next = cur.Next()
-		showNext.Move(next)
+		showNext.PointAt(next)
 
 		rec.Stepf("Point %d backwards", cur.Value())
 		cur.Highlight()
@@ -28,8 +28,8 @@ func main() {
 
 		rec.Step("Advance")
 		prev, cur = cur, next
-		showPrev.Move(prev)
-		showCur.Move(cur)
+		showPrev.PointAt(prev)
+		showCur.PointAt(cur)
 	}
 	rec.Step("Done: prev is the new head")
 	l.Tidy()

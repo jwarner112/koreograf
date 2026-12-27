@@ -133,8 +133,8 @@ type MatrixPointer struct {
 	columns int
 }
 
-// Move points p at another cell.
-func (p *MatrixPointer) Move(row, column int) { p.pointer.Move(p.index(row, column)) }
+// PointAt points p at another cell.
+func (p *MatrixPointer) PointAt(row, column int) { p.pointer.PointAt(p.index(row, column)) }
 
 func (p *MatrixPointer) Row() int    { return p.pointer.Index() / p.columns }
 func (p *MatrixPointer) Column() int { return p.pointer.Index() % p.columns }

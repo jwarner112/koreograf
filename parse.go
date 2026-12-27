@@ -54,7 +54,7 @@ const (
 	nothing // _ on its own
 	number
 	str
-	punct // one of = [ ] { } , : . - -> <->
+	punct // one of = [ ] { } , : . and the symbols of lines
 )
 
 type token struct {
@@ -149,12 +149,13 @@ func scan(src string) []token {
 				break
 			}
 			tok.kind, tok.text = str, s
-		case r == '-' && at(1) == '>':
-			i += 2
-			tok.kind, tok.text = punct, "->"
-		case r == '<' && at(1) == '-' && at(2) == '>':
-			i += 3
-			tok.kind, tok.text = punct, "<->"
+		case jointAt(rs[i:]) != "":
+			tok.kind, tok.text = punct, jointAt(rs[i:])
+			i += len(tok.text)
+			if i < len(rs) && rs[i] == '>' { // one too many
+				i++
+				tok.fail(tok.text+">", "only a dashed or dotted line that goes one way can move, as in A -->> B or A ..>> B; found \"%s>\"", tok.text)
+			}
 		case strings.ContainsRune("=[]{},:.", r):
 			i++
 			tok.kind, tok.text = punct, string(r)
@@ -186,6 +187,45 @@ func scan(src string) []token {
 		toks = append(toks, tok)
 	}
 	return append(toks, token{kind: eof, line: line, col: len(rs) - lineStart + 1})
+}
+
+// joints are the symbols of lines. One that begins another comes after it. A single
+// "-" is not among them, as it may begin a number.
+var joints = []string{"<-->", "<..>", "<->", "<=>", "-->>", "..>>", "-->", "..>", "--", "..", "->", "=>", "=="}
+
+// jointAt returns the symbol of a line that a source continues with, or "".
+func jointAt(rs []rune) string {
+	next := string(rs[:min(4, len(rs))])
+	for _, j := range joints {
+		if strings.HasPrefix(next, j) {
+			return j
+		}
+	}
+	return ""
+}
+
+// isJoint reports whether a token draws a line. One with a ">" too many is still
+// taken for a line, so that its own error is what gets reported.
+func (t token) isJoint() bool {
+	if t.kind == invalid {
+		return slices.Contains(joints, strings.TrimSuffix(t.text, ">"))
+	}
+	return t.is("-") || t.kind == punct && slices.Contains(joints, t.text)
+}
+
+// style sets how an edge is drawn from its symbol.
+func (e *Edge) style(symbol string) {
+	e.Both = strings.HasPrefix(symbol, "<")
+	e.Directed = !e.Both && strings.HasSuffix(symbol, ">")
+	e.Moves = strings.HasSuffix(symbol, ">>")
+	switch {
+	case strings.Contains(symbol, "="):
+		e.Style = Thick
+	case strings.Contains(symbol, "--"):
+		e.Style = Dashed
+	case strings.Contains(symbol, ".."):
+		e.Style = Dotted
+	}
 }
 
 // fail makes a token invalid.
@@ -292,8 +332,8 @@ func read(src string) (*parser, []statement, error) {
 		p.placedAt = t
 	default:
 		for i, t := range p.toks {
-			if t.is("<->") {
-				p.toks[i].fail(t.text, "<-> is only for a system: use -> or -")
+			if t.kind == punct && strings.HasPrefix(t.text, "<") {
+				p.toks[i].fail(t.text, "%s is only for a system: use -> or -", t.text)
 			}
 		}
 	}
@@ -434,7 +474,7 @@ func (p *parser) finishAction(s statement, err error) {
 	case "visit": // see parser.visit
 	case "layout":
 		p.doubt(layouts)
-	case "swap", "set", "move":
+	case "swap", "set", "point":
 		p.doubt(links, emptiness)
 	case "send":
 		p.doubt(sends)

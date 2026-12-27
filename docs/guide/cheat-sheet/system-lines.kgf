@@ -1,0 +1,19 @@
+system
+
+App: person
+API: service
+Feed: service
+Log: database
+DB: database
+
+App <-> API
+API => DB
+API --> Log
+Feed ..>> API: "prices"
+
+step "Prices keep coming" {
+  highlight from Feed to API
+}
+step "They are saved" {
+  mark from API to Log blue
+}

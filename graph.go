@@ -12,7 +12,18 @@ type Edge struct {
 	From, To int
 	Directed bool
 	Both     bool // in a system: arrowheads at both ends, and not Directed
+	Style    LineStyle
+	Moves    bool // its dashes or dots travel along it; only if Directed
 }
+
+// LineStyle is how a line is drawn. The empty one is solid.
+type LineStyle string
+
+const (
+	Thick  LineStyle = "thick"
+	Dashed LineStyle = "dashed"
+	Dotted LineStyle = "dotted"
+)
 
 // EdgeState is an edge in one frame.
 type EdgeState struct {
@@ -22,7 +33,7 @@ type EdgeState struct {
 	Marked    Color  // empty for none; lasts until unmarked
 }
 
-// joins reports whether e is what "from-to" or "from->to" refers to.
+// joins reports whether e leads from one node to the other or, if it is not directed, joins them.
 func (e Edge) joins(from, to int, directed bool) bool {
 	if e.Directed != directed {
 		return false
@@ -38,6 +49,15 @@ func (s *Scene) edge(a, from, to int, directed bool) int {
 		}
 	}
 	return none
+}
+
+// named finds the edge that a step calls "from to to": the one that leads that way, or
+// one without a direction.
+func (s *Scene) named(a, from, to int) int {
+	if i := s.edge(a, from, to, true); i != none {
+		return i
+	}
+	return s.edge(a, from, to, false)
 }
 
 // addEdge joins two nodes in the newest frame. A pair may have one undirected
@@ -105,7 +125,8 @@ func (p *placer) settle(s *Scene) error {
 		}
 		for i, e := range st.Edges {
 			if f.Edges[a][i].Exists {
-				shape.Edges = append(shape.Edges, Edge{index[e.From], index[e.To], e.Directed, e.Both})
+				e.From, e.To = index[e.From], index[e.To]
+				shape.Edges = append(shape.Edges, e)
 			}
 		}
 		l := p.layouts[a]
@@ -189,7 +210,9 @@ func readMap(toks []token) (map[string]Point, []token, error) {
 				row, column = row+1, 0
 			}
 			continue
-		case t.kind == punct && t.text == ".":
+		case t.is("."):
+		case t.is(".."):
+			column++ // one more than any other
 		case t.isValue():
 			if _, ok := places[t.text]; ok {
 				return nil, nil, t.errorf("%s is already on the map", t)

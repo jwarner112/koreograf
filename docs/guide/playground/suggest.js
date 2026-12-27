@@ -5,7 +5,7 @@
 export const words = {
   algorithm: {
     declare: "array list tree stack queue heap graph hash matrix pointer layout mark step",
-    act: "highlight mark unmark swap set move push pop insert new remove tidy layout",
+    act: "highlight mark unmark swap set point push pop insert new remove tidy layout",
   },
   system: {
     declare: "layout mark step",
@@ -18,8 +18,8 @@ export const words = {
     shapes: "terminal process decision input output",
   },
 };
-const layouts = "map at circle layers force";
-const colors = "teal red blue purple black";
+export const layouts = "map at circle layers force";
+export const colors = "teal red blue purple black";
 
 // The kinds of structure that an action accepts. The others accept any.
 const accepts = {
@@ -28,19 +28,19 @@ const accepts = {
   insert: "queue",
   tidy: "list",
   layout: "graph",
-  move: "pointer",
+  point: "pointer",
   new: "list tree graph hash",
   remove: "list tree graph hash queue",
 };
 const structures = "array list tree stack queue heap graph hash matrix";
-const joints = ["->", "<->", "-"];
+const joints = ["->", "=>", "-->", "..>", "-->>", "..>>", "<->", "<=>", "<-->", "<..>", "-", "==", "--", ".."];
 const isName = /^[\p{L}_][\p{L}\p{N}_]*$/u;
 const isValue = /^[\p{L}\p{N}_"]|^-\d/u;
 
 // scan splits text into statements, each a list of tokens. The last statement is the unfinished one.
 // It is null if the text stops inside a string or comment.
 function scan(text) {
-  const token = /#.*|"(?:[^"\\\n]|\\.)*"?|-?\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*|<->|->|\n|[^\s]/gu;
+  const token = /#.*|"(?:[^"\\\n]|\\.)*"?|-?\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*|<(?:-{1,2}|\.\.|=)>|(?:--|\.\.)>{0,2}|->|=>|==|\n|[^\s]/gu;
   const statements = [];
   let depth, current, inStep = false, afterStep = false;
   const next = () => {
@@ -150,20 +150,21 @@ function expected(before, text, pos, asked) {
     if (t.length === at + 1) return keywords("from");
     return t.length === at + 2 ? (mode === "algorithm" ? nodes(t[1]) : named(parts)) : [];
   }
-  // A color follows a whole part.
-  if (first === "mark" && t.length > 1 && (/[\]}]/.test(last) || (mode !== "algorithm" && isValue.test(last)))) {
-    return keywords(colors);
-  }
   const listed = last === first || last === ",";
   const emphasis = ["highlight", "mark", "unmark"].includes(first);
 
   if (mode === "algorithm") {
     const open = t.lastIndexOf("{");
     if (open > 0 && !t.includes("}", open)) {
-      if (first === "new" && t.length === open + 1) return []; // a name nobody has used
-      return t.length === open + 1 || joints.includes(last) ? nodes(t[open - 1]) : [];
+      const all = nodes(t[open - 1]), inside = t.slice(open + 1);
+      if (first === "new") return joints.includes(last) ? all : [];
+      if (inside[0] === "from") return [[], all, keywords("to"), all][inside.length] ?? [];
+      const edge = names.get(t[open - 1])?.kind === "graph" && (emphasis || first === "set" || first === "remove");
+      return inside.length ? [] : edge ? [...all, ...keywords("from")] : all;
     }
-    if (["pointer", "move"].includes(first) && last === "->") return named(structures);
+    if (first === "mark" && /[\]}]/.test(last)) return keywords(colors);
+    if (first === "point" && t.length === 2) return keywords("at");
+    if ((first === "pointer" && last === "->") || (first === "point" && t.length === 3)) return named(structures);
     if (!inStep && first !== "mark") return [];
     if (emphasis || first === "swap") return listed ? named(structures) : [];
     if (t.length === 1) return named(accepts[first] ?? (first === "set" ? structures : ""));
@@ -176,9 +177,18 @@ function expected(before, text, pos, asked) {
     if (t.length !== 2) return [];
     return last === ":" ? keywords(shapes) : joints.includes(last) ? named(parts) : [];
   }
-  if (emphasis) return listed ? named(`${parts} message`) : joints.includes(last) ? named(parts) : [];
+  if (emphasis) {
+    if (listed) return [...named(`${parts} message`), ...keywords("from")];
+    const part = t.slice(Math.max(0, t.lastIndexOf(",")) + 1);
+    if (part[0] === "from" && part.length < 4) return [named(parts), keywords("to"), named(parts)][part.length - 1];
+    return first === "mark" && isValue.test(last) ? keywords(colors) : []; // which follow a whole part
+  }
   if (first === "visit") return t.length === 1 ? named(parts) : [];
-  if (first === "send") return t.length === 1 || last === "->" ? named(parts) : t.length === 4 ? named("message") : [];
+  if (first === "send") {
+    const message = named("message"), route = [keywords("from"), named(parts), keywords("to"), named(parts)];
+    if (t.length === 1) return [...message, ...route[0]];
+    return (t[1] === "from" ? [...route, message] : [message, ...route])[t.length - 1] ?? [];
+  }
   if (first === "set") return t.length === 1 ? named(`${parts} message`) : [];
   if (first === "close") return t.length === 1 ? named("inspector") : [];
   if (first === "inspect") {

@@ -186,7 +186,7 @@ func (l *layout) loopAt(e Edge, side point, out float64) curve {
 		p := l.pos[0][0][e.From]
 		return point{p.x + l.boxW(e.From)/2 + dx/far*d, p.y + cellH/2 + dy/far*d}
 	}
-	from, to := at(1, 0), at(-1, 2)
+	from, to := at(1, 0), at(-1, e.gap())
 	far := side.x * out
 	return curve{from, {from.x + far, from.y + spread}, {to.x + far, to.y - spread}, to}
 }
@@ -198,7 +198,7 @@ func (l *layout) aroundSide(e Edge, side point, out float64) curve {
 		p, d := l.pos[0][0][i], l.reach(i, side.x, side.y)+extra
 		return point{p.x + l.boxW(i)/2 + side.x*d, p.y + cellH/2 + side.y*d}
 	}
-	from, to := centre(e.From, 0), centre(e.To, 2) // as in edgePath, so that the arrowhead shows
+	from, to := centre(e.From, 0), centre(e.To, e.gap()) // as in edgePath, so that the arrowhead shows
 	along := func(p point) float64 { return p.x*side.x + p.y*side.y }
 	far := max(along(from), along(to)) + out
 	bend := func(p point) point {
@@ -272,7 +272,7 @@ func crossings(a, b curve) (n int) {
 
 // flowchart draws lines with the trail along them, then boxes.
 func (r *renderer) flowchart() {
-	fmt.Fprintf(r, "<defs>%s</defs>\n", r.arrowhead())
+	fmt.Fprintf(r, "<defs>%s</defs>\n", r.arrowheads())
 	for i := range r.s.Structures[0].Edges {
 		r.edge(0, i)
 	}
@@ -328,15 +328,17 @@ func (r *renderer) walks(i int) {
 	if len(frames) == 0 {
 		return
 	}
+	e := r.s.Structures[0].Edges[i]
 	line, _ := r.edgeLine(0, 0, i)
 	// Leave out the arrowhead, as the line under it does not show.
 	const samples = 100
 	end := 1.0
-	for end > 0.5 && math.Hypot(line.at(end).x-line[3].x, line.at(end).y-line[3].y) < arrowLength {
+	for end > 0.5 && math.Hypot(line.at(end).x-line[3].x, line.at(end).y-line[3].y) < e.head() {
 		end -= 1.0 / samples
 	}
 	first := r.settleOf(frames[0])
-	fmt.Fprintf(r, `<path class="walked" d="%s" opacity="0">`, line.upTo(end))
+	fmt.Fprintf(r, `<path class="walked%s" d="%s" opacity="0">`, e.class(), line.upTo(end))
+	r.flow(e)
 	r.animate("opacity", []key[float64]{{0, 0}, {first - r.fade(), 0}, {first, 1}}, "0 0 1 1")
 	r.WriteString("</path>\n")
 	for _, k := range frames {
@@ -349,7 +351,7 @@ func (r *renderer) walks(i int) {
 			far := end * max(1.0/samples, t*t*(3-2*t)) // slow at both ends
 			keys = append(keys, key[string]{r.departs(k) + t*(r.settleOf(k)-r.fade()-r.departs(k)), line.upTo(far).String()})
 		}
-		fmt.Fprintf(r, `<path class="trail" d="%s" opacity="0">`, start)
+		fmt.Fprintf(r, `<path class="trail%s" d="%s" opacity="0">`, e.trail(), start)
 		r.animate("opacity", r.during(k), "0 0 1 1")
 		r.animateText("d", keys, "0 0 1 1")
 		r.WriteString("</path>\n")

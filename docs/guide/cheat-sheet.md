@@ -16,7 +16,8 @@
 - **[Hash tables](#hash-tables)**: [add to a bucket](#add-to-a-bucket)
 - **[Graphs](#graphs)**: [nodes and weights](#nodes-and-weights) · [add and remove edges](#add-and-remove-edges) ·
   [rearrange a graph](#rearrange-a-graph)
-- **[Systems](#systems)**: [parts and lines](#parts-and-lines) · [send a message](#send-a-message) · [send several at
+- **[Systems](#systems)**: [parts and lines](#parts-and-lines) · [style a
+  line](#style-a-line) · [send a message](#send-a-message) · [send several at
   once](#send-several-at-once) · [mark a part or a line](#mark-a-part-or-a-line) · [look
   inside](#look-inside) · [arrange a system](#arrange-a-system)
 - **[Flowcharts](#flowcharts)**: [boxes and lines](#boxes-and-lines) · [visit a box](#visit-a-box) · [go round a
@@ -172,9 +173,9 @@ algorithm
 array a = [5, 2, 8]
 pointer i -> a[0]
 
-step "Next" { move i -> a[1] }
+step "Next" { point i at a[1] }
 step "Past the end" {
-  move i -> a[3]
+  point i at a[3]
 }
 ```
 
@@ -182,7 +183,7 @@ step "Past the end" {
 
 </div>
 
-A pointer may sit one cell before or after a row. In lists, trees, graphs and hash tables, `move p -> _` points it at
+A pointer may sit one cell before or after a row. In lists, trees, graphs and hash tables, `point p at _` points it at
 nothing.
 
 ## Arrays and matrices
@@ -464,13 +465,13 @@ algorithm
 graph g = [A-B: 4, B->C: 1]
 
 step "Follow an edge" {
-  highlight g{A-B}, g{B}
+  highlight g{from A to B}, g{B}
 }
 step "Label a node" {
   set g{B} = 4
 }
 step "New weight" {
-  set g{A-B} = 3
+  set g{from A to B} = 3
 }
 ```
 
@@ -478,7 +479,8 @@ step "New weight" {
 
 </div>
 
-`A-B` goes both ways, and `B->C` goes one way.
+`A-B` goes both ways, and `B->C` goes one way. In steps, `from` and `to` name an edge, whichever it is. Edges can also be [thick, dashed,
+dotted or moving](#style-a-line), but only a system has lines that go both ways.
 
 ### Add and remove edges
 
@@ -490,7 +492,7 @@ algorithm
 graph g = [A-B, B-C, D]
 
 step "Add" { new g{C-D} }
-step "Remove" { remove g{A-B} }
+step "Remove" { remove g{from A to B} }
 ```
 
 ![An edge appears between C and D, then the edge between A and B disappears.](cheat-sheet/graph-edges.svg)
@@ -547,7 +549,7 @@ API - DB
 API -> Jobs
 
 step "Find the way in" {
-  highlight User<->API, API
+  highlight from User to API, API
 }
 ```
 
@@ -557,6 +559,48 @@ step "Find the way in" {
 
 The shapes are `service`, `database`, `queue` and `person`. The text after one is optional, and is shown instead of the name.
 A line goes one way with `->`, both ways with `<->`, or has no arrows with `-`. Its label is optional too.
+
+### Style a line
+
+<div class="pair" markdown="1">
+
+```kgf
+system
+
+App: person
+API: service
+Feed: service
+Log: database
+DB: database
+
+App <-> API
+API => DB
+API --> Log
+Feed ..>> API: "prices"
+
+step "Prices keep coming" {
+  highlight from Feed to API
+}
+step "They are saved" {
+  mark from API to Log blue
+}
+```
+
+![A solid line joins the app and the API. From there, a thick line leads to the database and a dashed one to the log. The line from the feed is made of dots that keep moving towards the API. It lights up, and then the dashed line turns blue. Both stay broken.](cheat-sheet/system-lines.svg)
+
+</div>
+
+| | Solid | Thick | Dashed | Dotted |
+|---|---|---|---|---|
+| One way | `->` | `=>` | `-->` | `..>` |
+| One way, moving | | | `-->>` | `..>>` |
+| Both ways | `<->` | `<=>` | `<-->` | `<..>` |
+| No arrows | `-` | `==` | `--` | `..` |
+
+A second `>` makes the dashes or dots move along the line. Only a line that goes one way can move, and a solid or thick one
+would not show it. These work in graphs and flowcharts too, for the kinds of line that each allows.
+
+Arrows only draw lines. In steps, name one with `from` and `to`, whatever it looks like.
 
 ### Send a message
 
@@ -570,10 +614,10 @@ DB: database
 API <-> DB
 
 step "Ask" {
-  send API->DB "SELECT"
+  send "SELECT" from API to DB
 }
 step "Reply" {
-  send DB->API "3 rows"
+  send "3 rows" from DB to API
 }
 ```
 
@@ -583,6 +627,8 @@ step "Reply" {
 
 A message needs a line between the two parts, but can go either way along it, whichever way the arrow points. It is gone
 after its step.
+
+The message can also come last, as in `send from API to DB "SELECT * FROM orders"`, which suits longer ones.
 
 ### Send several at once
 
@@ -598,8 +644,8 @@ API -> Mail
 API -> Log
 
 step "Tell both" {
-  send API->Mail "welcome"
-  send API->Log "sign-up"
+  send "welcome" from API to Mail
+  send "sign-up" from API to Log
 }
 ```
 
@@ -624,10 +670,10 @@ step "The database fails" {
   mark DB red
 }
 step "So does the line to it" {
-  mark API->DB red
+  mark from API to DB red
 }
 step "Fixed" {
-  unmark DB, API->DB
+  unmark DB, from API to DB
 }
 ```
 
@@ -635,7 +681,7 @@ step "Fixed" {
 
 </div>
 
-`highlight`, `mark` and `unmark` work as they do for [any structure](#any-structure). Write a line as you declared it.
+`highlight`, `mark` and `unmark` work as they do for [any structure](#any-structure). Name a line with `from` and `to`, in the direction it goes.
 
 ### Look inside
 
@@ -656,7 +702,7 @@ Lens: inspector
 API -> DB
 
 step "Look inside a message" {
-  send API->DB Order
+  send Order from API to DB
   inspect Order via Lens
 }
 step "Change it" {
@@ -698,7 +744,7 @@ API -> DB
 layout map { User API DB }
 
 step "Side by side" {
-  send User->API "GET"
+  send "GET" from User to API
 }
 ```
 
@@ -743,7 +789,7 @@ step "Where the way divides" {
 </div>
 
 The shapes are `terminal` for a start or an end, `process`, `decision`, `input` and `output`. The text after one is optional,
-and is shown instead of the name. Lines only go one way, with `->`, and a label is optional.
+and is shown instead of the name. Lines only go one way, with `->` or a [thick, dashed, dotted or moving](#style-a-line) arrow, and a label is optional.
 
 ### Visit a box
 
@@ -802,7 +848,7 @@ step "Done" { visit Enter; mark Enter }
 </div>
 
 A line that leads back up, or that has a box in its way, goes round the side by itself. `highlight`, `mark` and `unmark` take
-boxes and lines, as in `mark Open->Try red`. A [layout](#rearrange-a-graph) works as in a system.
+boxes and lines, as in `mark from Open to Try red`. A [layout](#rearrange-a-graph) works as in a system.
 
 ### Share a line
 
@@ -849,9 +895,9 @@ Square brackets hold a number, counting from 0. Braces hold a name, such as a no
 | `h{7}` | the node with key 7 in a hash table |
 | `l{7}.next`, `t{8}.left`, `t{8}.right` | a node's links |
 | `h[1]` | bucket 1 of a hash table, counting from 0 |
-| `g{A}`, `g{A-B}`, `g{B->C}` | a node or edge of a graph |
-| `API`, `API->DB`, `API<->DB`, `API-DB` | a part or line of a system |
-| `Check`, `Check->Count` | a box or line of a flowchart |
+| `g{A}`, `g{from A to B}` | a node or edge of a graph; a `new` edge is drawn, as in `g{A-B}` or `g{A->B}` |
+| `API`, `API to DB` | a part or line of a system |
+| `Check`, `Check to Count` | a box or line of a flowchart |
 | `Order.status` | a property of a part or message in a system |
 
 If two nodes hold the same value, name them: `list m = [a: 1, b: 1]` makes `m{a}` and `m{b}`.

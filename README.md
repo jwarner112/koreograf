@@ -32,7 +32,7 @@ pointer i -> a[0]
 step "Compare" { highlight a[0], a[1] }
 step "Swap" {
   swap a[0], a[1]
-  move i -> a[1]
+  point i at a[1]
 }
 step "Write" { set a[2] = 7 }        # changes in place
 step "Copy" { set a[0] = a[2] }      # slides over from its source
@@ -77,7 +77,7 @@ step "Unlink 7" { set l{3}.next = l{9}; remove l{7} }
 step "Close the gap" { tidy l }
 ```
 
-- `highlight`, `swap`, `set`, and `move` work on nodes too. `swap` exchanges values, not links.
+- `highlight`, `swap`, `set`, and `point` work on nodes too. `swap` exchanges values, not links.
 - Trees rearrange themselves when links change. List nodes stay put until `tidy` lines
   them up in link order.
 - A node can only be removed once no link or pointer refers to it.
@@ -103,7 +103,7 @@ matrix d[4][4]               # 4 rows and 4 columns, left blank
 matrix zeros[2][3] = 0       # every cell starts as 0
 pointer p -> m[0][2]
 
-step "Copy the diagonal" { highlight m[0][1]; set d[1][1] = d[0][0]; move p -> m[1][2] }
+step "Copy the diagonal" { highlight m[0][1]; set d[1][1] = d[0][0]; point p at m[1][2] }
 ```
 
 ![Edit distance](examples/edit-distance/edit-distance.svg)
@@ -163,8 +163,8 @@ layout g map {
   . B D
 }
 
-step "Follow" { highlight g{A-B}, g{B}; set g{B} = 4 }
-step "Change" { set g{A-B} = 3; remove g{B->C}; new g{C-D} = 1 }
+step "Follow" { highlight g{from A to B}, g{B}; set g{B} = 4 }
+step "Change" { set g{from A to B} = 3; remove g{from B to C}; new g{C-D} = 1 }
 step "Same graph, new shape" { layout g layers from A }
 ```
 
@@ -179,6 +179,9 @@ Choose a layout before the first step, or inside a step to rearrange the graph:
 | `at [A: 0 0, B: 1.5 1]` | at a column and row |
 | `layers from A` | in columns by distance from a node |
 | `force` | by treating edges as springs |
+
+Edges can be thick, dashed, dotted or moving, like the [lines of a system](#systems), but not both ways. Steps name one as in `g{from A to B}`, except that a
+`new` edge is drawn.
 
 Otherwise nodes stay put, unless one is added: then the current layout runs again.
 
@@ -195,17 +198,29 @@ API: service "Order API"          # or database, queue, person; the label is opt
 DB: database
 API <-> DB: "TLS"                 # a line, which can also have a label
 
-step "Save it" { send API->DB "INSERT" }
-step "It is safe" { send DB->API "ok"; mark DB }    # replies go back along the same line
+step "Save it" { send "INSERT" from API to DB }
+step "It is safe" { send "ok" from DB to API; mark DB }    # replies go back along the same line
 ```
 
-- Lines are `->` for one way, `<->` for both, or `-` for no arrows. A message can go either way along any of them.
+- A message can go either way along any line, and come before or after its route: `send from API to DB "INSERT"` is the same.
+- Lines are drawn with these. A second `>` makes the dashes or dots move, for something that never stops, such as a stream.
+  In steps, `from` and `to` name a line, whatever it looks like, as in `mark from API to DB`.
+
+  | | Solid | Thick | Dashed | Dotted |
+  |---|---|---|---|---|
+  | One way | `->` | `=>` | `-->` | `..>` |
+  | One way, moving | | | `-->>` | `..>>` |
+  | Both ways | `<->` | `<=>` | `<-->` | `<..>` |
+  | No arrows | `-` | `==` | `--` | `..` |
+
 - Messages in one step travel together, lighting the line behind them, and are gone after it. `highlight`, `mark` and `unmark` take components and lines.
 - Components go from top to bottom along the lines, since pages scroll that way, and side by side where lines branch. For
   a wide drawing, choose a graph layout before the first step, as in `layout map { API DB }`.
 - Steps last longer when there is more to read. There is no Go API for systems yet.
 
 ![Placing an order](examples/placing-an-order/placing-an-order.svg)
+
+![Live prices](examples/live-prices/live-prices.svg)
 
 Components and messages can have properties, which an inspector shows in a window of its own:
 
@@ -218,7 +233,7 @@ Order: message "INSERT" { item: "Lamp"; status: "new" }
 Lens: inspector
 API -> DB
 
-step "Save it" { send API->DB Order; inspect Order via Lens }     # a declared message has no quotes
+step "Save it" { send Order from API to DB; inspect Order via Lens }     # a declared message has no quotes
 step "It is accepted" { set Order.status = "accepted"; highlight Order.status }
 step "One more row" { inspect DB via Lens; set DB.rows = 42 }
 step "Done" { close Lens }
@@ -243,7 +258,7 @@ Enter: input "Enter password"     # or terminal, process, decision, output; the 
 Check: decision "Correct?"
 In: terminal "Logged in"
 Enter -> Check
-Check -> In: "yes"                # a line, which always goes one way
+Check -> In: "yes"                # a line, which always goes one way, but can be => or -->
 Check -> Enter: "no"
 
 step "They type a password" { visit Enter }           # the first visit can start anywhere
@@ -255,7 +270,7 @@ step "So they try again" { visit Enter }
 - Lines that join the same two boxes are drawn as one, labelled as in `no | maybe`. Say which to take, as in
   `visit Retry: "maybe"`, and that part of the label stands out. A line can also lead from a box to itself.
 - A step can visit one box. A step without a `visit` stays where it is.
-- `highlight`, `mark` and `unmark` take boxes and lines, as in `mark Check->In`.
+- `highlight`, `mark` and `unmark` take boxes and lines, as in `mark from Check to In`.
 - Boxes go from top to bottom, or as a graph layout before the first step says. A line that leads back up, or that has a box
   in its way, goes round the side. There is no Go API for flowcharts yet.
 
@@ -272,7 +287,7 @@ j := a.Pointer("j", 1)
 
 rec.Stepf("%d is smaller than %d: swap", a.At(1), a.At(0))
 a.Swap(0, 1)
-j.Move(0)
+j.PointAt(0)
 
 koreograf.Main(rec) // adds the -o and -check flags
 ```

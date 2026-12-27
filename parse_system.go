@@ -147,23 +147,14 @@ func (p *parser) line(l *lineSyntax) error {
 	return nil
 }
 
-// symbol is how the notation writes an edge.
-func (e Edge) symbol() string {
-	switch {
-	case e.Directed:
-		return "->"
-	case e.Both:
-		return "<->"
-	}
-	return "-"
-}
-
 // between finds the two components that a line joins.
 func (p *parser) between(ends endsSyntax) (e Edge, err error) {
 	if e.From, err = p.known(ends.from); err != nil {
 		return e, err
 	}
-	e.Directed, e.Both = ends.joint.text == "->", ends.joint.text == "<->"
+	if ends.joint.isJoint() { // a step only names a line
+		e.style(ends.joint.text)
+	}
 	e.To, err = p.known(ends.to)
 	return e, err
 }
@@ -228,10 +219,9 @@ func (p *parser) part(s partSyntax) (Cell, int, error) {
 	if err != nil {
 		return Cell{}, none, err
 	}
-	i := p.scene.edge(0, e.From, e.To, e.Directed)
-	if i == none || p.scene.Structures[0].Edges[i].Both != e.Both {
-		names := p.scene.Structures[0].Nodes
-		return Cell{}, none, p.unless(first.errorf("there is no line %s%s%s", names[e.From], e.symbol(), names[e.To]), lines)
+	i := p.scene.named(0, e.From, e.To)
+	if i == none {
+		return Cell{}, none, p.unless(first.errorf("%s", p.scene.noEdge("line", 0, e)), lines)
 	}
 	return Cell{}, i, nil
 }
@@ -313,6 +303,22 @@ func (p *parser) inspector(name token) (int, error) {
 
 // send sends a message, which can also go back along a line, as a reply.
 func (p *parser) send(s *sendSyntax) error {
+	message := none
+	declared := func() error {
+		name := s.message
+		if name.kind != ident {
+			return nil
+		}
+		if message = p.scene.message(name.text); message == none {
+			return p.unlessName(name.errorf("there is no message called %s: declare it first, as in %s: message, or write the message in quotes", name.text, name.text), name.text)
+		}
+		return nil
+	}
+	if !s.routeFirst { // report whichever mistake comes first
+		if err := declared(); err != nil {
+			return err
+		}
+	}
 	if !s.ends.joint.found() {
 		return errCut
 	}
@@ -323,11 +329,11 @@ func (p *parser) send(s *sendSyntax) error {
 	if !s.message.found() {
 		return errCut
 	}
-	message := none
-	if name := s.message; name.kind == str {
-		message = p.scene.addMessage("", name.text)
-	} else if message = p.scene.message(name.text); message == none {
-		return p.unlessName(name.errorf("there is no message called %s: declare it first, as in %s: message, or write the message in quotes", name.text, name.text), name.text)
+	if err := declared(); err != nil {
+		return err
+	}
+	if s.message.kind == str {
+		message = p.scene.addMessage("", s.message.text)
 	}
 	if !p.scene.send(e.From, e.To, message) {
 		names := p.scene.Structures[0].Nodes

@@ -1,11 +1,41 @@
-system "My first system"
+system "Loading a profile"
 
+# The parts
 User: person
 API: service
 DB: database
+Cache: database
 
+# Messages with something inside
+Request: message "GET /profile" {
+  user: "ada"
+  format: "JSON"
+}
+Record: message "1 row" {
+  name: "Ada"
+  plan: "free"
+}
+# A window to look inside them
+Lens: inspector
+
+# The lines between the parts
 User <-> API
 API <-> DB
+API -> Cache
 
-step "Someone opens their profile" { send User->API "GET /profile" }
-step "The API looks it up" { send API->DB "SELECT" }
+# Each step has a caption, then what happens
+step "Someone opens their profile" {
+  send Request from User to API
+  inspect Request via Lens
+}
+# A simple message is only a label
+step "The API looks it up" { send "SELECT" from API to DB }
+step "The database finds the record" {
+  send Record from DB to API
+  inspect Record via Lens
+}
+step "The API saves a copy, and replies" {
+  close Lens
+  send "response" from API to Cache
+  send "200 OK" from API to User
+}

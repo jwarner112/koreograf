@@ -1,14 +1,17 @@
 flowchart "My first flowchart"
 
+# The boxes
 Start: terminal "The lamp is off"
 Plugged: decision "Plugged in?"
 Plug: process "Plug it in"
 Bulb: process "Change the bulb"
 
+# The lines between them
 Start -> Plugged
 Plugged -> Plug: "no"
 Plugged -> Bulb: "yes"
 
+# Each step has a caption, then the box to visit
 step "The lamp does not work" { visit Start }
 step "Is it plugged in?" { visit Plugged }
 step "No, so plug it in" { visit Plug }

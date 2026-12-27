@@ -31,18 +31,18 @@ Chain = whole ":" Nodes .                                       // a bucket's nu
 
 Graph = "graph" name "=" "[" Breaks [ Item { Comma Item } Breaks ] "]" .
 Item  = NewNode | Value Joint Value [ ":" Value ] .
-Joint = "-" | "->" .
+Joint = OneWay | NoWay .
 
 Size            = "[" whole "]" .
-Pointer         = "pointer" name Target .
-Target          = "->" ( Cell | "_" ) .                         // "_" is nothing
+Pointer         = "pointer" name "->" Target .
+Target          = Cell | "_" .                                  // "_" is nothing
 AlgorithmLayout = "layout" name Arrangement .
 
 // ---------------------------------------------------------------- Steps
 
 AlgorithmStep   = "step" string "{" [ AlgorithmAction ] { End [ AlgorithmAction ] } "}" .
 AlgorithmAction = AlgorithmHighlight | AlgorithmMark | AlgorithmUnmark | AlgorithmLayout
-                | Swap | Set | Move | Push | Pop | Insert | New | Remove | Tidy .
+                | Swap | Set | Point | Push | Pop | Insert | New | Remove | Tidy .
 
 AlgorithmHighlight = "highlight" AlgorithmParts .
 AlgorithmMark      = "mark" AlgorithmParts [ Color ] .
@@ -51,11 +51,11 @@ Swap               = "swap" Cell "," Cell .
 Set                = "set" ( Cell "=" ( Source | "_" )
                            | Node "." Link "=" ( Node | "_" )
                            | Edge "=" Source ) .
-Move               = "move" name Target .
+Point              = "point" name "at" Target .                 // moves a pointer
 Push               = "push" name Source .
 Pop                = "pop" name .
 Insert             = "insert" Cell Source .                     // before that cell
-New                = "new" ( Node | Edge ) [ "=" Value ] .
+New                = "new" ( Node | NewEdge ) [ "=" Value ] .
 Remove             = "remove" ( Cell | Edge ) .
 Tidy               = "tidy" name .
 
@@ -66,11 +66,12 @@ Link   = "next" | "left" | "right" .
 // matrix's row and column. One may also be a hash table's bucket.
 Cell     = name Index [ Index ] | Node .
 Node     = name "{" Value "}" .
-Edge     = name "{" Value Joint Value "}" .
+Edge     = name "{" "from" Value "to" Value "}" .               // whatever it looks like
+NewEdge  = name "{" Value Joint Value "}" .
 Index    = "[" Position "]" .
 Position = whole | "top" | "front" | "back" | "last" .
 
 // Only emphasis takes ranges, which include both ends: a[0..3].
 AlgorithmParts = AlgorithmPart { "," AlgorithmPart } .
 AlgorithmPart  = name Range [ Range ] | Node | Edge .
-Range          = "[" Position [ "." "." Position ] "]" .
+Range          = "[" Position [ ".." Position ] "]" .

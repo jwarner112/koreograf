@@ -19,6 +19,11 @@
 .koreograf-8ffd8305 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
 .koreograf-8ffd8305 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
 .koreograf-8ffd8305 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-8ffd8305 .thick { stroke-width: 4; }
+.koreograf-8ffd8305 .link-mark.thick, .koreograf-8ffd8305 .link-glow.thick { stroke-width: 8; }
+.koreograf-8ffd8305 .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }
+.koreograf-8ffd8305 .dotted { stroke-dasharray: 0 6; stroke-linecap: round; }
+.koreograf-8ffd8305 .link-mark.dotted, .koreograf-8ffd8305 .link-glow.dotted { stroke-width: 4; }
 .koreograf-8ffd8305 .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
 .koreograf-8ffd8305 .taking { fill: var(--accent); font-weight: 700; stroke: none; }
 .koreograf-8ffd8305 .taken { fill: var(--accent); stroke: none; }
@@ -38,7 +43,9 @@
 .koreograf-8ffd8305 .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
 .koreograf-8ffd8305 .figure { fill: var(--edge); }
 .koreograf-8ffd8305 .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
+.koreograf-8ffd8305 .trail.thick { stroke-width: 4; }
 .koreograf-8ffd8305 .walked { fill: none; stroke: var(--accent); stroke-width: 2; stroke-opacity: 0.7; }
+.koreograf-8ffd8305 .walked.thick { stroke-width: 4; }
 .koreograf-8ffd8305 .visited { fill: var(--accent); fill-opacity: 0.15; stroke: var(--accent); stroke-width: 1.5; }
 .koreograf-8ffd8305 .current { fill: var(--accent); stroke: var(--accent); stroke-width: 3; }
 .koreograf-8ffd8305 .component .here { fill: var(--bg); }

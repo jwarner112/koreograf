@@ -1,6 +1,9 @@
 package koreograf
 
-import "strconv"
+import (
+	"fmt"
+	"strconv"
+)
 
 // graph declares nodes and edges. Nodes exist from their first mention.
 func (p *parser) graph(s *graphSyntax) error {
@@ -25,7 +28,9 @@ func (p *parser) graphItems(a int, items []graphItemSyntax) error {
 			if unread || !item.to.found() {
 				return errCut
 			}
-			if _, err := p.scene.addEdge(a, Edge{From: from, To: mention(item.to), Directed: item.joint.is("->")}, item.label.text); err != nil {
+			e := Edge{From: from, To: mention(item.to)}
+			e.style(item.joint.text)
+			if _, err := p.scene.addEdge(a, e, item.label.text); err != nil {
 				return item.from.errorf("%v", err)
 			}
 			continue
@@ -50,7 +55,10 @@ func (p *parser) ends(s *edgeSyntax) (int, Edge, error) {
 	if a < 0 || p.scene.Structures[a].Kind != KindGraph {
 		return 0, Edge{}, p.unlessName(s.name.errorf("no graph named %q", s.name.text), s.name.text)
 	}
-	e := Edge{Directed: s.joint.is("->")}
+	e := Edge{}
+	if s.joint.isJoint() { // a step only names an edge, unless it is new
+		e.style(s.joint.text)
+	}
 	for i, n := range []token{s.from, s.to} {
 		if !n.found() {
 			return 0, e, errCut
@@ -73,12 +81,22 @@ func (p *parser) edge(s *edgeSyntax) (a, i int, err error) {
 	if err != nil {
 		return 0, 0, err
 	}
-	i = p.scene.edge(a, e.From, e.To, e.Directed)
+	i = p.scene.named(a, e.From, e.To)
 	if i == none {
-		names := p.scene.Structures[a].Nodes
-		return 0, 0, p.unlessPart(s.name.errorf("there is no edge %s%s%s", names[e.From], e.symbol(), names[e.To]), s.name.text)
+		return 0, 0, p.unlessPart(s.name.errorf("%s", p.scene.noEdge("edge", a, e)), s.name.text)
 	}
 	return a, i, nil
+}
+
+// noEdge says that nothing leads from one node to another, and whether something
+// leads back.
+func (s *Scene) noEdge(what string, a int, e Edge) string {
+	from, to := s.Structures[a].Nodes[e.From], s.Structures[a].Nodes[e.To]
+	text := fmt.Sprintf("there is no %s from %s to %s", what, from, to)
+	if s.named(a, e.To, e.From) != none {
+		text += fmt.Sprintf(", only one from %s to %s", to, from)
+	}
+	return text
 }
 
 func (p *parser) newEdge(s *newSyntax) error {

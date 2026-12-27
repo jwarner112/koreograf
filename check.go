@@ -158,7 +158,10 @@ type part struct {
 
 // edgeText is an edge in the notation's terms, so that it does not matter which
 // end of an undirected edge comes first.
-type edgeText struct{ ends, label string }
+type edgeText struct {
+	ends, label string
+	called      string // as a step names it
+}
 
 func joinEdges(edges []edgeText) string {
 	var out []string
@@ -184,7 +187,7 @@ func edgeTexts(s *Scene, f Frame, a int) []edgeText {
 			joint = "-"
 			from, to = min(from, to), max(from, to)
 		}
-		out = append(out, edgeText{from + joint + to, st.Label})
+		out = append(out, edgeText{from + joint + to, st.Label, "from " + from + " to " + to})
 	}
 	slices.SortFunc(out, func(a, b edgeText) int { return strings.Compare(a.ends, b.ends) })
 	return out
@@ -383,7 +386,7 @@ func (c checker) describe(from, to state) string {
 		}
 		for _, e := range old.edges {
 			if !slices.ContainsFunc(now.edges, func(n edgeText) bool { return n.ends == e.ends }) {
-				add("remove %s{%s}", st.Name, e.ends)
+				add("remove %s{%s}", st.Name, e.called)
 			}
 		}
 		for _, e := range now.edges {
@@ -394,7 +397,7 @@ func (c checker) describe(from, to state) string {
 			case i < 0:
 				add("new %s{%s} = %s", st.Name, e.ends, literal(e.label))
 			case old.edges[i].label != e.label:
-				add("set %s{%s} = %s", st.Name, e.ends, literal(e.label))
+				add("set %s{%s} = %s", st.Name, e.called, literal(e.label))
 			}
 		}
 		for i := range now.links {
@@ -416,7 +419,7 @@ func (c checker) describe(from, to state) string {
 	}
 	for p, name := range c.hand.Pointers {
 		if from.targets[p] != to.targets[p] && !c.carried(from, to, from.targets[p], to.targets[p]) {
-			add("move %s -> %s", name, c.cell(from, to, to.targets[p]))
+			add("point %s at %s", name, c.cell(from, to, to.targets[p]))
 		}
 	}
 	return strings.Join(parts, "; ")

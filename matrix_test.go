@@ -13,7 +13,7 @@ func TestMatrixParse(t *testing.T) {
 		matrix zero[2][3] = 0
 		matrix blank[3][1]
 		pointer p -> m[0][2]
-		step "s" { highlight m[1][0]; swap m[0][0], m[1][2]; set blank[2][0] = m[0][1]; move p -> zero[1][1] }`)
+		step "s" { highlight m[1][0]; swap m[0][0], m[1][2]; set blank[2][0] = m[0][1]; point p at zero[1][1] }`)
 	if got := contents(s, 1, 0); got != "6 2 3 4 5 1" {
 		t.Errorf("m: got %s", got)
 	}
@@ -38,8 +38,8 @@ func TestMatrixErrors(t *testing.T) {
 		"highlight m[0]":        "expected a row and a column",
 		"highlight m[0, 1]":     "expected a row and a column",
 		"highlight m[x][0]":     "a row number",
-		"move p -> m[0][3]":     "column 3 is out of range",
-		"move p -> _":           "can point at nothing",
+		"point p at m[0][3]":    "column 3 is out of range",
+		"point p at _":          "can point at nothing",
 		"swap m[0][0], a[0]":    "same structure",
 		"push m 1":              "no stack",
 		"remove m[0][0]":        "can be removed",
@@ -120,7 +120,7 @@ func TestRecordedMatrixMatchesNotation(t *testing.T) {
 	m.Swap(0, 0, 2, 1)
 	b.Copy(0, 1, m, 1, 0)
 	b.CopyFrom(0, 0, a, 0)
-	p.Move(2, 1)
+	p.PointAt(2, 1)
 	r.Step("t")
 	m.Unmark(1, 1)
 	m.Set(1, 0, 7)
@@ -129,7 +129,7 @@ func TestRecordedMatrixMatchesNotation(t *testing.T) {
 		matrix b[1][2]
 		array a = [9]
 		pointer p -> m[0][1]
-		step "s" { highlight m[2][0]; mark m[1][1]; swap m[0][0], m[2][1]; set b[0][1] = m[1][0]; set b[0][0] = a[0]; move p -> m[2][1] }
+		step "s" { highlight m[2][0]; mark m[1][1]; swap m[0][0], m[2][1]; set b[0][1] = m[1][0]; set b[0][0] = a[0]; point p at m[2][1] }
 		step "t" { unmark m[1][1]; set m[1][0] = 7 }`)
 	if !reflect.DeepEqual(r.Scene(), want) {
 		t.Errorf("got %+v\nwant %+v", r.Scene(), want)
@@ -166,11 +166,11 @@ func TestMatrixPanicsOnMisuse(t *testing.T) {
 
 func TestCheckMatrix(t *testing.T) {
 	const head = "algorithm\nmatrix m = [[1, 2, 3], [4, 5, 6]]\npointer p -> m[0][0]\n"
-	recorded := mustParse(t, head+`step "r" { set m[1][2] = 9; move p -> m[1][0] }`)
+	recorded := mustParse(t, head+`step "r" { set m[1][2] = 9; point p at m[1][0] }`)
 	for _, c := range []struct{ name, src, want string }{
-		{"same", head + `step "x" { move p -> m[1][0]; set m[1][2] = 9 }`, ""},
-		{"other cell", head + `step "x" { set m[0][2] = 9; move p -> m[0][1] }`,
-			"you, step 1 \"x\": set m[0][2] = 9; move p -> m[0][1]\n  algorithm, step 1 \"r\": set m[1][2] = 9; move p -> m[1][0]"},
+		{"same", head + `step "x" { point p at m[1][0]; set m[1][2] = 9 }`, ""},
+		{"other cell", head + `step "x" { set m[0][2] = 9; point p at m[0][1] }`,
+			"you, step 1 \"x\": set m[0][2] = 9; point p at m[0][1]\n  algorithm, step 1 \"r\": set m[1][2] = 9; point p at m[1][0]"},
 		{"swap", head + `step "x" { swap m[0][1], m[1][1] }`, "swap m[0][1], m[1][1]"},
 		{"same cells, other shape", "algorithm\nmatrix m = [[1, 2], [3, 4], [5, 6]]",
 			"you have [[1, 2], [3, 4], [5, 6]], the algorithm has [[1, 2, 3], [4, 5, 6]]"},

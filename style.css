@@ -16,6 +16,11 @@ ROOT .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-b
 ROOT .link { fill: none; stroke: var(--muted); stroke-width: 2; }
 ROOT .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
 ROOT .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+ROOT .thick { stroke-width: 4; }
+ROOT .link-mark.thick, ROOT .link-glow.thick { stroke-width: 8; }
+ROOT .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }
+ROOT .dotted { stroke-dasharray: 0 6; stroke-linecap: round; }
+ROOT .link-mark.dotted, ROOT .link-glow.dotted { stroke-width: 4; }
 ROOT .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
 ROOT .taking { fill: var(--accent); font-weight: 700; stroke: none; }
 ROOT .taken { fill: var(--accent); stroke: none; }
@@ -35,7 +40,9 @@ ROOT .component text { font-size: 16px; font-weight: 500; text-anchor: middle; d
 ROOT .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
 ROOT .figure { fill: var(--edge); }
 ROOT .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
+ROOT .trail.thick { stroke-width: 4; }
 ROOT .walked { fill: none; stroke: var(--accent); stroke-width: 2; stroke-opacity: 0.7; }
+ROOT .walked.thick { stroke-width: 4; }
 ROOT .visited { fill: var(--accent); fill-opacity: 0.15; stroke: var(--accent); stroke-width: 1.5; }
 ROOT .current { fill: var(--accent); stroke: var(--accent); stroke-width: 3; }
 ROOT .component .here { fill: var(--bg); }

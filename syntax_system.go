@@ -19,7 +19,7 @@ type propertiesSyntax struct {
 
 type propertySyntax struct{ key, value token }
 
-// endsSyntax is A->B, A<->B or A-B.
+// endsSyntax is A->B or any other line, or from A to B where a step names one.
 type endsSyntax struct{ from, joint, to token }
 
 // ownedSyntax is Order.status.
@@ -45,8 +45,9 @@ type partSyntax struct {
 }
 
 type sendSyntax struct {
-	ends    endsSyntax
-	message token // its text, or the name of one that was declared
+	ends       endsSyntax
+	message    token // its text, or the name of one that was declared
+	routeFirst bool  // whether the ends came before the message
 }
 
 type setSyntax struct {
@@ -72,7 +73,7 @@ func (r *reader) readSystemStatement(t token) (any, error) {
 				return nil, t.errorf("declare every component, message and inspector before the first step")
 			}
 			return r.readDeclaration(t)
-		case r.atLine():
+		case r.peek().isJoint():
 			if r.began {
 				return nil, t.errorf("declare every line before the first step")
 			}
@@ -193,16 +194,15 @@ func (r *reader) readLine(first token) (*lineSyntax, error) {
 	return l, err
 }
 
-// atLine reports whether a line's symbol is next, so that a name before it is one end.
-func (r *reader) atLine() bool { return r.isPunct("->") || r.isPunct("<->") || r.isPunct("-") }
-
-// readEnds reads A->B, A<->B or A-B, whose first name has been taken already.
-// The caller has checked that a line's symbol is next.
+// readEnds reads A->B, or A to B, whose first name has been taken already. The
+// caller has checked that a line's symbol or "to" is next.
 func (r *reader) readEnds(first token) (e endsSyntax, err error) {
 	if e.from, err = r.component(first); err != nil {
 		return e, err
 	}
-	e.joint = r.next()
+	if e.joint = r.next(); e.joint.kind == invalid {
+		return endsSyntax{from: e.from}, e.joint.err
+	}
 	e.to, err = r.component(r.next())
 	return e, err
 }
@@ -236,10 +236,16 @@ func (r *reader) readEmphasis(how emphasis) (*emphasisSyntax, error) {
 func (r *reader) readPart() (part partSyntax, err error) {
 	t := r.next()
 	switch {
-	case r.isPunct("."):
+	case r.mode == ModeSystem && r.isPunct("."):
 		part.owned, err = r.readOwned(t)
-	case r.atLine():
-		part.ends, err = r.readEnds(t)
+	case r.routeAhead(t):
+		part.ends, err = r.readRoute("highlight from A to B")
+	case r.atTo():
+		err = t.errorf("expected \"from\", as in highlight from A to B, found %s", t)
+	case r.peek().isJoint():
+		if part.ends.from, err = r.component(t); err == nil {
+			err = r.next().arrowInStep("highlight from A to B")
+		}
 	default:
 		part.ends.from, err = r.component(t)
 	}
@@ -263,23 +269,52 @@ func (r *reader) readSystemAction(t token) (any, error) {
 	return nil, t.errorf("unknown action %q (want send, set, inspect, close, highlight, mark or unmark)", t.text)
 }
 
-// readSend reads A->B "message", or A->B Order for one that was declared.
-func (r *reader) readSend() (*sendSyntax, error) {
-	s := &sendSyntax{}
-	first := r.next()
-	if first.kind == ident && !r.isPunct("->") {
-		return s, r.peek().errorf("expected \"->\" to say which way the message goes, found %s", r.peek())
-	}
-	var err error
-	if s.ends, err = r.readEnds(first); err != nil {
-		return s, err
+// readSend reads "message" from A to B, or from A to B "message". The message may
+// also be the name of one that was declared.
+func (r *reader) readSend() (s *sendSyntax, err error) {
+	const example = `send "hi" from A to B`
+	s = &sendSyntax{}
+	word := func(ahead int, text string) bool { return r.toks[min(r.pos+ahead, len(r.toks)-1)].isWord(text) }
+	// Words are not reserved, so in "send from from A to B" the first is a message's name.
+	s.routeFirst = word(0, "from") && (!word(1, "from") || word(2, "to"))
+	if s.routeFirst {
+		r.next()
+		if s.ends, err = r.readRoute(example); err != nil {
+			return s, err
+		}
 	}
 	t := r.next()
 	if t.kind != str && t.kind != ident {
 		return s, t.errorf("expected the message in quotes, or the name of one, found %s", t)
 	}
+	if !s.routeFirst && r.peek().isJoint() {
+		return s, r.next().arrowInStep(example)
+	}
 	s.message = t
-	return s, nil
+	if s.routeFirst {
+		return s, nil
+	}
+	if from := r.next(); !from.isWord("from") {
+		return s, from.errorf("expected \"from\", as in %s, found %s", example, from)
+	}
+	s.ends, err = r.readRoute(example)
+	return s, err
+}
+
+// routeAhead reports whether a token begins from A to B, rather than being a part
+// that is called from. In "mark from red" it is one, with a color.
+func (r *reader) routeAhead(t token) bool {
+	next := r.peek()
+	return t.isWord("from") && next.kind == ident && (r.toks[r.pos+1].isWord("to") || !slices.Contains(colors, Color(next.text)))
+}
+
+// readRoute reads A to B, whose "from" has been taken already.
+func (r *reader) readRoute(example string) (endsSyntax, error) {
+	first := r.next()
+	if first.kind == ident && !r.atTo() {
+		return endsSyntax{}, r.peek().errorf("expected \"to\", as in %s, found %s", example, r.peek())
+	}
+	return r.readEnds(first)
 }
 
 // readSet reads Order.status = "accepted".

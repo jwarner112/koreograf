@@ -28,12 +28,12 @@ func main() {
 		cur = h.Bucket(b)
 		rec.Stepf("%s %d: %d mod %d = %d, so look in bucket %d", verb, key, key, h.Len(), b, b)
 		h.HighlightBucket(b)
-		showCur.Move(cur)
+		showCur.PointAt(cur)
 		for cur != nil && cur.Key() != key {
 			rec.Stepf("%d is not %d: follow the link", cur.Key(), key)
 			cur.Highlight()
 			before, cur = cur, cur.Next()
-			showCur.Move(cur)
+			showCur.PointAt(cur)
 		}
 		return b, before, cur
 	}
@@ -57,7 +57,7 @@ func main() {
 			before.SetNext(found.Next())
 		}
 		rec.Stepf("Nothing in the table leads to %d, so remove it", key)
-		showCur.Move(nil)
+		showCur.PointAt(nil)
 		h.Remove(found)
 	}
 	insert(16)

@@ -43,21 +43,21 @@ func TestPushAndPop(t *testing.T) {
 func TestRowErrors(t *testing.T) {
 	const head = "algorithm\narray a = [1]\nstack s = [1]\nqueue q = []\nheap h = [1]\npointer p -> h[0]\n"
 	for body, want := range map[string]string{
-		"pop q":                                 "q is empty",
-		"highlight q[front]":                    "q is empty",
-		"highlight s[front]":                    "expected an index",
-		"push a 1":                              "no stack, queue or heap",
-		"set s[0] = 1":                          "cannot be changed in place",
-		"swap s[0], s[0]":                       "cannot be changed in place",
-		"move p -> s[top]; pop s":               "pointer p still points at it",
-		"push q 1; move p -> q[0]; remove q[0]": "pointer p still points at it",
-		"insert s[0] 1":                         "only on queues",
-		"insert q[1] 1":                         "out of range",
-		"insert q[-1] 1":                        "before the front",
-		"move p -> _":                           "can point at nothing",
-		"set h[0].left = _":                     "only nodes of lists",
-		"remove h[0]":                           "only nodes, edges and queue elements",
-		"pop h; highlight h[0]":                 "h is empty",
+		"pop q":                                  "q is empty",
+		"highlight q[front]":                     "q is empty",
+		"highlight s[front]":                     "expected an index",
+		"push a 1":                               "no stack, queue or heap",
+		"set s[0] = 1":                           "cannot be changed in place",
+		"swap s[0], s[0]":                        "cannot be changed in place",
+		"point p at s[top]; pop s":               "pointer p still points at it",
+		"push q 1; point p at q[0]; remove q[0]": "pointer p still points at it",
+		"insert s[0] 1":                          "only on queues",
+		"insert q[1] 1":                          "out of range",
+		"insert q[-1] 1":                         "before the front",
+		"point p at _":                           "can point at nothing",
+		"set h[0].left = _":                      "only nodes of lists",
+		"remove h[0]":                            "only nodes, edges and queue elements",
+		"pop h; highlight h[0]":                  "h is empty",
 	} {
 		_, err := Parse(head + "step \"s\" { " + body + " }")
 		if err == nil || !strings.Contains(err.Error(), want) {
@@ -156,7 +156,7 @@ func TestPointersFollowQueueElements(t *testing.T) {
 		step "insert before" { insert q[0] 9; insert q[1] 8 }
 		step "insert after" { insert q[3] 7 }
 		step "remove before" { remove q[1]; push s 5 }
-		step "across" { move i -> s[top] }`)
+		step "across" { point i at s[top] }`)
 	want := [][3]int{{1, 3, 0}, {0, 2, 0}, {2, 4, 0}, {2, 5, 0}, {1, 4, 0}, {1, 4, 0}}
 	for k, w := range want {
 		f := s.Frames[k]
@@ -195,7 +195,7 @@ func TestRecordedQueueEditsMatchNotation(t *testing.T) {
 		pointer p -> q[1]
 		step "a" { insert q[1] 2 }
 		step "b" { remove q[0] }
-		step "c" { move p -> s[0] }`)
+		step "c" { point p at s[0] }`)
 	if !reflect.DeepEqual(r.Scene(), want) {
 		t.Errorf("got  %+v\nwant %+v", r.Scene(), want)
 	}
@@ -214,7 +214,7 @@ func TestCheckDescribesQueueEdits(t *testing.T) {
 		{"remove q[1]", "remove q[1]"},
 		{"pop q; pop q", "pop q (2 times)"},
 		{"pop q; remove q[0]; push q 4", "pop q (2 times); push q 4"},
-		{"pop q; insert q[1] 8; move i -> q[0]", "pop q; insert q[1] 8; move i -> q[0]"},
+		{"pop q; insert q[1] 8; point i at q[0]", "pop q; insert q[1] 8; point i at q[0]"},
 		{"insert q[3] 4", "push q 4"},
 	} {
 		err := Check(mustParse(t, head+`step "x" { `+c.hand+` }`), mustParse(t, head+`step "y" { push q 0 }`))

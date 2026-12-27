@@ -254,7 +254,7 @@ func (r *renderer) arrows() {
 	for a, st := range r.s.Structures {
 		if st.Kind.linked() && !marker {
 			marker = true
-			fmt.Fprintf(r, `<defs>%s</defs>`+"\n", r.arrowhead())
+			fmt.Fprintf(r, `<defs>%s</defs>`+"\n", r.arrowheads())
 		}
 		if st.Kind == KindGraph {
 			r.graph(a)
@@ -269,9 +269,33 @@ func (r *renderer) arrows() {
 	}
 }
 
-// arrowhead defines the marker that ends directed lines.
-func (r *renderer) arrowhead() string {
-	return fmt.Sprintf(`<marker id="%s-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker>`, r.class)
+// arrowheads defines the markers that end lines: for either end, and larger for thick
+// ones. Those go further past the end of the line, to cover its corners. The one for
+// ends is always there, as the links of lists and trees use it too.
+func (r *renderer) arrowheads() string {
+	any := func(is func(Edge) bool) bool {
+		return slices.ContainsFunc(r.s.Structures, func(st Structure) bool { return slices.ContainsFunc(st.Edges, is) })
+	}
+	const (
+		// Turning one marker round with orient="auto-start-reverse" is newer than having two.
+		ahead, back = "M0 0l8 4-8 4z", "M8 0l-8 4 8 4z"
+		normal      = `markerWidth="6" markerHeight="6"`
+		large       = `markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse"`
+	)
+	marker := func(name string, refX int, size, path string) string {
+		return fmt.Sprintf(`<marker id="%s-%s" viewBox="0 0 8 8" refX="%d" refY="4" %s orient="auto"><path class="arrowhead" d="%s"/></marker>`, r.class, name, refX, size, path)
+	}
+	out := marker("arrow", 7, normal, ahead)
+	if any(func(e Edge) bool { return e.Both && e.Style != Thick }) {
+		out += marker("arrow-back", 1, normal, back)
+	}
+	if any(func(e Edge) bool { return (e.Both || e.Directed) && e.Style == Thick }) {
+		out += marker("arrow-thick", 6, large, ahead)
+	}
+	if any(func(e Edge) bool { return e.Both && e.Style == Thick }) {
+		out += marker("arrow-back-thick", 2, large, back)
+	}
+	return out
 }
 
 // arrow draws one link of one node through all frames: it swings to a new

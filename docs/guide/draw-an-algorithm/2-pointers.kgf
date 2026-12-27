@@ -1,16 +1,18 @@
 algorithm "Insertion sort"
 
+# A row of cells: the first is a[0]
 array a = [5, 2, 8, 1]
 pointer i -> a[1]
 pointer j -> a[1]
 
+# Each step has a caption, then what happens
 step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }
 step "Swap them" {
   highlight a[1]
   swap a[0], a[1]
-  move j -> a[0]
+  point j at a[0]
 }
 step "Next: insert 8" {
-  move i -> a[2]
-  move j -> a[2]
+  point i at a[2]
+  point j at a[2]
 }

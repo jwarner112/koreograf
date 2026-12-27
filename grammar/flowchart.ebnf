@@ -14,7 +14,7 @@ FlowchartDeclaration = Box | FlowchartLine | FlowchartLayout | FlowchartMark .
 
 Box           = name ":" BoxShape [ string ] .
 BoxShape      = "terminal" | "process" | "decision" | "input" | "output" .
-FlowchartLine = name "->" name [ ":" Value ] .                  // always one way
+FlowchartLine = name OneWay name [ ":" Value ] .
 
 FlowchartLayout = "layout" Arrangement .
 
@@ -29,4 +29,4 @@ FlowchartHighlight = "highlight" FlowchartParts .
 FlowchartMark      = "mark" FlowchartParts [ Color ] .
 FlowchartUnmark    = "unmark" FlowchartParts .
 FlowchartParts     = FlowchartPart { "," FlowchartPart } .
-FlowchartPart      = name [ "->" name ] .
+FlowchartPart      = name | Route .

@@ -12,7 +12,7 @@ Lens: inspector
 API -> DB
 
 step "Look inside a message" {
-  send API->DB Order
+  send Order from API to DB
   inspect Order via Lens
 }
 step "Change it" {

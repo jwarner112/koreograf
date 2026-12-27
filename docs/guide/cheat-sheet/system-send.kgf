@@ -5,8 +5,8 @@ DB: database
 API <-> DB
 
 step "Ask" {
-  send API->DB "SELECT"
+  send "SELECT" from API to DB
 }
 step "Reply" {
-  send DB->API "3 rows"
+  send "3 rows" from DB to API
 }

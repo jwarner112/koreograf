@@ -10,8 +10,10 @@ you are already there. Then press **Draw**.
 ```kgf
 algorithm "My first algorithm"
 
+# A row of cells: the first is a[0]
 array a = [5, 2, 8, 1]
 
+# Each step has a caption, then what happens
 step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }
 step "Swap them" {
   highlight a[1]
@@ -23,6 +25,7 @@ step "Swap them" {
 
 - The first line says what kind of drawing this is, and gives it a title.
 - `array` makes a row of cells named `a`. The small numbers below are their positions, which start at 0, so `a[0]` is the 5.
+- `#` starts a comment, which is only for people reading the steps.
 - A `step` has a caption in quotes, then the actions that happen during it. They apply in order, then animate together.
 
 The buttons below the drawing go back a step, play or pause, and go forward a step. You can also drag the bar.
@@ -50,13 +53,13 @@ pointer i -> a[1]
 pointer j -> a[1]
 ```
 
-When the 2 moves, `j` should go with it, so add a `move` to the swap:
+When the 2 moves, `j` should go with it, so point it there during the swap:
 
 ```kgf
 step "Swap them" {
   highlight a[1]
   swap a[0], a[1]
-  move j -> a[0]
+  point j at a[0]
 }
 ```
 
@@ -64,8 +67,8 @@ Then add a step at the end that sends both pointers on to the next number:
 
 ```kgf
 step "Next: insert 8" {
-  move i -> a[2]
-  move j -> a[2]
+  point i at a[2]
+  point j at a[2]
 }
 ```
 
@@ -86,36 +89,38 @@ You already know every action you need. Try it before opening the answer.
 ```kgf
 algorithm "Insertion sort"
 
+# A row of cells: the first is a[0]
 array a = [5, 2, 8, 1]
 pointer i -> a[1]
 pointer j -> a[1]
 
+# Each step has a caption, then what happens
 step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }
 step "Swap them" {
   highlight a[1]
   swap a[0], a[1]
-  move j -> a[0]
+  point j at a[0]
 }
 step "Next: insert 8" {
-  move i -> a[2]
-  move j -> a[2]
+  point i at a[2]
+  point j at a[2]
 }
 step "Is 8 smaller than 5? No, leave it" { highlight a[1], a[2] }
-step "Next: insert 1" { move i -> a[3]; move j -> a[3] }
+step "Next: insert 1" { point i at a[3]; point j at a[3] }
 step "1 is smaller than 8: swap" {
   highlight a[3]
   swap a[2], a[3]
-  move j -> a[2]
+  point j at a[2]
 }
 step "1 is smaller than 5: swap" {
   highlight a[2]
   swap a[1], a[2]
-  move j -> a[1]
+  point j at a[1]
 }
 step "1 is smaller than 2: swap" {
   highlight a[1]
   swap a[0], a[1]
-  move j -> a[0]
+  point j at a[0]
 }
 step "Sorted" { highlight a[0], a[1], a[2], a[3] }
 ```

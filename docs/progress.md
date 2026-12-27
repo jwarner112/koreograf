@@ -4,6 +4,10 @@ Last updated 2026-12-27.
 
 ## Pick up here
 
+**Thick, dashed, dotted and moving lines are built**, and steps name lines with `from` and `to` instead of arrows. `examples/live-prices` shows them.
+`browsercheck` passed in Firefox and Safari on 2026-12-27, moving dots included. No example has a thick, dashed and moving, or arrowless
+styled line, so it has not seen those: `docs/guide/cheat-sheet/system-lines.svg` has a thick one.
+
 **`flowchart` is built**, passes `browsercheck`, and looks good to the user, who watched it in Safari on 2026-12-27. That includes
 lines that share their ends, drawn as one (`no | maybe`), and lines from a box to itself. Ask the user before starting any browser
 test, because browsers take over the focus **(user)**. See [design.md](design.md#flowcharts).
@@ -46,7 +50,7 @@ chaining; breaks in lines that pass under shapes; matrices; `Step` split into `S
 | Structures | arrays (with empty cells), matrices, linked lists, binary trees, stacks, queues, heaps, graphs, hash tables with chaining |
 | System actions | `send`, `set`, `inspect`, `close`, and `highlight`, `mark`, `unmark` |
 | Flowchart actions | `visit`, and `highlight`, `mark`, `unmark` |
-| Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `move`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
+| Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `point`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
 | Graph layouts | `circle`, `map`, `at`, `layers`, `force`, or a Go function |
 | Go recorder | covers all of the above |
 | Checker | covers everything except emphasis and layout, which it ignores on purpose |
@@ -152,7 +156,7 @@ that say how to fix them.
 
 1. `system`, the first version:
    - [x] Lines without brackets, `DB: database "Postgres"` and `API -> DB: "TLS"`, or `<->`, and boxes sized to their text
-   - [x] `send A->B "label"`, also backwards for replies. Those in one step travel together, and rest until the next
+   - [x] `send "label" from A to B`, or with the message last, also backwards for replies. Those in one step travel together, and rest until the next
    - [x] Shapes: service, database, queue, person. Top to bottom by default, or any graph layout
    - [x] Steps held for as long as there is text to read
    - [x] Seeing it in a browser, and `browsercheck`
@@ -188,7 +192,8 @@ Asked for by the user. Must be available both in the notation and in the Go API,
 an optional struct such as `StylingOptions`. The syntax and names are not designed yet.
 
 - [ ] Shapes (cells, nodes, slots): fill, outline colour and width, opacity, corner radius
-- [ ] Lines (links, edges, arrowheads): colour, width, opacity, dashes
+- [x] Thick, dashed, dotted and moving lines, as in `A => B` and `A -->> B` **(user)**
+- [ ] Lines (links, edges, arrowheads): colour, width, opacity
 - [ ] Background: colour, partly or fully transparent
 - [ ] Text: colour, size, font
 - [x] Five mark colours, as in `mark a[0] red`
@@ -332,10 +337,7 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
   - Not ready: a file has one mode, and a system is one graph, so a `Scene` would have to hold others. All of them should share one
     timeline, driven by the outer steps. Several levels will not be readable as windows within windows.
   - Suggested first step: one algorithm structure inside a component.
-- **Animated dashes** along a line. The user wants to keep them in mind for when more expressiveness is needed, with no use
-  chosen yet **(user)**. They could show something continuous, where a message is a single event: a stream, an open
-  connection or a repeated check. Or still dashes could show a line that is optional or broken. They would need
-  `stroke-dashoffset` in `cmd/browsercheck/probe.js`, and notation agreed first.
+- **Wavy lines**, set aside by the user. `~>` is free for them. SVG has no such stroke, so each wave would have to be part of the path.
 - Trees with any number of children, for tries, union-find and B-trees.
 - Examples that need nothing new: union-find as an array of parents, topological sort, spanning trees, AVL trees.
 - Edges that curve around nodes in their way.

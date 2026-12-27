@@ -39,7 +39,7 @@ rest were implementation choices and can be revisited.
 - Every value is an *element* with its own ID. Moving one between cells is a swap; writing
   creates a new element, with `Origins` saying which element it slides from.
 - Every structure is a set of cells holding elements. Lists, trees and graphs add named nodes,
-  so `highlight`, `mark`, `swap`, `set` and `move` work everywhere without special cases.
+  so `highlight`, `mark`, `swap`, `set` and `point` work everywhere without special cases.
 - Highlights and marks belong to elements, and pass to the new element when a cell is written.
 - **Marks have one of five named colors**, each with its own shade in light and dark mode. The names are colors, not roles such
   as `visited`, which would need their colors defined somewhere. Orange is left out because it means `highlight`. **(user)**
@@ -91,6 +91,22 @@ The agreed direction, from before a second mode exists. **(user)**
   It first went left to right, which soon got too wide. Wide drawings are still possible with `map`, `at` or `layers`.
 - A message **rests on its line, just before it arrives**, so that a paused drawing still shows it. Rows and columns are
   spaced for this, and it stays clear of components and other messages when it can.
+- **Arrows only draw lines, and steps name them with words.** **(user)** `mark from API to DB` finds the line whatever it looks like, so a line
+  can be restyled without touching a step. It must be named in the direction it goes, or either way if it has none.
+  `new g{A->B}` keeps its arrow, because it draws the edge.
+- **`from` always comes with `to` when a step names a line.** **(user)** So it is `mark from A to B` and `g{from A to B}`, like `send`, `layers from A`
+  and the errors. In `mark from red`, a part called `from` is marked red.
+- **`point i at a[1]` moves a pointer.** **(user)** It replaced `move i to a[1]`: only pointers could move, and `to` now belongs to lines.
+  Its declaration is still `pointer i -> a[0]`, and in Go the method is `PointAt`.
+- **`send` takes either order.** **(user)** `send "hi" from A to B` reads well when it is short, and `send from A to B "..."` when the
+  message is long. Words are not reserved, so the reader looks two words ahead to tell a message called `from` from the word.
+- **`-->` is dashed and `..>` dotted, and a second `>` makes either move.** **(user)** `->` stayed solid, so that existing files look
+  the same. Moving is for one-way lines, and an error on a solid one, where it would not show. It is one `stroke-dashoffset`
+  animation over the whole drawing, by a whole number of dashes, so that the loop does not jump. It pauses with everything else.
+- **`=>` is thick.** **(user)** Its arrowhead has its own size, since one that grew with the line would be huge, so the line also stops a
+  little sooner. What lights up along it is as wide.
+- Marks and highlights on a line keep its dashes, but a message lights a solid trail behind it.
+- `-check` ignores styles, as it does layouts, since they do not change what an algorithm did.
 - `<->` is **one line with an arrowhead at each end**, only in a system. **(user)** It says that a reply is expected, but
   replies along `->` are allowed too. In an algorithm it is an error, since two-way edges there may have two weights.
 - A message **lights the line behind it** until the next step, so a still shows which way it went. **(user)** This

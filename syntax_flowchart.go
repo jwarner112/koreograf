@@ -1,6 +1,9 @@
 package koreograf
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 // The syntax tree of a flowchart, which follows grammar/flowchart.ebnf. Its lines,
 // emphasis and declarations are a system's, but with fewer choices, so they use the
@@ -25,7 +28,7 @@ func (r *reader) readFlowchartStatement(t token) (any, error) {
 				return nil, t.errorf("declare every box before the first step")
 			}
 			return r.readBox(t)
-		case r.atLine():
+		case r.peek().isJoint():
 			if r.began {
 				return nil, t.errorf("declare every line before the first step")
 			}
@@ -43,7 +46,7 @@ func (r *reader) readFlowchartStatement(t token) (any, error) {
 			if r.began {
 				return nil, t.errorf("put a later mark inside a step")
 			}
-			return r.readBoxEmphasis(mark)
+			return r.readEmphasis(mark)
 		case t.text == "step":
 			return r.readStep(r.readFlowchartAction)
 		}
@@ -67,42 +70,16 @@ func (r *reader) readBox(name token) (*declarationSyntax, error) {
 
 // oneWay checks that the symbol of a line, which is next, is an arrow.
 func (r *reader) oneWay() error {
-	if r.isPunct("->") {
+	if t := r.peek().text; strings.HasSuffix(t, ">") && !strings.HasPrefix(t, "<") {
 		return nil
 	}
 	return r.peek().errorf("a flowchart's lines go one way, so use ->, with a second line for a way back; found %s", r.peek())
 }
 
-func (r *reader) readBoxEmphasis(how emphasis) (*emphasisSyntax, error) {
-	e := &emphasisSyntax{}
-	for {
-		var part partSyntax
-		var err error
-		if first := r.next(); !r.atLine() {
-			part.ends.from, err = r.component(first)
-		} else if part.ends.from, err = r.component(first); err == nil {
-			if err = r.oneWay(); err == nil {
-				part.ends, err = r.readEnds(first)
-			}
-		}
-		e.parts = append(e.parts, part)
-		if err != nil {
-			return e, err
-		}
-		if !r.isPunct(",") {
-			break
-		}
-		r.next()
-	}
-	var err error
-	e.color, err = r.color(how)
-	return e, err
-}
-
 func (r *reader) readFlowchartAction(t token) (any, error) {
 	switch t.text {
 	case "highlight", "mark", "unmark":
-		return r.readBoxEmphasis(emphasis(t.text))
+		return r.readEmphasis(emphasis(t.text))
 	case "visit":
 		return r.readVisit()
 	}
@@ -111,12 +88,17 @@ func (r *reader) readFlowchartAction(t token) (any, error) {
 
 func (r *reader) readVisit() (*visitSyntax, error) {
 	v := &visitSyntax{}
+	const onlyBox = "name only the box to visit, since the way there starts from the last one"
+	t := r.next()
+	if r.routeAhead(t) {
+		return v, t.errorf(onlyBox)
+	}
 	var err error
-	if v.box, err = r.component(r.next()); err != nil {
+	if v.box, err = r.component(t); err != nil {
 		return v, err
 	}
-	if r.isPunct("->") {
-		return v, r.peek().errorf("name only the box to visit, since the way there starts from the last one")
+	if r.peek().isJoint() || r.atTo() {
+		return v, r.peek().errorf(onlyBox)
 	}
 	if !r.isPunct(":") {
 		return v, nil

@@ -543,7 +543,7 @@ func (p *parser) action(s statement, f *Frame) error {
 		}
 		p.scene.tidy(a)
 		return nil
-	case *moveSyntax:
+	case *pointSyntax:
 		if !b.name.found() {
 			return errCut
 		}

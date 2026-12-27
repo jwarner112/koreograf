@@ -10,7 +10,7 @@ func TestPointersMayStepJustOutsideArrays(t *testing.T) {
 	s := mustParse(t, `algorithm
 		array a = [1, 2]
 		pointer i -> a[-1]
-		step "s" { move i -> a[2] }`)
+		step "s" { point i at a[2] }`)
 	checkSVG(t, Render(s))
 	l := newLayout(s)
 	if x := l.target(0, Cell{0, -1}).x; x < margin {
@@ -19,7 +19,7 @@ func TestPointersMayStepJustOutsideArrays(t *testing.T) {
 	if x := l.target(1, Cell{0, 2}).x; x+l.cellW > l.width {
 		t.Errorf("pointer after the array is off the canvas: x = %v, width %v", x, l.width)
 	}
-	for _, bad := range []string{"move i -> a[3]", "move i -> a[-2]", "highlight a[2]", "set a[-1] = 1", "move i -> _"} {
+	for _, bad := range []string{"point i at a[3]", "point i at a[-2]", "highlight a[2]", "set a[-1] = 1", "point i at _"} {
 		if _, err := Parse("algorithm\narray a = [1, 2]\npointer i -> a[0]\nstep \"s\" { " + bad + " }"); err == nil {
 			t.Errorf("%s: expected an error", bad)
 		}
@@ -68,7 +68,7 @@ func TestNodeErrors(t *testing.T) {
 		"new l{x}":             "already a node",
 		"new a[1]":             "no list, tree, graph or hash table",
 		"tidy t":               "only lists need tidying",
-		"move p -> _; remove l{x}; highlight l{x}": "no node called",
+		"point p at _; remove l{x}; highlight l{x}": "no node called",
 	} {
 		_, err := Parse(head + "step \"s\" { " + body + " }")
 		if err == nil || !strings.Contains(err.Error(), want) {
@@ -138,7 +138,7 @@ func TestRecordedNodesMatchNotation(t *testing.T) {
 	n.Highlight()
 	n.CopyValue(l.Head())
 	second.SetValue(9)
-	p.Move(nil)
+	p.PointAt(nil)
 	l.Head().SetNext(nil)
 	l.Remove(l.Head())
 	l.Tidy()
@@ -151,7 +151,7 @@ func TestRecordedNodesMatchNotation(t *testing.T) {
 			highlight l{3}
 			set l{3} = l{1}
 			set l{2} = 9
-			move p -> _
+			point p at _
 			set l{1}.next = _
 			remove l{1}
 			tidy l
@@ -192,7 +192,7 @@ func TestCheckNodes(t *testing.T) {
 			"you, step 1 \"a\": new t{4}; set t{3}.left = t{4}\n  algorithm, step 1 \"add\": new t{4}; set t{3}.right = t{4}"},
 		{"forgot to remove", head + `step "a" { new t{4}; set t{3}.right = t{4} }
 			step "b" { set t{2}.left = _ }`, "remove t{1}"},
-		{"pointer", head + `step "a" { move cur -> _ }`, "move cur -> _"},
+		{"pointer", head + `step "a" { point cur at _ }`, "point cur at _"},
 		{"other shape", "algorithm\ntree t = [1, _, 2, _, _, _, 3]", "linked in another way"},
 		{"other kind", "algorithm\nlist t = [1]", "no list named"},
 	} {

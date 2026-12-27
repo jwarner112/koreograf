@@ -119,42 +119,42 @@ layout at [
   Follows: 3 5
 ]
 
-step "Posting: a photo goes straight to storage, past our services" { send User->Media "photo" }
-step "The tweet itself is tiny" { send User->Gateway "POST /tweets" }
-step "The gateway checks who is asking, then passes it on" { send Gateway->Tweets "tweet" }
-step "Save it first, so that it cannot be lost" { send Tweets->TweetDB "INSERT 42" }
+step "Posting: a photo goes straight to storage, past our services" { send "photo" from User to Media }
+step "The tweet itself is tiny" { send "POST /tweets" from User to Gateway }
+step "The gateway checks who is asking, then passes it on" { send "tweet" from Gateway to Tweets }
+step "Save it first, so that it cannot be lost" { send "INSERT 42" from Tweets to TweetDB }
 step "The author is done; everything else can wait in a queue" {
-  send Tweets->Gateway "201"
-  send Tweets->Events "42"
+  send "201" from Tweets to Gateway
+  send "42" from Tweets to Events
 }
 step "Search and timelines each read the queue at their own pace" {
-  send Gateway->User "201"
-  send Events->Search "42"
-  send Events->Fanout "42"
+  send "201" from Gateway to User
+  send "42" from Events to Search
+  send "42" from Events to Fanout
 }
-step "Who should see it?" { send Fanout->Follows "followers?" }
-step "An ordinary author has a few hundred" { send Follows->Fanout "500 users" }
-step "Fan-out on write: add its ID to every follower's timeline" { send Fanout->Cache "42, 500 times" }
-step "But a celebrity has 100 million followers" { mark Fanout->Cache red }
+step "Who should see it?" { send "followers?" from Fanout to Follows }
+step "An ordinary author has a few hundred" { send "500 users" from Follows to Fanout }
+step "Fan-out on write: add its ID to every follower's timeline" { send "42, 500 times" from Fanout to Cache }
+step "But a celebrity has 100 million followers" { mark from Fanout to Cache red }
 step "So their tweets skip the fan-out, and are merged in on reading" {
-  unmark Fanout->Cache
+  unmark from Fanout to Cache
   highlight Timelines, TweetDB, Follows
 }
-step "Reading is far more common than posting, so it must be fast" { send User->Gateway "GET /home" }
-step "The gateway passes it on" { send Gateway->Timelines "home" }
+step "Reading is far more common than posting, so it must be fast" { send "GET /home" from User to Gateway }
+step "The gateway passes it on" { send "home" from Gateway to Timelines }
 step "Most of the timeline is ready; only celebrities are missing" {
-  send Timelines->Cache "timeline?"
-  send Timelines->Follows "celebrities?"
+  send "timeline?" from Timelines to Cache
+  send "celebrities?" from Timelines to Follows
 }
 step "Both answer with IDs" {
-  send Cache->Timelines "tweet IDs"
-  send Follows->Timelines "@star"
+  send "tweet IDs" from Cache to Timelines
+  send "@star" from Follows to Timelines
 }
-step "Fetch those tweets, and the latest from each celebrity" { send Timelines->TweetDB "IDs, @star" }
-step "Merge them, newest first" { send TweetDB->Timelines "tweets" }
-step "The timeline goes back" { send Timelines->Gateway "timeline" }
+step "Fetch those tweets, and the latest from each celebrity" { send "IDs, @star" from Timelines to TweetDB }
+step "Merge them, newest first" { send "tweets" from TweetDB to Timelines }
+step "The timeline goes back" { send "timeline" from Timelines to Gateway }
 step "Photos come from a CDN near the reader" {
-  send Gateway->User "timeline"
-  send CDN->User "photo"
+  send "timeline" from Gateway to User
+  send "photo" from CDN to User
 }
 ```

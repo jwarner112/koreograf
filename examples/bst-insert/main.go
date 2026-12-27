@@ -29,7 +29,7 @@ func main() {
 				return
 			}
 			cur = child()
-			showCur.Move(cur)
+			showCur.PointAt(cur)
 		}
 	}
 	insert(4)

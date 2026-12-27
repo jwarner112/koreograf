@@ -27,7 +27,7 @@ func TestStepsBuildSnapshots(t *testing.T) {
 		
 		array a = [7, 7, -1.5]  # equal values stay distinct
 		pointer i -> a[0]
-		step "one" { highlight a[0]; swap a[0], a[2]; move i -> a[2] }
+		step "one" { highlight a[0]; swap a[0], a[2]; point i at a[2] }
 		step "two" {}`)
 	if len(s.Frames) != 3 {
 		t.Fatalf("got %d frames, want 3", len(s.Frames))
@@ -64,7 +64,7 @@ func TestErrorsHavePositions(t *testing.T) {
 		{"algorithm\narray a = []", "expected a value", 2, 12},
 		{"algorithm\narray a = [1]\narray a = [2]", "already declared", 3, 7},
 		{"algorithm\narray a = [1]\nstep \"x\" {\n  swap a[0], a[9]\n}", "out of range", 4, 16},
-		{"algorithm\narray a = [1]\nstep \"x\" { move k -> a[0] }", "no pointer", 3, 17},
+		{"algorithm\narray a = [1]\nstep \"x\" { point k at a[0] }", "no pointer", 3, 18},
 		{"algorithm\narray a = [1]\nstep \"x\" { explode a[0] }", "unknown action", 3, 12},
 		{"algorithm\narray a = [1]\nstep \"x\" { highlight a[0]", "end of file", 3, 26},
 		{"algorithm\narray a = [1]\nstep \"x", "unterminated", 3, 6},

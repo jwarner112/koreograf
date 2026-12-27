@@ -23,10 +23,10 @@ B -> C
 
 func TestInspectorSteps(t *testing.T) {
 	s := mustParse(t, inspected+`mark B.rows blue
-		step "1" { inspect M via L; send A->B M }
+		step "1" { inspect M via L; send M from A to B }
 		step "2" { highlight M.status; set M.status = "saved" }
-		step "3" { inspect B via L; inspect M via K; set B.rows = 42; send B->C M }
-		step "4" { close L; send B->C P }`)
+		step "3" { inspect B via L; inspect M via K; set B.rows = 42; send M from B to C }
+		step "4" { close L; send P from B to C }`)
 	b, m := s.structure("B"), s.structure("M")
 	if !reflect.DeepEqual(s.Structures[m].Nodes, []string{"Content-Type", "status"}) || s.Structures[m].Kind != KindProperties {
 		t.Errorf("properties %+v", s.Structures[m])
@@ -65,7 +65,7 @@ func TestInspectorSteps(t *testing.T) {
 
 // Space is kept only for inspectors that open.
 func TestUnusedInspector(t *testing.T) {
-	const step = `step "x" { send A->B M }`
+	const step = `step "x" { send M from A to B }`
 	with, without := mustParse(t, inspected+step), mustParse(t, strings.Replace(inspected, "L: inspector\nK: inspector\n", "", 1)+step)
 	if a, b := newLayout(with), newLayout(without); a.width != b.width || a.height != b.height || len(a.windows) > 0 {
 		t.Error("an inspector that never opens should take no space")
@@ -105,8 +105,8 @@ func TestInspectorErrors(t *testing.T) {
 		{`mark L`, "L is an inspector, not a component", 6},
 		{`mark M.x`, "no property called x: it has Content-Type, status", 8},
 		{`mark A.x`, "A has no properties", 6},
-		{`step "x" { send A->B N }`, "no message called N", 22},
-		{`step "x" { send A->B L }`, "no message called L", 22},
+		{`step "x" { send N from A to B }`, "no message called N", 17},
+		{`step "x" { send L from A to B }`, "no message called L", 17},
 		{`step "x" { set M.status "a" }`, `expected "="`, 25},
 		{`step "x" { set M = "a" }`, `expected "."`, 18},
 		{`step "x" { inspect Q via L }`, "name of a component or message", 20},

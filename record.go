@@ -244,8 +244,8 @@ func (p *Pointer) at(row Row, i int) Cell {
 // Index returns the pointer's current index in its row.
 func (p *Pointer) Index() int { return p.rec.scene.current().Targets[p.id].Index }
 
-// Move points p at cell i of the row it is in.
-func (p *Pointer) Move(i int) {
+// PointAt points p at cell i of the row it is in.
+func (p *Pointer) PointAt(i int) {
 	f := p.rec.change()
 	f.Targets[p.id] = p.at(rowOf{p.rec, f.Targets[p.id].Structure}, i)
 }

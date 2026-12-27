@@ -34,6 +34,9 @@ func (s *Scene) addLine(e Edge, label string) error {
 		return nil
 	}
 	from, to := st.Nodes[e.From], st.Nodes[e.To]
+	if was := st.Edges[i]; was != e {
+		return fmt.Errorf("lines from %s to %s are drawn as one, so give them all the same arrow", from, to)
+	}
 	if label == "" || st.Answers[i][0] == "" {
 		return fmt.Errorf("a line already leads from %s to %s: label both, to tell them apart", from, to)
 	}

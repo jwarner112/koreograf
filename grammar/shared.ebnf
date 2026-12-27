@@ -37,10 +37,17 @@ Color = "teal" | "red" | "blue" | "purple" | "black" .
 Breaks = { newline } .
 Comma  = Breaks "," Breaks .
 
+// How a line is drawn: solid, thick, dashed or dotted. A second ">" makes it move, which a
+// solid line could not show. Arrows only draw lines. Steps name one with a Route.
+OneWay   = "->" | "=>" | "-->" | "..>" | "-->>" | "..>>" .
+BothWays = "<->" | "<=>" | "<-->" | "<..>" .
+NoWay    = "-" | "==" | "--" | ".." .
+Route    = "from" name "to" name .                              // words are not reserved, so a name may be "from"
+
 // How a graph is arranged. A system or flowchart is one graph, so it uses these too.
 Arrangement = "circle" | "force" | Layers | Map | At .
 Layers      = "layers" "from" Value .
-Map         = "map" "{" { Value | "." | End } "}" .             // "." is a gap, and End starts a row
+Map         = "map" "{" { Value | "." | ".." | End } "}" .      // "." is a gap, ".." is two, and End starts a row
 At          = "at" "[" Breaks Place { Comma Place } Breaks "]" .
 Place       = Value ":" number number .                         // a column and a row
 
@@ -58,7 +65,8 @@ digit     = "0" … "9" .
 
 // A "-" belongs to a number only if a digit follows it at once, and no letter,
 // digit, "_" or quote comes just before it. So A-1 joins two nodes, and -1 is a
-// number. A number stops before "..", so 0..3 is a range.
+// number. A number stops before "..", so 0..3 is a range. The symbols of lines are
+// read as far as they go, so A--1 is a dashed line from A to 1.
 number = [ "-" ] digits [ "." [ digits ] ] [ ( "e" | "E" ) digits ] .
 digits = digit { [ "_" ] digit } .
 whole  = [ "-" ] digit { digit } .                              // also a number

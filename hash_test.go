@@ -11,7 +11,7 @@ func TestHashParse(t *testing.T) {
 		hash h[3] = [2: [5, apple: 7], 0: []]
 		pointer p -> h[0]
 		step "s" { highlight h[2]; new h{bucket} = 1; set h[0] = h{bucket}; set h{5}.next = _ }
-		step "t" { move p -> h{apple}; mark h[0]; set h[2] = _ }`)
+		step "t" { point p at h{apple}; mark h[0]; set h[2] = _ }`)
 	first, one, two := s.Frames[0].Links[0], s.Frames[1], s.Frames[2]
 	// Buckets are nodes 0 to 2, then come 5, apple and one named "bucket".
 	if first[0][next] != none || first[2][next] != 3 || first[3][next] != 4 || first[4][next] != none {
@@ -135,7 +135,7 @@ func TestRecordedHashMatchesNotation(t *testing.T) {
 	c.CopyValue(b)
 	r.Step("t")
 	h.UnmarkBucket(1)
-	p.Move(nil)
+	p.PointAt(nil)
 	h.SetBucket(1, b)
 	a.SetNext(nil)
 	h.Remove(a)
@@ -144,7 +144,7 @@ func TestRecordedHashMatchesNotation(t *testing.T) {
 		hash h[2] = [1: [a: 1, b: 2]]
 		pointer p -> h{a}
 		step "s" { highlight h[0]; mark h[1]; new h{c} = 3; set h[0] = h{c}; set h{c} = h{b} }
-		step "t" { unmark h[1]; move p -> _; set h[1] = h{b}; set h{a}.next = _; remove h{a}; set h{b} = 9 }`)
+		step "t" { unmark h[1]; point p at _; set h[1] = h{b}; set h{a}.next = _; remove h{a}; set h{b} = 9 }`)
 	if !reflect.DeepEqual(r.Scene(), want) {
 		t.Errorf("got %+v\nwant %+v", r.Scene(), want)
 	}

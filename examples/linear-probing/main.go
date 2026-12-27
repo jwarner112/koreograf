@@ -22,12 +22,12 @@ func main() {
 		i := hash(key)
 		rec.Stepf("%s %d: %d mod %d = %d, so try cell %d", verb, key, key, t.Len(), i, i)
 		t.Highlight(i)
-		showI.Move(i)
+		showI.PointAt(i)
 		for !t.IsEmpty(i) && t.At(i) != key {
 			rec.Stepf("%d is in the way: try the next cell", t.At(i))
 			i = after(i)
 			t.Highlight(i)
-			showI.Move(i)
+			showI.PointAt(i)
 		}
 		return i
 	}
@@ -49,7 +49,7 @@ func main() {
 			if t.IsEmpty(i) {
 				rec.Stepf("Cell %d is empty, so nothing else can be hidden", i)
 				t.Highlight(i)
-				showI.Move(i)
+				showI.PointAt(i)
 				return
 			}
 			other := t.At(i)
@@ -62,7 +62,7 @@ func main() {
 				rec.Stepf("%d belongs in cell %d, so it can stay", other, home)
 			}
 			t.Highlight(gap, i)
-			showI.Move(i)
+			showI.PointAt(i)
 			if hidden {
 				rec.Stepf("Move %d into the gap", other)
 				t.Swap(gap, i)

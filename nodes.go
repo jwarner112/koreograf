@@ -262,7 +262,7 @@ func newNodePointer[N interface {
 	return p
 }
 
-// Move points p at a node, or at nil.
-func (p *NodePointer[N]) Move(n N) {
+// PointAt points p at a node, or at nil.
+func (p *NodePointer[N]) PointAt(n N) {
 	p.rec.change().Targets[p.id] = Cell{p.structure, n.index(p.rec, p.structure)}
 }

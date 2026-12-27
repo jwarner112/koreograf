@@ -90,15 +90,19 @@ func (r *renderer) edge(a, i int) {
 		labels = append(labels, st.Label)
 	}
 
-	marker := ""
-	if e.Directed {
-		marker = fmt.Sprintf(` marker-end="url(#%s-arrow)"`, r.class)
+	marker, size := "", ""
+	if e.Style == Thick {
+		size = "-thick"
 	}
 	if e.Both {
-		marker = fmt.Sprintf(` marker-start="url(#%s-arrow-back)" marker-end="url(#%[1]s-arrow)"`, r.class)
+		marker = fmt.Sprintf(` marker-start="url(#%s-arrow-back%s)"`, r.class, size)
+	}
+	if e.Both || e.Directed {
+		marker += fmt.Sprintf(` marker-end="url(#%s-arrow%s)"`, r.class, size)
 	}
 	done := r.gaps(fmt.Sprintf("%d-%d", a, i), a, lines, ends, exists)
-	fmt.Fprintf(r, `<path class="link"%s d="%s" opacity="%s">`, marker, paths[0], num(exists[0]))
+	fmt.Fprintf(r, `<path class="link%s"%s d="%s" opacity="%s">`, e.class(), marker, paths[0], num(exists[0]))
+	r.flow(e)
 	r.animateText("d", changes(r.timing, paths, r.transition), ease)
 	r.animate("opacity", changes(r.timing, exists, r.transition), "0 0 1 1")
 	r.WriteString("</path>\n")
@@ -106,7 +110,8 @@ func (r *renderer) edge(a, i int) {
 		if !slices.Contains(over.visible, 1) {
 			continue
 		}
-		fmt.Fprintf(r, `<path class="%s" d="%s" opacity="%s">`, over.class, paths[0], num(over.visible[0]))
+		fmt.Fprintf(r, `<path class="%s%s" d="%s" opacity="%s">`, over.class, e.class(), paths[0], num(over.visible[0]))
+		r.flow(e)
 		r.animateText("d", changes(r.timing, paths, r.transition), ease)
 		r.animate("opacity", changes(r.timing, over.visible, r.transition*0.3), "0 0 1 1")
 		r.WriteString("</path>\n")
@@ -132,6 +137,53 @@ func (r *renderer) edge(a, i int) {
 	if r.s.Mode == ModeFlowchart {
 		r.answers(i, middles[0])
 	}
+}
+
+// class is what an edge's style adds to the class of its path.
+func (e Edge) class() string {
+	if e.Style == "" {
+		return ""
+	}
+	return " " + string(e.Style)
+}
+
+// trail is the class of what lights up along an edge: as wide as it, but solid.
+func (e Edge) trail() string {
+	if e.Style == Thick {
+		return e.class()
+	}
+	return ""
+}
+
+// gap is how far short of a node a directed edge ends, for its arrowhead to show.
+func (e Edge) gap() float64 {
+	if e.Style == Thick {
+		return 5
+	}
+	return 2
+}
+
+// head is how much of its edge an arrowhead covers.
+func (e Edge) head() float64 {
+	if e.Style == Thick {
+		return thickArrow
+	}
+	return arrowLength
+}
+
+// flow moves the dashes or dots of an edge along it, for as long as the drawing
+// plays. It ends on a whole number of them, so that the loop does not show.
+func (r *renderer) flow(e Edge) {
+	if !e.Moves {
+		return
+	}
+	const speed = 28.0 // units per second
+	period := 14.0     // of a dash and its gap, as in style.css
+	if e.Style == Dotted {
+		period = 6
+	}
+	far := max(1, math.Round(speed*r.duration/period)) * period
+	r.animate("stroke-dashoffset", []key[float64]{{0, 0}, {r.duration, -far}}, "0 0 1 1")
 }
 
 // placeWeights chooses where each edge's weight goes in each frame: halfway along,
@@ -245,7 +297,7 @@ func (l *layout) edgePath(p, q point, e Edge, bow float64) (curve, point) {
 	b := point{q.x + l.boxW(e.To)/2, q.y + cellH/2}
 	if e.From == e.To {
 		top := a.y - cellH/2
-		return curve{{a.x - 12, top}, {a.x - 26, top - loopH*4/3}, {a.x + 26, top - loopH*4/3}, {a.x + 12, top - 2}},
+		return curve{{a.x - 12, top}, {a.x - 26, top - loopH*4/3}, {a.x + 26, top - loopH*4/3}, {a.x + 12, top - e.gap()}},
 			point{a.x, top - loopH}
 	}
 	d := math.Max(math.Hypot(b.x-a.x, b.y-a.y), 1)
@@ -254,11 +306,11 @@ func (l *layout) edgePath(p, q point, e Edge, bow float64) (curve, point) {
 	if e.Directed || e.Both { // stop at the outline, so the arrowhead shows
 		t := min(l.reach(e.From, ux, uy), d/2-1)
 		if e.Both {
-			t += 2
+			t += e.gap()
 		}
 		start = point{a.x + ux*t, a.y + uy*t}
 		t = min(l.reach(e.To, -ux, -uy), d/2-1)
-		end = point{b.x - ux*(t+2), b.y - uy*(t+2)}
+		end = point{b.x - ux*(t+e.gap()), b.y - uy*(t+e.gap())}
 	}
 	side := point{-uy * bow, ux * bow} // keeps each direction on its own side
 	third := point{(end.x - start.x) / 3, (end.y - start.y) / 3}

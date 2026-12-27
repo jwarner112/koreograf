@@ -14,15 +14,15 @@ func main() {
 
 	for n := 1; n < a.Len(); n++ {
 		rec.Stepf("Insert %d", a.At(n))
-		i.Move(n)
-		j.Move(n)
+		i.PointAt(n)
+		j.PointAt(n)
 		a.Highlight(n)
 
 		for k := n; k > 0 && a.At(k) < a.At(k-1); k-- {
 			rec.Stepf("%d is smaller than %d: swap", a.At(k), a.At(k-1))
 			a.Highlight(k)
 			a.Swap(k, k-1)
-			j.Move(k - 1)
+			j.PointAt(k - 1)
 		}
 	}
 

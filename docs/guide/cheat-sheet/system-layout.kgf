@@ -9,5 +9,5 @@ API -> DB
 layout map { User API DB }
 
 step "Side by side" {
-  send User->API "GET"
+  send "GET" from User to API
 }

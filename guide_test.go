@@ -90,6 +90,7 @@ func TestTutorialAnswerIsTheExample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	answer = regexp.MustCompile(`(?m)^#.*\n`).ReplaceAll(answer, nil) // only the tutorial has comments
 	if string(answer) != string(example) {
 		t.Error("the tutorial's answer differs from examples/insertion-sort")
 	}

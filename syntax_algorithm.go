@@ -1,6 +1,7 @@
 package koreograf
 
 import (
+	"fmt"
 	"slices"
 	"strconv"
 )
@@ -117,7 +118,7 @@ type closing struct {
 	dots bool
 }
 
-// edgeSyntax is g{A-B}.
+// edgeSyntax is g{from A to B}, or g{A-B} for a new one.
 type edgeSyntax struct {
 	name, from, joint, to token
 	closed                bool
@@ -154,7 +155,7 @@ type sourceSyntax struct {
 	cell         *cellSyntax
 }
 
-type moveSyntax struct{ pointerSyntax }
+type pointSyntax struct{ pointerSyntax }
 
 type pushSyntax struct {
 	name   token
@@ -210,7 +211,7 @@ func (r *reader) readAlgorithmStatement(t token) (any, error) {
 		return r.readMark(mark)
 	case "pointer":
 		s := &pointerSyntax{}
-		err := r.readPointer(s, "pointer name")
+		err := r.readPointer(s, "pointer name", false)
 		return s, err
 	case "step":
 		return r.readStep(r.readAlgorithmAction)
@@ -409,8 +410,10 @@ func (r *reader) readGraphItems() (items []graphItemSyntax, err error) {
 			return err
 		}
 		item := graphItemSyntax{from: from}
-		if r.atJoint() {
-			item.joint = r.next()
+		if r.peek().isJoint() {
+			if item.joint = r.next(); item.joint.kind == invalid {
+				return item.joint.err
+			}
 			to, err := r.nodeName()
 			if err := into(&item.to, to, err); err != nil {
 				items = append(items, item)
@@ -424,9 +427,6 @@ func (r *reader) readGraphItems() (items []graphItemSyntax, err error) {
 	return items, err
 }
 
-// atJoint reports whether "-" or "->" is next.
-func (r *reader) atJoint() bool { return r.isPunct("-") || r.isPunct("->") }
-
 func (r *reader) readLayout() (*layoutSyntax, error) {
 	s := &layoutSyntax{}
 	err := r.name(&s.name, "the name of a graph")
@@ -436,12 +436,16 @@ func (r *reader) readLayout() (*layoutSyntax, error) {
 	return s, err
 }
 
-// readPointer reads "p -> a[0]" or "p -> _".
-func (r *reader) readPointer(s *pointerSyntax, what string) error {
+// readPointer reads "p -> a[0]" or "p -> _", or "p at a[0]" if it moves there.
+func (r *reader) readPointer(s *pointerSyntax, what string, moves bool) error {
 	if err := r.name(&s.name, what); err != nil {
 		return err
 	}
-	if err := r.punct("->"); err != nil {
+	if t := r.peek(); moves && !t.isWord("at") {
+		return t.errorf("expected \"at\", as in point %s at a[0], found %s", s.name.text, t)
+	} else if moves {
+		r.next()
+	} else if err := r.punct("->"); err != nil {
 		return err
 	}
 	if r.isWord("nil") {
@@ -494,7 +498,6 @@ func (r *reader) readIndex(i *indexSyntax, ranges bool) error {
 	}
 	if ranges && r.dots() {
 		i.dots = r.next()
-		r.next()
 		i.to = r.next()
 		if err := i.to.position(); err != nil {
 			return err
@@ -553,24 +556,45 @@ func (t closing) noRange(bracket string) error {
 	return t.closes(bracket)
 }
 
-// dots reports whether ".." is next. It is two tokens, because each "." is an
-// empty place in a map layout.
-func (r *reader) dots() bool { return r.isPunct(".") && r.toks[r.pos+1].is(".") }
+// dots reports whether ".." is next, which makes a range.
+func (r *reader) dots() bool { return r.isPunct("..") }
 
-// edgeAhead reports whether what follows is an edge like g{A-B}.
-func (r *reader) edgeAhead() bool {
+// edgeAhead reports whether what follows is an edge like g{from A to B} or g{A-B}. Where
+// one is only named, ".." is more likely meant as a range.
+func (r *reader) edgeAhead(drawn bool) bool {
 	if len(r.toks) < r.pos+4 {
 		return false
 	}
 	t := r.toks[r.pos:]
-	return t[0].kind == ident && t[1].is("{") && t[2].isValue() && (t[3].is("-") || t[3].is("->"))
+	if t[0].kind != ident || !t[1].is("{") || !t[2].isValue() {
+		return false
+	}
+	return t[3].isJoint() && (drawn || !t[3].is("..")) || t[3].isWord("to") || t[2].isWord("from") && t[3].isValue()
 }
 
-// readEdge reads g{A-B}, once edgeAhead has seen it.
-func (r *reader) readEdge() (*edgeSyntax, error) {
+// readEdge reads g{from A to B}, or g{A-B} for a new one, once edgeAhead has seen it.
+func (r *reader) readEdge(drawn bool) (*edgeSyntax, error) {
 	e := &edgeSyntax{name: r.next()}
-	r.next() // the brace
+	r.next()                                              // the brace
+	from := r.isWord("from") && r.toks[r.pos+1].isValue() // or a node with that name
+	if from && drawn {
+		return e, r.next().errorf("a new edge needs a line, as in new %s{A->B}, found \"from\"", e.name.text)
+	} else if from {
+		r.next()
+	}
 	e.from, e.joint = r.next(), r.next()
+	if joint := e.joint; joint.kind == invalid {
+		return e, joint.err
+	} else if joint.isJoint() != drawn {
+		if drawn {
+			return e, joint.errorf("a new edge needs a line, as in new %s{A->B}, found %s", e.name.text, joint)
+		}
+		return e, joint.arrowInStep(fmt.Sprintf("%s{from A to B}", e.name.text))
+	} else if !drawn && !from {
+		return e, e.from.errorf("expected \"from\", as in %s{from A to B}, found %s", e.name.text, e.from)
+	} else if !drawn && !joint.isWord("to") {
+		return e, joint.errorf("expected \"to\", as in %s{from A to B}, found %s", e.name.text, joint)
+	}
 	to, err := r.value()
 	if err := into(&e.to, to, err); err != nil {
 		return e, err
@@ -581,8 +605,8 @@ func (r *reader) readEdge() (*edgeSyntax, error) {
 }
 
 func (r *reader) readMarked(ranges bool) (m markedSyntax, err error) {
-	if r.edgeAhead() {
-		m.edge, err = r.readEdge()
+	if r.edgeAhead(false) {
+		m.edge, err = r.readEdge(false)
 	} else {
 		m.cell, err = r.readCell(ranges)
 	}
@@ -644,11 +668,13 @@ func (r *reader) readAlgorithmAction(t token) (any, error) {
 		s := &tidySyntax{}
 		return s, r.name(&s.name, nodeStructures)
 	case "move":
-		s := &moveSyntax{}
-		err := r.readPointer(&s.pointerSyntax, "a pointer name")
+		return nil, t.errorf("a pointer moves with \"point\", as in point i at a[0]")
+	case "point":
+		s := &pointSyntax{}
+		err := r.readPointer(&s.pointerSyntax, "a pointer name", true)
 		return s, err
 	}
-	return nil, t.errorf("unknown action %q (want highlight, mark, unmark, swap, set, move, push, pop, insert, new, remove, tidy or layout)", t.text)
+	return nil, t.errorf("unknown action %q (want highlight, mark, unmark, swap, set, point, push, pop, insert, new, remove, tidy or layout)", t.text)
 }
 
 const nodeStructures = "the name of a list, tree, graph or hash table"
@@ -755,8 +781,8 @@ func (t token) notNode() error {
 func (r *reader) readNew() (*newSyntax, error) {
 	s := &newSyntax{}
 	var err error
-	if r.edgeAhead() {
-		if s.edge, err = r.readEdge(); err != nil {
+	if r.edgeAhead(true) {
+		if s.edge, err = r.readEdge(true); err != nil {
 			return s, err
 		}
 	} else {

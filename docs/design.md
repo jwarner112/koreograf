@@ -18,7 +18,8 @@ rest were implementation choices and can be revisited.
 - Its editor is **CodeMirror**. **(user)** The site serves it, rather than another company's server, because the page says that
   nothing is sent anywhere. An import map finds each package's one module, so there is no bundler. npm is needed only for
   the build, and the versions are pinned in `cmd/playground/package-lock.json`. A plain text box remains if it fails to load.
-- Its colors come from a few lines in `editor.js`, not a grammar. The tree-sitter grammar could replace them later.
+- Its colors come from `highlight.js`, not a grammar. It knows each mode's words, and tells names, types, properties and values
+  apart by where they stand. The tree-sitter grammar could replace it later.
 - **It suggests words and declared names.** **(user)** `suggest.js` reads the text roughly instead of asking the parser, which
   would have to cope with half-written statements. While someone types a value it suggests nothing, and a finished word closes
   the list, so that Enter starts a new line. Tab still leaves the editor, except while filling in a new step.

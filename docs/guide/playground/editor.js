@@ -1,40 +1,23 @@
 // The playground's text editor: CodeMirror, with koreograf's notation in color, suggestions, and a mark where an error is.
-import { autocompletion, snippetCompletion } from "@codemirror/autocomplete";
+import { autocompletion, snippetCompletion, startCompletion } from "@codemirror/autocomplete";
 import { EditorState, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { HighlightStyle, StreamLanguage, syntaxHighlighting } from "@codemirror/language";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { tags } from "@lezer/highlight";
-import { suggest, words } from "./suggest.js";
+import { highlighter } from "./highlight.js";
+import { suggest } from "./suggest.js";
 
-// The words that can start a statement. Anywhere else they are ordinary names.
-const keywords = new Set(Object.entries(words).flatMap(([mode, { declare, act }]) => [mode, ...`${declare} ${act}`.split(" ")]));
-
-const notation = StreamLanguage.define({
-  startState: () => ({ start: true, caption: false }), // at the start of a statement? just after a string?
-  token(stream, state) {
-    if (stream.sol()) state.start = true;
-    if (stream.eatSpace()) return null;
-    if (stream.match(/^#.*/)) return "comment";
-    const { start, caption } = state;
-    state.start = state.caption = false;
-    if (stream.match(/^"(?:[^"\\]|\\.)*"?/)) {
-      state.caption = true;
-      return "string";
-    }
-    if (stream.match(/^\d+(?:\.\d+)?/)) return "number";
-    const word = stream.match(/^[\p{L}_][\p{L}\p{N}_]*/u);
-    // Before a colon it is a name, as in a system's "queue: service" or a property.
-    if (word) return start && keywords.has(word[0]) && !stream.match(/^\s*:/, false) ? "keyword" : null;
-    const c = stream.next();
-    // A step's brace follows its caption. Others hold a node's name or a map.
-    state.start = (c === "{" && caption) || c === ";";
-    return null;
-  },
-});
+const notation = StreamLanguage.define(highlighter);
 
 const colors = HighlightStyle.define([
   { tag: tags.keyword, color: "var(--accent)" },
+  { tag: tags.typeName, color: "var(--type)" },
+  { tag: tags.variableName, color: "var(--name)" },
+  { tag: tags.definition(tags.variableName), color: "var(--name)", fontWeight: "600" },
+  { tag: tags.propertyName, color: "var(--property)" },
+  { tag: tags.atom, color: "var(--number)" },
+  { tag: [tags.operator, tags.punctuation], color: "var(--muted)" },
   { tag: tags.string, color: "var(--string)" },
   { tag: tags.number, color: "var(--number)" },
   { tag: tags.comment, color: "var(--muted)" },
@@ -89,7 +72,7 @@ export function createEditor(parent, text, labelID) {
       extensions: [
         lineNumbers(),
         history(),
-        keymap.of([...defaultKeymap, ...historyKeymap]),
+        keymap.of([{ key: "Mod-.", run: startCompletion }, ...defaultKeymap, ...historyKeymap]),
         EditorState.tabSize.of(2),
         notation,
         syntaxHighlighting(colors),

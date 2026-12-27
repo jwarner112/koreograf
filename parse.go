@@ -221,8 +221,11 @@ func Parse(src string) (*Scene, error) {
 		return nil, Errors{err.(*Error)}
 	}
 	build := p.algorithmStatement
-	if p.scene.Mode == ModeSystem {
+	switch p.scene.Mode {
+	case ModeSystem:
 		build = p.systemStatement
+	case ModeFlowchart:
+		build = p.flowchartStatement
 	}
 	for _, s := range tree {
 		p.finish(s, build(s))
@@ -235,7 +238,7 @@ func Parse(src string) (*Scene, error) {
 		if slices.Contains(st.Nodes, m.name.text) {
 			continue
 		}
-		if p.scene.Mode == ModeSystem {
+		if p.scene.Mode != ModeAlgorithm {
 			p.report(p.unknown(m.name))
 		} else {
 			p.report(p.unlessPart(m.name.errorf("%s has no node called %s", st.Name, m.name), st.Name))
@@ -245,6 +248,8 @@ func Parse(src string) (*Scene, error) {
 		switch {
 		case p.scene.Mode == ModeSystem && len(p.scene.Structures[0].Nodes) == 0:
 			p.report(p.peek().errorf("nothing to draw: declare a component first, as in API: service"))
+		case p.scene.Mode == ModeFlowchart && len(p.scene.Structures[0].Nodes) == 0:
+			p.report(p.peek().errorf("nothing to draw: declare a box first, as in Start: terminal"))
 		case len(p.scene.Structures) == 0:
 			p.report(p.peek().errorf("nothing to draw: declare an array or other structure first"))
 		default:
@@ -263,24 +268,29 @@ func read(src string) (*parser, []statement, error) {
 	p.skipNewlines()
 	start := p.pos
 	t := p.next()
-	if t.kind != ident || t.text != string(ModeAlgorithm) && t.text != string(ModeSystem) {
-		return nil, nil, t.errorf("start with the type of drawing, as in: algorithm \"My title\" or system \"My title\"; found %s", t)
+	if t.kind != ident || !slices.Contains(modes, Mode(t.text)) {
+		return nil, nil, t.errorf("start with the type of drawing, as in: algorithm \"My title\", system \"My title\" or flowchart \"My title\"; found %s", t)
 	}
 	title := ""
 	if p.peek().kind == str {
 		title = p.next().text
 	}
-	p.scene = newScene(Mode(t.text), title)
+	p.mode = Mode(t.text)
+	p.scene = newScene(p.mode, title)
 	if bad := p.endOfLine(); bad != nil {
 		p.report(bad)
 		p.recover(start, bad)
 	}
 	read := p.readAlgorithmStatement
-	if p.scene.Mode == ModeSystem {
+	switch p.mode {
+	case ModeSystem, ModeFlowchart:
 		read = p.readSystemStatement
+		if p.mode == ModeFlowchart {
+			read = p.readFlowchartStatement
+		}
 		p.placer.set(p.scene.addSystem(), topToBottom)
 		p.placedAt = t
-	} else {
+	default:
 		for i, t := range p.toks {
 			if t.is("<->") {
 				p.toks[i].fail(t.text, "<-> is only for a system: use -> or -")
@@ -349,6 +359,7 @@ const (
 	lines     = "lines"
 	sends     = "sent messages"
 	windows   = "open inspectors"
+	visits    = "the box being visited"
 )
 
 func (p *parser) doubt(things ...string) {
@@ -395,8 +406,8 @@ func (p *parser) finish(s statement, err error) {
 	case "mark":
 		return
 	}
-	at := 1 // a name comes after a word such as array, but first in a system
-	if p.scene.Mode == ModeSystem {
+	at := 1 // a name comes after a word such as array, but first in a system or flowchart
+	if p.scene.Mode != ModeAlgorithm {
 		at = 0
 		p.doubt(lines, membersOf+p.scene.Structures[0].Name)
 	}
@@ -408,7 +419,7 @@ func (p *parser) finish(s statement, err error) {
 		p.doubt(aName+t.text, membersOf+t.text)
 	}
 	if s.body == nil { // perhaps a step
-		p.doubt(links, emptiness, layouts, sends, windows)
+		p.doubt(links, emptiness, layouts, sends, windows, visits)
 	}
 }
 
@@ -420,6 +431,7 @@ func (p *parser) finishAction(s statement, err error) {
 	}
 	switch s.first.text {
 	case "highlight", "mark", "unmark", "tidy":
+	case "visit": // see parser.visit
 	case "layout":
 		p.doubt(layouts)
 	case "swap", "set", "move":
@@ -429,7 +441,7 @@ func (p *parser) finishAction(s statement, err error) {
 	case "inspect", "close":
 		p.doubt(windows)
 	default: // one that adds or removes something, or is misspelled
-		p.doubt(links, emptiness, layouts, sends, windows)
+		p.doubt(links, emptiness, layouts, sends, windows, visits)
 		if len(s.toks) < 2 || s.toks[1].kind != ident {
 			p.doubt(parts)
 		}
@@ -453,7 +465,7 @@ func (p *parser) step(s *stepSyntax, act func(statement, *Frame) error) error {
 		p.finishAction(a, act(a, f))
 	}
 	if !s.closed {
-		p.doubt(sends) // the rest may have been cut off
+		p.doubt(sends, visits) // the rest may have been cut off
 	}
 	p.allSent()
 	p.report(p.settle())

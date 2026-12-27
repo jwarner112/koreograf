@@ -61,8 +61,11 @@ type timing struct {
 
 func newTiming(s *Scene) timing {
 	t := timing{transition: transition}
-	if s.Mode == ModeSystem {
+	switch s.Mode {
+	case ModeSystem:
 		t.transition = travel
+	case ModeFlowchart:
+		t.transition = stride
 	}
 	at := 0.0
 	for k := range s.Frames {
@@ -92,8 +95,7 @@ type renderer struct {
 	bytes.Buffer
 	*layout
 	timing
-	class   string
-	weights [][]point // of the graph being drawn, by frame and edge
+	class string
 }
 
 // Render draws the scene as a standalone SVG. Playback is declarative (SMIL),
@@ -119,8 +121,11 @@ func Render(s *Scene) []byte {
 	name := s.Title
 	if name == "" {
 		name = "Data structure animation"
-		if s.Mode == ModeSystem {
+		switch s.Mode {
+		case ModeSystem:
 			name = "System animation"
+		case ModeFlowchart:
+			name = "Flowchart animation"
 		}
 	}
 	var captions []string
@@ -134,9 +139,12 @@ func Render(s *Scene) []byte {
 	if s.Title != "" {
 		fmt.Fprintf(r, `<text class="title" x="%s" y="%s">%s</text>`+"\n", num(margin), num(margin+14), esc(s.Title))
 	}
-	if s.Mode == ModeSystem {
+	switch s.Mode {
+	case ModeSystem:
 		r.system()
-	} else {
+	case ModeFlowchart:
+		r.flowchart()
+	default:
 		r.structures()
 		r.arrows()
 		r.elements()
@@ -351,6 +359,11 @@ func (r *renderer) gaps(id string, a int, lines []curve, ends [][2]int, visible 
 		r.animate("opacity", changes(r.timing, crossed[i], r.transition), "0 0 1 1")
 		fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0]))
 		r.animate("y", changes(r.timing, ys, r.transition), ease)
+		if sides := r.sidesOf(i); sides != nil {
+			fmt.Fprintf(r, `<path transform="translate(%s %[1]s)" d="%s" fill="#000" stroke="#000" stroke-width="%s"/></g></g>`,
+				num(gapW), polygonPath(sides), num(2*gapW))
+			continue
+		}
 		fmt.Fprintf(r, `<rect width="%s" height="%s" rx="%s" fill="#000"/></g></g>`,
 			num(r.boxW(i)+2*gapW), num(cellH+2*gapW), num(r.radius(Cell{a, i})+gapW))
 	}

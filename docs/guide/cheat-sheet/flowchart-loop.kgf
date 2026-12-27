@@ -1,0 +1,14 @@
+flowchart
+
+Try: process "Try the key"
+Open: decision "Open?"
+Enter: terminal "Go in"
+Try -> Open
+Open -> Try: "no"
+Open -> Enter: "yes"
+
+step "Try once" { visit Try }
+step "It is stuck" { visit Open }
+step "So try again" { visit Try }
+step "Now it turns" { visit Open }
+step "Done" { visit Enter; mark Enter }

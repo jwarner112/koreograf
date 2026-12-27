@@ -36,7 +36,7 @@ func TestEveryError(t *testing.T) {
 6:6: there is no component called D: declare it first, as in D: service
 7:39: there is no component called E: declare it first, as in E: service`},
 		{"no type of drawing", "array a = [1 2]\nlist l = [",
-			`1:1: start with the type of drawing, as in: algorithm "My title" or system "My title"; found "array"`},
+			`1:1: start with the type of drawing, as in: algorithm "My title", system "My title" or flowchart "My title"; found "array"`},
 	} {
 		s, err := Parse(c.src)
 		if s != nil || err == nil || err.Error() != c.want {

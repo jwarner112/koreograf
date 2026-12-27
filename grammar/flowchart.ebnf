@@ -1,0 +1,32 @@
+// The syntax of the flowchart mode.
+// The notation is explained in shared.ebnf, which has the rules that all modes use.
+
+// Boxes, the lines between them, and a path through them. Everything is declared
+// before the first step.
+Flowchart = "flowchart" [ string ] FlowchartDeclarations FlowchartSteps .
+
+FlowchartDeclarations = { End [ FlowchartDeclaration ] } .
+FlowchartSteps        = { End [ FlowchartStep ] } .
+
+// ---------------------------------------------------------------- Declarations
+
+FlowchartDeclaration = Box | FlowchartLine | FlowchartLayout | FlowchartMark .
+
+Box           = name ":" BoxShape [ string ] .
+BoxShape      = "terminal" | "process" | "decision" | "input" | "output" .
+FlowchartLine = name "->" name [ ":" Value ] .                  // always one way
+
+FlowchartLayout = "layout" Arrangement .
+
+// ---------------------------------------------------------------- Steps
+
+FlowchartStep   = "step" string "{" [ FlowchartAction ] { End [ FlowchartAction ] } "}" .
+FlowchartAction = Visit | FlowchartHighlight | FlowchartMark | FlowchartUnmark .
+
+Visit = "visit" name [ ":" Value ] .                            // along the line from the box visited last; the label says which
+
+FlowchartHighlight = "highlight" FlowchartParts .
+FlowchartMark      = "mark" FlowchartParts [ Color ] .
+FlowchartUnmark    = "unmark" FlowchartParts .
+FlowchartParts     = FlowchartPart { "," FlowchartPart } .
+FlowchartPart      = name [ "->" name ] .

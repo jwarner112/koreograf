@@ -1,0 +1,17 @@
+flowchart
+
+Start: terminal
+Read: input "Read a number"
+Even: decision "Is it even?"
+Halve: process "Halve it"
+Show: output "Show it"
+
+Start -> Read
+Read -> Even
+Even -> Halve: "yes"
+Even -> Show: "no"
+Halve -> Show
+
+step "Where the way divides" {
+  highlight Even
+}

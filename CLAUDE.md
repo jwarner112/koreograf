@@ -32,7 +32,7 @@ sh cmd/playground/build.sh                                          # only the p
 
 **Finish every change with `sh build.sh`.** The SVGs and the playground are generated, and publishing runs the same script. It
 fails if the playground draws anything differently from the command line. A new word in the notation also goes in
-`docs/guide/playground/editor.js`, which a test checks. After a change to rendering, also run `browsercheck`. It takes over the Safari window for about 40 seconds. If you animate a new
+`docs/guide/playground/editor.js`, which a test checks. After a change to rendering, also run `browsercheck`. **Ask the user first, every time**: it takes over the Safari window for about 40 seconds. If you animate a new
 attribute, teach `cmd/browsercheck/probe.js` to read it.
 
 ## How it fits together
@@ -49,12 +49,14 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 - `player.js`, `style.css`: embedded in every SVG. `main.go`: the `-o` and `-check` flags for recorded programs.
 - `grammar/`: the notation's syntax in EBNF, with a file per mode. `grammar_test.go` reads it, and checks that the reader accepts
   exactly what it describes.
-- `syntax.go`, and `syntax_algorithm.go` or `syntax_system.go` for each mode: read tokens into a syntax tree, without checking
-  what it means. `parse.go`, and `parse_algorithm.go`, `parse_graph.go` or `parse_system.go`, build the `Scene` from the tree.
+- `syntax.go`, and `syntax_algorithm.go` or `syntax_system.go` or `syntax_flowchart.go` for each mode: read tokens into a syntax tree, without checking
+  what it means. `parse.go`, and `parse_algorithm.go`, `parse_graph.go`, `parse_system.go` or `parse_flowchart.go`, build the `Scene` from the tree.
 - `system.go`, `parse_system.go`, `render_system.go`: the `system` mode, which is a graph with shapes and messages.
   `render_inspector.go` draws the windows that show properties.
+- `flowchart.go`, `parse_flowchart.go`, `render_flowchart.go`: the `flowchart` mode, which shares most of `system`. `goRound` takes
+  lines round what is in their way.
 
-Every file starts with a mode. `algorithm` holds every structure; in Go it is `NewAlgorithm`. `system` has no Go API yet.
+Every file starts with a mode. `algorithm` holds every structure; in Go it is `NewAlgorithm`. `system` and `flowchart` have no Go API yet.
 
 ## Adding a structure or action
 

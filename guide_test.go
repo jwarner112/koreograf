@@ -47,7 +47,7 @@ func TestGuides(t *testing.T) {
 			checkSVG(t, Render(mustParse(t, string(src))))
 			for _, b := range blocks {
 				// The tutorial builds its files up in parts, but the cheat sheet's can be copied as they are.
-				whole := strings.HasPrefix(b, "algorithm") || strings.HasPrefix(b, "system") || filepath.Base(f) == "cheat-sheet.md"
+				whole := strings.HasPrefix(b, "algorithm") || strings.HasPrefix(b, "system") || strings.HasPrefix(b, "flowchart") || filepath.Base(f) == "cheat-sheet.md"
 				if whole && b != string(src) || !strings.Contains(string(src), b) {
 					t.Errorf("%s: this is not in %s.kgf:\n%s", f, m[3], b)
 				}
@@ -111,8 +111,8 @@ func TestPlaygroundStartsWithADrawing(t *testing.T) {
 
 // The editor colors exactly the words that the parser accepts at the start of a statement.
 func TestEditorKnowsEveryKeyword(t *testing.T) {
-	want := []string{"algorithm", "system"}
-	for _, src := range []string{"algorithm\noops", "algorithm\narray a = [1]\nstep \"\" { oops }", "system\nA: service\nstep \"\" { oops }"} {
+	want := []string{"algorithm", "system", "flowchart"}
+	for _, src := range []string{"algorithm\noops", "algorithm\narray a = [1]\nstep \"\" { oops }", "system\nA: service\nstep \"\" { oops }", "flowchart\nA: process\nstep \"\" { oops }"} {
 		_, err := Parse(src)
 		m := regexp.MustCompile(`\(want (.*)\)`).FindStringSubmatch(err.Error())
 		if m == nil {

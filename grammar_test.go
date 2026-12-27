@@ -375,6 +375,7 @@ func TestReaderFollowsGrammar(t *testing.T) {
 		"algorithm\narray a = [1;, 2]", "algorithm\narray _ = [1]", "algorithm\nlist l = [_]", "algorithm\nstep \"\" {}\narray a = [1]",
 		"algorithm\nstep \"\" { set l{a}.other = _ }", "algorithm\nstep \"\" { set l{a}.next = h[0] }", "algorithm\nstep \"\" { set a[0].next = _ }",
 		"system\n_: service", "system\nA: service { _: 1 }", "system\nstep \"\" {}\nA: service",
+		"flowchart\nA: service", "flowchart\nA <-> B", "flowchart\nA: process { a: 1 }", "flowchart\nstep \"\" {}\nA -> B", "flowchart\nstep \"\" { visit A->B }",
 	} {
 		if g.follows(t, src) {
 			t.Errorf("this should not be allowed:\n%s", src)
@@ -386,6 +387,7 @@ func TestReaderFollowsGrammar(t *testing.T) {
 	for _, kind := range []struct{ rule, before, after string }{
 		{"AlgorithmDeclaration", "algorithm\n", ""}, {"AlgorithmAction", "algorithm\nstep \"\" {", "}"},
 		{"SystemDeclaration", "system\n", ""}, {"SystemAction", "system\nstep \"\" {", "}"},
+		{"FlowchartDeclaration", "flowchart\n", ""}, {"FlowchartAction", "flowchart\nstep \"\" {", "}"},
 	} {
 		for _, statement := range g[kind.rule].parts {
 			for range 12 {
@@ -410,7 +412,7 @@ func TestReaderFollowsGrammar(t *testing.T) {
 	for _, src := range sources {
 		words = append(words, roughToken.FindAllString(src, -1)...)
 	}
-	for _, file := range []string{"syntax.go", "syntax_algorithm.go", "syntax_system.go", "system.go", "scene.go"} {
+	for _, file := range []string{"syntax.go", "syntax_algorithm.go", "syntax_system.go", "syntax_flowchart.go", "system.go", "flowchart.go", "scene.go"} {
 		src, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatal(err)

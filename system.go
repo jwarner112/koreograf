@@ -13,7 +13,7 @@ import (
 // now that is always a list of properties, whose values are elements like those
 // of any other structure.
 
-// ComponentShape is how a component of a system is drawn.
+// ComponentShape is how a component of a system, or a box of a flowchart, is drawn.
 type ComponentShape string
 
 const (
@@ -44,6 +44,7 @@ func (m Send) arrives(e Edge) int {
 // Message is what a message says. Only one that was declared has a name.
 type Message struct{ Name, Text string }
 
+// addSystem adds the one graph that a system or flowchart is drawn from.
 func (s *Scene) addSystem() int {
 	a := s.addStructure(KindGraph, "")
 	s.Structures[a].Shapes = []ComponentShape{}
@@ -104,10 +105,10 @@ func (s *Scene) send(from, to, message int) bool {
 	return true
 }
 
-// holdOf is how long to rest on frame k, in seconds. In a system it depends on
+// holdOf is how long to rest on frame k, in seconds. In a system or flowchart it depends on
 // how much there is to read that was not there before.
 func (s *Scene) holdOf(k int) float64 {
-	if s.Mode != ModeSystem {
+	if s.Mode == ModeAlgorithm {
 		return hold
 	}
 	const perRune, longest = 0.05, 4.0

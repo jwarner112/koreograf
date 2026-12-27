@@ -29,8 +29,19 @@ type Mode string
 
 const (
 	ModeAlgorithm Mode = "algorithm"
-	ModeSystem    Mode = "system" // see system.go
+	ModeSystem    Mode = "system"    // see system.go
+	ModeFlowchart Mode = "flowchart" // see flowchart.go
 )
+
+var modes = []Mode{ModeAlgorithm, ModeSystem, ModeFlowchart}
+
+// part is what a mode that draws one graph calls its nodes.
+func (m Mode) part() string {
+	if m == ModeFlowchart {
+		return "box"
+	}
+	return "component"
+}
 
 type Kind int
 
@@ -75,7 +86,8 @@ type Structure struct {
 	Edges   []Edge           // of a graph, in creation order
 	Buckets int              // of a hash table: its first nodes, which hold no value
 	Columns int              // of a matrix, whose cells are in order row by row
-	Shapes  []ComponentShape // of a system's components, by node; else nil
+	Answers [][]string       // of a flowchart: the labels that share each edge, which is drawn once; else nil
+	Shapes  []ComponentShape // of a system's components or a flowchart's boxes, by node; else nil
 }
 
 // Links are the node indexes that a node points to, or none.
@@ -105,6 +117,9 @@ type Frame struct {
 	Marked    map[int]Color // by element ID; lasts until unmarked
 	Sends     []Send        // the messages that travel; for this step only
 	Inspects  []int         // Inspects[inspector] is the structure it shows, or none; lasts until closed
+	At        int           // in a flowchart, the box that is being visited, or none
+	Via       int           // the edge that led there in this step, or none
+	Answer    int           // which of that edge's answers was taken, or none
 }
 
 // Cell is a position in a structure. As a pointer target, index -1 means nothing
@@ -112,7 +127,7 @@ type Frame struct {
 type Cell struct{ Structure, Index int }
 
 func newScene(mode Mode, title string) *Scene {
-	return &Scene{Mode: mode, Title: title, Empty: map[int]bool{}, Frames: []Frame{{Highlight: map[int]bool{}, Marked: map[int]Color{}}}}
+	return &Scene{Mode: mode, Title: title, Empty: map[int]bool{}, Frames: []Frame{{Highlight: map[int]bool{}, Marked: map[int]Color{}, At: none, Via: none, Answer: none}}}
 }
 
 func (s *Scene) structure(name string) int {
@@ -332,7 +347,7 @@ func (s *Scene) size(a int) int {
 func (s *Scene) addFrame(caption string) *Frame {
 	last := s.current()
 	f := Frame{Caption: caption, Targets: slices.Clone(last.Targets), Highlight: map[int]bool{}, Marked: maps.Clone(last.Marked),
-		Inspects: slices.Clone(last.Inspects)}
+		Inspects: slices.Clone(last.Inspects), At: last.At, Via: none, Answer: none}
 	for a := range last.Order {
 		f.Order = append(f.Order, slices.Clone(last.Order[a]))
 		f.Links = append(f.Links, slices.Clone(last.Links[a]))

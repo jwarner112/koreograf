@@ -10,6 +10,7 @@ import (
 type reader struct {
 	toks  []token
 	pos   int
+	mode  Mode
 	began bool // whether there has been a step, after which nothing can be declared
 }
 
@@ -298,7 +299,7 @@ func (r *reader) strayed(start int) bool {
 	return t.is("}") || r.began && (t.kind == punct || t.kind == ident && slices.Contains(actions, t.text))
 }
 
-var actions = strings.Fields("highlight mark unmark swap set move push pop insert new remove tidy layout send inspect close")
+var actions = strings.Fields("highlight mark unmark swap set move push pop insert new remove tidy layout send inspect close visit")
 
 func (t token) isOpenString() bool { return t.kind == invalid && strings.HasPrefix(t.text, "\"") }
 

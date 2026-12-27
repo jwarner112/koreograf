@@ -7,8 +7,8 @@ import { tags } from "@lezer/highlight";
 
 // The words that can start a statement. Anywhere else they are ordinary names.
 export const keywords = new Set(
-  ("algorithm system step pointer array list tree stack queue heap graph hash matrix layout " +
-    "highlight mark unmark swap set move push pop insert new remove tidy send inspect close").split(" "),
+  ("algorithm system flowchart step pointer array list tree stack queue heap graph hash matrix layout " +
+    "highlight mark unmark swap set move push pop insert new remove tidy send inspect close visit").split(" "),
 );
 
 const notation = StreamLanguage.define({

@@ -19,6 +19,8 @@
 - **[Systems](#systems)**: [parts and lines](#parts-and-lines) · [send a message](#send-a-message) · [send several at
   once](#send-several-at-once) · [mark a part or a line](#mark-a-part-or-a-line) · [look
   inside](#look-inside) · [arrange a system](#arrange-a-system)
+- **[Flowcharts](#flowcharts)**: [boxes and lines](#boxes-and-lines) · [visit a box](#visit-a-box) · [go round a
+  loop](#go-round-a-loop) · [share a line](#share-a-line)
 - **[Naming parts](#naming-parts)**
 
 ## How to read this page
@@ -36,7 +38,7 @@ go run ./cmd/koreograf -o out.svg steps.kgf
 
 ## Basics
 
-- The first line is `algorithm`, or `system` for a [system](#systems). Add a title to show it, as in `algorithm "Sorting"`.
+- The first line is `algorithm`, `system` for a [system](#systems), or `flowchart` for a [flowchart](#flowcharts). Add a title to show it, as in `algorithm "Sorting"`.
 - Declare structures and pointers first, then write the steps.
 - A step is `step "Caption" { actions }`. Its actions apply in order, then animate together.
 - Put each action on its own line, or put `;` between them.
@@ -707,6 +709,131 @@ step "Side by side" {
 Without a layout, a system goes from top to bottom along its lines. The [layouts of a graph](#rearrange-a-graph) work here
 too, without the `g`, but only before the first step.
 
+## Flowcharts
+
+A flowchart shows boxes and one way through them at a time. Like a system, it has a file of its own. Declare the boxes
+first, then the lines between them.
+
+### Boxes and lines
+
+<div class="pair" markdown="1">
+
+```kgf
+flowchart
+
+Start: terminal
+Read: input "Read a number"
+Even: decision "Is it even?"
+Halve: process "Halve it"
+Show: output "Show it"
+
+Start -> Read
+Read -> Even
+Even -> Halve: "yes"
+Even -> Show: "no"
+Halve -> Show
+
+step "Where the way divides" {
+  highlight Even
+}
+```
+
+![A flowchart from top to bottom: a pill for the start, slanted boxes for input and output, a diamond for the decision, which lights up, and a rectangle for the process. The line labelled no goes round the side of the process.](cheat-sheet/flowchart-shapes.svg)
+
+</div>
+
+The shapes are `terminal` for a start or an end, `process`, `decision`, `input` and `output`. The text after one is optional,
+and is shown instead of the name. Lines only go one way, with `->`, and a label is optional.
+
+### Visit a box
+
+<div class="pair" markdown="1">
+
+```kgf
+flowchart
+
+Start: terminal "Ring the bell"
+Home: decision "Anyone in?"
+Leave: process "Leave a note"
+Start -> Home
+Home -> Leave: "no"
+
+step "Begin here" {
+  visit Start
+}
+step "The line lights up" {
+  visit Home
+}
+step "The way here stays tinted" {
+  visit Leave
+}
+```
+
+![The pill at the top is filled in. The line down to the diamond lights up, and then the diamond is filled in instead. The same happens on the way to the last box, and the boxes and lines behind keep a tint.](cheat-sheet/flowchart-visit.svg)
+
+</div>
+
+The first `visit` can start anywhere. After that, a line must lead from the last box to the next. A step can visit one box,
+and a step without a `visit` stays where it is.
+
+### Go round a loop
+
+<div class="pair" markdown="1">
+
+```kgf
+flowchart
+
+Try: process "Try the key"
+Open: decision "Open?"
+Enter: terminal "Go in"
+Try -> Open
+Open -> Try: "no"
+Open -> Enter: "yes"
+
+step "Try once" { visit Try }
+step "It is stuck" { visit Open }
+step "So try again" { visit Try }
+step "Now it turns" { visit Open }
+step "Done" { visit Enter; mark Enter }
+```
+
+![The way goes from the first box down to a diamond, back up a line that curves round the side, down again, and on to the last box, which is marked.](cheat-sheet/flowchart-loop.svg)
+
+</div>
+
+A line that leads back up, or that has a box in its way, goes round the side by itself. `highlight`, `mark` and `unmark` take
+boxes and lines, as in `mark Open->Try red`. A [layout](#rearrange-a-graph) works as in a system.
+
+### Share a line
+
+<div class="pair" markdown="1">
+
+```kgf
+flowchart
+
+Ask: decision "Is it done?"
+Ship: terminal "Ship it"
+Fix: process "Work on it"
+Ask -> Ship: "yes"
+Ask -> Fix: "no"
+Ask -> Fix: "maybe"
+Ask -> Ask: "no reply"
+Fix -> Ask
+
+step "Ask" { visit Ask }
+step "Ask again" { visit Ask }
+step "Not sure" { visit Fix: "maybe" }
+step "Ask once more" { visit Ask }
+step "It is done" { visit Ship }
+```
+
+![A decision asks whether something is done. A small loop labelled no reply lights up beside it. Then the line labelled no or maybe lights up, and only the word maybe is picked out. In the end the way leads to the last box.](cheat-sheet/flowchart-answers.svg)
+
+</div>
+
+Lines from one box to the same other box are drawn as one, with all their labels. `visit Fix: "maybe"` says which to take, and
+that part of the label stands out. You need the label only where there is a choice. A line can also lead from a box to itself.
+
 ## Naming parts
 
 Square brackets hold a number, counting from 0. Braces hold a name, such as a node's value or key.
@@ -724,6 +851,7 @@ Square brackets hold a number, counting from 0. Braces hold a name, such as a no
 | `h[1]` | bucket 1 of a hash table, counting from 0 |
 | `g{A}`, `g{A-B}`, `g{B->C}` | a node or edge of a graph |
 | `API`, `API->DB`, `API<->DB`, `API-DB` | a part or line of a system |
+| `Check`, `Check->Count` | a box or line of a flowchart |
 | `Order.status` | a property of a part or message in a system |
 
 If two nodes hold the same value, name them: `list m = [a: 1, b: 1]` makes `m{a}` and `m{b}`.

@@ -39,14 +39,16 @@ func (l *layout) stacked(e Edge) bool {
 	return math.Abs(p[e.From].Y-p[e.To].Y) >= 1 || math.Abs(p[e.From].X-p[e.To].X) < 0.5
 }
 
-// newSystemLayout places components in columns as wide as what they hold, with
-// room between them, and between rows, for the messages that will pass.
+// newSystemLayout places the components of a system, or the boxes of a flowchart, in columns
+// as wide as what they hold, with room between them, and between rows, for the
+// messages that will pass.
 func newSystemLayout(s *Scene) *layout {
 	l := &layout{s: s, cellW: componentW, left: margin}
 	st, places := s.Structures[0], s.Frames[0].Places[0]
 	columns := 1
 	for i, shape := range st.Shapes {
-		w := textWidth(s.Values[s.Frames[0].Order[0][i]], labelRune) + 32
+		text := textWidth(s.Values[s.Frames[0].Order[0][i]], labelRune)
+		w := boxWidth(shape, text)
 		switch shape {
 		case ShapePerson:
 			w += 28
@@ -118,6 +120,18 @@ func newSystemLayout(s *Scene) *layout {
 		}
 		return at
 	}
+	// Leave room for a line from a box to itself, on either side of it.
+	for i, e := range st.Edges {
+		if s.Mode != ModeFlowchart || e.From != e.To {
+			continue
+		}
+		p := places[e.From]
+		if slices.ContainsFunc(places, func(q Point) bool { return q != p && math.Abs(q.Y-p.Y) < 1 }) {
+			for _, c := range []float64{math.Floor(p.X), math.Ceil(p.X)} {
+				gap[int(c)] = max(gap[int(c)], textWidth(s.Frames[0].Edges[0][i].Label, labelRune)+systemGap)
+			}
+		}
+	}
 	// Widen the gaps that are too narrow, shortest lines first, since that may
 	// already make enough room for the longer ones.
 	span := func(i int) (left, right int) {
@@ -155,6 +169,10 @@ func newSystemLayout(s *Scene) *layout {
 	for k := range l.pos[0] {
 		l.pos[0][k] = cells // nothing moves but the messages
 	}
+	if s.Mode == ModeFlowchart {
+		l.goRound()
+		l.weights = l.placeWeights(0)
+	}
 	for _, f := range s.Frames {
 		l.routes = append(l.routes, l.route(f))
 	}
@@ -176,9 +194,17 @@ func newSystemLayout(s *Scene) *layout {
 		}
 	}
 	for i, e := range st.Edges {
+		line, middle := l.edgeLine(0, 0, i)
+		if s.Mode == ModeFlowchart {
+			middle = l.weights[0][i]
+			for t := range 21 {
+				include(line.at(float64(t)/20), 0, 0)
+			}
+		} else {
+			middle = l.beside(e, line, middle)
+		}
 		if label := s.Frames[0].Edges[0][i].Label; label != "" {
-			line, middle := l.edgePath(cells[e.From], cells[e.To], e, l.bow(0, e))
-			include(l.beside(e, line, middle), textWidth(label, labelRune), labelLine)
+			include(middle, textWidth(label, labelRune), labelLine)
 		}
 	}
 	l.placeWindows(low, high)
@@ -198,6 +224,14 @@ func newSystemLayout(s *Scene) *layout {
 	for _, routes := range l.routes {
 		for i, r := range routes {
 			routes[i] = route{r.from.plus(by), r.to.plus(by), r.before.plus(by), r.after.plus(by)}
+		}
+	}
+	for i, d := range l.detours {
+		l.detours[i] = detour{d.line.plus(by), d.middle.plus(by)}
+	}
+	if s.Mode == ModeFlowchart {
+		for i := range l.weights[0] { // which every frame shares
+			l.weights[0][i] = l.weights[0][i].plus(by)
 		}
 	}
 	for i := range l.windows {
@@ -350,6 +384,18 @@ func (r *renderer) component(i int) {
 	path, detail, label := outlineOf(shape, w)
 	fmt.Fprintf(r, `<g class="component" transform="translate(%s %s)"><path class="cell" d="%s"/>`, num(p.x), num(p.y), path)
 
+	current, visited := r.presence(i)
+	for _, over := range []struct {
+		class string
+		keys  []key[float64]
+	}{{"visited", visited}, {"current", current}} {
+		if over.keys != nil {
+			fmt.Fprintf(r, `<path class="%s" d="%s" opacity="0">`, over.class, path)
+			r.animate("opacity", over.keys, "0 0 1 1")
+			r.WriteString("</path>")
+		}
+	}
+
 	var glow []float64
 	var marked []Color
 	for _, f := range r.s.Frames {
@@ -364,7 +410,13 @@ func (r *renderer) component(i int) {
 		r.WriteString("</path>")
 	}
 	r.WriteString(detail)
-	fmt.Fprintf(r, `<text x="%s" y="%s">%s</text></g>`+"\n", num(label.x), num(label.y), esc(r.s.Values[id]))
+	fmt.Fprintf(r, `<text x="%s" y="%s">%s</text>`, num(label.x), num(label.y), esc(r.s.Values[id]))
+	if current != nil { // the same text again, to stand out on the fill
+		fmt.Fprintf(r, `<text class="here" x="%s" y="%s" opacity="0">%s`, num(label.x), num(label.y), esc(r.s.Values[id]))
+		r.animate("opacity", current, "0 0 1 1")
+		r.WriteString("</text>")
+	}
+	r.WriteString("</g>\n")
 }
 
 // outlineOf returns a shape's outline, whatever is drawn on top of it, and the
@@ -372,7 +424,12 @@ func (r *renderer) component(i int) {
 func outlineOf(shape ComponentShape, w float64) (path, detail string, label point) {
 	h, width := num(cellH), num(w)
 	label = point{w / 2, cellH / 2}
+	if sides := corners(shape, w); sides != nil {
+		return polygonPath(sides), "", label
+	}
 	switch shape {
+	case ShapeTerminal:
+		return roundedPath(w, cellH/2), "", label
 	case ShapeDatabase: // a cylinder
 		label.y += 5
 		return "M0 7A" + num(w/2) + " 7 0 0 1 " + width + " 7V" + num(cellH-7) + "A" + num(w/2) + " 7 0 0 1 0 " + num(cellH-7) + "Z",

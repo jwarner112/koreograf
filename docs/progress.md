@@ -1,8 +1,12 @@
 # Progress
 
-Last updated 2026-12-26.
+Last updated 2026-12-27.
 
 ## Pick up here
+
+**`flowchart` is built**, passes `browsercheck`, and looks good to the user, who watched it in Safari on 2026-12-27. That includes
+lines that share their ends, drawn as one (`no | maybe`), and lines from a box to itself. Ask the user before starting any browser
+test, because browsers take over the focus **(user)**. See [design.md](design.md#flowcharts).
 
 **`system` is published**, and drew correctly in the live playground on 2026-12-25. The cheat sheet has a Systems section, and
 every snippet there and in the README is a whole file, which tests check **(user)**. Weights in a graph now move off
@@ -11,7 +15,7 @@ crossings by themselves **(user)**. Nothing is half finished.
 **`message` and `inspect` are built**: flat properties on components and messages, and inspectors
 that hold until `close`. The user agreed to the notation on 2026-12-26.
 
-Next, in no agreed order: a Go constructor for `system`, groups, and lines that avoid the components between their ends.
+Next, in no agreed order: Go constructors for `system` and `flowchart`, groups, and lines that avoid the components between their ends.
 
 **Trying out `system`** began on 2026-12-25: the user names kinds of systems, and Claude draws them. A payment's lifecycle and
 Twitter are done, and [experiments.md](experiments.md) has the results and their notation. Nothing has been changed because of
@@ -38,9 +42,10 @@ chaining; breaks in lines that pass under shapes; matrices; `Step` split into `S
 
 | Area | State |
 |---|---|
-| Modes | `algorithm`, which holds everything below, and a first version of `system` |
+| Modes | `algorithm`, which holds everything below, and first versions of `system` and `flowchart` |
 | Structures | arrays (with empty cells), matrices, linked lists, binary trees, stacks, queues, heaps, graphs, hash tables with chaining |
 | System actions | `send`, `set`, `inspect`, `close`, and `highlight`, `mark`, `unmark` |
+| Flowchart actions | `visit`, and `highlight`, `mark`, `unmark` |
 | Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `move`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
 | Graph layouts | `circle`, `map`, `at`, `layers`, `force`, or a Go function |
 | Go recorder | covers all of the above |
@@ -68,6 +73,9 @@ Each has a folder in `examples` with its notation and SVG. Those with a Go progr
 
 `go run ./cmd/browsercheck` checks SVGs in Firefox and the real Safari app, and `-browsers ios` in
 Safari on an iOS simulator.
+
+On 2026-12-27 every example SVG passed in Firefox and in Safari on macOS, with `flowchart` added, and so did the cheat
+sheet's four flowcharts. The iOS simulator was not run.
 
 On 2026-12-26 every example SVG passed in Firefox and in Safari on macOS, with inspectors added, and so did the cheat sheet's
 drawing of one. The iOS simulator was not run.
@@ -155,10 +163,18 @@ that say how to fix them.
    - [ ] Deeper values, perhaps once there is a formal grammar **(user)**
    - [ ] Other contents, such as a real queue filling up inside `Jobs`. See "Ideas"
 3. `flowchart`: one current box moves and leaves a trail
-   - [ ] `go box`, which is an error if no edge leads there, and lights the edge on the way
-   - [ ] Shapes: process, decision, terminal, input/output
-   - [ ] Reuse `topToBottom` in `system.go`, a layout by longest path
-   - [ ] An example, and a Go constructor such as `NewFlowchart`
+   - [x] `visit box`, which is an error if no edge leads there, and lights the edge on the way
+   - [x] Shapes: process, decision, terminal, input, output
+   - [x] Lines that go round the side, for loops and for boxes in the way
+   - [x] Reuse `topToBottom` in `system.go`, a layout by longest path
+   - [x] An example, and the cheat sheet
+   - [x] `browsercheck`
+   - [x] Seeing it in a browser
+   - [x] Lines that share their ends drawn as one, and lines from a box to itself
+   - [x] `browsercheck` on those two
+   - [x] A look at those two
+   - [ ] A Go constructor such as `NewFlowchart`
+   - [ ] Left out on purpose: variables shown beside the chart, a second run in one drawing, marking one answer of a shared line
 4. Later
    - [ ] Curved edges that leave and enter at chosen sides, and lines that avoid the components between their ends
    - [ ] Groups, such as a box around several services

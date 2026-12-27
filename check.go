@@ -19,8 +19,8 @@ func Check(hand, recorded *Scene) error {
 	if hand.Mode != recorded.Mode {
 		return fmt.Errorf("cannot compare different types of drawing: %s and %s", hand.Mode, recorded.Mode)
 	}
-	if hand.Mode == ModeSystem {
-		return fmt.Errorf("only an algorithm can be checked: a system has no recorded run")
+	if hand.Mode != ModeAlgorithm {
+		return fmt.Errorf("only an algorithm can be checked: a %s has no recorded run", hand.Mode)
 	}
 	// The structures and pointers to compare, as IDs in each scene.
 	var hs, rs, hp, rp []int

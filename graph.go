@@ -117,12 +117,12 @@ func (p *placer) settle(s *Scene) error {
 			err = fmt.Errorf("the layout placed %d of %d nodes", len(points), len(nodes))
 		}
 		if err != nil {
-			return fmt.Errorf("cannot lay out %s: %w", systemOr(st), err)
+			return fmt.Errorf("cannot lay out %s: %w", s.nameOf(st), err)
 		}
 		low := Point{math.Inf(1), math.Inf(1)}
 		for _, q := range points {
 			if math.IsNaN(q.X+q.Y) || math.IsInf(q.X+q.Y, 0) {
-				return fmt.Errorf("cannot lay out %s: the layout gave an impossible position", systemOr(st))
+				return fmt.Errorf("cannot lay out %s: the layout gave an impossible position", s.nameOf(st))
 			}
 			low.X, low.Y = min(low.X, q.X), min(low.Y, q.Y)
 		}
@@ -137,10 +137,10 @@ func (p *placer) settle(s *Scene) error {
 	return nil
 }
 
-// systemOr names a structure in an error. A system has no name of its own.
-func systemOr(st Structure) string {
+// nameOf names a structure in an error. A system or flowchart has no name of its own.
+func (s *Scene) nameOf(st Structure) string {
 	if st.Shapes != nil {
-		return "the system"
+		return "the " + string(s.Mode)
 	}
 	return st.Name
 }

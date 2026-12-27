@@ -49,7 +49,7 @@ The agreed direction, from before a second mode exists. **(user)**
 | Names, numbers, strings, `_`, comments, line endings | Declarations |
 | The mode line and title, and `step "caption"` | Which actions a step allows |
 | `->`, `-` and `: label` | Whether edges are bare lines or in brackets, and `<->` |
-| `highlight`, `mark` and styling | Its own verbs, such as `send` in `system` and `go` in `flowchart` |
+| `highlight`, `mark` and styling | Its own verbs, such as `send` in `system` and `visit` in `flowchart` |
 
 - A word that belongs to one mode stays an ordinary name in the others.
 - The modes are not fully separate parsers, because shared features such as styling would have to be added to each, and
@@ -99,6 +99,27 @@ The agreed direction, from before a second mode exists. **(user)**
   structure (`KindProperties`) with the same name as its owner, so writing, highlights and marks need no special case.
 - Components, messages and inspectors **share one set of names**, so `Order.status` means one thing.
 - Windows go below a system that is wider than it is tall, and otherwise beside it.
+
+## Flowcharts
+
+- A flowchart is **one graph whose nodes have shapes**, as a system is, and shares its layout and most of its reader and parser.
+- **`visit` names only the box**, since the way there starts at the last one. **(user)** chose the word. `go` was too close to
+  the language Go and its keywords, and `moveto` to `move`. A `Frame` holds the box (`At`) and the line that led there (`Via`).
+- **A line must lead to the next box**, or it is an error that lists where you can go. The first visit can start anywhere.
+- **Lines from one box to the same other box are drawn as one**, labelled `no | maybe`, and `visit B: "maybe"` picks out that part.
+  **(user)** So the chart stays clean, and `highlight` and `mark` need no labels: they take the whole line. In the `Scene` it is one
+  edge with several `Answers`, and a `Frame` holds which was taken. Each needs a label of its own, and a visit must choose.
+- A line can lead **from a box to itself**. **(user)** How complex a chart gets is up to its author.
+  Its small loop is placed last, on whichever side is free, and is about as high as a box, since a lower one looked crowded. **(user)**
+- The taken answer is drawn over the whole label, with the rest unseen, so that it lines up in any font.
+- **One visit per step**, so that each has a caption, and a snapshot can hold it.
+- The trail follows from the frames before, so the `Scene` does not store it. It stays until the end, quieter than the current box.
+- **A line that leads back up goes round the side**, and its label with it. **(user)** So does one with a box in its way, which
+  every "if" without an "else" has. `goRound` tries both sides at many distances, and keeps the least trouble. It is
+  still one cubic curve. Only flowcharts do this so far; systems and graphs are unchanged.
+- Labels are placed as in a graph, clear of crossings.
+- Every shape is as high as the others, so a decision is wide and flat. That keeps rows and line breaks simple.
+- After a bad `visit`, the parser goes to the box all the same, so that later steps are still checked and errors do not pile up.
 
 ## Lines under boxes
 

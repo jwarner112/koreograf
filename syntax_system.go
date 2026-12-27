@@ -199,18 +199,18 @@ func (r *reader) atLine() bool { return r.isPunct("->") || r.isPunct("<->") || r
 // readEnds reads A->B, A<->B or A-B, whose first name has been taken already.
 // The caller has checked that a line's symbol is next.
 func (r *reader) readEnds(first token) (e endsSyntax, err error) {
-	if e.from, err = component(first); err != nil {
+	if e.from, err = r.component(first); err != nil {
 		return e, err
 	}
 	e.joint = r.next()
-	e.to, err = component(r.next())
+	e.to, err = r.component(r.next())
 	return e, err
 }
 
-// component checks that a token could name one.
-func component(t token) (token, error) {
+// component checks that a token could name one, or a flowchart's box.
+func (r *reader) component(t token) (token, error) {
 	if t.kind != ident {
-		return token{}, t.errorf("expected the name of a component, found %s", t)
+		return token{}, t.errorf("expected the name of a %s, found %s", r.mode.part(), t)
 	}
 	return t, nil
 }
@@ -241,7 +241,7 @@ func (r *reader) readPart() (part partSyntax, err error) {
 	case r.atLine():
 		part.ends, err = r.readEnds(t)
 	default:
-		part.ends.from, err = component(t)
+		part.ends.from, err = r.component(t)
 	}
 	return part, err
 }

@@ -21,7 +21,8 @@ with a [playground](https://jwarner112.github.io/koreograf/playground.html) that
 ## Notation
 
 Notation files end in `.kgf`. Each starts with its mode, the type of drawing, and an optional title. `algorithm` is for
-data structures, and [`system`](#systems) for diagrams of services.
+data structures, [`system`](#systems) for diagrams of services, and [`flowchart`](#flowcharts) for
+decisions and loops.
 
 ```text
 algorithm "Example"
@@ -230,6 +231,35 @@ step "Done" { close Lens }
   `Order."Content-Type"`. A property's name and value can have 40 letters together.
 
 ![What is inside an order](examples/inspecting-an-order/inspecting-an-order.svg)
+
+### Flowcharts
+
+`flowchart` draws boxes, and follows one way through them:
+
+```text
+flowchart "Logging in"
+
+Enter: input "Enter password"     # or terminal, process, decision, output; the label is optional
+Check: decision "Correct?"
+In: terminal "Logged in"
+Enter -> Check
+Check -> In: "yes"                # a line, which always goes one way
+Check -> Enter: "no"
+
+step "They type a password" { visit Enter }           # the first visit can start anywhere
+step "It is wrong" { visit Check }                    # then a line must lead there
+step "So they try again" { visit Enter }
+```
+
+- `visit` goes along the line from the last box, lighting it on the way. Everything visited keeps a tint, as a trail.
+- Lines that join the same two boxes are drawn as one, labelled as in `no | maybe`. Say which to take, as in
+  `visit Retry: "maybe"`, and that part of the label stands out. A line can also lead from a box to itself.
+- A step can visit one box. A step without a `visit` stays where it is.
+- `highlight`, `mark` and `unmark` take boxes and lines, as in `mark Check->In`.
+- Boxes go from top to bottom, or as a graph layout before the first step says. A line that leads back up, or that has a box
+  in its way, goes round the side. There is no Go API for flowcharts yet.
+
+![Logging in](examples/logging-in/logging-in.svg)
 
 ## Recording Go code
 

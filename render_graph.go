@@ -63,8 +63,6 @@ func (l *layout) named(a int) bool {
 // edge draws one edge through all frames.
 func (r *renderer) edge(a, i int) {
 	e := r.s.Structures[a].Edges[i]
-	bow := r.bow(a, e)
-
 	n := len(r.s.Frames)
 	lines, ends := make([]curve, n), make([][2]int, n)
 	var paths, labels []string
@@ -72,8 +70,8 @@ func (r *renderer) edge(a, i int) {
 	var exists, glow []float64
 	var marked []Color
 	for k, f := range r.s.Frames {
-		line, middle := r.edgePath(r.pos[a][k][e.From], r.pos[a][k][e.To], e, bow)
-		if r.widths != nil {
+		line, middle := r.edgeLine(a, k, i)
+		if r.s.Mode == ModeSystem {
 			middle = r.beside(e, line, middle)
 		} else {
 			middle = r.weights[k][i]
@@ -115,6 +113,7 @@ func (r *renderer) edge(a, i int) {
 	}
 
 	r.trails(i) // only a system has any
+	r.walks(i)  // and only a flowchart has these
 	done()
 
 	// One text per distinct label, cross-fading.
@@ -129,6 +128,9 @@ func (r *renderer) edge(a, i int) {
 			visible = append(visible, truth(labels[k] == label && exists[k] == 1))
 		}
 		r.movingText("weight", label, middles, visible)
+	}
+	if r.s.Mode == ModeFlowchart {
+		r.answers(i, middles[0])
 	}
 }
 
@@ -158,8 +160,8 @@ func (l *layout) placeWeights(a int) [][]point {
 		}
 		lines := make([]curve, len(edges))
 		out[k] = make([]point, len(edges))
-		for i, e := range edges {
-			lines[i], out[k][i] = l.edgePath(l.pos[a][k][e.From], l.pos[a][k][e.To], e, l.bow(a, e))
+		for i := range edges {
+			lines[i], out[k][i] = l.edgeLine(a, k, i)
 		}
 		// conflicts counts what is too near a weight at p. Weights are placed in order.
 		conflicts := func(i int, p point, apart float64) (n int) {
@@ -250,12 +252,12 @@ func (l *layout) edgePath(p, q point, e Edge, bow float64) (curve, point) {
 	ux, uy := (b.x-a.x)/d, (b.y-a.y)/d
 	start, end := a, b
 	if e.Directed || e.Both { // stop at the outline, so the arrowhead shows
-		t := min(outline(l.boxW(e.From), l.radiusOf(e.From), ux, uy), d/2-1)
+		t := min(l.reach(e.From, ux, uy), d/2-1)
 		if e.Both {
 			t += 2
 		}
 		start = point{a.x + ux*t, a.y + uy*t}
-		t = min(outline(l.boxW(e.To), l.radiusOf(e.To), ux, uy), d/2-1)
+		t = min(l.reach(e.To, -ux, -uy), d/2-1)
 		end = point{b.x - ux*(t+2), b.y - uy*(t+2)}
 	}
 	side := point{-uy * bow, ux * bow} // keeps each direction on its own side

@@ -13,19 +13,21 @@ func (p point) plus(q point) point { return point{p.x + q.x, p.y + q.y} }
 type layout struct {
 	s             *Scene
 	cellW         float64
-	widths        []float64   // of each component in a system, whose boxes differ; else nil
-	routes        [][]route   // routes[frame]: the paths of a system's messages
-	windows       []window    // a system's inspectors, if they are ever open
-	windowsBelow  bool        // or else beside it
-	left          float64     // x of the first column
-	top           []float64   // y of each structure's first row
-	pos           [][][]point // pos[structure][frame][cell]
-	tree          [][]point   // tree[structure][cell]: a heap's second view, else nil
-	width, height float64     // of everything above the footer
+	weights       [][]point      // of the graph being drawn, by frame and edge
+	widths        []float64      // of each component in a system or box in a flowchart, which differ; else nil
+	routes        [][]route      // routes[frame]: the paths of a system's messages
+	detours       map[int]detour // by edge: a flowchart's lines that go round something
+	windows       []window       // a system's inspectors, if they are ever open
+	windowsBelow  bool           // or else beside it
+	left          float64        // x of the first column
+	top           []float64      // y of each structure's first row
+	pos           [][][]point    // pos[structure][frame][cell]
+	tree          [][]point      // tree[structure][cell]: a heap's second view, else nil
+	width, height float64        // of everything above the footer
 }
 
 func newLayout(s *Scene) *layout {
-	if s.Mode == ModeSystem {
+	if s.Mode != ModeAlgorithm {
 		return newSystemLayout(s)
 	}
 	l := &layout{s: s, cellW: 64}
@@ -429,7 +431,7 @@ func (l *layout) boxW(i int) float64 {
 
 // radiusOf is the corner radius of a graph's node or a system's component.
 func (l *layout) radiusOf(i int) float64 {
-	if l.widths != nil && l.s.Structures[0].Shapes[i] != ShapePerson {
+	if l.widths != nil && !slices.Contains([]ComponentShape{ShapePerson, ShapeTerminal}, l.s.Structures[0].Shapes[i]) {
 		return 8
 	}
 	return cellH / 2
@@ -441,8 +443,15 @@ func (l *layout) under(line curve, k int, c Cell) bool {
 	const samples = 200
 	p, radius := l.pos[c.Structure][k][c.Index], l.radius(c)
 	centre := point{p.x + l.boxW(c.Index)/2, p.y + cellH/2}
+	sides := l.sidesOf(c.Index)
 	for i := range samples + 1 {
 		q := line.at(float64(i) / samples)
+		if sides != nil {
+			if fromPolygon(point{q.x - p.x, q.y - p.y}, sides) < touching {
+				return true
+			}
+			continue
+		}
 		// How far q is outside the box shrunk by its corner radius.
 		dx := max(0, math.Abs(q.x-centre.x)-(l.boxW(c.Index)/2-radius))
 		dy := max(0, math.Abs(q.y-centre.y)-(cellH/2-radius))

@@ -1,7 +1,7 @@
 // The syntax of koreograf's notation, and the source of truth for it: change it
 // here first. grammar_test.go checks that the parser accepts exactly this.
 //
-// Each mode has a file of its own, algorithm.ebnf and system.ebnf, built from the
+// Each mode has a file of its own, algorithm.ebnf, system.ebnf and flowchart.ebnf, built from the
 // rules here. Together the files are one grammar, so no two rules share a name.
 // A mode uses only its own rules and these, never another mode's.
 //
@@ -25,7 +25,7 @@
 // ---------------------------------------------------------------- A file
 
 // A file has one mode, which decides what the rest may say.
-File = { End } ( Algorithm | System ) .
+File = { End } ( Algorithm | System | Flowchart ) .
 
 // ---------------------------------------------------------------- Shared by all modes
 
@@ -37,7 +37,7 @@ Color = "teal" | "red" | "blue" | "purple" | "black" .
 Breaks = { newline } .
 Comma  = Breaks "," Breaks .
 
-// How a graph is arranged. A system is one graph, so it uses these too.
+// How a graph is arranged. A system or flowchart is one graph, so it uses these too.
 Arrangement = "circle" | "force" | Layers | Map | At .
 Layers      = "layers" "from" Value .
 Map         = "map" "{" { Value | "." | End } "}" .             // "." is a gap, and End starts a row

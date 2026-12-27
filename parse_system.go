@@ -54,7 +54,7 @@ func (p *parser) declaration(d *declarationSyntax) error {
 func (p *parser) whatIs(name string) string {
 	switch {
 	case p.node(0, name) != none:
-		return "a component"
+		return "a " + p.mode.part()
 	case p.scene.message(name) != none:
 		return "a message"
 	case slices.Contains(p.scene.Inspectors, name):
@@ -182,9 +182,13 @@ func (p *parser) known(name token) (int, error) {
 
 func (p *parser) unknown(name token) error {
 	if what := p.whatIs(name.text); what != "" {
-		return p.unlessName(name.errorf("%s is %s, not a component", name.text, what), name.text)
+		return p.unlessName(name.errorf("%s is %s, not a %s", name.text, what, p.mode.part()), name.text)
 	}
-	return p.unlessName(name.errorf("there is no component called %s: declare it first, as in %s: service", name.text, name.text), name.text)
+	example := ShapeService
+	if p.mode == ModeFlowchart {
+		example = ShapeProcess
+	}
+	return p.unlessName(name.errorf("there is no %s called %s: declare it first, as in %s: %s", p.mode.part(), name.text, name.text, example), name.text)
 }
 
 func (p *parser) systemEmphasis(how emphasis, s *emphasisSyntax, f *Frame) error {

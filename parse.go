@@ -131,10 +131,10 @@ func lex(src string) ([]token, error) {
 	return append(toks, token{kind: eof, line: line, col: len(rs) - lineStart + 1}), nil
 }
 
-// parser reads tokens and applies each statement directly to the scene.
+// parser builds a scene. In an algorithm it reads tokens and applies each statement
+// directly. In a system the reader makes a syntax tree first, in syntax_system.go.
 type parser struct {
-	toks  []token
-	pos   int
+	reader
 	scene *Scene
 
 	placer   placer
@@ -154,9 +154,14 @@ func Parse(src string) (*Scene, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &parser{toks: toks}
+	p := &parser{reader: reader{toks: toks}}
 	if err := p.mode(); err != nil {
 		return nil, err
+	}
+	if p.scene.Mode == ModeSystem {
+		if err := p.system(p.readSystem()); err != nil {
+			return nil, err
+		}
 	}
 	for {
 		p.skipNewlines()
@@ -222,47 +227,7 @@ func (p *parser) settle() error {
 	return nil
 }
 
-func (p *parser) peek() token { return p.toks[p.pos] }
-
-func (p *parser) next() token {
-	t := p.toks[p.pos]
-	if t.kind != eof {
-		p.pos++
-	}
-	return t
-}
-
-func (p *parser) skipNewlines() {
-	for p.peek().kind == newline {
-		p.pos++
-	}
-}
-
-func (p *parser) expect(k kind, what string) (token, error) {
-	t := p.next()
-	if t.kind != k {
-		return t, t.errorf("expected %s, found %s", what, t)
-	}
-	return t, nil
-}
-
-func (p *parser) punct(s string) error {
-	t := p.next()
-	if t.kind != punct || t.text != s {
-		return t.errorf("expected %q, found %s", s, t)
-	}
-	return nil
-}
-
-func (p *parser) isPunct(s string) bool {
-	t := p.peek()
-	return t.kind == punct && t.text == s
-}
-
 func (p *parser) topLevel(t token) error {
-	if p.scene.Mode == ModeSystem {
-		return p.systemTopLevel(t)
-	}
 	if t.kind != ident {
 		return t.errorf("expected pointer, step or a structure, found %s", t)
 	}
@@ -311,13 +276,6 @@ func (p *parser) topLevel(t token) error {
 		return err
 	}
 	return p.endOfLine()
-}
-
-func (p *parser) endOfLine() error {
-	if end := p.peek(); end.kind != newline && end.kind != eof {
-		return end.errorf("expected end of line, found %s", end)
-	}
-	return nil
 }
 
 func (p *parser) declare(what string) (token, error) {
@@ -583,45 +541,6 @@ func (p *parser) items(allowEmpty bool, item func() error) error {
 	return p.list(allowEmpty, item)
 }
 
-// list parses "[item, item]".
-func (p *parser) list(allowEmpty bool, item func() error) error {
-	if err := p.punct("["); err != nil {
-		return err
-	}
-	p.skipNewlines()
-	if allowEmpty && p.isPunct("]") {
-		p.next()
-		return nil
-	}
-	for {
-		p.skipNewlines()
-		if err := item(); err != nil {
-			return err
-		}
-		p.skipNewlines()
-		if !p.isPunct(",") {
-			return p.punct("]")
-		}
-		p.next()
-	}
-}
-
-func (p *parser) value() (token, error) {
-	v := p.next()
-	if !v.isValue() {
-		return v, v.errorf("expected a value, found %s", v)
-	}
-	return v, nil
-}
-
-// filled parses a value where a cell cannot be empty.
-func (p *parser) filled() (token, error) {
-	if t := p.peek(); p.isWord("_") {
-		return t, t.errorf("only arrays have empty cells; for an underscore, write \"_\" in quotes")
-	}
-	return p.value()
-}
-
 func (p *parser) pointer() error {
 	name, err := p.declare("pointer")
 	if err != nil {
@@ -673,17 +592,6 @@ func (p *parser) nothing() (bool, error) {
 	}
 	p.next()
 	return true, nil
-}
-
-// isWord reports whether the next token is this bare word, such as _, and not a
-// cell like _[0].
-func (p *parser) isWord(word string) bool {
-	t := p.peek()
-	if t.kind != ident || t.text != word {
-		return false
-	}
-	after := p.toks[p.pos+1] // eof always follows
-	return after.kind != punct || after.text != "[" && after.text != "{"
 }
 
 // open parses the bracket after a structure's name: "{" where nodes have names,
@@ -923,9 +831,6 @@ func (p *parser) step() error {
 		p.skipNewlines()
 		if p.isPunct("}") {
 			p.next()
-			if err := p.allSent(); err != nil {
-				return err
-			}
 			return p.settle()
 		}
 		if err := p.action(f); err != nil {
@@ -943,17 +848,7 @@ func (p *parser) emphasize(how emphasis, f *Frame) error {
 	var cells []Cell
 	var edges []*EdgeState
 	for {
-		if p.scene.Mode == ModeSystem {
-			c, e, err := p.part()
-			if err != nil {
-				return err
-			}
-			if e != none {
-				edges = append(edges, &f.Edges[0][e])
-			} else {
-				cells = append(cells, c)
-			}
-		} else if p.edgeAhead() {
+		if p.edgeAhead() {
 			a, i, err := p.edge()
 			if err != nil {
 				return err
@@ -971,33 +866,32 @@ func (p *parser) emphasize(how emphasis, f *Frame) error {
 		}
 		p.next()
 	}
-	color := Teal
-	if t := p.peek(); t.kind == ident {
-		color = Color(t.text)
-		if !slices.Contains(colors, color) {
-			return t.errorf("unknown color %q (want teal, red, blue, purple or black)", t.text)
-		}
-		if how != mark {
-			return t.errorf("only mark takes a color, not %s", how)
-		}
-		p.next()
+	color, err := p.color(how)
+	if err != nil {
+		return err
 	}
-	for _, c := range cells {
-		f.emphasize(how, color, c)
+	f.emphasizeAll(how, color, cells, edges)
+	return nil
+}
+
+// emphasizeAll changes how cells and edges look. No color means teal.
+func (f *Frame) emphasizeAll(how emphasis, color token, cells []Cell, edges []*EdgeState) {
+	c := Teal
+	if color.found() {
+		c = Color(color.text)
+	}
+	for _, cell := range cells {
+		f.emphasize(how, c, cell)
 	}
 	for _, e := range edges {
-		e.emphasize(how, color)
+		e.emphasize(how, c)
 	}
-	return nil
 }
 
 func (p *parser) action(f *Frame) error {
 	t := p.next()
 	if t.kind != ident {
 		return t.errorf("expected an action or \"}\", found %s", t)
-	}
-	if p.scene.Mode == ModeSystem {
-		return p.systemAction(t, f)
 	}
 	switch t.text {
 	case "highlight", "mark", "unmark":

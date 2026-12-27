@@ -197,12 +197,14 @@ func readMap(toks []token) (map[string]Point, []token, error) {
 			places[t.text] = Point{float64(column), float64(row)}
 			names = append(names, t)
 		default:
-			return nil, nil, t.errorf("expected a node name or \".\", found %s", t)
+			return nil, nil, t.notOnMap()
 		}
 		column++
 	}
 	return places, names, nil
 }
+
+func (t token) notOnMap() error { return t.errorf("expected a node name or \".\", found %s", t) }
 
 // Circle spaces nodes evenly around a ring, clockwise from the top.
 func Circle(s Shape) ([]Point, error) {

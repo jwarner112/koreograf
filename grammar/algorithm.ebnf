@@ -1,0 +1,76 @@
+// The syntax of the algorithm mode. DRAFT: no code reads this file yet.
+// The notation is explained in shared.ebnf, which has the rules that all modes use.
+
+// Data structures, and what an algorithm does to them. Everything is declared
+// before the first step.
+Algorithm = "algorithm" [ string ] AlgorithmDeclarations AlgorithmSteps .
+
+// Separate, so that a drawing inside another could have the first without the second.
+AlgorithmDeclarations = { End [ AlgorithmDeclaration ] } .
+AlgorithmSteps        = { End [ AlgorithmStep ] } .
+
+// ---------------------------------------------------------------- Declarations
+
+AlgorithmDeclaration = Array | Row | List | Tree | Matrix | Hash | Graph | Pointer | AlgorithmLayout | AlgorithmMark .
+
+Array = "array" name ( Size | "=" "[" Breaks Slot { Comma Slot } Breaks "]" ) .
+Slot  = Value | "_" .                                           // "_" is an empty cell
+Row   = ( "stack" | "queue" | "heap" ) name "=" "[" Breaks [ Value { Comma Value } Breaks ] "]" .
+
+List    = "list" name "=" Nodes .
+Tree    = "tree" name "=" "[" Breaks [ Child { Comma Child } Breaks ] "]" . // in level order
+Child   = NewNode | "_" .                                       // "_" is a missing child
+Nodes   = "[" Breaks [ NewNode { Comma NewNode } Breaks ] "]" .
+NewNode = Value [ ":" Value ] .                                 // a name, and a value if it differs
+
+Matrix = "matrix" name ( Size Size [ "=" Value ] | "=" "[" Breaks Cells { Comma Cells } Breaks "]" ) .
+Cells  = "[" Breaks Value { Comma Value } Breaks "]" .
+
+Hash  = "hash" name Size [ "=" "[" Breaks [ Chain { Comma Chain } Breaks ] "]" ] .
+Chain = whole ":" Nodes .                                       // a bucket's number, and what is in it
+
+Graph = "graph" name "=" "[" Breaks [ Item { Comma Item } Breaks ] "]" .
+Item  = NewNode | Value Joint Value [ ":" Value ] .
+Joint = "-" | "->" .
+
+Size            = "[" whole "]" .
+Pointer         = "pointer" name Target .
+Target          = "->" ( Cell | "_" ) .                         // "_" is nothing
+AlgorithmLayout = "layout" name Arrangement .
+
+// ---------------------------------------------------------------- Steps
+
+AlgorithmStep   = "step" string "{" [ AlgorithmAction ] { End [ AlgorithmAction ] } "}" .
+AlgorithmAction = AlgorithmHighlight | AlgorithmMark | AlgorithmUnmark | AlgorithmLayout
+                | Swap | Set | Move | Push | Pop | Insert | New | Remove | Tidy .
+
+AlgorithmHighlight = "highlight" AlgorithmParts .
+AlgorithmMark      = "mark" AlgorithmParts [ Color ] .
+AlgorithmUnmark    = "unmark" AlgorithmParts .
+Swap               = "swap" Cell "," Cell .
+Set                = "set" ( Cell "=" ( Source | "_" )
+                           | Node "." Link "=" ( Node | "_" )
+                           | Edge "=" Source ) .
+Move               = "move" name Target .
+Push               = "push" name Source .
+Pop                = "pop" name .
+Insert             = "insert" Cell Source .                     // before that cell
+New                = "new" ( Node | Edge ) [ "=" Value ] .
+Remove             = "remove" ( Cell | Edge ) .
+Tidy               = "tidy" name .
+
+Source = Value | Cell .                                         // a cell is copied from
+Link   = "next" | "left" | "right" .
+
+// Square brackets hold numbers, and braces hold names. Two indexes are a
+// matrix's row and column. One may also be a hash table's bucket.
+Cell     = name Index [ Index ] | Node .
+Node     = name "{" Value "}" .
+Edge     = name "{" Value Joint Value "}" .
+Index    = "[" Position "]" .
+Position = whole | "top" | "front" | "back" | "last" .
+
+// Only emphasis takes ranges, which include both ends: a[0..3].
+AlgorithmParts = AlgorithmPart { "," AlgorithmPart } .
+AlgorithmPart  = name Range [ Range ] | Node | Edge .
+Range          = "[" Position [ "." "." Position ] "]" .

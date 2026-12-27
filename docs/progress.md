@@ -6,7 +6,7 @@ Last updated 2026-12-26.
 
 **`system` is published**, and drew correctly in the live playground on 2026-12-25. The cheat sheet has a Systems section, and
 every snippet there and in the README is a whole file, which tests check **(user)**. Weights in a graph now move off
-crossings by themselves **(user)**. Nothing is half finished.
+crossings by themselves **(user)**. The parser is partly split into syntax and meaning; see below.
 
 **`message` and `inspect` are built**: flat properties on components and messages, and inspectors
 that hold until `close`. The user agreed to the notation on 2026-12-26.
@@ -22,8 +22,8 @@ them yet, and the user has not chosen whether to add either as an example.
 The user picks each piece, and was last adding features to the wishlist, which is the TODO sections below. The first
 of these is wanted soon; the others are not chosen yet:
 
-1. **A formal grammar and a syntax tree** for the notation, with tree-sitter. The trial went well,
-   and the next step would be to build the `Scene` from the tree.
+1. **A formal grammar and a syntax tree** for the notation. Begun: the grammar is written, and `system` is parsed through a tree.
+   `algorithm` is next.
 2. Doubly linked lists, trees with any number of children, and skip lists.
 3. A speed button in the player, asked for by the user "for later".
 4. Command line and editor tools, also asked for by the user "for later".
@@ -201,33 +201,33 @@ Notes for whoever builds it, none discussed with the user:
 
 ## TODO: formal grammar and syntax tree
 
-The user wants to work on this soon, with **tree-sitter**, expecting to use koreograf a lot in editors and to see
-algorithms drawn in real time **(user)**. The language server needs it. The steps are proposed, not agreed:
+Agreed on 2026-12-26: **EBNF files and a parser written by hand, with no libraries (user)**, instead of building the `Scene` with
+tree-sitter. See [design.md](design.md#modes-and-their-syntax). The language server needs the tree.
 
-1. - [ ] Define the syntax in tree-sitter's `grammar.js`, not only in Markdown, which is fine for proposals and
-         documentation **(user)**. Test that every example follows it
-2. - [ ] Use the generated parser to build a syntax tree that keeps positions and comments, and carries on after an
-         error to find the rest
-3. - [ ] Build the `Scene` from the tree, with every drawing unchanged and the error messages at least as good
+- [x] The grammar in `grammar/`, one file per mode **(user)**. It was compared with the parser on every example, every source in the
+      tests, and hundreds of thousands of damaged ones
+- [x] `system` split into syntax and meaning, with every drawing and error unchanged
+- [ ] `algorithm` split the same way
+- [ ] A test that keeps the grammar and the reader the same: a small EBNF reader and reference parser, used only in tests
+- [ ] Every error in a file, not only the first
+- [ ] Comments in the tree, for the language server
 
-- **To settle first:** how Go uses the parser, which tree-sitter generates in C. Any library needs the user's agreement.
-  - The user would rather not depend on C. The official `tree-sitter/go-tree-sitter` does: its core is C built with cgo,
-    and its `purego` option only loads the grammar another way.
-  - `odvcencio/gotreesitter` is a tree-sitter runtime in Go, without cgo, that reads the tables in a generated
-    `parser.c`. The trial below supports using it, at v1.0.0-rc.4 or later.
-  - Others seen: `dobbo-ca/gositter` is archived, and `xo/transit` is only three months old.
-  - Keep `parse.go` until the new parser gives the same `Scene` for every example, and good errors for broken files.
+The grammar is stricter than the parser in three ways, and the user has not decided whether the parser should follow: no `;`
+inside a list, as in `[1;, 2]`; no `_` as a name; and no hexadecimal numbers, as in `0x1p4`, which is 16.
+
+Tree-sitter is now only a possible way to highlight in editors. Notes from before the decision that still apply:
+
 - Neovim, Helix and Zed can highlight from a tree-sitter grammar. VS Code does not by itself: its extension needs a
   TextMate grammar, or highlighting sent by the language server.
 - A preview while typing meets half-written files, so it should keep the last good drawing until the file is valid.
-- ANTLR 4, goyacc and EBNF were compared and set aside.
+- ANTLR 4 and goyacc were compared and set aside.
 - The syntax is context-free (type 2), and in fact regular (type 3), since nothing nests to any depth. Rules such as
-  declaring a name before using it are beyond a grammar, and stay in step 3.
+  declaring a name before using it are beyond a grammar, and are checked when the `Scene` is built.
 - `lex` reads `-` by looking at the character before it, to tell `A-B` from `-5`. A grammar should leave that to the
   parser instead.
-- Today `parse.go` changes the `Scene` as it reads each token, drops comments, and stops at the first error.
+- For `algorithm`, `parse.go` still changes the `Scene` as it reads each token.
 - Some meaning depends on declarations: `x{a}` is a node in a list, but an error in an array. The grammar should accept
-  both, and leave the difference to step 3.
+  both, and leave the difference to whatever builds the `Scene`.
 - Doing this before new modes or structures saves moving their parsing over later.
 - Make the mode a choice at the top of the grammar from the start, as [design.md](design.md#modes-and-their-syntax) says.
 - It describes the notation as it is. It must not become a programming language (see `CLAUDE.md`).

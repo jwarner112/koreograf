@@ -164,76 +164,35 @@ func (p *parser) layout(keyword token) error {
 	return p.layoutOf(a, keyword)
 }
 
-// layoutOf parses the layout itself, which is all that a system needs.
+// layoutOf parses the layout itself.
 func (p *parser) layoutOf(a int, keyword token) error {
-	kind, err := p.expect(ident, "a layout")
+	l, bad := p.readArrangement()
+	return p.arrange(a, keyword, l, bad)
+}
+
+// arrange uses a layout that was read. If bad is not nil, it stopped the reader
+// partway, and is returned unless something before it is wrong too.
+func (p *parser) arrange(a int, keyword token, l arrangement, bad error) error {
+	places, names, err := readMap(l.cells)
 	if err != nil {
 		return err
 	}
-	var l Layout
-	switch kind.text {
-	case "circle":
-		l = Circle
-	case "force":
-		l = Force
-	case "layers":
-		if t := p.next(); t.kind != ident || t.text != "from" {
-			return t.errorf("expected \"from\" and a node, found %s", t)
-		}
-		from, err := p.value()
-		if err != nil {
-			return err
-		}
-		l = Layers(from.text)
-	case "map":
-		if err := p.punct("{"); err != nil {
-			return err
-		}
-		start := p.pos
-		for !p.isPunct("}") {
-			if t := p.next(); t.kind == eof {
-				return t.errorf("expected \"}\" at the end of the map")
-			}
-		}
-		places, names, err := readMap(p.toks[start:p.pos])
-		if err != nil {
-			return err
-		}
-		p.next()
-		for _, n := range names {
-			p.mapped = append(p.mapped, named{a, n})
-		}
-		l = At(places)
-	case "at":
-		places := map[string]Point{}
-		err := p.list(false, func() error {
-			n, err := p.value()
-			if err != nil {
-				return err
-			}
-			if err := p.punct(":"); err != nil {
-				return err
-			}
-			var at [2]float64
-			for i := range at {
-				t, err := p.expect(number, "a column and a row")
-				if err != nil {
-					return err
-				}
-				at[i], _ = strconv.ParseFloat(t.text, 64) // checked by the lexer
-			}
-			places[n.text] = Point{at[0], at[1]}
-			p.mapped = append(p.mapped, named{a, n})
-			return nil
-		})
-		if err != nil {
-			return err
-		}
-		l = At(places)
-	default:
-		return kind.errorf("unknown layout %q (want map, at, circle, layers or force)", kind.text)
+	if bad != nil {
+		return bad
 	}
+	for _, place := range l.places {
+		var at [2]float64
+		for i, t := range []token{place.column, place.row} {
+			at[i], _ = strconv.ParseFloat(t.text, 64) // checked by the lexer
+		}
+		places[place.name.text] = Point{at[0], at[1]}
+		names = append(names, place.name)
+	}
+	for _, n := range names {
+		p.mapped = append(p.mapped, named{a, n})
+	}
+	layouts := map[string]Layout{"circle": Circle, "force": Force, "layers": Layers(l.from.text), "map": At(places), "at": At(places)}
 	p.placedAt = keyword
-	p.placer.set(a, l)
+	p.placer.set(a, layouts[l.kind.text])
 	return nil
 }

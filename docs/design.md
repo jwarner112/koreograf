@@ -54,9 +54,14 @@ The agreed direction, from before a second mode exists. **(user)**
 - A word that belongs to one mode stays an ordinary name in the others.
 - The modes are not fully separate parsers, because shared features such as styling would have to be added to each, and
   because a system diagram may later hold data structures, reusing their rules.
-- In tree-sitter, this is one grammar whose top level is a choice of modes, each with its own rules file built from shared
-  rules. The code that builds the `Scene` splits the same way.
-- `system` has its own statements in `parse_system.go`, and shares the lexer, steps, layouts and emphasis with `parse.go`.
+- The grammar has a file per mode, built from shared rules. **(user)** The code splits the same way.
+- **The grammar is EBNF, and the parser is written by hand** with only the standard library. **(user)** Mermaid 13, D2 and Go do
+  the same. Generators help least with what matters most here, errors that say how to fix them.
+- **Syntax and meaning are separate**: a reader makes a tree, and the parser builds the `Scene` from it. The reader stops at its
+  first error, but the tree keeps what came before, so whichever error comes first in the source is still the one reported.
+- Declarations and steps are separate rules, so that a drawing inside another could have the first without the second.
+- `system` has its own statements in `syntax_system.go` and `parse_system.go`, and shares the lexer, layouts and colors with
+  `algorithm`, which is not split yet.
 
 ## Systems
 

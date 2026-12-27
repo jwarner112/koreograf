@@ -1,0 +1,71 @@
+// The syntax of koreograf's notation. DRAFT: no code reads these files yet.
+//
+// Each mode has a file of its own, algorithm.ebnf and system.ebnf, built from the
+// rules here. Together the files are one grammar, so no two rules share a name.
+// A mode uses only its own rules and these, never another mode's.
+//
+// It says what is well formed, not what makes sense. Whether a name has been
+// declared, an index is in range, or a structure allows an action is checked
+// afterwards, and so is not described here.
+//
+// It is written as the Go specification writes Go's syntax:
+//
+//	|    or                      ()   a group
+//	[]   once or not at all      {}   any number of times, or none
+//	…    from one character to another
+//
+// Productions that start with a capital letter are made of tokens, which may
+// have spaces, tabs and comments between them. Those that start with a small
+// letter are made of characters, and are the tokens themselves.
+//
+// Words such as "step" are not reserved. They mean something only where a
+// production names them, so a component can be called step.
+
+// ---------------------------------------------------------------- A file
+
+// A file has one mode, which decides what the rest may say.
+File = { End } ( Algorithm | System ) .
+
+// ---------------------------------------------------------------- Shared by all modes
+
+End   = newline | ";" .
+Value = name | number | string .
+Color = "teal" | "red" | "blue" | "purple" | "black" .
+
+// Lists may span lines, but a line cannot end them early.
+Breaks = { newline } .
+Comma  = Breaks "," Breaks .
+
+// How a graph is arranged. A system is one graph, so it uses these too.
+Arrangement = "circle" | "force" | Layers | Map | At .
+Layers      = "layers" "from" Value .
+Map         = "map" "{" { Value | "." | End } "}" .             // "." is a gap, and End starts a row
+At          = "at" "[" Breaks Place { Comma Place } Breaks "]" .
+Place       = Value ":" number number .                         // a column and a row
+
+// ---------------------------------------------------------------- Tokens
+
+// Spaces, tabs and other blanks separate tokens. A comment runs from "#" to the
+// end of its line.
+newline = "\n" .
+
+// "_" on its own is not a name, because it means that nothing is there.
+name      = letter { character } | "_" character { character } .
+character = letter | digit | "_" .
+letter    = /* any Unicode letter */ .
+digit     = "0" … "9" .
+
+// A "-" belongs to a number only if a digit follows it at once, and no letter,
+// digit, "_" or quote comes just before it. So A-1 joins two nodes, and -1 is a
+// number. A number stops before "..", so 0..3 is a range.
+number = [ "-" ] digits [ "." [ digits ] ] [ ( "e" | "E" ) digits ] .
+digits = digit { [ "_" ] digit } .
+whole  = [ "-" ] digit { digit } .                              // also a number
+
+string = `"` { plain | escape } `"` .
+plain  = /* any character except a quote, a backslash or a line break */ .
+escape = `\` ( "a" | "b" | "f" | "n" | "r" | "t" | "v" | `\` | `"`
+             | "0" … "3" octal octal | "x" hex hex | "u" hex hex hex hex
+             | "U" hex hex hex hex hex hex hex hex ) .
+octal  = "0" … "7" .
+hex    = digit | "a" … "f" | "A" … "F" .

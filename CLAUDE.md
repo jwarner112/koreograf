@@ -45,6 +45,9 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 - `scene.go`: the shared model, with a full snapshot (`Frame`) per step. All state changes belong here.
 - `hash.go`, `matrix.go`: recorded hash tables and matrices. `graph.go`: graph edges and the five layouts.
 - `player.js`, `style.css`: embedded in every SVG. `main.go`: the `-o` and `-check` flags for recorded programs.
+- `grammar/`: the notation's syntax in EBNF, with a file per mode. Change it together with the parser; nothing tests it yet.
+- `syntax.go`, `syntax_system.go`: read tokens into a syntax tree, without checking what it means. Only `system` does this so
+  far: `parse_system.go` then builds the `Scene` from the tree, while `parse.go` still does both at once for `algorithm`.
 - `system.go`, `parse_system.go`, `render_system.go`: the `system` mode, which is a graph with shapes and messages.
   `render_inspector.go` draws the windows that show properties.
 

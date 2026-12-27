@@ -1,0 +1,45 @@
+// The syntax of the system mode. DRAFT: no code reads this file yet.
+// The notation is explained in shared.ebnf, which has the rules that all modes use.
+
+// Components, the lines between them, and the messages they send. Everything is
+// declared before the first step.
+System = "system" [ string ] SystemDeclarations SystemSteps .
+
+// Separate, so that a drawing inside another could have the first without the second.
+SystemDeclarations = { End [ SystemDeclaration ] } .
+SystemSteps        = { End [ SystemStep ] } .
+
+// ---------------------------------------------------------------- Declarations
+
+SystemDeclaration = Component | Message | Inspector | Line | SystemLayout | SystemMark .
+
+Component = name ":" Shape [ string ] [ Properties ] .
+Shape     = "service" | "database" | "queue" | "person" .
+Message   = name ":" "message" [ string ] [ Properties ] .
+Inspector = name ":" "inspector" .
+Line      = name ( "->" | "<->" | "-" ) name [ ":" Value ] .
+
+Properties = "{" { End } Property { End [ Property ] } "}" .
+Property   = Key ":" Content .
+Key        = name | string .
+Content    = number | string .
+
+SystemLayout = "layout" Arrangement .
+
+// ---------------------------------------------------------------- Steps
+
+SystemStep   = "step" string "{" [ SystemAction ] { End [ SystemAction ] } "}" .
+SystemAction = Send | SetProperty | Inspect | Close
+             | SystemHighlight | SystemMark | SystemUnmark .
+
+Send        = "send" name "->" name ( string | name ) .         // the text, or a declared message
+SetProperty = "set" Owned "=" Content .
+Inspect     = "inspect" name "via" name .
+Close       = "close" name .
+
+SystemHighlight = "highlight" SystemParts .
+SystemMark      = "mark" SystemParts [ Color ] .
+SystemUnmark    = "unmark" SystemParts .
+SystemParts     = SystemPart { "," SystemPart } .
+SystemPart      = name | Owned | name ( "->" | "<->" | "-" ) name .
+Owned           = name "." Key .                                // a property, as in Order.status

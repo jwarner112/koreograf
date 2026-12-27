@@ -1,83 +1,87 @@
 package koreograf
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"unicode/utf8"
 )
 
-// systemTopLevel parses a statement of a system: a component, a line between two
-// of them, a layout, a mark or a step. What follows a name tells them apart, so
-// a component can be called "step".
-func (p *parser) systemTopLevel(t token) error {
-	const want = "a component such as API: service, a message, an inspector, a line such as API -> DB, layout, mark or step"
-	if t.kind != ident {
-		return t.errorf("expected %s; found %s", want, t)
+// errCut means that the syntax tree goes no further, because the reader found an
+// error there. The statement says which.
+var errCut = errors.New("the source could not be read past here")
+
+// system builds the scene from a system's syntax tree, in the order it was
+// written, so that whatever is wrong first is what gets reported.
+func (p *parser) system(tree []statement) error {
+	for _, s := range tree {
+		if err := s.outcome(p.systemStatement(s)); err != nil {
+			return err
+		}
 	}
-	began := len(p.scene.Frames) > 1
-	var err error
-	switch {
-	case p.isPunct(":"):
-		if began {
-			return t.errorf("declare every component, message and inspector before the first step")
-		}
-		err = p.declaration(t)
-	case p.atLine():
-		if began {
-			return t.errorf("declare every line before the first step")
-		}
-		err = p.line(t)
-	case t.text == "layout":
-		if began {
-			return t.errorf("a system keeps its layout: put it before the first step")
-		}
-		err = p.layoutOf(0, t)
-	case t.text == "mark":
-		if began {
-			return t.errorf("put a later mark inside a step")
-		}
-		err = p.emphasize(mark, p.scene.current())
-	case t.text == "step":
-		err = p.step()
-	default:
-		return t.errorf("expected %s; found %s", want, t)
-	}
-	if err != nil {
-		return err
-	}
-	return p.endOfLine()
+	return nil
 }
 
-// declaration parses what follows the name in DB: database "Postgres" { rows: 41 },
-// Order: message "POST /orders" { status: "new" } or Lens: inspector.
-func (p *parser) declaration(name token) error {
-	if err := nameable(name); err != nil {
-		return err
+// outcome picks what to report about a statement: what it means comes first,
+// because the reader stopped after everything that was checked.
+func (s statement) outcome(err error) error {
+	if err == nil || err == errCut {
+		return s.bad
 	}
-	if p.whatIs(name.text) != "" {
-		return name.errorf("%q is already declared", name.text)
+	return err
+}
+
+func (p *parser) systemStatement(s statement) error {
+	began := len(p.scene.Frames) > 1
+	switch b := s.body.(type) {
+	case *declarationSyntax:
+		if began {
+			return s.first.errorf("declare every component, message and inspector before the first step")
+		}
+		return p.declaration(b)
+	case *lineSyntax:
+		if began {
+			return s.first.errorf("declare every line before the first step")
+		}
+		return p.line(b)
+	case *arrangement:
+		if began {
+			return s.first.errorf("a system keeps its layout: put it before the first step")
+		}
+		return p.arrange(0, s.first, *b, s.bad)
+	case *emphasisSyntax:
+		if began {
+			return s.first.errorf("put a later mark inside a step")
+		}
+		return p.systemEmphasis(mark, b, p.scene.current())
+	case *stepSyntax:
+		return p.systemStep(b)
 	}
-	p.next() // the colon
-	shape := p.next()
-	isMessage := shape.kind == ident && shape.text == "message"
-	switch {
-	case shape.kind == ident && shape.text == "inspector":
-		p.scene.addInspector(name.text)
-		return nil
-	case !isMessage && (shape.kind != ident || !slices.Contains(componentShapes, ComponentShape(shape.text))):
-		return shape.errorf("expected service, database, queue, person, message or inspector, found %s", shape)
+	return errCut
+}
+
+func (p *parser) declaration(d *declarationSyntax) error {
+	name := d.name.text
+	if p.whatIs(name) != "" {
+		return d.name.errorf("%q is already declared", name)
 	}
-	label := name.text
-	if p.peek().kind == str {
-		label = p.next().text
+	if !d.shape.found() {
+		return errCut
 	}
-	if isMessage {
-		p.scene.addMessage(name.text, label)
-	} else {
-		p.scene.addComponent(name.text, ComponentShape(shape.text), label)
+	label := name
+	if d.label.found() {
+		label = d.label.text
 	}
-	if p.isPunct("{") {
-		return p.properties(name.text)
+	switch d.shape.text {
+	case "inspector":
+		p.scene.addInspector(name)
+	case "message":
+		p.scene.addMessage(name, label)
+	default:
+		p.scene.addComponent(name, ComponentShape(d.shape.text), label)
+	}
+	if d.properties != nil {
+		return p.properties(name, d.properties)
 	}
 	return nil
 }
@@ -97,86 +101,63 @@ func (p *parser) whatIs(name string) string {
 	return ""
 }
 
+func (p *parser) properties(owner string, ps *propertiesSyntax) error {
+	var keys, values []string
+	for _, item := range ps.items {
+		if slices.Contains(keys, item.key.text) {
+			return item.key.errorf("%s already has a property called %s", owner, item.key)
+		}
+		if err := fits(item.key.text, item.value); err != nil {
+			return err
+		}
+		keys, values = append(keys, item.key.text), append(values, item.value.text)
+	}
+	if !ps.closed {
+		return errCut
+	}
+	p.scene.addProperties(owner, keys, values)
+	return nil
+}
+
 // longestProperty is how many letters of a property fit in an inspector.
 const longestProperty = 40
 
-// properties parses { item: "Lamp"; count: 2 }, which may span lines.
-func (p *parser) properties(owner string) error {
-	open := p.next()
-	var keys, values []string
-	for {
-		p.skipNewlines()
-		if p.isPunct("}") {
-			p.next()
-			if len(keys) == 0 {
-				return open.errorf("%s has no properties here: add one, as in { status: \"new\" }, or leave out the braces", owner)
-			}
-			p.scene.addProperties(owner, keys, values)
-			return nil
-		}
-		key := p.next()
-		if key.kind != ident && key.kind != str {
-			return key.errorf("expected a property such as status: \"new\", or \"}\", found %s", key)
-		}
-		if slices.Contains(keys, key.text) {
-			return key.errorf("%s already has a property called %s", owner, key)
-		}
-		if err := p.punct(":"); err != nil {
-			return err
-		}
-		value, err := p.property(key.text)
-		if err != nil {
-			return err
-		}
-		keys, values = append(keys, key.text), append(values, value)
-		if end := p.peek(); end.kind != newline && !p.isPunct("}") {
-			return end.errorf("separate properties with \";\" or a new line; found %s", end)
-		}
+// fits checks that there is room to show a property.
+func fits(key string, value token) error {
+	if !value.found() {
+		return errCut
 	}
+	if n := utf8.RuneCountInString(key + value.text); n > longestProperty {
+		return value.errorf("this is too long to show: %q and its value have %d letters, and %d fit, so shorten it", key, n, longestProperty)
+	}
+	return nil
 }
 
-// property parses the value of the property called key.
-func (p *parser) property(key string) (string, error) {
-	v := p.next()
-	if v.kind != str && v.kind != number {
-		return "", v.errorf("expected a number, or text in quotes, found %s", v)
-	}
-	if n := utf8.RuneCountInString(key + v.text); n > longestProperty {
-		return "", v.errorf("this is too long to show: %q and its value have %d letters, and %d fit, so shorten it", key, n, longestProperty)
-	}
-	return v.text, nil
-}
-
-// propertyOf parses what follows the name in Order.status.
-func (p *parser) propertyOf(owner token) (Cell, error) {
-	a, err := p.contents(owner)
+// property finds Order.status.
+func (p *parser) property(o ownedSyntax) (Cell, error) {
+	a, err := p.contents(o.owner)
 	if err != nil {
 		return Cell{}, err
 	}
-	if err := p.punct("."); err != nil {
-		return Cell{}, err
-	}
-	key := p.next()
-	if key.kind != ident && key.kind != str {
-		return Cell{}, key.errorf("expected the name of a property, found %s", key)
+	if !o.key.found() {
+		return Cell{}, errCut
 	}
 	keys := p.scene.Structures[a].Nodes
-	i := slices.Index(keys, key.text)
+	i := slices.Index(keys, o.key.text)
 	if i == none {
-		return Cell{}, key.errorf("%s has no property called %s: it has %s", owner.text, key.text, strings.Join(keys, ", "))
+		return Cell{}, o.key.errorf("%s has no property called %s: it has %s", o.owner.text, o.key.text, strings.Join(keys, ", "))
 	}
 	return Cell{a, i}, nil
 }
 
 // contents finds what is inside a component or message.
 func (p *parser) contents(owner token) (int, error) {
-	what := ""
-	if owner.kind == ident {
-		what = p.whatIs(owner.text)
+	if !owner.found() {
+		return none, errCut
 	}
-	switch what {
+	switch p.whatIs(owner.text) {
 	case "":
-		return none, owner.errorf("expected the name of a component or message, found %s", owner)
+		return none, noContents(owner)
 	case "an inspector":
 		return none, owner.errorf("%s is an inspector, which has nothing inside it", owner.text)
 	}
@@ -187,27 +168,22 @@ func (p *parser) contents(owner token) (int, error) {
 	return a, nil
 }
 
-// line parses what follows the first name in: API -> DB: "TLS".
-func (p *parser) line(first token) error {
-	e, err := p.between(first)
+func (p *parser) line(l *lineSyntax) error {
+	e, err := p.between(l.ends)
 	if err != nil {
 		return err
 	}
 	if e.From == e.To {
-		return first.errorf("a line needs two different components")
+		return l.ends.from.errorf("a line needs two different components")
 	}
-	label, err := p.label(":")
-	if err != nil {
-		return err
+	if l.colon.found() && !l.label.found() {
+		return errCut
 	}
-	if _, err := p.scene.addEdge(0, e, label); err != nil {
-		return first.errorf("%v", err)
+	if _, err := p.scene.addEdge(0, e, l.label.text); err != nil {
+		return l.ends.from.errorf("%v", err)
 	}
 	return nil
 }
-
-// atLine reports whether a line's symbol is next, so that a name before it is one end.
-func (p *parser) atLine() bool { return p.isPunct("->") || p.isPunct("<->") || p.isPunct("-") }
 
 // symbol is how the notation writes an edge.
 func (e Edge) symbol() string {
@@ -220,27 +196,24 @@ func (e Edge) symbol() string {
 	return "-"
 }
 
-// between parses what follows the first name in A->B, A<->B or A-B.
-func (p *parser) between(first token) (e Edge, err error) {
-	if e.From, err = p.known(first); err != nil {
+// between finds the two components that a line joins.
+func (p *parser) between(ends endsSyntax) (e Edge, err error) {
+	if e.From, err = p.known(ends.from); err != nil {
 		return e, err
 	}
-	joint := p.next().text // atLine is true here
-	e.Directed, e.Both = joint == "->", joint == "<->"
-	if e.To, err = p.known(p.next()); err != nil {
-		return e, err
-	}
-	return e, nil
+	e.Directed, e.Both = ends.joint.text == "->", ends.joint.text == "<->"
+	e.To, err = p.known(ends.to)
+	return e, err
 }
 
 // known finds a component that was declared earlier.
-func (p *parser) known(t token) (int, error) {
-	if t.kind != ident {
-		return none, t.errorf("expected the name of a component, found %s", t)
+func (p *parser) known(name token) (int, error) {
+	if !name.found() {
+		return none, errCut
 	}
-	i := p.node(0, t.text)
+	i := p.node(0, name.text)
 	if i == none {
-		return none, p.unknown(t)
+		return none, p.unknown(name)
 	}
 	return i, nil
 }
@@ -252,91 +225,119 @@ func (p *parser) unknown(name token) error {
 	return name.errorf("there is no component called %s: declare it first, as in %s: service", name.text, name.text)
 }
 
-// part parses something to highlight or mark: a component, a property such as
+func (p *parser) systemEmphasis(how emphasis, s *emphasisSyntax, f *Frame) error {
+	var cells []Cell
+	var edges []*EdgeState
+	for _, part := range s.parts {
+		c, e, err := p.part(part)
+		if err != nil {
+			return err
+		}
+		if e != none {
+			edges = append(edges, &f.Edges[0][e])
+		} else {
+			cells = append(cells, c)
+		}
+	}
+	f.emphasizeAll(how, s.color, cells, edges)
+	return nil
+}
+
+// part finds something to highlight or mark: a component, a property such as
 // DB.rows, or a line such as A->B. The line is none except for a line.
-func (p *parser) part() (Cell, int, error) {
-	t := p.next()
-	if p.isPunct(".") {
-		c, err := p.propertyOf(t)
+func (p *parser) part(s partSyntax) (Cell, int, error) {
+	if s.owned.owner.found() {
+		c, err := p.property(s.owned)
 		return c, none, err
 	}
-	if t.kind == ident && p.whatIs(t.text) == "a message" {
-		return Cell{}, none, t.errorf("%s is a message: name one of its properties, as in %s.status", t.text, t.text)
+	first := s.ends.from
+	if first.found() && p.whatIs(first.text) == "a message" {
+		return Cell{}, none, first.errorf("%s is a message: name one of its properties, as in %s.status", first.text, first.text)
 	}
-	if !p.atLine() {
-		i, err := p.known(t)
+	if !s.ends.joint.found() {
+		i, err := p.known(first)
 		return Cell{0, i}, none, err
 	}
-	e, err := p.between(t)
+	e, err := p.between(s.ends)
 	if err != nil {
 		return Cell{}, none, err
 	}
 	i := p.scene.edge(0, e.From, e.To, e.Directed)
 	if i == none || p.scene.Structures[0].Edges[i].Both != e.Both {
 		names := p.scene.Structures[0].Nodes
-		return Cell{}, none, t.errorf("there is no line %s%s%s", names[e.From], e.symbol(), names[e.To])
+		return Cell{}, none, first.errorf("there is no line %s%s%s", names[e.From], e.symbol(), names[e.To])
 	}
 	return Cell{}, i, nil
 }
 
-func (p *parser) systemAction(t token, f *Frame) error {
-	switch t.text {
-	case "highlight", "mark", "unmark":
-		return p.emphasize(emphasis(t.text), f)
-	case "send":
-		return p.send()
-	case "set":
-		return p.setProperty()
-	case "inspect":
-		return p.inspect(f)
-	case "close":
-		name, w, err := p.inspector()
+func (p *parser) systemStep(s *stepSyntax) error {
+	if !s.open.found() {
+		return errCut
+	}
+	if len(p.scene.Frames) == 1 {
+		if err := p.settle(); err != nil {
+			return err
+		}
+	}
+	f := p.scene.addFrame(s.caption.text)
+	for _, a := range s.actions {
+		if err := a.outcome(p.systemAction(a, f)); err != nil {
+			return err
+		}
+	}
+	if err := p.allSent(); err != nil {
+		return err
+	}
+	return p.settle()
+}
+
+func (p *parser) systemAction(s statement, f *Frame) error {
+	switch b := s.body.(type) {
+	case *emphasisSyntax:
+		return p.systemEmphasis(emphasis(s.first.text), b, f)
+	case *sendSyntax:
+		return p.send(b)
+	case *setSyntax:
+		return p.setProperty(b)
+	case *inspectSyntax:
+		return p.inspect(b, f)
+	case *closeSyntax:
+		w, err := p.inspector(b.inspector)
 		if err != nil {
 			return err
 		}
 		if f.Inspects[w] == none {
-			return name.errorf("%s is not open", name.text)
+			return b.inspector.errorf("%s is not open", b.inspector.text)
 		}
 		f.Inspects[w] = none
 		return nil
 	}
-	return t.errorf("unknown action %q (want send, set, inspect, close, highlight, mark or unmark)", t.text)
+	return errCut
 }
 
-// setProperty parses: Order.status = "accepted".
-func (p *parser) setProperty() error {
-	c, err := p.propertyOf(p.next())
+func (p *parser) setProperty(s *setSyntax) error {
+	c, err := p.property(s.owned)
 	if err != nil {
 		return err
 	}
-	if err := p.punct("="); err != nil {
+	if err := fits(s.owned.key.text, s.value); err != nil {
 		return err
 	}
-	value, err := p.property(p.scene.Structures[c.Structure].Nodes[c.Index])
-	if err != nil {
-		return err
-	}
-	p.scene.write(c, value, none)
+	p.scene.write(c, s.value.text, none)
 	return nil
 }
 
-// inspect parses: Order via Lens.
-func (p *parser) inspect(f *Frame) error {
-	owner := p.next()
-	a, err := p.contents(owner)
+func (p *parser) inspect(s *inspectSyntax, f *Frame) error {
+	a, err := p.contents(s.owner)
 	if err != nil {
 		return err
 	}
-	if !p.isWord("via") {
-		return p.peek().errorf("expected via and an inspector, as in inspect %s via Lens; found %s", owner.text, p.peek())
-	}
-	p.next()
-	_, w, err := p.inspector()
+	w, err := p.inspector(s.inspector)
 	if err != nil {
 		return err
 	}
-	if m := p.scene.message(owner.text); m != none && !p.scene.sent(m) {
-		p.early = append(p.early, owner)
+	if m := p.scene.message(s.owner.text); m != none && !p.scene.sent(m) {
+		p.early = append(p.early, s.owner)
 	}
 	f.Inspects[w] = a
 	return nil
@@ -354,39 +355,39 @@ func (p *parser) allSent() error {
 	return nil
 }
 
-// inspector parses the name of one.
-func (p *parser) inspector() (token, int, error) {
-	t := p.next()
-	if w := slices.Index(p.scene.Inspectors, t.text); t.kind == ident && w != none {
-		return t, w, nil
+// inspector finds one by name.
+func (p *parser) inspector(name token) (int, error) {
+	if !name.found() {
+		return none, errCut
 	}
-	return t, none, t.errorf("expected the name of an inspector, found %s: declare one, as in Lens: inspector", t)
+	w := slices.Index(p.scene.Inspectors, name.text)
+	if w == none {
+		return none, noInspector(name)
+	}
+	return w, nil
 }
 
-// send parses: A->B "message", or A->B Order for one that was declared. Replies can go back along the same line.
-func (p *parser) send() error {
-	first := p.next()
-	if first.kind == ident && !p.isPunct("->") {
-		return p.peek().errorf("expected \"->\" to say which way the message goes, found %s", p.peek())
+// send sends a message, which can also go back along a line, as a reply.
+func (p *parser) send(s *sendSyntax) error {
+	if !s.ends.joint.found() {
+		return errCut
 	}
-	e, err := p.between(first)
+	e, err := p.between(s.ends)
 	if err != nil {
 		return err
 	}
+	if !s.message.found() {
+		return errCut
+	}
 	message := none
-	switch t := p.next(); {
-	case t.kind == str:
-		message = p.scene.addMessage("", t.text)
-	case t.kind != ident:
-		return t.errorf("expected the message in quotes, or the name of one, found %s", t)
-	default:
-		if message = p.scene.message(t.text); message == none {
-			return t.errorf("there is no message called %s: declare it first, as in %s: message, or write the message in quotes", t.text, t.text)
-		}
+	if name := s.message; name.kind == str {
+		message = p.scene.addMessage("", name.text)
+	} else if message = p.scene.message(name.text); message == none {
+		return name.errorf("there is no message called %s: declare it first, as in %s: message, or write the message in quotes", name.text, name.text)
 	}
 	if !p.scene.send(e.From, e.To, message) {
 		names := p.scene.Structures[0].Nodes
-		return first.errorf("no line joins %s and %s", names[e.From], names[e.To])
+		return s.ends.from.errorf("no line joins %s and %s", names[e.From], names[e.To])
 	}
 	return nil
 }

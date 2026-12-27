@@ -4,17 +4,6 @@ import "slices"
 
 // The syntax tree of a system, which follows grammar/system.ebnf. It holds what
 // was written, without checking what it means: parse_system.go does that.
-//
-// The reader stops at the first error. The tree then ends with a statement that
-// is only partly filled, so that anything wrong before the error is still found
-// first. Tokens that the reader did not reach are not found().
-
-// statement is one statement of a system, or one action in a step.
-type statement struct {
-	first token
-	body  any   // a pointer to one of the types below, or nil
-	bad   error // what stopped the reader here, or nil
-}
 
 // declarationSyntax is DB: database "Postgres" { rows: 41 }, or a message or inspector.
 type declarationSyntax struct {
@@ -55,11 +44,6 @@ type partSyntax struct {
 	owned ownedSyntax
 }
 
-type stepSyntax struct {
-	caption, open token
-	actions       []statement
-}
-
 type sendSyntax struct {
 	ends    endsSyntax
 	message token // its text, or the name of one that was declared
@@ -74,44 +58,38 @@ type inspectSyntax struct{ owner, inspector token }
 
 type closeSyntax struct{ inspector token }
 
-// readSystem reads everything after the mode line.
-func (r *reader) readSystem() []statement {
-	var all []statement
-	for {
-		r.skipNewlines()
-		t := r.next()
-		if t.kind == eof {
-			return all
-		}
-		s := statement{first: t}
-		s.body, s.bad = r.readSystemStatement(t)
-		if s.bad == nil {
-			s.bad = r.endOfLine()
-		}
-		all = append(all, s)
-		if s.bad != nil {
-			return all
-		}
-	}
-}
-
 // readSystemStatement reads a component, a line between two of them, a layout, a
 // mark or a step. What follows a name tells them apart, so a component can be
 // called "step".
 func (r *reader) readSystemStatement(t token) (any, error) {
+	if t.kind == nothing && r.isPunct(":") {
+		return nil, notNameable(t)
+	}
 	if t.kind == ident {
 		switch {
 		case r.isPunct(":"):
+			if r.began {
+				return nil, t.errorf("declare every component, message and inspector before the first step")
+			}
 			return r.readDeclaration(t)
 		case r.atLine():
+			if r.began {
+				return nil, t.errorf("declare every line before the first step")
+			}
 			return r.readLine(t)
 		case t.text == "layout":
+			if r.began {
+				return nil, t.errorf("a system keeps its layout: put it before the first step")
+			}
 			l, err := r.readArrangement()
 			return &l, err
 		case t.text == "mark":
+			if r.began {
+				return nil, t.errorf("put a later mark inside a step")
+			}
 			return r.readEmphasis(mark)
 		case t.text == "step":
-			return r.readSystemStep()
+			return r.readStep(r.readSystemAction)
 		}
 	}
 	return nil, t.errorf("expected a component such as API: service, a message, an inspector, a line such as API -> DB, layout, mark or step; found %s", t)
@@ -119,9 +97,6 @@ func (r *reader) readSystemStatement(t token) (any, error) {
 
 func (r *reader) readDeclaration(name token) (*declarationSyntax, error) {
 	d := &declarationSyntax{name: name}
-	if err := nameable(name); err != nil {
-		return d, err
-	}
 	r.next() // the colon
 	shape := r.next()
 	if shape.kind != ident || shape.text != "message" && shape.text != "inspector" && !slices.Contains(componentShapes, ComponentShape(shape.text)) {
@@ -271,40 +246,7 @@ func (r *reader) readPart() (part partSyntax, err error) {
 	return part, err
 }
 
-func (r *reader) readSystemStep() (*stepSyntax, error) {
-	s := &stepSyntax{}
-	caption, err := r.expect(str, "a quoted step caption")
-	if err != nil {
-		return s, err
-	}
-	s.caption = caption
-	open := r.peek()
-	if err := r.punct("{"); err != nil {
-		return s, err
-	}
-	s.open = open
-	for {
-		r.skipNewlines()
-		if r.isPunct("}") {
-			r.next()
-			return s, nil
-		}
-		a := statement{first: r.next()}
-		a.body, a.bad = r.readSystemAction(a.first)
-		if end := r.peek(); a.bad == nil && end.kind != newline && !r.isPunct("}") {
-			a.bad = end.errorf("expected end of line or \"}\", found %s", end)
-		}
-		s.actions = append(s.actions, a)
-		if a.bad != nil {
-			return s, a.bad
-		}
-	}
-}
-
 func (r *reader) readSystemAction(t token) (any, error) {
-	if t.kind != ident {
-		return nil, t.errorf("expected an action or \"}\", found %s", t)
-	}
 	switch t.text {
 	case "highlight", "mark", "unmark":
 		return r.readEmphasis(emphasis(t.text))

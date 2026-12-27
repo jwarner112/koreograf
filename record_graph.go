@@ -36,7 +36,9 @@ func NewGraph(r *Recorder, name, spec string) *Graph {
 	g := &Graph{rec: r, id: r.scene.addStructure(KindGraph, name)}
 	toks, err := lex("[" + spec + "]")
 	if err == nil {
-		err = (&parser{toks: toks, scene: r.scene}).graphItems(g.id)
+		p := &parser{reader: reader{toks: toks}, scene: r.scene}
+		items, bad := p.readGraphItems()
+		err = statement{bad: bad}.outcome(p.graphItems(g.id, items))
 	}
 	if err != nil {
 		panic(fmt.Sprintf("koreograf: graph %s: %v", name, err))

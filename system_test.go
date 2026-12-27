@@ -59,7 +59,7 @@ func TestTwoWayLines(t *testing.T) {
 	if starts, ends := bytes.Count(svg, []byte("marker-start=")), bytes.Count(svg, []byte("marker-end=")); starts != 1 || ends != 2 {
 		t.Errorf("%d lines start with an arrowhead and %d end with one, want 1 and 2", starts, ends)
 	}
-	for src, col := range map[string]int{"algorithm\ngraph g = [A<->B]": 13, "algorithm\ngraph g = [A-B]; step \"x\" { mark g[A<->B] }": 37} {
+	for src, col := range map[string]int{"algorithm\ngraph g = [A<->B]": 13, "algorithm\ngraph g = [A-B]; step \"x\" { mark g{A<->B} }": 37} {
 		var e *Error
 		if _, err := Parse(src); !errors.As(err, &e) || !strings.Contains(e.Msg, "only for a system") || e.Line != 2 || e.Col != col {
 			t.Errorf("%q: got %v", src, err)

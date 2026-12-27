@@ -1,10 +1,12 @@
 //go:build js && wasm
 
 // Command playground is koreograf for the browser. It gives JavaScript one function,
-// koreograf(source), which returns { svg } or { error }. See build.sh.
+// koreograf(source), which returns { svg }, or { problems } with a { line, column, message }
+// for each mistake in the source, or { error } if koreograf itself failed. See build.sh.
 package main
 
 import (
+	"errors"
 	"fmt"
 	"syscall/js"
 
@@ -14,6 +16,14 @@ import (
 func main() {
 	js.Global().Set("koreograf", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		svg, err := draw(args[0].String())
+		var all koreograf.Errors
+		if errors.As(err, &all) {
+			problems := make([]any, len(all))
+			for i, e := range all {
+				problems[i] = map[string]any{"line": e.Line, "column": e.Col, "message": e.Msg}
+			}
+			return map[string]any{"problems": problems}
+		}
 		if err != nil {
 			return map[string]any{"error": err.Error()}
 		}

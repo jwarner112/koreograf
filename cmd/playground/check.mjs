@@ -22,10 +22,13 @@ function same(a, b) {
 const files = globSync(["examples/*/*.kgf", "docs/guide/*/*.kgf"], { cwd: root });
 const problems = [];
 for (const file of files) {
-  const { svg, error } = koreograf(readFileSync(join(root, file), "utf8"));
+  const { svg, problems: mistakes, error } = koreograf(readFileSync(join(root, file), "utf8"));
   if (error) problems.push(`${file}: ${error}`);
+  else if (mistakes) problems.push(...mistakes.map((m) => `${file}:${m.line}:${m.column}: ${m.message}`));
   else if (!same(svg, readFileSync(join(root, file.replace(/kgf$/, "svg")), "utf8"))) problems.push(`${file}: the drawing differs`);
 }
+const wrong = koreograf("algorithm\narray a = [1\nstep \"x\" { swap }\n").problems ?? [];
+if (wrong.map((m) => m.line).join() !== "3,3") problems.push(`two mistakes gave ${JSON.stringify(wrong)}`);
 if (!files.length) problems.push("no files found");
 for (const p of problems) console.error(`playground: ${p}`);
 if (!problems.length) console.log(`playground: draws all ${files.length} files as the command line does`);

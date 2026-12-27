@@ -28,13 +28,9 @@ func TestFirstErrorWins(t *testing.T) {
 
 // The tree can be built without a scene, for names that mean nothing.
 func TestSystemSyntaxTree(t *testing.T) {
-	toks, err := lex("X -> Y: 5\nstep \"s\" { send X->Y Z; mark X.k red }\nX <->")
-	if err != nil {
-		t.Fatal(err)
-	}
-	tree := (&reader{toks: toks}).readSystem()
-	if len(tree) != 3 {
-		t.Fatalf("got %d statements, want 3", len(tree))
+	tree := mustRead(t, "system\nX -> Y: 5\nstep \"s\" { send X->Y Z; mark X.k red }")
+	if len(tree) != 2 {
+		t.Fatalf("got %d statements, want 2", len(tree))
 	}
 	if l, ok := tree[0].body.(*lineSyntax); !ok || l.ends.to.text != "Y" || l.label.text != "5" || tree[0].bad != nil {
 		t.Errorf("line: got %+v", tree[0])
@@ -43,10 +39,11 @@ func TestSystemSyntaxTree(t *testing.T) {
 	if !ok || len(step.actions) != 2 {
 		t.Fatalf("step: got %+v", tree[1])
 	}
-	if e, ok := step.actions[1].body.(*emphasisSyntax); !ok || e.color.text != "red" || e.parts[0].owned.key.text != "k" || e.parts[0].owned.key.line != 2 {
+	if e, ok := step.actions[1].body.(*emphasisSyntax); !ok || e.color.text != "red" || e.parts[0].owned.key.text != "k" || e.parts[0].owned.key.line != 3 {
 		t.Errorf("mark: got %+v", step.actions[1])
 	}
-	if l, ok := tree[2].body.(*lineSyntax); !ok || !l.ends.joint.found() || l.ends.to.found() || tree[2].bad == nil {
-		t.Errorf("unfinished line: got %+v", tree[2])
+	tree = mustRead(t, "system\nX: service\nX <->")
+	if l, ok := tree[1].body.(*lineSyntax); !ok || !l.ends.joint.found() || l.ends.to.found() || tree[1].bad == nil {
+		t.Errorf("unfinished line: got %+v", tree[1])
 	}
 }

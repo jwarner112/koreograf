@@ -2,20 +2,15 @@ package koreograf
 
 import "strconv"
 
-// graph parses nodes and edges: "[A-B: 4, B->C, D, E: value]". Nodes exist from
-// their first mention.
-func (p *parser) graph() error {
-	name, err := p.declare("graph")
-	if err != nil {
+// graph declares nodes and edges. Nodes exist from their first mention.
+func (p *parser) graph(s *graphSyntax) error {
+	if err := p.declare(s.name); err != nil {
 		return err
 	}
-	if err := p.punct("="); err != nil {
-		return err
-	}
-	return p.graphItems(p.scene.addStructure(KindGraph, name.text))
+	return p.graphItems(p.scene.addStructure(KindGraph, s.name.text), s.items)
 }
 
-func (p *parser) graphItems(a int) error {
+func (p *parser) graphItems(a int, items []graphItemSyntax) error {
 	stated := map[string]bool{} // nodes listed on their own
 	mention := func(t token) int {
 		if i := p.node(a, t.text); i != none {
@@ -23,151 +18,93 @@ func (p *parser) graphItems(a int) error {
 		}
 		return p.scene.addNode(a, t.text, t.text)
 	}
-	return p.list(true, func() error {
-		first, err := p.value()
-		if err != nil {
-			return err
-		}
-		if err := nameable(first); err != nil {
-			return err
-		}
-		from := mention(first)
-		if directed, ok := p.joint(); ok {
-			second, err := p.value()
-			if err != nil {
-				return err
+	for _, item := range items {
+		from := mention(item.from)
+		unread := item.colon.found() && !item.label.found()
+		if item.joint.found() {
+			if unread || !item.to.found() {
+				return errCut
 			}
-			if err := nameable(second); err != nil {
-				return err
+			if _, err := p.scene.addEdge(a, Edge{From: from, To: mention(item.to), Directed: item.joint.is("->")}, item.label.text); err != nil {
+				return item.from.errorf("%v", err)
 			}
-			label, err := p.label(":")
-			if err != nil {
-				return err
-			}
-			if _, err := p.scene.addEdge(a, Edge{From: from, To: mention(second), Directed: directed}, label); err != nil {
-				return first.errorf("%v", err)
-			}
-			return nil
+			continue
 		}
-		if stated[first.text] {
-			return first.errorf("there is already a node called %s", first)
+		if stated[item.from.text] {
+			return item.from.errorf("there is already a node called %s", item.from)
 		}
-		stated[first.text] = true
-		if p.isPunct(":") {
-			text, err := p.label(":")
-			if err != nil {
-				return err
-			}
-			p.scene.Values[p.scene.current().Order[a][from]] = text
+		stated[item.from.text] = true
+		if unread {
+			return errCut
 		}
-		return nil
-	})
-}
-
-// joint consumes "-" or "->" if it is next.
-func (p *parser) joint() (directed, ok bool) {
-	if p.isPunct("-") || p.isPunct("->") {
-		return p.next().text == "->", true
+		if item.colon.found() {
+			p.scene.Values[p.scene.current().Order[a][from]] = item.label.text
+		}
 	}
-	return false, false
+	return nil
 }
 
-// label parses an optional value after sep.
-func (p *parser) label(sep string) (string, error) {
-	if !p.isPunct(sep) {
-		return "", nil
-	}
-	p.next()
-	v, err := p.filled()
-	return v.text, err
-}
-
-// edgeAhead reports whether what follows is an edge like g{A-B}.
-func (p *parser) edgeAhead() bool {
-	if len(p.toks) < p.pos+4 {
-		return false
-	}
-	t := p.toks[p.pos:]
-	return t[0].kind == ident && t[1].kind == punct && t[1].text == "{" && t[2].isValue() &&
-		t[3].kind == punct && (t[3].text == "-" || t[3].text == "->")
-}
-
-// ends parses "g[A-B]" into a graph and an edge that may not exist yet.
-func (p *parser) ends() (int, Edge, token, error) {
-	name := p.next()
-	a := p.scene.structure(name.text)
+// ends finds a graph and an edge that may not exist yet.
+func (p *parser) ends(s *edgeSyntax) (int, Edge, error) {
+	a := p.scene.structure(s.name.text)
 	if a < 0 || p.scene.Structures[a].Kind != KindGraph {
-		return 0, Edge{}, name, name.errorf("no graph named %q", name.text)
+		return 0, Edge{}, p.unlessName(s.name.errorf("no graph named %q", s.name.text), s.name.text)
 	}
-	p.next() // the bracket
-	var e Edge
-	for _, end := range []*int{&e.From, &e.To} {
-		n, err := p.value()
-		if err != nil {
-			return 0, e, name, err
+	e := Edge{Directed: s.joint.is("->")}
+	for i, n := range []token{s.from, s.to} {
+		if !n.found() {
+			return 0, e, errCut
 		}
-		if *end = p.node(a, n.text); *end == none {
-			return 0, e, name, n.errorf("%s has no node called %s", name.text, n)
+		at := p.node(a, n.text)
+		if at == none {
+			return 0, e, p.unlessPart(n.errorf("%s has no node called %s", s.name.text, n), s.name.text)
 		}
-		if end == &e.From {
-			e.Directed, _ = p.joint()
-		}
+		*[]*int{&e.From, &e.To}[i] = at
 	}
-	return a, e, name, p.punct("}")
+	if !s.closed {
+		return 0, e, errCut
+	}
+	return a, e, nil
 }
 
-// edge parses an existing edge.
-func (p *parser) edge() (a, i int, err error) {
-	a, e, at, err := p.ends()
+// edge finds an existing edge.
+func (p *parser) edge(s *edgeSyntax) (a, i int, err error) {
+	a, e, err := p.ends(s)
 	if err != nil {
 		return 0, 0, err
 	}
 	i = p.scene.edge(a, e.From, e.To, e.Directed)
 	if i == none {
 		names := p.scene.Structures[a].Nodes
-		joint := "-"
-		if e.Directed {
-			joint = "->"
-		}
-		return 0, 0, at.errorf("there is no edge %s%s%s", names[e.From], joint, names[e.To])
+		return 0, 0, p.unlessPart(s.name.errorf("there is no edge %s%s%s", names[e.From], e.symbol(), names[e.To]), s.name.text)
 	}
 	return a, i, nil
 }
 
-// newEdge parses "g[A-B]" or "g[A-B] = 4".
-func (p *parser) newEdge() error {
-	a, e, at, err := p.ends()
+func (p *parser) newEdge(s *newSyntax) error {
+	a, e, err := p.ends(s.edge)
 	if err != nil {
 		return err
 	}
-	label, err := p.label("=")
-	if err != nil {
-		return err
+	if s.equals.found() && !s.value.found() {
+		return errCut
 	}
-	if _, err := p.scene.addEdge(a, e, label); err != nil {
-		return at.errorf("%v", err)
+	if _, err := p.scene.addEdge(a, e, s.value.text); err != nil {
+		return p.unlessPart(s.edge.name.errorf("%v", err), s.edge.name.text)
 	}
 	return nil
 }
 
-// layout parses "g circle", "g force", "g layers from A", "g map {...}" or
-// "g at [A: 0 0, ...]". It takes effect once the step is complete.
-func (p *parser) layout(keyword token) error {
-	name, err := p.expect(ident, "the name of a graph")
-	if err != nil {
-		return err
+// layout arranges a graph. It takes effect once the step is complete.
+func (p *parser) layout(l *layoutSyntax, s statement) error {
+	if !l.name.found() {
+		return errCut
 	}
-	a := p.scene.structure(name.text)
+	a := p.scene.structure(l.name.text)
 	if a < 0 || p.scene.Structures[a].Kind != KindGraph {
-		return name.errorf("no graph named %q", name.text)
+		return p.unlessName(l.name.errorf("no graph named %q", l.name.text), l.name.text)
 	}
-	return p.layoutOf(a, keyword)
-}
-
-// layoutOf parses the layout itself.
-func (p *parser) layoutOf(a int, keyword token) error {
-	l, bad := p.readArrangement()
-	return p.arrange(a, keyword, l, bad)
+	return p.arrange(a, s.first, l.arrangement, s.bad)
 }
 
 // arrange uses a layout that was read. If bad is not nil, it stopped the reader

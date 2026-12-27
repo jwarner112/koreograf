@@ -41,7 +41,7 @@ func run(in, out string) error {
 	}
 	scene, err := koreograf.Parse(string(src))
 	if err != nil {
-		return fmt.Errorf("%s:%w", in, err)
+		return err.(koreograf.Errors).In(in)
 	}
 	svg := koreograf.Render(scene)
 	if out == "" {

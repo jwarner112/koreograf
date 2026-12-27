@@ -23,6 +23,8 @@ title: Playground
 .error { margin: 0 0 1rem; padding: 0.25rem 1rem; border-left: 4px solid var(--bad); border-radius: 4px; background: var(--code); }
 .error h2 { margin: 0.75rem 0 0; font-size: 1.0625rem; }
 .error p { margin: 0.25rem 0 0.75rem; }
+.error ol { margin: 0; padding: 0; list-style: none; }
+.error h3 { margin: 0.75rem 0 0; font-size: 1rem; }
 .error pre { padding: 0; }
 </style>
 
@@ -89,7 +91,8 @@ step "Swap them" {
         return;
       }
       if (data.failed) return failed();
-      if (data.error) showError(data.error);
+      if (data.problems) showProblems(data.problems);
+      else if (data.error) showError(data.error);
       else if (data.svg.length > 2e6) showError(tooBig);
       else showDrawing(data.svg);
       finish();
@@ -122,7 +125,7 @@ step "Swap them" {
   function clearError() {
     error.replaceChildren();
     source.removeAttribute("aria-invalid");
-    editor?.clearError();
+    editor?.clearErrors();
   }
 
   function removeDrawings(except) {
@@ -140,27 +143,37 @@ step "Swap them" {
     return el;
   }
 
-  // Most errors start with a line and column, as in "5:53: index 4 is out of range".
-  function showError(message) {
+  function errorBox(title) {
     clearError();
     removeDrawings();
     const box = add(error, "div", "");
     box.className = "error";
-    const at = message.match(/^(\d+):(\d+): ([^]*)$/);
-    if (!at) {
-      add(box, "h2", "Nothing was drawn");
-      add(box, "p", message);
-      return;
-    }
-    const line = drawn.split("\n")[at[1] - 1] ?? "";
-    const before = [...line].slice(0, at[2] - 1).join("");
+    add(box, "h2", title);
+    return box;
+  }
+
+  function showError(message) {
+    add(errorBox("Nothing was drawn"), "p", message);
+  }
+
+  function showProblems(problems) {
+    const where = ({ line, column }) => `line ${line}, column ${column}`;
+    const one = problems.length === 1;
+    const box = errorBox(one ? `Problem on ${where(problems[0])}` : `${problems.length} problems`);
     source.setAttribute("aria-invalid", "true");
-    if (editor?.text() === drawn) editor.showError(Number(at[1]), Number(at[2]));
-    add(box, "h2", `Problem on line ${at[1]}, column ${at[2]}`);
-    add(box, "p", at[3]);
-    if (!line.trim()) return;
-    const pre = add(box, "pre", line + "\n" + before.replace(/[^\t]/g, " ") + "^");
-    pre.setAttribute("aria-hidden", "true"); // the heading says the same
+    if (editor?.text() === drawn) editor.showErrors(problems);
+    const list = one ? box : add(box, "ol", "");
+    const lines = drawn.split("\n");
+    for (const problem of problems) {
+      const item = one ? box : add(list, "li", "");
+      if (!one) add(item, "h3", where(problem).replace("l", "L"));
+      add(item, "p", problem.message);
+      const line = lines[problem.line - 1] ?? "";
+      if (!line.trim()) continue;
+      const before = [...line].slice(0, problem.column - 1).join("");
+      const pre = add(item, "pre", line + "\n" + before.replace(/[^\t]/g, " ") + "^");
+      pre.setAttribute("aria-hidden", "true"); // the heading says the same
+    }
   }
 
   function showDrawing(svg) {

@@ -12,6 +12,8 @@ Read next: [README.md](README.md) for the notation and Go API,
 ## Rules from the user
 
 - Go, with libraries imported "deliberately and sparingly". There are none so far; ask before adding one.
+- **The grammar in `grammar/` is the source of truth for the notation's syntax.** The parser obeys it. To change the syntax, agree on
+  it with the user, change the grammar, and then the parser. Never change the grammar only to match the parser.
 - The notation is only for creating SVGs. Do not turn it into a programming language: no loops, conditions or variables.
 - The recorder is for writing the real algorithm in Go. The checker compares hand-written steps with a recorded run.
 - Graph layouts are the animator's choice per graph. No Graphviz.
@@ -36,7 +38,7 @@ attribute, teach `cmd/browsercheck/probe.js` to read it.
 ## How it fits together
 
 ```
-notation ── parse.go, parse_graph.go ──────────────┐
+notation ── syntax*.go ─▶ tree ─▶ parse*.go ───────┐
                                                    ├─▶ Scene ─▶ layout.go ─▶ render*.go ─▶ SVG
 Go code ─── record.go, rows.go, nodes.go, ─────────┘     │
             record_graph.go                              └─▶ check.go (compares two Scenes)
@@ -45,9 +47,10 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 - `scene.go`: the shared model, with a full snapshot (`Frame`) per step. All state changes belong here.
 - `hash.go`, `matrix.go`: recorded hash tables and matrices. `graph.go`: graph edges and the five layouts.
 - `player.js`, `style.css`: embedded in every SVG. `main.go`: the `-o` and `-check` flags for recorded programs.
-- `grammar/`: the notation's syntax in EBNF, with a file per mode. Change it together with the parser; nothing tests it yet.
-- `syntax.go`, `syntax_system.go`: read tokens into a syntax tree, without checking what it means. Only `system` does this so
-  far: `parse_system.go` then builds the `Scene` from the tree, while `parse.go` still does both at once for `algorithm`.
+- `grammar/`: the notation's syntax in EBNF, with a file per mode. `grammar_test.go` reads it, and checks that the reader accepts
+  exactly what it describes.
+- `syntax.go`, and `syntax_algorithm.go` or `syntax_system.go` for each mode: read tokens into a syntax tree, without checking
+  what it means. `parse.go`, and `parse_algorithm.go`, `parse_graph.go` or `parse_system.go`, build the `Scene` from the tree.
 - `system.go`, `parse_system.go`, `render_system.go`: the `system` mode, which is a graph with shapes and messages.
   `render_inspector.go` draws the windows that show properties.
 
@@ -56,7 +59,7 @@ Every file starts with a mode. `algorithm` holds every structure; in Go it is `N
 ## Adding a structure or action
 
 1. Put the state change in `scene.go`, so the parser and the recorder share it.
-2. Expose it in the parser and the recorder.
+2. Expose it in the grammar, the reader (`syntax*.go`), the parser and the recorder.
 3. Draw it, and teach `check.go` to compare it and describe it in the notation's own words.
 4. Test that the recorder and the notation build an identical `Scene` (`reflect.DeepEqual`), as the existing `TestRecorded...` tests do.
 5. Add an example in its own folder, `examples/name/name.kgf`, with any Go version in `main.go` beside it.
@@ -68,4 +71,5 @@ Every file starts with a mode. `algorithm` holds every structure; in Go it is `N
 - Browsers silently ignore invalid SMIL. `checkSVG` in the tests catches bad `keyTimes`; call it on new output.
 - Scope every CSS rule with `ROOT`, and every ID with the SVG's class. Inline SVGs share the page's styles and IDs.
 - A path that animates must keep the same commands. All list, tree and graph edges are a single cubic curve for this reason.
+- An error that an earlier mistake could cause goes through `unless` in `parse.go`, or one mistake is reported many times.
 - An element's text never changes. Writing a value replaces the element, which is what makes copies slide.

@@ -55,13 +55,23 @@ The agreed direction, from before a second mode exists. **(user)**
 - The modes are not fully separate parsers, because shared features such as styling would have to be added to each, and
   because a system diagram may later hold data structures, reusing their rules.
 - The grammar has a file per mode, built from shared rules. **(user)** The code splits the same way.
+- **The grammar is the source of truth, and the parser obeys it.** **(user)** `grammar_test.go` follows the grammar literally, and
+  compares that with the reader on the examples, on sources made from the grammar, and on damaged ones. So
+  everything in the grammar, such as declaring before the first step, is checked by the reader and not while building the `Scene`.
 - **The grammar is EBNF, and the parser is written by hand** with only the standard library. **(user)** Mermaid 13, D2 and Go do
   the same. Generators help least with what matters most here, errors that say how to fix them.
-- **Syntax and meaning are separate**: a reader makes a tree, and the parser builds the `Scene` from it. The reader stops at its
-  first error, but the tree keeps what came before, so whichever error comes first in the source is still the one reported.
+- **Syntax and meaning are separate**: a reader makes a tree, and the parser builds the `Scene` from it. In each statement and action,
+  the reader stops at its first error, but the tree keeps what came before, so whichever comes first in the source is reported.
+- **Every error is reported, but only the first in each statement or action.** **(user)** asked for every one. After a bad statement,
+  the reader goes on where its brackets close, or on the next line if they never do.
+- **An error that may only follow from an earlier one is held back.** A bad statement leaves things in doubt, such as what a name
+  stands for or how long a queue is (`doubt` in `parse.go`), and an error that depends on one of them (`unless`) is not reported.
+  Wrap a new error in `unless` if an earlier mistake could cause it. A name that was never declared is reported at every use.
 - Declarations and steps are separate rules, so that a drawing inside another could have the first without the second.
-- `system` has its own statements in `syntax_system.go` and `parse_system.go`, and shares the lexer, layouts and colors with
-  `algorithm`, which is not split yet.
+- **A cell in the tree keeps the tokens in its brackets, even wrong ones.** What may stand there, and what to say otherwise, depends
+  on the structure: `top` is an index in a stack but not in an array, and only a matrix has two indexes.
+- Each mode has its own statements, in `syntax_algorithm.go` and `parse_algorithm.go` or `syntax_system.go` and
+  `parse_system.go`. They share the lexer, steps, layouts and colors.
 
 ## Systems
 

@@ -1,4 +1,4 @@
-// The syntax of the system mode. DRAFT: no code reads this file yet.
+// The syntax of the system mode.
 // The notation is explained in shared.ebnf, which has the rules that all modes use.
 
 // Components, the lines between them, and the messages they send. Everything is

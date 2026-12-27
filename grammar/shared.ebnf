@@ -1,4 +1,5 @@
-// The syntax of koreograf's notation. DRAFT: no code reads these files yet.
+// The syntax of koreograf's notation, and the source of truth for it: change it
+// here first. grammar_test.go checks that the parser accepts exactly this.
 //
 // Each mode has a file of its own, algorithm.ebnf and system.ebnf, built from the
 // rules here. Together the files are one grammar, so no two rules share a name.
@@ -6,7 +7,7 @@
 //
 // It says what is well formed, not what makes sense. Whether a name has been
 // declared, an index is in range, or a structure allows an action is checked
-// afterwards, and so is not described here.
+// afterwards, and so is not described here. Nor are numbers that are too large.
 //
 // It is written as the Go specification writes Go's syntax:
 //

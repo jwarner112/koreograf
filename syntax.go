@@ -1,12 +1,16 @@
 package koreograf
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 // reader reads tokens and checks only that they are well formed, as the files in
 // grammar describe. What they mean is up to the parser.
 type reader struct {
-	toks []token
-	pos  int
+	toks  []token
+	pos   int
+	began bool // whether there has been a step, after which nothing can be declared
 }
 
 // found reports whether the reader got as far as this token. The zero token
@@ -32,6 +36,9 @@ func (r *reader) skipNewlines() {
 
 func (r *reader) expect(k kind, what string) (token, error) {
 	t := r.next()
+	if k == ident && t.kind == nothing {
+		return t, t.errorf("expected %s, found %s, which means that nothing is there", what, t)
+	}
 	if t.kind != k {
 		return t, t.errorf("expected %s, found %s", what, t)
 	}
@@ -53,7 +60,17 @@ func (r *reader) isPunct(s string) bool {
 
 func (r *reader) endOfLine() error {
 	if end := r.peek(); end.kind != newline && end.kind != eof {
-		return end.errorf("expected end of line, found %s", end)
+		return end.leftOver(false)
+	}
+	return nil
+}
+
+// skipBreaks skips real line breaks, which a list may have between its items.
+func (r *reader) skipBreaks() error {
+	for r.peek().kind == newline {
+		if t := r.next(); t.text == ";" {
+			return t.errorf("separate the items of a list with \",\", not \";\"")
+		}
 	}
 	return nil
 }
@@ -63,17 +80,23 @@ func (r *reader) list(allowEmpty bool, item func() error) error {
 	if err := r.punct("["); err != nil {
 		return err
 	}
-	r.skipNewlines()
+	if err := r.skipBreaks(); err != nil {
+		return err
+	}
 	if allowEmpty && r.isPunct("]") {
 		r.next()
 		return nil
 	}
 	for {
-		r.skipNewlines()
+		if err := r.skipBreaks(); err != nil {
+			return err
+		}
 		if err := item(); err != nil {
 			return err
 		}
-		r.skipNewlines()
+		if err := r.skipBreaks(); err != nil {
+			return err
+		}
 		if !r.isPunct(",") {
 			return r.punct("]")
 		}
@@ -91,14 +114,18 @@ func (r *reader) value() (token, error) {
 
 // filled parses a value where a cell cannot be empty.
 func (r *reader) filled() (token, error) {
-	if t := r.peek(); r.isWord("_") {
-		return t, t.errorf("only arrays have empty cells; for an underscore, write \"_\" in quotes")
+	if t := r.peek(); t.kind == nothing {
+		return t, t.notEmpty()
 	}
 	return r.value()
 }
 
-// isWord reports whether the next token is this bare word, such as _, and not a
-// cell like _[0].
+func (t token) notEmpty() error {
+	return t.errorf("only arrays have empty cells; for an underscore, write \"_\" in quotes")
+}
+
+// isWord reports whether the next token is this bare word, such as nil, and
+// not a cell like nil[0].
 func (r *reader) isWord(word string) bool {
 	t := r.peek()
 	if t.kind != ident || t.text != word {
@@ -106,6 +133,14 @@ func (r *reader) isWord(word string) bool {
 	}
 	after := r.toks[r.pos+1] // eof always follows
 	return after.kind != punct || after.text != "[" && after.text != "{"
+}
+
+// leftOver explains a token where a statement should have ended.
+func (t token) leftOver(inStep bool) error {
+	if inStep {
+		return t.errorf("expected end of line or \"}\", found %s", t)
+	}
+	return t.errorf("expected end of line, found %s", t)
 }
 
 // color reads the color that may end a mark. Without one, the token is not found.
@@ -187,4 +222,215 @@ func (r *reader) readArrangement() (l arrangement, err error) {
 		return l, err
 	}
 	return l, l.kind.errorf("unknown layout %q (want map, at, circle, layers or force)", l.kind.text)
+}
+
+// statement is one statement, or one action in a step.
+//
+// The reader stops at the first error in it, and goes on with the next. It is then
+// only partly filled, so that anything wrong before the error is still found first.
+// Tokens that the reader did not reach are not found().
+type statement struct {
+	first token
+	body  any     // a pointer to one of the mode's types, or nil
+	bad   error   // what stopped the reader here, or nil
+	toks  []token // all of it, but for a step only what is wrong after it
+}
+
+type stepSyntax struct {
+	caption token
+	actions []statement
+	closed  bool
+}
+
+// readStatements reads everything after the mode line. read is for what follows
+// the first token of a statement.
+func (r *reader) readStatements(read func(token) (any, error)) []statement {
+	var all []statement
+	broken := false // whether something was wrong in the statement before
+	for {
+		r.skipNewlines()
+		start := r.pos
+		t := r.next()
+		if t.kind == eof {
+			return all
+		}
+		s := statement{first: t}
+		s.body, s.bad = read(t)
+		body, step := s.body.(*stepSyntax)
+		if broken && s.bad != nil && r.strayed(start) {
+			r.recover(start, s.bad)
+			s.bad, s.toks = errFollows, r.toks[start:r.pos]
+			all = append(all, s)
+			continue
+		}
+		broken = step && slices.ContainsFunc(body.actions, func(a statement) bool { return a.bad != nil })
+		r.began = r.began || step
+		if s.bad == nil && (!step || body.closed) {
+			s.bad = r.endOfLine()
+		}
+		broken = broken || s.bad != nil
+		if step && r.atStep() { // read it, even if it should not be here
+			all = append(all, s)
+			continue
+		}
+		if s.bad != nil {
+			if step {
+				start = r.pos // its actions have been read
+			}
+			r.recover(start, s.bad)
+		}
+		if !step || s.bad != nil {
+			s.toks = r.toks[start:r.pos]
+		}
+		all = append(all, s)
+	}
+}
+
+// atStep reports whether a new step is next, which cannot be inside another.
+func (r *reader) atStep() bool {
+	return r.isWord("step") && (r.toks[r.pos+1].kind == str || r.toks[r.pos+1].isOpenString())
+}
+
+// strayed reports whether a bad statement looks like the rest of a broken one: a
+// "}", or an action or a symbol after a step.
+func (r *reader) strayed(start int) bool {
+	t := r.toks[start]
+	return t.is("}") || r.began && (t.kind == punct || t.kind == ident && slices.Contains(actions, t.text))
+}
+
+var actions = strings.Fields("highlight mark unmark swap set move push pop insert new remove tidy layout send inspect close")
+
+func (t token) isOpenString() bool { return t.kind == invalid && strings.HasPrefix(t.text, "\"") }
+
+// failedAt finds the token that an error is about, if the reader has just passed
+// it, and otherwise the next.
+func (r *reader) failedAt(start int, err error) int {
+	e := err.(*Error)
+	if last := r.pos - 1; last >= start && r.toks[last].line == e.Line && r.toks[last].col == e.Col {
+		return last
+	}
+	return r.pos
+}
+
+// recover skips the rest of a bad statement that began at start. It may span
+// lines, so it ends where its brackets are closed. If they never are, or not before
+// the next step, it ends with its line.
+func (r *reader) recover(start int, err error) {
+	from, depth := r.failedAt(start, err), 0
+	for r.pos = start; r.peek().kind != eof; r.pos++ {
+		switch t := r.peek(); {
+		case t.is("[") || t.is("{"):
+			depth++
+		case t.is("]") || t.is("}"):
+			depth = max(0, depth-1)
+		case t.kind == newline && r.pos >= from && depth == 0:
+			return
+		}
+		if r.pos > start && r.toks[r.pos-1].kind == newline && r.atStep() {
+			if r.pos <= from {
+				return // the reader had gone into the step
+			}
+			depth = 1
+			break
+		}
+	}
+	if depth == 0 {
+		return // at the end of the file
+	}
+	for r.pos = from; r.peek().kind != newline && r.peek().kind != eof; r.pos++ {
+	}
+}
+
+// recoverAction skips the rest of a bad action that began at start, up to the end
+// of its line or of the step. Only a layout may span lines. A "}" ends
+// the step only at the end of a line, since it may belong to the action.
+func (r *reader) recoverAction(start int, err error) {
+	from, depth := r.failedAt(start, err), 0
+	spans := r.toks[start].text == "layout"
+	for r.pos = start; r.peek().kind != eof; r.pos++ {
+		switch t := r.peek(); {
+		case r.pos >= from && t.kind == newline && (depth == 0 || !spans):
+			return
+		case r.pos >= from && t.is("}") && depth == 0:
+			if after := r.toks[r.pos+1]; after.kind == newline || after.kind == eof {
+				return
+			}
+		case t.is("[") || t.is("{"):
+			depth++
+		case t.is("]") || t.is("}"):
+			depth = max(0, depth-1)
+		}
+	}
+	if spans { // its bracket was never closed
+		for r.pos = from; r.peek().kind != newline && r.peek().kind != eof; r.pos++ {
+		}
+	}
+}
+
+// readStep reads "caption" { action; action }. read is for what follows an
+// action's first token. The error is for the step itself: each action has its own.
+// Without a caption or a "{", it is not taken to be a step.
+func (r *reader) readStep(read func(token) (any, error)) (any, error) {
+	s := &stepSyntax{}
+	bad := r.readCaption(s)
+	if bad != nil && !s.caption.found() && !r.toks[r.pos-1].is("{") {
+		return nil, bad
+	}
+	for {
+		r.skipNewlines()
+		if r.isPunct("}") {
+			r.next()
+			s.closed = true
+			return s, bad
+		}
+		if t := r.peek(); t.kind == eof || r.atStep() {
+			// An action with a bracket missing may have taken the one that closes the step.
+			if bad == nil && !slices.ContainsFunc(s.actions, func(a statement) bool { return a.bad != nil }) {
+				bad = t.errorf("expected an action or \"}\", found %s", t)
+			}
+			return s, bad
+		}
+		start := r.pos
+		a := statement{first: r.next()}
+		if a.first.kind != ident {
+			a.bad = a.first.errorf("expected an action or \"}\", found %s", a.first)
+		} else if a.body, a.bad = read(a.first); a.bad == nil {
+			if end := r.peek(); end.kind != newline && !r.isPunct("}") {
+				a.bad = end.leftOver(true)
+			}
+		}
+		if a.bad != nil {
+			r.recoverAction(start, a.bad)
+		}
+		a.toks = r.toks[start:r.pos]
+		if a.bad != nil && bad != nil && a.bad.(*Error).at(bad.(*Error)) {
+			continue // the step's own error says enough
+		}
+		s.actions = append(s.actions, a)
+	}
+}
+
+// readCaption reads what comes before a step's actions. If something is wrong
+// there, it goes on to where the actions should be.
+func (r *reader) readCaption(s *stepSyntax) error {
+	start := r.pos
+	caption, err := r.expect(str, "a quoted step caption")
+	if err == nil {
+		s.caption = caption
+		open := r.peek()
+		if r.isPunct("{") {
+			r.next()
+			return nil
+		}
+		return open.errorf("expected %q, found %s", "{", open)
+	}
+	for r.pos = start; r.peek().kind != newline && r.peek().kind != eof; r.pos++ {
+		if r.isPunct("{") {
+			for r.isPunct("{") {
+				r.next()
+			}
+			return err
+		}
+	}
+	return err
 }

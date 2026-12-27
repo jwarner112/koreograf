@@ -6,7 +6,7 @@ Last updated 2026-12-26.
 
 **`system` is published**, and drew correctly in the live playground on 2026-12-25. The cheat sheet has a Systems section, and
 every snippet there and in the README is a whole file, which tests check **(user)**. Weights in a graph now move off
-crossings by themselves **(user)**. The parser is partly split into syntax and meaning; see below.
+crossings by themselves **(user)**. Nothing is half finished.
 
 **`message` and `inspect` are built**: flat properties on components and messages, and inspectors
 that hold until `close`. The user agreed to the notation on 2026-12-26.
@@ -22,8 +22,8 @@ them yet, and the user has not chosen whether to add either as an example.
 The user picks each piece, and was last adding features to the wishlist, which is the TODO sections below. The first
 of these is wanted soon; the others are not chosen yet:
 
-1. **A formal grammar and a syntax tree** for the notation. Begun: the grammar is written, and `system` is parsed through a tree.
-   `algorithm` is next.
+1. **A formal grammar and a syntax tree** for the notation. Begun: the grammar is written, and both modes are parsed through a
+   tree. A test keeps the grammar and the reader the same. Every error is reported. Next is keeping comments in the tree.
 2. Doubly linked lists, trees with any number of children, and skip lists.
 3. A speed button in the player, asked for by the user "for later".
 4. Command line and editor tools, also asked for by the user "for later".
@@ -207,13 +207,14 @@ tree-sitter. See [design.md](design.md#modes-and-their-syntax). The language ser
 - [x] The grammar in `grammar/`, one file per mode **(user)**. It was compared with the parser on every example, every source in the
       tests, and hundreds of thousands of damaged ones
 - [x] `system` split into syntax and meaning, with every drawing and error unchanged
-- [ ] `algorithm` split the same way
-- [ ] A test that keeps the grammar and the reader the same: a small EBNF reader and reference parser, used only in tests
-- [ ] Every error in a file, not only the first
+- [x] `algorithm` split the same way
+- [x] A test that keeps the grammar and the reader the same: `grammar_test.go`
+- [x] Every error in a file, not only the first. With one token damaged in a valid file, 98.6% of files that then fail give
+      exactly one error
 - [ ] Comments in the tree, for the language server
 
-The grammar is stricter than the parser in three ways, and the user has not decided whether the parser should follow: no `;`
-inside a list, as in `[1;, 2]`; no `_` as a name; and no hexadecimal numbers, as in `0x1p4`, which is 16.
+The grammar is the source of truth **(user)**, so the parser no longer accepts what it had allowed by accident: `;` inside a list, as
+in `[1;, 2]`; `_` as a name; and hexadecimal numbers, as in `0x1p4`.
 
 Tree-sitter is now only a possible way to highlight in editors. Notes from before the decision that still apply:
 
@@ -225,7 +226,6 @@ Tree-sitter is now only a possible way to highlight in editors. Notes from befor
   declaring a name before using it are beyond a grammar, and are checked when the `Scene` is built.
 - `lex` reads `-` by looking at the character before it, to tell `A-B` from `-5`. A grammar should leave that to the
   parser instead.
-- For `algorithm`, `parse.go` still changes the `Scene` as it reads each token.
 - Some meaning depends on declarations: `x{a}` is a node in a list, but an error in an array. The grammar should accept
   both, and leave the difference to whatever builds the `Scene`.
 - Doing this before new modes or structures saves moving their parsing over later.

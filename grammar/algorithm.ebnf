@@ -1,4 +1,4 @@
-// The syntax of the algorithm mode. DRAFT: no code reads this file yet.
+// The syntax of the algorithm mode.
 // The notation is explained in shared.ebnf, which has the rules that all modes use.
 
 // Data structures, and what an algorithm does to them. Everything is declared

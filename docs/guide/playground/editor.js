@@ -41,23 +41,26 @@ const colors = HighlightStyle.define([
   { tag: tags.comment, color: "var(--muted)" },
 ]);
 
-const setError = StateEffect.define(); // a position, or null for none
-const errorMark = StateField.define({
+const setErrors = StateEffect.define(); // a position, or null for none
+const errorMarks = StateField.define({
   create: () => Decoration.none,
   update(marks, tr) {
     marks = marks.map(tr.changes);
     for (const e of tr.effects) {
-      if (!e.is(setError)) continue;
+      if (!e.is(setErrors)) continue;
       if (e.value === null) {
         marks = Decoration.none;
         continue;
       }
-      const line = tr.state.doc.lineAt(e.value);
-      const rest = line.text.slice(e.value - line.from);
-      const length = rest.match(/^(?:[\p{L}\p{N}_]+|"[^"]*"?|[^])/u)?.[0].length ?? 0;
-      const ranges = [Decoration.line({ class: "error-line" }).range(line.from)];
-      if (length) ranges.push(Decoration.mark({ class: "error-mark" }).range(e.value, e.value + length));
-      marks = Decoration.set(ranges);
+      const ranges = [];
+      for (const at of e.value) {
+        const line = tr.state.doc.lineAt(at);
+        const rest = line.text.slice(at - line.from);
+        const length = rest.match(/^(?:[\p{L}\p{N}_]+|"[^"]*"?|[^])/u)?.[0].length ?? 0;
+        ranges.push(Decoration.line({ class: "error-line" }).range(line.from));
+        if (length) ranges.push(Decoration.mark({ class: "error-mark" }).range(at, at + length));
+      }
+      marks = Decoration.set(ranges, true);
     }
     return marks;
   },
@@ -77,10 +80,10 @@ export function createEditor(parent, text, labelID) {
         EditorState.tabSize.of(2),
         notation,
         syntaxHighlighting(colors),
-        errorMark,
-        EditorView.contentAttributes.compute([errorMark], (state) => ({
+        errorMarks,
+        EditorView.contentAttributes.compute([errorMarks], (state) => ({
           "aria-labelledby": labelID,
-          "aria-invalid": String(state.field(errorMark).size > 0),
+          "aria-invalid": String(state.field(errorMarks).size > 0),
         })),
       ],
     }),
@@ -88,13 +91,14 @@ export function createEditor(parent, text, labelID) {
   return {
     text: () => view.state.doc.toString(),
     focus: () => view.focus(),
-    clearError: () => view.dispatch({ effects: setError.of(null) }),
+    clearErrors: () => view.dispatch({ effects: setErrors.of(null) }),
     // The compiler counts columns in whole characters, and CodeMirror in UTF-16 units.
-    showError(line, column) {
-      if (line > view.state.doc.lines) return;
-      const { from, text } = view.state.doc.line(line);
-      const at = from + [...text].slice(0, column - 1).join("").length;
-      view.dispatch({ effects: [setError.of(at), EditorView.scrollIntoView(at)] });
+    showErrors(problems) {
+      const at = problems.filter(({ line }) => line <= view.state.doc.lines).map(({ line, column }) => {
+        const { from, text } = view.state.doc.line(line);
+        return from + [...text].slice(0, column - 1).join("").length;
+      });
+      if (at.length) view.dispatch({ effects: [setErrors.of(at), EditorView.scrollIntoView(at[0])] });
     },
   };
 }

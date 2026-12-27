@@ -33,7 +33,7 @@ func runMain(s *Scene, out, check string) error {
 		}
 		hand, err := Parse(string(src))
 		if err != nil {
-			return fmt.Errorf("%s:%w", check, err)
+			return err.(Errors).In(check)
 		}
 		if err := Check(hand, s); err != nil {
 			return fmt.Errorf("%s: %w", check, err)

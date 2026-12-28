@@ -22,6 +22,9 @@ func (r *reader) readFlowchartStatement(t token) (any, error) {
 		return nil, t.notName()
 	}
 	if t.kind == ident {
+		if err := r.hyphenDeclared(t, shapeWords(boxShapes)); err != nil {
+			return nil, err
+		}
 		switch {
 		case r.declares():
 			if r.began {

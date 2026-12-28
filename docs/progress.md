@@ -15,11 +15,12 @@ order and work alone, with the full tests in between.
 | #3: a map's nodes read `key: value` | `hash-entries` |
 | Arrowheads stay on top of a highlight **(user)** | `arrowheads-on-top` |
 | #5, #10, #2 and #4, which break files and must be published together | `breaking-notation` |
+| #9: errors that say what to write for blank cells and names with hyphens | `breaking-notation` |
 
 All passed `build.sh` and `browsercheck`. `breaking-notation` has everything. Nothing is merged or pushed. The commits say "Closes", so GitHub closes
 the issues once they reach `main`, and each push there publishes the site.
 
-**Next:** #9, whose error about hyphens comes from reading declarations.
+**Every issue from the review is done.** Next, the user decides whether to merge `breaking-notation` into `main` and push, which publishes it.
 
 **Chosen by Claude alone on 2026-12-27, for the user to confirm:**
 

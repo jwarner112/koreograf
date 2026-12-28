@@ -1,6 +1,9 @@
 package koreograf
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 // The syntax tree of a system, which follows grammar/system.ebnf. It holds what
 // was written, without checking what it means: parse_system.go does that.
@@ -67,6 +70,9 @@ func (r *reader) readSystemStatement(t token) (any, error) {
 		return nil, t.notName()
 	}
 	if t.kind == ident {
+		if err := r.hyphenDeclared(t, systemTypes); err != nil {
+			return nil, err
+		}
 		switch {
 		case r.declares():
 			if r.began {
@@ -99,10 +105,20 @@ func (r *reader) readSystemStatement(t token) (any, error) {
 	return nil, t.errorf("expected a component such as API: service, a message, an inspector, a line such as API -> DB, layout, mark or step; found %s", t)
 }
 
+// systemTypes are the types that a declaration in a system can have.
+var systemTypes = append(shapeWords(componentShapes), "message", "inspector")
+
+func shapeWords(shapes []ComponentShape) (words []string) {
+	for _, s := range shapes {
+		words = append(words, string(s))
+	}
+	return words
+}
+
 func (r *reader) readDeclaration(name token) (*declarationSyntax, error) {
 	d := &declarationSyntax{name: name, label: r.label()}
 	shape := r.next()
-	if shape.kind != ident || shape.text != "message" && shape.text != "inspector" && !slices.Contains(componentShapes, ComponentShape(shape.text)) {
+	if shape.kind != ident || !slices.Contains(systemTypes, shape.text) {
 		return d, shape.errorf("expected service, database, queue, person, message or inspector, found %s", shape)
 	}
 	d.shape = shape
@@ -160,6 +176,9 @@ func (r *reader) readProperties(owner string) (*propertiesSyntax, error) {
 			return ps, key.errorf("expected a property such as status: \"new\", or \"}\", found %s", key)
 		}
 		ps.items = append(ps.items, propertySyntax{key: key})
+		if name, _ := r.hyphenated(key); name != "" && key.kind == ident {
+			return ps, key.errorf("a name cannot contain hyphens: write %q in quotes, or %s", name, strings.ReplaceAll(name, "-", "_"))
+		}
 		if err := r.punct(":"); err != nil {
 			return ps, err
 		}

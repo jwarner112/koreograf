@@ -59,7 +59,7 @@ step "Move 11 back" { swap t[1], t[2] }
 ```
 
 - Empty cells can be highlighted, marked, pointed at and swapped, but not copied from.
-- Only arrays have them. The cells of a matrix can be blank instead.
+- Only arrays have them. Write `""` to leave a matrix's cell or a node blank.
 
 ![Hash table with linear probing](examples/linear-probing/linear-probing.svg)
 

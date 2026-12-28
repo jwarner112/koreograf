@@ -50,6 +50,53 @@ func TestOldFormsSayWhatToWrite(t *testing.T) {
 	}
 }
 
+// A hyphen joins two names, so order-api looks like a line.
+func TestNamesWithHyphens(t *testing.T) {
+	for src, want := range map[string]string{
+		"system\norder-api: service":                      "2:1: a name cannot contain hyphens: write order_api, not order-api",
+		"system\nthe-order-api-2 \"Order API\": database": "2:1: a name cannot contain hyphens: write the_order_api_2, not the-order-api-2",
+		"system\nmy-order: message { a: 1 }":              "2:1: a name cannot contain hyphens: write my_order, not my-order",
+		"flowchart\nis-done \"Done?\": decision":          "2:1: a name cannot contain hyphens: write is_done, not is-done",
+		"algorithm\nmy-list: list = {a: 1}":               "2:1: a name cannot contain hyphens: write my_list, not my-list",
+		"algorithm\nl: list = {first-node: 1}":            "2:12: a name cannot contain hyphens: write first_node, not first-node",
+		"system\nA: service { content-type: 1 }":          `2:14: a name cannot contain hyphens: write "content-type" in quotes, or content_type`,
+		// One mistake is reported once, although the name is used again.
+		"system\norder-api: service\nDB: database\norder-api -> DB\nstep \"x\" { highlight order-api; mark DB }":       "2:1: a name cannot contain hyphens: write order_api, not order-api",
+		"algorithm\nmy-list: list = {a-b: 1}\nstep \"x\" { set my-list{a} = 2; mark my-list }":                         "2:1: a name cannot contain hyphens: write my_list, not my-list",
+		"flowchart\nis-done: decision\nB: process\nis-done -> B\nstep \"x\" { visit is-done }\nstep \"y\" { visit Z }": "2:1: a name cannot contain hyphens: write is_done, not is-done\n6:18: there is no box called Z: declare it first, as in Z: process",
+		// These are lines.
+		"system\nA: service\nB: service\nA-B: \"TLS\"\nstep \"x\" { }": "",
+		"system\nA: service\nB: service\nA - B\nstep \"x\" { }":        "",
+		"system\nA: service\nB: service\nA-B: TLS":                     `4:6: text goes in quotes: write "TLS", not TLS`,
+		"algorithm\ng: graph = {order-api: 4}":                         "",
+	} {
+		_, err := Parse(src)
+		if want == "" && err != nil || want != "" && (err == nil || err.Error() != want) {
+			t.Errorf("%s\ngot  %v\nwant %s", src, err, want)
+		}
+	}
+}
+
+// Only arrays have empty cells, but anything can be left blank.
+func TestBlankValues(t *testing.T) {
+	const start = "algorithm\nm: matrix = [[1, 2]]\nl: list = {a: 1}\ng: graph = {A}\nh: hash[1] = [0: {k: 5}]\nq: queue = [1]\n"
+	const want = `only arrays have empty cells: write "" to leave this blank, or "_" for an underscore`
+	for _, action := range []string{"set m[0][1] = %", "set l{a} = %", "set g{A} = %", "set h{k} = %", "push q %", "new l{b} = %"} {
+		write := func(value string) string {
+			return start + `step "s" { ` + strings.Replace(action, "%", value, 1) + " }"
+		}
+		if _, err := Parse(write("_")); err == nil || !strings.HasSuffix(err.Error(), want) {
+			t.Errorf("%s: got %v", action, err)
+		}
+		s, err := Parse(write(`""`))
+		if err != nil {
+			t.Errorf("%s: %v", action, err)
+			continue
+		}
+		checkSVG(t, Render(s))
+	}
+}
+
 func TestRecordedNames(t *testing.T) {
 	r := NewAlgorithm("")
 	NewArray(r, "a1", []int{5})

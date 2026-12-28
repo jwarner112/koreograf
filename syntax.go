@@ -3,6 +3,7 @@ package koreograf
 import (
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 // reader reads tokens and checks only that they are well formed, as the files in
@@ -175,7 +176,67 @@ func (r *reader) value() (token, error) {
 }
 
 func (t token) notEmpty() error {
-	return t.errorf("only arrays have empty cells; for an underscore, write \"_\" in quotes")
+	return t.errorf("only arrays have empty cells: write \"\" to leave this blank, or \"_\" for an underscore")
+}
+
+// hyphenated returns a name with hyphens in it, such as order-api, if the next tokens go on that way right
+// after first. It is empty if they do not. The end is the token after it.
+func (r *reader) hyphenated(first token) (name string, end int) {
+	name, end = first.text, r.pos
+	last := first
+	for end+1 < len(r.toks) {
+		hyphen, part := r.toks[end], r.toks[end+1]
+		if !hyphen.is("-") || !hyphen.touches(last) || !part.touches(hyphen) || part.kind != ident && part.kind != number {
+			break
+		}
+		name, last, end = name+"-"+part.text, part, end+2
+	}
+	if end == r.pos {
+		return "", end
+	}
+	return name, end
+}
+
+// touches reports whether t comes right after another token, without a space.
+func (t token) touches(before token) bool {
+	return t.line == before.line && t.col == before.col+utf8.RuneCountInString(before.text)
+}
+
+// hyphenDeclared rejects a declaration such as order-api: service, which looks like a line from order to api
+// until the type of thing.
+func (r *reader) hyphenDeclared(first token, types []string) error {
+	name, end := r.hyphenated(first)
+	if name == "" {
+		return nil
+	}
+	if r.toks[end].kind == str {
+		end++ // a label
+	}
+	if end+1 < len(r.toks) && r.toks[end].is(":") && r.toks[end+1].kind == ident && slices.Contains(types, r.toks[end+1].text) {
+		return r.noHyphens(first, name)
+	}
+	return nil
+}
+
+// noHyphens explains a name with hyphens, whose first part has just been read. From here on it is read as one name,
+// so that using it does not cause more errors.
+func (r *reader) noHyphens(first token, name string) error {
+	better := strings.ReplaceAll(name, "-", "_")
+	err := first.errorf("a name cannot contain hyphens: write %s, not %s", better, name)
+	all := *r
+	toks := slices.Clone(r.toks[:r.pos-1])
+	for i := r.pos - 1; i < len(r.toks); {
+		t := r.toks[i]
+		all.pos = i + 1
+		if found, end := all.hyphenated(t); found == name && t.kind == ident {
+			t.text, i = better, end
+		} else {
+			i++
+		}
+		toks = append(toks, t)
+	}
+	r.toks = toks
+	return err
 }
 
 // nodeName reads the name of a node or component.

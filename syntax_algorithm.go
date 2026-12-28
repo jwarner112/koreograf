@@ -207,6 +207,9 @@ func (r *reader) readAlgorithmStatement(t token) (any, error) {
 		return nil, t.notName()
 	}
 	if t.kind == ident {
+		if name, _ := r.hyphenated(t); name != "" {
+			return nil, r.noHyphens(t, name)
+		}
 		if r.declares() {
 			if r.began {
 				return nil, t.errorf("declare every structure and pointer before the first step")
@@ -358,6 +361,9 @@ func (r *reader) readNodes(d declared, kind Kind) (*nodesSyntax, error) {
 		node, err := r.nodeName()
 		if err != nil {
 			return err
+		}
+		if name, _ := r.hyphenated(node); name != "" {
+			return r.noHyphens(node, name)
 		}
 		n := nodeSyntax{name: node}
 		if n.label, err = r.nodeLabel(); err != nil {

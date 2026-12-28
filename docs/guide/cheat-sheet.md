@@ -44,8 +44,8 @@ go run ./cmd/koreograf -o out.svg steps.kgf
 - A step is `step "Caption" { actions }`. Its actions apply in order, then animate together, so a step cannot
   copy from a cell that it has already changed.
 - Put each action on its own line, or put `;` between them.
-- Everything is declared as `name: type`. A name is one word that starts with a letter.
-- Values are numbers or `"text in quotes"`. A word without quotes is always a name. `_` means nothing is there.
+- Everything is declared as `name: type`. A name is one word that starts with a letter, without hyphens, such as `order_api`.
+- Values are numbers or `"text in quotes"`. A word without quotes is always a name. `_` means nothing is there, and `""` leaves a value blank.
 - `[ ]` holds positions, and `{ }` holds names.
 - `#` starts a comment.
 

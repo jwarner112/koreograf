@@ -87,7 +87,7 @@ If you have this repository and Go, you can also draw without a browser: `go run
 - Declare everything first, one thing on each line. Steps come after, and nothing can be declared after the first step.
 - A step is `step "Caption" { ... }`. Put `;` or a new line between actions. The actions of one step animate together, so if one thing
   must wait for another, put it in a later step.
-- Everything is declared as `name: type`. Names are single words that start with a letter, such as `API`. For more words, add a label before
+- Everything is declared as `name: type`. Names are single words that start with a letter, such as `API` or `order_api`, without hyphens. For more words, add a label before
   the colon: `API "Order API": service`.
 - In an algorithm, structures, pointers and nodes can have a label too, as in `l "Orders": list = {a "oldest": 3}`. Steps always use the name.
 - Text is always in quotes. A word without quotes is always a name.

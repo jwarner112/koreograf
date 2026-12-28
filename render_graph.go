@@ -22,9 +22,6 @@ func (r *renderer) nodeNames(a int) {
 		return
 	}
 	for i, name := range r.s.Structures[a].Nodes {
-		if r.s.isBucket(Cell{a, i}) {
-			continue
-		}
 		var at []point
 		var visible []float64
 		for k := range r.s.Frames {
@@ -43,12 +40,14 @@ func truth(b bool) float64 {
 	return 0
 }
 
-// named reports whether a graph or hash table needs its node names drawn beside
-// the nodes. In lists and trees they only serve the notation.
+// named reports whether a graph needs its node names drawn beside the nodes. In lists
+// and trees they only serve the notation, and a map has them in its nodes.
 func (l *layout) named(a int) bool {
-	if k := l.s.Structures[a].Kind; k != KindGraph && k != KindHash {
-		return false
-	}
+	return l.s.Structures[a].Kind == KindGraph && l.differ(a)
+}
+
+// differ reports whether any node ever has a value other than its name.
+func (l *layout) differ(a int) bool {
 	names := l.s.Structures[a].Nodes
 	return slices.ContainsFunc(l.s.Frames, func(f Frame) bool {
 		for i, id := range f.Order[a] {

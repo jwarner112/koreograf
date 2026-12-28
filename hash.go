@@ -55,8 +55,8 @@ func (h *Hash[K, V]) emphasize(how emphasis, color Color, i int) {
 	h.rec.marking(how, color).emphasize(how, color, Cell{h.id, i})
 }
 
-// New creates an unlinked node. Its key is drawn beside its value, unless every
-// key in the table is the same as its value, as in a set.
+// New creates an unlinked node, drawn as "key: value". If every key in the table is the
+// same as its value, as in a set, only the keys are shown.
 func (h *Hash[K, V]) New(key K, v V) *HashNode[K, V] {
 	i := h.rec.scene.addNode(h.id, fmt.Sprint(key), fmt.Sprint(v))
 	return &HashNode[K, V]{core: core[V]{h.rec, Cell{h.id, i}, v}, key: key}

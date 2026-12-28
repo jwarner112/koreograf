@@ -14,6 +14,7 @@
 .koreograf-92422af1 .name { font-size: 16px; dominant-baseline: central; }
 .koreograf-92422af1 .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
 .koreograf-92422af1 .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+.koreograf-92422af1 .entry-key { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; fill-opacity: 0.75; dominant-baseline: central; }
 .koreograf-92422af1 .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
 .koreograf-92422af1 .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
 .koreograf-92422af1 .link { fill: none; stroke: var(--muted); stroke-width: 2; }

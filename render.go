@@ -389,7 +389,7 @@ func (r *renderer) gaps(id string, a int, lines []curve, ends [][2]int, visible 
 			continue
 		}
 		fmt.Fprintf(r, `<rect width="%s" height="%s" rx="%s" fill="#000"/></g></g>`,
-			num(r.boxW(i)+2*gapW), num(cellH+2*gapW), num(r.radius(Cell{a, i})+gapW))
+			num(r.cellWidth(Cell{a, i})+2*gapW), num(cellH+2*gapW), num(r.radius(Cell{a, i})+gapW))
 	}
 	fmt.Fprintf(r, `</mask><g mask="url(#%s-gaps-%s)">`+"\n", r.class, id)
 	return func() { r.WriteString("</g>\n") }
@@ -397,6 +397,7 @@ func (r *renderer) gaps(id string, a int, lines []curve, ends [][2]int, visible 
 
 // elements draws in ID order, so a written value covers the one it replaces.
 func (r *renderer) elements() {
+	r.drawEntries()
 	for id := range r.s.Values {
 		r.element(id, false)
 		r.element(id, true)
@@ -404,7 +405,8 @@ func (r *renderer) elements() {
 }
 
 // element draws one element through all frames. inTree selects a heap's second
-// view, which other structures do not have.
+// view, which other structures do not have. In a map only the value is an element, since
+// the key and the box stay when it changes.
 func (r *renderer) element(id int, inTree bool) {
 	const instant = 0.01
 	frames := r.s.Frames
@@ -434,8 +436,13 @@ func (r *renderer) element(id int, inTree bool) {
 		if inTree && c.Structure == home.Structure {
 			return r.tree[c.Structure][c.Index]
 		}
-		return r.pos[c.Structure][k][c.Index]
+		p := r.pos[c.Structure][k][c.Index]
+		if e := r.entry(c); e != nil {
+			p.x += e.value + (textWidth(r.s.Values[id], valueRune)-r.cellW)/2 // as if in the middle of a cell
+		}
+		return p
 	}
+	valueOnly := r.entry(home) != nil
 
 	// Before it exists, it waits where it will appear.
 	birth, copied := at(first, home), false
@@ -498,7 +505,7 @@ func (r *renderer) element(id int, inTree bool) {
 	}
 	if last < len(frames)-1 {
 		c, next := cells[last], frames[last+1]
-		if kind != KindQueue && next.alive(c.Structure, c.Index) && !r.s.Empty[next.Order[c.Structure][c.Index]] {
+		if kind != KindQueue && !valueOnly && next.alive(c.Structure, c.Index) && !r.s.Empty[next.Order[c.Structure][c.Index]] {
 			t := r.settleOf(last + 1) // stay until the replacement has covered it
 			shown = append(shown, key[float64]{t, 1}, key[float64]{t + instant, 0})
 		} else {
@@ -512,6 +519,10 @@ func (r *renderer) element(id int, inTree bool) {
 	r.animate("x", xs, ease)
 	fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0].v))
 	r.animate("y", ys, ease)
+	if valueOnly {
+		fmt.Fprintf(r, `<text class="value" x="%s" y="%s">%s</text></g></g>`+"\n", num(r.cellW/2), num(cellH/2), esc(r.s.Values[id]))
+		return
+	}
 	radius := r.radius(home)
 	if inTree {
 		radius = cellH / 2
@@ -571,7 +582,7 @@ func (r *renderer) pointers() {
 				}
 			}
 			at := r.target(k, c)
-			xs = append(xs, at.x+r.cellW/2)
+			xs = append(xs, at.x+r.cellWidth(c)/2)
 			ys = append(ys, at.y+cellH+6+float64(slot)*pointerH)
 		}
 		fmt.Fprintf(r, `<g class="pointer" transform="translate(%s 0)">`, num(xs[0]))

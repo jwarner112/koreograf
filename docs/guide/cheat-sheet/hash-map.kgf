@@ -1,0 +1,11 @@
+algorithm
+
+hash ages[3] = [0: [ann: 41], 2: [bob: 7]]
+
+step "Ann has a birthday" {
+  set ages{ann} = 42
+}
+step "Bob is as old as Ann" {
+  set ages{bob} = ages{ann}
+}
+step "Look at Bob" { mark ages{bob} }

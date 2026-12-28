@@ -16,6 +16,7 @@ type layout struct {
 	weights       [][]point      // of the graph being drawn, by frame and edge
 	widths        []float64      // of each component in a system or box in a flowchart, which differ; else nil
 	routes        [][]route      // routes[frame]: the paths of a system's messages
+	entries       [][]entry      // entries[structure][node] of a map, which differ in width; else nil
 	detours       map[int]detour // by edge: a flowchart's lines that go round something
 	windows       []window       // a system's inspectors, if they are ever open
 	windowsBelow  bool           // or else beside it
@@ -31,8 +32,14 @@ func newLayout(s *Scene) *layout {
 		return newSystemLayout(s)
 	}
 	l := &layout{s: s, cellW: 64}
-	for _, v := range append(append([]string{}, s.Values...), s.Pointers...) {
-		l.cellW = max(l.cellW, textWidth(v, 12)+20)
+	inEntry := l.placeEntries()
+	for id, v := range s.Values {
+		if !inEntry[id] {
+			l.cellW = max(l.cellW, textWidth(v, valueRune)+20)
+		}
+	}
+	for _, name := range s.Pointers {
+		l.cellW = max(l.cellW, textWidth(name, valueRune)+20)
 	}
 
 	// Leave a column for pointers at nothing or just before an array.
@@ -69,9 +76,6 @@ func newLayout(s *Scene) *layout {
 		pitch := cellH + max(levelGap, pointers)
 		if st.Kind == KindHash {
 			pitch = cellH + max(rowGap, pointers)
-			if l.named(a) {
-				pitch += labelH
-			}
 		}
 		if st.Kind == KindMatrix {
 			pitch = cellH + max(cellGap, pointers)
@@ -108,7 +112,7 @@ func newLayout(s *Scene) *layout {
 		}
 		for k, f := range s.Frames {
 			for i, p := range cells[k] {
-				right = max(right, l.left+p.x+l.cellW)
+				right = max(right, l.left+p.x+l.cellWidth(Cell{a, i}))
 				body = max(body, p.y)
 				if (st.Kind == KindList || st.Kind == KindHash) && f.alive(a, i) {
 					if to := f.Links[a][i][next]; to != none {
@@ -224,18 +228,18 @@ func (l *layout) place(a, k int, levelH float64) []point {
 	case KindHash:
 		// A row per bucket, then one for chains that no bucket leads to.
 		buckets := l.s.Structures[a].Buckets
-		loose := 1 // the next free column of the last row
+		loose := l.step(a) // where there is room in the last row
 		for _, chain := range f.walk(a) {
-			first := chain[0].node
-			for x, v := range chain {
-				if first < buckets {
-					out[v.node] = point{float64(x) * l.step(a), float64(first) * levelH}
-				} else {
-					out[v.node] = point{float64(loose+x) * l.step(a), float64(buckets) * levelH}
-				}
+			row, x := chain[0].node, 0.0
+			if row >= buckets {
+				row, x = buckets, loose
 			}
-			if first >= buckets {
-				loose += len(chain) + 1
+			for _, v := range chain {
+				out[v.node] = point{x, float64(row) * levelH}
+				x += l.cellWidth(Cell{a, v.node}) + listGap
+			}
+			if row == buckets {
+				loose = x + l.step(a)
 			}
 		}
 	case KindTree:
@@ -309,8 +313,12 @@ func (l *layout) arc(a, k, from, to int) float64 {
 	}
 	dx := l.pos[a][k][to].x - l.pos[a][k][from].x
 	steps := math.Abs(dx) / l.step(a)
+	apart := dx - l.cellWidth(Cell{a, from})
+	if dx < 0 {
+		apart = -dx - l.cellWidth(Cell{a, to})
+	}
 	mutual := l.s.Frames[k].alive(a, to) && l.s.Frames[k].Links[a][to][next] == from
-	if steps > 0.5 && steps < 1.5 && (dx > 0 || !mutual) {
+	if dx != 0 && apart < listGap+1 && (dx > 0 || !mutual) {
 		return 0
 	}
 	return min(18+10*steps, 70)
@@ -320,6 +328,7 @@ func (l *layout) arc(a, k, from, to int) float64 {
 // any arrow can morph into any other.
 func (l *layout) arrow(a, k, from, field, to int) curve {
 	p, q := l.pos[a][k][from], l.pos[a][k][to]
+	pw, qw := l.cellWidth(Cell{a, from}), l.cellWidth(Cell{a, to})
 	var start, end point
 	if l.s.Structures[a].Kind == KindTree {
 		start = point{p.x + l.cellW/4, p.y + cellH}
@@ -328,20 +337,20 @@ func (l *layout) arrow(a, k, from, field, to int) curve {
 		}
 		end = point{q.x + l.cellW/2, q.y - 2}
 	} else if p.y != q.y && q.x <= p.x { // between rows of a hash table
-		start, end = point{p.x + l.cellW/2, p.y}, point{q.x + l.cellW/2, q.y + cellH + 2}
+		start, end = point{p.x + pw/2, p.y}, point{q.x + qw/2, q.y + cellH + 2}
 		if q.y > p.y {
 			start.y, end.y = p.y+cellH, q.y-2
 		}
 	} else if h := l.arc(a, k, from, to); h > 0 {
-		start, end = point{p.x + l.cellW/2, p.y}, point{q.x + l.cellW/2, q.y - 2}
+		start, end = point{p.x + pw/2, p.y}, point{q.x + qw/2, q.y - 2}
 		if from == to {
 			start.x, end.x = start.x-12, end.x+12
 		}
 		return curve{start, {start.x, start.y - h*4/3}, {end.x, end.y - h*4/3}, end}
 	} else if q.x > p.x {
-		start, end = point{p.x + l.cellW, p.y + cellH/2}, point{q.x - 2, q.y + cellH/2}
+		start, end = point{p.x + pw, p.y + cellH/2}, point{q.x - 2, q.y + cellH/2}
 	} else {
-		start, end = point{p.x, p.y + cellH/2}, point{q.x + l.cellW + 2, q.y + cellH/2}
+		start, end = point{p.x, p.y + cellH/2}, point{q.x + qw + 2, q.y + cellH/2}
 	}
 	third := point{(end.x - start.x) / 3, (end.y - start.y) / 3}
 	return curve{start, {start.x + third.x, start.y + third.y}, {end.x - third.x, end.y - third.y}, end}
@@ -429,6 +438,14 @@ func (l *layout) boxW(i int) float64 {
 	return l.cellW
 }
 
+// cellWidth is the width of the box drawn at a cell.
+func (l *layout) cellWidth(c Cell) float64 {
+	if e := l.entry(c); e != nil {
+		return e.width
+	}
+	return l.boxW(c.Index)
+}
+
 // radiusOf is the corner radius of a graph's node or a system's component.
 func (l *layout) radiusOf(i int) float64 {
 	if l.widths != nil && !slices.Contains([]ComponentShape{ShapePerson, ShapeTerminal}, l.s.Structures[0].Shapes[i]) {
@@ -442,7 +459,8 @@ func (l *layout) radiusOf(i int) float64 {
 func (l *layout) under(line curve, k int, c Cell) bool {
 	const samples = 200
 	p, radius := l.pos[c.Structure][k][c.Index], l.radius(c)
-	centre := point{p.x + l.boxW(c.Index)/2, p.y + cellH/2}
+	width := l.cellWidth(c)
+	centre := point{p.x + width/2, p.y + cellH/2}
 	sides := l.sidesOf(c.Index)
 	for i := range samples + 1 {
 		q := line.at(float64(i) / samples)
@@ -453,7 +471,7 @@ func (l *layout) under(line curve, k int, c Cell) bool {
 			continue
 		}
 		// How far q is outside the box shrunk by its corner radius.
-		dx := max(0, math.Abs(q.x-centre.x)-(l.boxW(c.Index)/2-radius))
+		dx := max(0, math.Abs(q.x-centre.x)-(width/2-radius))
 		dy := max(0, math.Abs(q.y-centre.y)-(cellH/2-radius))
 		if math.Hypot(dx, dy) < radius+touching {
 			return true

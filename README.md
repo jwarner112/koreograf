@@ -146,7 +146,7 @@ A hash table has numbered buckets, each leading to a chain of nodes:
 algorithm
 
 hash h[5] = [1: [6, 11], 3: [8]]    # 5 buckets; the others are empty
-hash ages[3] = [0: [ann: 41]]       # a map: 41, with its key beside it
+hash ages[3] = [0: [ann: 41]]       # a map, drawn as ann: 41
 
 step "16 mod 5 = 1" { highlight h[1] }
 step "Put 16 at the front" {
@@ -156,6 +156,7 @@ step "Put 16 at the front" {
 }
 ```
 
+- A node shows `key: value`, or only the key if every key in the table equals its value. Setting or copying a value leaves the key in place.
 - `h[1]` is a bucket, and `h{6}` is the node with key 6. You work out the bucket yourself.
 - Chains arrange themselves when links change. A node that no bucket leads to waits in a row below.
 

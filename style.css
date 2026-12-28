@@ -11,6 +11,7 @@ ROOT .name, ROOT .index, ROOT .value, ROOT .weight, ROOT .node-name, ROOT .point
 ROOT .name { font-size: 16px; dominant-baseline: central; }
 ROOT .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
 ROOT .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+ROOT .entry-key { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; fill-opacity: 0.75; dominant-baseline: central; }
 ROOT .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
 ROOT .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
 ROOT .link { fill: none; stroke: var(--muted); stroke-width: 2; }

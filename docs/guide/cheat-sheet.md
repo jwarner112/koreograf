@@ -13,7 +13,7 @@
   middle](#queue-in-the-middle) · [heap](#heap)
 - **[Lists and trees](#lists-and-trees)**: [add to a list](#add-to-a-list) · [remove from a list](#remove-from-a-list)
   · [change a tree](#change-a-tree)
-- **[Hash tables](#hash-tables)**: [add to a bucket](#add-to-a-bucket)
+- **[Hash tables](#hash-tables)**: [add to a bucket](#add-to-a-bucket) · [keys with values](#keys-with-values)
 - **[Graphs](#graphs)**: [nodes and weights](#nodes-and-weights) · [add and remove edges](#add-and-remove-edges) ·
   [rearrange a graph](#rearrange-a-graph)
 - **[Systems](#systems)**: [parts and lines](#parts-and-lines) · [style a
@@ -473,7 +473,30 @@ step "Put 7 at the front" {
 
 </div>
 
-For a map, write `hash ages[3] = [0: [ann: 41]]` and `new ages{bob} = 7`.
+### Keys with values
+
+<div class="pair" markdown="1">
+
+```kgf
+algorithm
+
+hash ages[3] = [0: [ann: 41], 2: [bob: 7]]
+
+step "Ann has a birthday" {
+  set ages{ann} = 42
+}
+step "Bob is as old as Ann" {
+  set ages{bob} = ages{ann}
+}
+step "Look at Bob" { mark ages{bob} }
+```
+
+![Two nodes read ann: 41 and bob: 7. The 41 becomes 42, and then a copy of the 42 slides from Ann to Bob and replaces the 7. The keys stay. Bob's node is marked.](cheat-sheet/hash-map.svg)
+
+</div>
+
+Name a node by its key. Setting a value replaces only the value. Add a node with `new ages{cat} = 3`. A table in which every key
+is the same as its value shows only the keys, as in the drawing before this one.
 
 ## Graphs
 

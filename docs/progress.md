@@ -35,7 +35,9 @@ of these is wanted soon; the others are not chosen yet:
 2. Doubly linked lists, trees with any number of children, and skip lists.
 3. A speed button in the player, asked for by the user "for later".
 4. Command line and editor tools, also asked for by the user "for later".
-5. Styling, which waits until the user returns to it.
+5. Instructions that let any AI write the notation, asked for on 2026-12-27. Begun: there is a skill for it.
+6. An accessibility review, asked for on 2026-12-27. High contrast and colorblind modes need themes first.
+7. Styling and themes. Not a top priority **(user)**, and the approach is still open.
 
 Done on 2026-12-23, in order: modes, with everything existing moved under `algorithm`; hash tables with
 chaining; breaks in lines that pass under shapes; matrices; `Step` split into `Step` and `Stepf`; empty array cells;
@@ -186,10 +188,19 @@ that say how to fix them.
    - [ ] Groups, such as a box around several services
    - [ ] Changing a system during a step: new components and lines, or another layout
 
-## TODO: styling options
+## TODO: styling and themes
 
-Asked for by the user. Must be available both in the notation and in the Go API, there probably as
-an optional struct such as `StylingOptions`. The syntax and names are not designed yet.
+**Themes (user, 2026-12-27).** The user wants them, is not sure how to go about it, and says that it is not a top priority. It may mean
+steering the syntax away from explicit styling. Just something to think about, so nothing is decided.
+
+- [ ] Themes for a whole drawing
+- [ ] High contrast and colorblind themes, which the accessibility review below needs
+- [ ] Decide what stays in the notation. It has two kinds of explicit styling now: mark colors, as in `mark a[0] red`, and line styles
+
+Every color is already a CSS variable at the top of `style.css`, with a second set for dark mode, so a theme could be another set.
+
+The list below is older. It was asked for as options in both the notation and the Go API, there probably as an optional struct such as
+`StylingOptions`. Themes may replace part of it, so settle them first.
 
 - [ ] Shapes (cells, nodes, slots): fill, outline colour and width, opacity, corner radius
 - [x] Thick, dashed, dotted and moving lines, as in `A => B` and `A -->> B` **(user)**
@@ -202,10 +213,53 @@ an optional struct such as `StylingOptions`. The syntax and names are not design
 
 To settle first:
 
+- [ ] Whether marks name a color or a meaning, such as `visited`, which a theme would then color. Colors were chosen before, since meanings
+      would need defining somewhere: see [design.md](design.md)
+- [ ] Who picks the theme: the author, the page, or the viewer's own settings
 - [ ] What a style can apply to: the whole drawing, one structure, one element, or all of these
 - [ ] Whether a style can change during a step, and so animate
 - [ ] How a chosen colour behaves in dark mode
 - [ ] What the text outlines that hide lines behind them (`--bg`) do on a transparent background
+
+## TODO: accessibility
+
+Asked for by the user on 2026-12-27: review everything for accessibility and best practices. That means the drawings, the player, the
+guides and the playground. The styling work should at least make high contrast and colorblind modes possible.
+
+- [ ] Review it all, and list what is wrong before fixing it
+- [ ] High contrast and colorblind modes, once there are themes
+- [ ] The two checks still to do above: reaching the controls with the Tab key, and the reduced-motion setting
+
+Questions for the review, none discussed with the user:
+
+- What does a screen reader get from a drawing? It has a title and every caption as its description, and the buttons and the step slider
+  have names. Nobody has listened to it, and nothing announces a new step while it plays.
+- Does anything rely on color alone? Marks differ only by color, while lines now differ by style too.
+- An image plays by itself, loops, and cannot be paused, since that needs the script. What should people who need it still do?
+
+## TODO: instructions for AI
+
+Asked for by the user on 2026-12-27: any AI that reads the docs should be able to use koreograf at once. The user imagines bringing it into a video
+call that has an AI, and making diagrams by describing them. The instructions must be easy to find, and comprehensive. This is the
+aim under "diagram modes", of dictating what a system does while an AI writes the notation.
+
+- [x] A skill in the repository, `.claude/skills/koreograf`, with the whole notation and how to draw in the playground with a browser **(user)**
+- [x] A test that its examples parse, and that it names every action, shape, line, layout and color
+- [x] How to tell a bug from a mistake, and report it in enough detail that Claude could fix it from the report alone **(user)**
+- [x] Trying its playground instructions and its fact script on the live site, in the Claude app's browser. No report has been submitted yet
+- [ ] A place on the site where any AI will find the same instructions
+- [ ] Try the notation: give only the instructions to an AI that has not seen the project, describe some diagrams, and count what parses first time
+
+Ideas, none discussed with the user:
+
+- `llms.txt` on the site is a common place for this, with one plain file that holds everything. `grammar/` is already exact, but does not say
+  what things mean or which mode to choose.
+- An AI needs to correct itself, so the instructions should say how to check its notation. Errors already say where and how to fix it.
+- In a call, something has to draw the notation. For now that is an AI with a browser. The playground could also take steps in a link.
+- **WebMCP, noted for later (user).** A page offers tools to an AI in the browser, so the playground could offer "draw this" and use the
+  WebAssembly it already has. In May 2026 Chrome planned to try it in versions 149 to 156. The site cannot be an ordinary MCP
+  server, since GitHub Pages only serves files and answers a POST with an error. That would need a small hosted server, or a local one.
+- Speech corrects itself and changes its mind, so it may help to say how to change a drawing without starting again.
 
 ## TODO: player controls
 

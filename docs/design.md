@@ -181,6 +181,13 @@ The agreed direction, from before a second mode exists. **(user)**
   keys, which are data and not made up, so they can be numbers or quoted text too.
 - **Nodes of lists and trees need a name and a value.** **(user)** A node used to take its starting value as its name, which then went stale: after
   `set l{7} = 4`, `l{7}` was the box that shows 4.
+- **Labels are for readers, and steps use names.** **(user)** The label of a structure, pointer or graph node takes the place of its name, and the others go
+  above their node in small text. `Scene` keeps names and labels apart, and only the renderer puts a label in an element, so `-check` cannot see
+  them. In Go it is `SetLabel` everywhere, as graph edges already had, and it panics after the step that adds the node.
+- **Text above a node makes room for itself.** The columns of its structure move apart until nothing touches, in any step. Where an arrow ends in
+  the middle of a node's top, the text goes beside it: away from the parent in a tree, always to the right in a list or hash table, so that it
+  does not jump as links change, and in a graph on the side that fewer edges cross.
+- **A labelled graph shows each label once**: inside the node, or above it while the node shows something else.
 - **The recorder makes up names**: the first letter of the type and the next number, as in `n24` or `a12`. **(user)** Each letter has one count for
   the whole drawing, which skips names in use. A structure or pointer gets one only if the program passes `""`, since `-check` matches those by
   name. It does not compare the names of list and tree nodes, but suggests them, and picks others if the hand-written steps use them already.

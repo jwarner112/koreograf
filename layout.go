@@ -17,6 +17,9 @@ type layout struct {
 	widths        []float64      // of each component in a system or box in a flowchart, which differ; else nil
 	routes        [][]route      // routes[frame]: the paths of a system's messages
 	entries       [][]entry      // entries[structure][node] of a map, which differ in width; else nil
+	text          []string       // text[element]: what it shows, which can be a label
+	sides         [][][]float64  // sides[structure][frame][node]: where the text above it goes
+	spread        []float64      // by structure: how much further apart than usual its columns are, for labels
 	detours       map[int]detour // by edge: a flowchart's lines that go round something
 	windows       []window       // a system's inspectors, if they are ever open
 	windowsBelow  bool           // or else beside it
@@ -31,28 +34,35 @@ func newLayout(s *Scene) *layout {
 	if s.Mode != ModeAlgorithm {
 		return newSystemLayout(s)
 	}
-	l := &layout{s: s, cellW: 64}
+	l := &layout{s: s, cellW: 64, text: texts(s), sides: make([][][]float64, len(s.Structures)), spread: make([]float64, len(s.Structures))}
 	inEntry := l.placeEntries()
-	for id, v := range s.Values {
+	for id, v := range l.text {
 		if !inEntry[id] {
 			l.cellW = max(l.cellW, textWidth(v, valueRune)+20)
 		}
 	}
-	for _, name := range s.Pointers {
+	for p, name := range s.Pointers {
+		if label := s.PointerLabels[p]; label != "" {
+			l.cellW = max(l.cellW, textWidth(label, pointerRune)+16)
+			continue
+		}
 		l.cellW = max(l.cellW, textWidth(name, valueRune)+20)
 	}
 
 	// Leave a column for pointers at nothing or just before an array.
-	nameW, before := 0.0, 0.0
+	nameW, before, overhang := 0.0, 0.0, 0.0
+	l.pos = make([][][]point, len(s.Structures)) // only while making room
 	for a, st := range s.Structures {
-		nameW = max(nameW, textWidth(st.Name, 10))
+		overhang = max(overhang, l.makeRoom(a))
+		nameW = max(nameW, textWidth(shown(st.Label, st.Name), 10))
 		if l.targeted(a, none) {
 			before = max(before, l.step(a))
 		} else if st.Kind == KindHash || st.Kind == KindMatrix {
 			before = max(before, bucketW)
 		}
 	}
-	l.left = margin + nameW + 16 + before
+	l.left = margin + max(nameW+16+before, overhang)
+	l.pos = nil
 
 	y := margin
 	if s.Title != "" {
@@ -71,11 +81,15 @@ func newLayout(s *Scene) *layout {
 			stack = max(stack, n)
 		}
 		pointers := float64(stack)*pointerH + 8
+		labels := 0.0
+		if l.labelled(a) {
+			labels = labelH + aboveNode
+		}
 
 		// Positions relative to the first cell.
-		pitch := cellH + max(levelGap, pointers)
+		pitch := cellH + max(levelGap, pointers+labels)
 		if st.Kind == KindHash {
-			pitch = cellH + max(rowGap, pointers)
+			pitch = cellH + max(rowGap, pointers+labels)
 		}
 		if st.Kind == KindMatrix {
 			pitch = cellH + max(cellGap, pointers)
@@ -93,6 +107,8 @@ func newLayout(s *Scene) *layout {
 		}
 		if l.named(a) {
 			above += labelH
+		} else if st.Kind != KindList {
+			above += labels
 		}
 		if st.Kind == KindGraph {
 			for _, e := range st.Edges {
@@ -114,6 +130,9 @@ func newLayout(s *Scene) *layout {
 			for i, p := range cells[k] {
 				right = max(right, l.left+p.x+l.cellWidth(Cell{a, i}))
 				body = max(body, p.y)
+				if l.labelled(a) && l.notes(a, k, i) {
+					right = max(right, l.left+l.labelBox(a, k, i).plus(p).right)
+				}
 				if (st.Kind == KindList || st.Kind == KindHash) && f.alive(a, i) {
 					if to := f.Links[a][i][next]; to != none {
 						above = max(above, l.arc(a, k, i, to)+8-p.y)
@@ -181,9 +200,11 @@ func heapPlaces(n int) []point {
 func (l *layout) step(a int) float64 {
 	switch l.s.Structures[a].Kind {
 	case KindList, KindHash:
-		return l.cellW + listGap
+		return l.cellW + l.apart(a)
 	case KindGraph:
-		return l.cellW + graphGap
+		return l.cellW + graphGap + l.apart(a) - listGap
+	case KindTree:
+		return l.cellW + cellGap + l.apart(a) - listGap
 	}
 	return l.cellW + cellGap
 }
@@ -236,7 +257,7 @@ func (l *layout) place(a, k int, levelH float64) []point {
 			}
 			for _, v := range chain {
 				out[v.node] = point{x, float64(row) * levelH}
-				x += l.cellWidth(Cell{a, v.node}) + listGap
+				x += l.cellWidth(Cell{a, v.node}) + l.apart(a)
 			}
 			if row == buckets {
 				loose = x + l.step(a)
@@ -318,7 +339,7 @@ func (l *layout) arc(a, k, from, to int) float64 {
 		apart = -dx - l.cellWidth(Cell{a, to})
 	}
 	mutual := l.s.Frames[k].alive(a, to) && l.s.Frames[k].Links[a][to][next] == from
-	if dx != 0 && apart < listGap+1 && (dx > 0 || !mutual) {
+	if dx != 0 && apart < l.apart(a)+1 && (dx > 0 || !mutual) {
 		return 0
 	}
 	return min(18+10*steps, 70)

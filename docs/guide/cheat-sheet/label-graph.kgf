@@ -1,0 +1,13 @@
+algorithm
+
+g: graph = {
+  api "Order API", db "Postgres",
+  api->db
+}
+
+step "Steps use the name" {
+  highlight g{api}
+}
+step "A value moves the label up" {
+  set g{api} = 3
+}

@@ -14,39 +14,26 @@ order and work alone, with the full tests in between.
 | #7: emphasize a whole structure, and a bare `unmark` | `whole-structures` |
 | #3: a map's nodes read `key: value` | `hash-entries` |
 | Arrowheads stay on top of a highlight **(user)** | `arrowheads-on-top` |
+| #5, #10, #2 and #4, which break files and must be published together | `breaking-notation` |
 
-All passed `build.sh` and `browsercheck`. `arrowheads-on-top` has everything. Nothing is merged or pushed. The commits say "Closes", so GitHub closes
-the issues once they reach `main`.
+All passed `build.sh` and `browsercheck`. `breaking-notation` has everything. Nothing is merged or pushed. The commits say "Closes", so GitHub closes
+the issues once they reach `main`, and each push there publishes the site.
 
-**Next, in this order:**
+**Next:** #9, whose error about hyphens comes from reading declarations.
 
-1. **The breaking branch**, from `arrowheads-on-top`: #5, #10, #2, then #4. They are published together, so do not push any of it to `main` before all
-   four are done, since each push publishes the site. Not started: the user was last asked whether to go on with #5.
-2. **#9** last, since its error about hyphens comes from reading declarations, which #2 rewrites.
+**Chosen by Claude alone on 2026-12-27, for the user to confirm:**
 
-**How each one goes:** the user asked for the notification, and to be asked before the full tests. The rest is how it has gone so far.
+- **Labels in Go** are `SetLabel` on every structure, pointer and node, as graph edges already had. It panics once the step that adds the node is over.
+- **Where labels go**: columns move apart until the text above nodes is clear, and it moves aside for arrows. A graph with labels shows each one
+  once, inside or above. One without still shows a name in both places, as it did before.
+- **An empty label** is an error in an algorithm. Systems and flowcharts still accept one, which leaves the box blank.
+- **Names made up in Go** share one count per letter, so a heap and a hash table share `h`. Structures and pointers get one only if the program passes `""`.
+- **In #5**, `swap` and `new` count as changing a cell, so a step cannot copy from it afterwards. Go still can, since real code does.
+- **Every old form is an error that shows the new one**, as in "the name comes first, as in b: array = [1, 2]". There is no converter for old files.
 
-- Work on it with `go vet ./... && go test ./...` only. Then send a notification to the MacBook's desktop, with
-  `osascript -e 'display notification "..." with title "koreograf" sound name "Glass"'`, and stop.
-- Run `build.sh` and `browsercheck` only once the user says so, each time. `browsercheck` takes about 80 seconds. Give it any new or changed cheat sheet
-  drawings too, in a second run, since by itself it checks only the examples.
-- Ask for the tests and the commit in one question, as in "run them for #5, and commit it if they pass?". The user has not asked for a push.
-
-**Notes for #5:** `p.source` in `parse_algorithm.go` finds the cell that `set`, `push` and `insert` copy from. The issue lists the example in `SKILL.md` and the tests
-that copy this way now.
-
-**Notes for #2:**
-
-- **Generated names in Go (user, 2026-12-27).** The recorder names what has no name with the first letter of its type and the next number: nodes
-  `n1`, `n2` and so on, as in `n24`, and arrays as in `a12`. It is a count, not the value, which `newCore` in `nodes.go` uses now. So the issue's "the Go
-  API does not change here" no longer quite holds.
-- Told to the user, who has not confirmed it: each letter has one count for the whole drawing, so a heap and a hash table share `h`. Names in use are skipped. A
-  structure gets such a name only if the program passes `""`, since `-check` matches structures by name. Hash nodes keep their keys. Graph nodes keep
-  the names in their spec, and names that are not words, such as `1`, become an error.
-- `-check` does not compare the names of list and tree nodes, but suggests them, as in `new t{n4} = 25`.
-- `Value` loses bare words, so a line's label and the answer in `visit` need quotes too. The issue's table does not show that.
-
-**Notes for #4:** its Go names are not agreed, so sketch them first. #7 has no Go names either: a program marks each element by itself.
+**How each one goes:** the user asked for a notification, and to be asked before the full tests, except while this machine was left alone for these. Work with
+`go vet ./... && go test ./...`, then notify with `osascript -e 'display notification "..." with title "koreograf" sound name "Glass"'`, and ask for the tests
+and the commit in one question. Give `browsercheck` any new or changed cheat sheet drawings after `examples/*/*.svg`, since by itself it checks only the examples.
 
 **Thick, dashed, dotted and moving lines are built**, and steps name lines with `from` and `to` instead of arrows. `examples/live-prices` shows them.
 `browsercheck` passed in Firefox and Safari on 2026-12-27, moving dots included. No example has a thick, dashed and moving, or arrowless

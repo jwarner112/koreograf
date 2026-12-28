@@ -65,7 +65,7 @@ func (r *reader) readBox(name token) (*declarationSyntax, error) {
 	}
 	d.shape = shape
 	if t := r.peek(); t.kind == str {
-		return d, t.labelFirst(d)
+		return d, t.labelFirst(d.name, d.shape)
 	}
 	return d, nil
 }

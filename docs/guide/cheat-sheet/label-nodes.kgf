@@ -1,0 +1,8 @@
+algorithm
+
+l "Orders": list = {a "oldest": 3, b: 7}
+next "up next": pointer at l{a}
+
+step "Add" { new l{c "newest"} = 9 }
+step "Link it in" { set l{b}.next = l{c} }
+step "Serve 3" { point next at l{b} }

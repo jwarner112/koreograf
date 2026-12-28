@@ -229,7 +229,7 @@ func (a *Array[T]) Pointer(name string, i int) *Pointer {
 	name = a.rec.declare(name, "pointer")
 	p := &Pointer{a.rec, len(a.rec.scene.Pointers)}
 	c := p.at(a, i)
-	a.rec.scene.Pointers = append(a.rec.scene.Pointers, name)
+	a.rec.scene.addPointer(name)
 	f := a.rec.scene.current()
 	f.Targets = append(f.Targets, c)
 	return p

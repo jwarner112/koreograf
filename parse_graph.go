@@ -10,7 +10,9 @@ func (p *parser) graph(s *graphSyntax) error {
 	if err := p.declare(s.name); err != nil {
 		return err
 	}
-	return p.graphItems(p.scene.addStructure(KindGraph, s.name.text), s.items)
+	a := p.scene.addStructure(KindGraph, s.name.text)
+	p.scene.Structures[a].Label = s.label.text
+	return p.graphItems(a, s.items)
 }
 
 func (p *parser) graphItems(a int, items []graphItemSyntax) error {
@@ -23,14 +25,14 @@ func (p *parser) graphItems(a int, items []graphItemSyntax) error {
 	}
 	for _, item := range items {
 		from := mention(item.from)
-		unread := item.colon.found() && !item.label.found()
+		unread := item.colon.found() && !item.value.found()
 		if item.joint.found() {
 			if unread || !item.to.found() {
 				return errCut
 			}
 			e := Edge{From: from, To: mention(item.to)}
 			e.style(item.joint.text)
-			if _, err := p.scene.addEdge(a, e, item.label.text); err != nil {
+			if _, err := p.scene.addEdge(a, e, item.value.text); err != nil {
 				return item.from.errorf("%v", err)
 			}
 			continue
@@ -39,11 +41,12 @@ func (p *parser) graphItems(a int, items []graphItemSyntax) error {
 			return item.from.errorf("there is already a node called %s", item.from)
 		}
 		stated[item.from.text] = true
+		p.scene.Structures[a].Labels[from] = item.label.text
 		if unread {
 			return errCut
 		}
 		if item.colon.found() {
-			p.scene.Values[p.scene.current().Order[a][from]] = item.label.text
+			p.scene.Values[p.scene.current().Order[a][from]] = item.value.text
 		}
 	}
 	return nil

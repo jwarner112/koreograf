@@ -41,6 +41,7 @@ const cases = [
   [flowchart, step("visit Done: \"no\"; mark from Check to Done"), 'step:keyword "x":string visit:keyword Done:name "no":string mark:keyword from:keyword Check:name to:keyword Done:name'],
   [algorithm, 'a: array = [5, -2,\n  _, "x"] # c\ni: pointer at a[0]\nj: pointer at s[top]', 'a:new array:type 5:number -2:number _:atom "x":string # c:comment i:new pointer:type at:keyword a:name 0:number j:new pointer:type at:keyword s:name top:atom'],
   [algorithm, 'g: graph = {A-B: 7, B->C}\ntop: list = {top: 1}\nstep: hash[2] = [0: {a: "b", 6}]', 'g:new graph:type A:name B:name 7:number B:name C:name top:new list:type top:name 1:number step:new hash:type 2:number 0:number a:name "b":string 6:number'],
+  [algorithm, 'step "Steps": list = {a "first": 3}\np "here": pointer at step{a}', 'step:new "Steps":string list:type a:name "first":string 3:number p:new "here":string pointer:type at:keyword step:name a:name'],
   [algorithm, "layout g layers from A", "layout:keyword g:name layers:keyword from:keyword A:name"],
   [algorithm, step("highlight a[1..3], s[top]; set l{x}.next = l{y}"), 'step:keyword "x":string highlight:keyword a:name 1:number 3:number s:name top:atom set:keyword l:name x:name next:property l:name y:name'],
   [algorithm, step("push s \"x\"; push s a[0]; point i at _; mark a[0] red"), 'step:keyword "x":string push:keyword s:name "x":string push:keyword s:name a:name 0:number point:keyword i:name at:keyword _:atom mark:keyword a:name 0:number red:atom'],

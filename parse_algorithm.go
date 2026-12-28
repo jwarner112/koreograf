@@ -87,6 +87,7 @@ func (p *parser) row(s *rowSyntax) error {
 		values = append(values, v.text)
 	}
 	a := p.scene.addRow(s.kind, s.name.text, values)
+	p.scene.Structures[a].Label = s.label.text
 	for _, i := range empty {
 		p.scene.clear(Cell{a, i})
 	}
@@ -100,6 +101,7 @@ func (p *parser) nodes(s *nodesSyntax) error {
 		return err
 	}
 	a := p.scene.addStructure(s.kind, s.name.text)
+	p.scene.Structures[a].Label = s.label.text
 	var places []int // node at each position, or none
 	for at, item := range s.items {
 		if s.kind == KindTree && item.name.kind == nothing {
@@ -149,7 +151,9 @@ func (p *parser) newNode(a int, n nodeSyntax) (int, error) {
 			return 0, errCut
 		}
 	}
-	return p.scene.addNode(a, n.name.text, value.text), nil
+	i := p.scene.addNode(a, n.name.text, value.text)
+	p.scene.Structures[a].Labels[i] = n.label.text
+	return i, nil
 }
 
 func (p *parser) matrix(s *matrixSyntax) error {
@@ -164,7 +168,8 @@ func (p *parser) matrix(s *matrixSyntax) error {
 				return err
 			}
 		}
-		p.scene.addMatrix(s.name.text, size[1], slices.Repeat([]string{s.fill.text}, size[0]*size[1]))
+		a := p.scene.addMatrix(s.name.text, size[1], slices.Repeat([]string{s.fill.text}, size[0]*size[1]))
+		p.scene.Structures[a].Label = s.label.text
 		return nil
 	}
 	var values []string
@@ -185,7 +190,8 @@ func (p *parser) matrix(s *matrixSyntax) error {
 	if columns == 0 {
 		return errCut
 	}
-	p.scene.addMatrix(s.name.text, columns, values)
+	a := p.scene.addMatrix(s.name.text, columns, values)
+	p.scene.Structures[a].Label = s.label.text
 	return nil
 }
 
@@ -198,6 +204,7 @@ func (p *parser) hash(s *hashSyntax) error {
 		return err
 	}
 	a := p.scene.addHash(s.name.text, size)
+	p.scene.Structures[a].Label = s.label.text
 	for _, chain := range s.chains {
 		last, err := chain.bucket.whole("a bucket number")
 		if err != nil {
@@ -236,7 +243,8 @@ func (p *parser) pointer(s *pointerSyntax) error {
 	if err != nil {
 		return err
 	}
-	p.scene.Pointers = append(p.scene.Pointers, s.name.text)
+	p.scene.addPointer(s.name.text)
+	p.scene.PointerLabels[len(p.scene.Pointers)-1] = s.label.text
 	f := p.scene.current()
 	f.Targets = append(f.Targets, c)
 	return p.over(s.target.cell)
@@ -593,7 +601,7 @@ func (p *parser) action(s statement, f *Frame) error {
 		if !b.closed {
 			return errCut
 		}
-		i, err := p.newNode(a, nodeSyntax{b.node, b.equals, b.value})
+		i, err := p.newNode(a, nodeSyntax{b.node, b.label, b.equals, b.value})
 		if err == nil {
 			p.wrote(Cell{a, i})
 		}

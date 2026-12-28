@@ -89,6 +89,7 @@ If you have this repository and Go, you can also draw without a browser: `go run
   must wait for another, put it in a later step.
 - Everything is declared as `name: type`. Names are single words that start with a letter, such as `API`. For more words, add a label before
   the colon: `API "Order API": service`.
+- In an algorithm, structures, pointers and nodes can have a label too, as in `l "Orders": list = {a "oldest": 3}`. Steps always use the name.
 - Text is always in quotes. A word without quotes is always a name.
 - `#` starts a comment. There are no loops, conditions or variables: write out every step.
 - `highlight X` lasts for one step. `mark X` stays until `unmark X`, and can have a color: `teal`, `red`, `blue`, `purple` or `black`,
@@ -251,6 +252,7 @@ step "Close the gap" { tidy l; point cur at _ }
 step "A tree" { new t{n1} = 1; set t{n3}.left = t{n1} }
 step "A hash table" { new ages{cat} = 3; set ages{cat}.next = ages{ann}; set ages[0] = ages{cat} }
 step "A graph" { set g{from A to B} = 5; set g{D} = 0; new g{C-D}; mark g{A}, g{from A to B} blue }
+step "Labels" { new l{d "just added"} = 5; new g{E "Order API"} }
 step "Another shape" { remove g{from B to C}; layout g layers from A }
 ```
 
@@ -263,6 +265,8 @@ step "Another shape" { remove g{from B to C}; layout g layers from A }
   once no link or pointer leads to it. `tidy` puts a list back in order.
 - Every node of a list or tree has a name that you make up and a value, as in `a: 3`. Only the value is shown. The name stays the same when the
   value changes, so `l{b}` is always the same node.
+- A label shows instead of the name of a structure, a pointer or a graph's node, and in small text above any other node. Give one to a new node
+  where it is made. Labels cannot change.
 - A tree is listed level by level, with `_` for a missing child.
 - The nodes of a hash table go by their keys, which may also be numbers or text in quotes, as in `h{7}`. A key without a value, as in
   `[0: {6}]`, shows only the key.

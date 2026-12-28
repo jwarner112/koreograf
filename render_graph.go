@@ -15,24 +15,6 @@ func (r *renderer) graph(a int) {
 	r.nodeNames(a)
 }
 
-// nodeNames draws the names of a structure's nodes, if any of them shows a value
-// other than its name.
-func (r *renderer) nodeNames(a int) {
-	if !r.named(a) {
-		return
-	}
-	for i, name := range r.s.Structures[a].Nodes {
-		var at []point
-		var visible []float64
-		for k := range r.s.Frames {
-			p := r.pos[a][k][i]
-			at = append(at, point{p.x + 4, p.y - 2})
-			visible = append(visible, truth(r.s.Frames[k].alive(a, i)))
-		}
-		r.movingText("node-name", name, at, visible)
-	}
-}
-
 func truth(b bool) float64 {
 	if b {
 		return 1
@@ -46,12 +28,20 @@ func (l *layout) named(a int) bool {
 	return l.s.Structures[a].Kind == KindGraph && l.differ(a)
 }
 
-// differ reports whether any node ever has a value other than its name.
+// differ reports whether any node ever has a value other than its name, or its label in a graph.
 func (l *layout) differ(a int) bool {
-	names := l.s.Structures[a].Nodes
+	st := l.s.Structures[a]
+	names := st.Nodes
 	return slices.ContainsFunc(l.s.Frames, func(f Frame) bool {
 		for i, id := range f.Order[a] {
-			if id != none && !l.s.isBucket(Cell{a, i}) && l.s.Values[id] != names[i] {
+			if id == none || l.s.isBucket(Cell{a, i}) {
+				continue
+			}
+			if name := names[i]; st.Kind == KindGraph && l.s.Mode == ModeAlgorithm {
+				if l.text[id] != shown(st.Labels[i], name) {
+					return true
+				}
+			} else if l.s.Values[id] != name {
 				return true
 			}
 		}
@@ -248,6 +238,7 @@ func (l *layout) placeWeights(a int) [][]point {
 		for i := range edges {
 			lines[i], out[k][i] = l.edgeLine(a, k, i)
 		}
+		boxes := l.labelBoxes(a, k)
 		// conflicts counts what is too near a weight at p. Weights are placed in order.
 		conflicts := func(i int, p point, apart float64) (n int) {
 			w, h := widths[i]/2+apart, height/2+apart
@@ -262,6 +253,11 @@ func (l *layout) placeWeights(a int) [][]point {
 					}
 				}
 				if q := out[k][j]; j < i && widths[j] > 0 && math.Abs(q.x-p.x) < w+widths[j]/2 && math.Abs(q.y-p.y) < h+height/2 {
+					n++
+				}
+			}
+			for _, b := range boxes {
+				if b.left < p.x+w && b.right > p.x-w && b.top < p.y+h && b.bottom > p.y-h {
 					n++
 				}
 			}

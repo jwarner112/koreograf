@@ -12,10 +12,10 @@
 - **[Stacks, queues and heaps](#stacks-queues-and-heaps)**: [stack](#stack) · [queue](#queue) · [queue, in the
   middle](#queue-in-the-middle) · [heap](#heap)
 - **[Lists and trees](#lists-and-trees)**: [add to a list](#add-to-a-list) · [remove from a list](#remove-from-a-list)
-  · [change a tree](#change-a-tree)
+  · [change a tree](#change-a-tree) · [label anything](#label-anything)
 - **[Hash tables](#hash-tables)**: [add to a bucket](#add-to-a-bucket) · [keys with values](#keys-with-values)
 - **[Graphs](#graphs)**: [nodes and weights](#nodes-and-weights) · [add and remove edges](#add-and-remove-edges) ·
-  [rearrange a graph](#rearrange-a-graph)
+  [label a graph's nodes](#label-a-graphs-nodes) · [rearrange a graph](#rearrange-a-graph)
 - **[Systems](#systems)**: [parts and lines](#parts-and-lines) · [style a
   line](#style-a-line) · [send a message](#send-a-message) · [send several at
   once](#send-several-at-once) · [mark a part or a line](#mark-a-part-or-a-line) · [look
@@ -453,6 +453,28 @@ step "Remove it" { remove t{n10} }
 
 List a tree level by level, with `_` for a missing child. Trees arrange themselves. Children are `.left` and `.right`.
 
+### Label anything
+
+<div class="pair" markdown="1">
+
+```kgf
+algorithm
+
+l "Orders": list = {a "oldest": 3, b: 7}
+next "up next": pointer at l{a}
+
+step "Add" { new l{c "newest"} = 9 }
+step "Link it in" { set l{b}.next = l{c} }
+step "Serve 3" { point next at l{b} }
+```
+
+![A list called Orders holds a 3 labelled oldest and a 7. A 9 labelled newest appears and is linked in, and the pointer called up next moves from the 3 to the 7.](cheat-sheet/label-nodes.svg)
+
+</div>
+
+A label in quotes after a name is for readers, and steps still use the name. Every structure and pointer can have one, and so can the
+nodes of lists, trees, hash tables and graphs. A label stays with its node when values are swapped.
+
 ## Hash tables
 
 ### Add to a bucket
@@ -546,6 +568,30 @@ step "Remove" { remove g{from A to B} }
 ```
 
 ![An edge appears between C and D, then the edge between A and B disappears.](cheat-sheet/graph-edges.svg)
+
+</div>
+
+### Label a graph's nodes
+
+<div class="pair" markdown="1">
+
+```kgf
+algorithm
+
+g: graph = {
+  api "Order API", db "Postgres",
+  api->db
+}
+
+step "Steps use the name" {
+  highlight g{api}
+}
+step "A value moves the label up" {
+  set g{api} = 3
+}
+```
+
+![Two nodes read Order API and Postgres. The first lights up, and then shows a 3, with Order API in small text above it.](cheat-sheet/label-graph.svg)
 
 </div>
 

@@ -163,7 +163,7 @@ func (r *renderer) structures() {
 	}
 	for a, st := range r.s.Structures {
 		y := r.top[a]
-		fmt.Fprintf(r, `<text class="name" x="%s" y="%s">%s</text>`+"\n", num(margin), num(y+cellH/2), esc(st.Name))
+		fmt.Fprintf(r, `<text class="name" x="%s" y="%s">%s</text>`+"\n", num(margin), num(y+cellH/2), esc(shown(st.Label, st.Name)))
 		if !st.Kind.linked() {
 			for i, p := range r.pos[a][0] {
 				if !st.Kind.ends() && (st.Columns == 0 || i < st.Columns) {
@@ -438,7 +438,7 @@ func (r *renderer) element(id int, inTree bool) {
 		}
 		p := r.pos[c.Structure][k][c.Index]
 		if e := r.entry(c); e != nil {
-			p.x += e.value + (textWidth(r.s.Values[id], valueRune)-r.cellW)/2 // as if in the middle of a cell
+			p.x += e.value + (textWidth(r.text[id], valueRune)-r.cellW)/2 // as if in the middle of a cell
 		}
 		return p
 	}
@@ -520,7 +520,7 @@ func (r *renderer) element(id int, inTree bool) {
 	fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0].v))
 	r.animate("y", ys, ease)
 	if valueOnly {
-		fmt.Fprintf(r, `<text class="value" x="%s" y="%s">%s</text></g></g>`+"\n", num(r.cellW/2), num(cellH/2), esc(r.s.Values[id]))
+		fmt.Fprintf(r, `<text class="value" x="%s" y="%s">%s</text></g></g>`+"\n", num(r.cellW/2), num(cellH/2), esc(r.text[id]))
 		return
 	}
 	radius := r.radius(home)
@@ -540,7 +540,7 @@ func (r *renderer) element(id int, inTree bool) {
 	r.animate("opacity", changes(r.timing, glow, r.transition*0.3), "0 0 1 1")
 	r.WriteString("</rect>")
 	if !r.s.Empty[id] {
-		fmt.Fprintf(r, `<text class="value" x="%s" y="%s">%s</text>`, num(r.cellW/2), num(cellH/2), esc(r.s.Values[id]))
+		fmt.Fprintf(r, `<text class="value" x="%s" y="%s">%s</text>`, num(r.cellW/2), num(cellH/2), esc(r.text[id]))
 	}
 	r.WriteString("</g></g>\n")
 }
@@ -589,7 +589,7 @@ func (r *renderer) pointers() {
 		r.animate("x", changes(r.timing, xs, r.transition), ease)
 		fmt.Fprintf(r, `<g transform="translate(0 %s)">`, num(ys[0]))
 		r.animate("y", changes(r.timing, ys, r.transition), ease)
-		fmt.Fprintf(r, `<path d="M0 0l6 8h-12z"/><text y="18">%s</text></g></g>`+"\n", esc(name))
+		fmt.Fprintf(r, `<path d="M0 0l6 8h-12z"/><text y="18">%s</text></g></g>`+"\n", esc(shown(r.s.PointerLabels[p], name)))
 	}
 }
 

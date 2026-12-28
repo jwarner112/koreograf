@@ -113,7 +113,7 @@ func (r *reader) readDeclaration(name token) (*declarationSyntax, error) {
 		return d, nil
 	}
 	if t := r.peek(); t.kind == str {
-		return d, t.labelFirst(d)
+		return d, t.labelFirst(d.name, d.shape)
 	}
 	var err error
 	if r.isPunct("{") {
@@ -132,8 +132,8 @@ func (r *reader) label() (label token) {
 }
 
 // labelFirst explains a label that comes after the type.
-func (t token) labelFirst(d *declarationSyntax) error {
-	return t.errorf("a label comes before the colon, as in %s %s: %s", d.name.text, t.literal(), d.shape.text)
+func (t token) labelFirst(name, shape token) error {
+	return t.errorf("a label comes before the colon, as in %s %s: %s", name.text, t.literal(), shape.text)
 }
 
 // noType explains what is missing after a name and a label.

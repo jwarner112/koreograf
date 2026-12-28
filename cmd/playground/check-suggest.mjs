@@ -6,8 +6,8 @@ const algorithm = `algorithm "Test"
 a: array = [1, 2]
 s: stack = []
 q: queue = [1]
-l: list = {x: 1, y: "z"}
-g: graph = {A-B: 7, C}
+l "The list": list = {x "ex": 1, y: "z"}
+g: graph = {A-B: 7, C "Sea"}
 h: hash[2] = [0: {k: 5, 6}]
 p: pointer at a[0]
 `;
@@ -63,6 +63,8 @@ const cases = [
   [algorithm, step("highlight l{z|"), "x y"],
   [algorithm, step("highlight h{z|"), "k 6"],
   [algorithm, step("new l{w} = 3\n  highlight l{z|"), "x y w"],
+  [algorithm, step("new l{w \"W\"} = 3\n  highlight l{z|"), "x y w"],
+  [algorithm, 'b "B": z|', words.algorithm.shapes],
   [algorithm, step("new l{z|"), ""],
   [algorithm, step("mark a[0] z|"), "teal red blue purple black"],
   [algorithm, step("mark a z|"), "teal red blue purple black"],

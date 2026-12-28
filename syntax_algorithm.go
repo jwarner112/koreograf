@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // The syntax tree of an algorithm, which follows grammar/algorithm.ebnf. As in
@@ -14,10 +15,15 @@ import (
 // depends on the structure. So a cell keeps the tokens it found, even the one
 // that stopped the reader.
 
+// declared is the start of a declaration: a, or a "Label".
+type declared struct {
+	name, label token // the label may be left out
+}
+
 // rowSyntax is a: array = [5, _, 8], or a: array[8] for empty cells. It also
 // serves stacks, queues and heaps.
 type rowSyntax struct {
-	name   token
+	declared
 	kind   Kind
 	size   *sizeSyntax
 	values []token // _ is an empty cell
@@ -32,19 +38,19 @@ type sizeSyntax struct {
 
 // nodesSyntax is l: list = {a: 3, b: 5}, or the same for a tree.
 type nodesSyntax struct {
-	name  token
+	declared
 	kind  Kind
 	items []nodeSyntax
 }
 
 // nodeSyntax is b: 5, or in a tree, _ for a missing child.
 type nodeSyntax struct {
-	name, colon, value token // the last two may be left out for a key or a new node
+	name, label, colon, value token // all but the name may be left out, where the parser allows it
 }
 
 // matrixSyntax is m: matrix = [[1, 2], [3, 4]], or m: matrix[2][3] = 0.
 type matrixSyntax struct {
-	name  token
+	declared
 	sizes []sizeSyntax
 	fill  token // may be left out
 	rows  []matrixRowSyntax
@@ -58,7 +64,7 @@ type matrixRowSyntax struct {
 
 // hashSyntax is h: hash[5] = [1: {6, 11}, 3: {apple: 8}].
 type hashSyntax struct {
-	name   token
+	declared
 	size   sizeSyntax
 	chains []chainSyntax // may be left out
 }
@@ -70,18 +76,18 @@ type chainSyntax struct {
 
 // graphSyntax is g: graph = {A-B: 4, B->C, D, E: "value"}.
 type graphSyntax struct {
-	name  token
+	declared
 	items []graphItemSyntax
 }
 
 // graphItemSyntax is a node if it has no joint, and otherwise an edge.
 type graphItemSyntax struct {
-	from, joint, to token
-	colon, label    token // may be left out
+	from, joint, to     token
+	label, colon, value token // may be left out; only a node can have a label
 }
 
 type pointerSyntax struct {
-	name   token
+	declared
 	target targetSyntax
 }
 
@@ -175,7 +181,7 @@ type insertSyntax struct {
 type newSyntax struct {
 	edge          *edgeSyntax
 	name, open    token // of a node's structure
-	node          token
+	node, label   token // the label may be left out
 	closed        bool
 	equals, value token // may be left out
 }
@@ -219,6 +225,9 @@ func (r *reader) readAlgorithmStatement(t token) (any, error) {
 		case "step":
 			return r.readStep(r.readAlgorithmAction)
 		}
+		if label := r.peek(); label.kind == str && !r.began {
+			return nil, r.toks[r.pos+1].noType(t, label, "array")
+		}
 		for _, s := range structures {
 			if name := r.peek(); t.text == s.word && name.kind == ident {
 				return nil, t.errorf("the name comes first, as in %s: %s%s", name.text, s.word, s.example)
@@ -230,26 +239,32 @@ func (r *reader) readAlgorithmStatement(t token) (any, error) {
 
 // readStructure reads what follows the name of a structure or pointer.
 func (r *reader) readStructure(name token) (any, error) {
-	r.next() // the colon
+	d := declared{name, r.label()}
+	if err := d.label.blankLabel(); err != nil {
+		return nil, err
+	}
 	t := r.next()
 	for _, s := range structures {
 		if !t.isWord(s.word) {
 			continue
 		}
+		if label := r.peek(); label.kind == str {
+			return nil, label.labelFirst(name, t)
+		}
 		switch s.word {
 		case "list", "tree":
-			return r.readNodes(name, s.kind)
+			return r.readNodes(d, s.kind)
 		case "graph":
-			return r.readGraph(name)
+			return r.readGraph(d)
 		case "hash":
-			return r.readHash(name)
+			return r.readHash(d)
 		case "matrix":
-			return r.readMatrix(name)
+			return r.readMatrix(d)
 		case "pointer":
-			p := &pointerSyntax{name: name}
+			p := &pointerSyntax{declared: d}
 			return p, r.readTarget(p, name.text+": pointer at a[0]")
 		}
-		return r.readRow(name, s.kind)
+		return r.readRow(d, s.kind)
 	}
 	return nil, t.errorf("expected array, list, tree, stack, queue, heap, graph, hash, matrix or pointer, found %s", t)
 }
@@ -310,8 +325,8 @@ func (r *reader) readSize(s *sizeSyntax, what string) error {
 // inSquare says why cells and buckets are not in braces.
 const inSquare = "braces hold names, and this has positions, which go in square brackets, as in "
 
-func (r *reader) readRow(name token, kind Kind) (*rowSyntax, error) {
-	s, array := &rowSyntax{name: name, kind: kind}, kind == KindArray
+func (r *reader) readRow(d declared, kind Kind) (*rowSyntax, error) {
+	s, array := &rowSyntax{declared: d, kind: kind}, kind == KindArray
 	if array && r.isPunct("[") {
 		s.size = &sizeSyntax{}
 		return s, r.readSize(s.size, "the number of cells")
@@ -329,8 +344,8 @@ func (r *reader) readRow(name token, kind Kind) (*rowSyntax, error) {
 	return s, err
 }
 
-func (r *reader) readNodes(name token, kind Kind) (*nodesSyntax, error) {
-	s := &nodesSyntax{name: name, kind: kind}
+func (r *reader) readNodes(d declared, kind Kind) (*nodesSyntax, error) {
+	s := &nodesSyntax{declared: d, kind: kind}
 	other := fmt.Sprintf("a %s's nodes have names, which go in braces, as in {a: 3, b: 7}", kindNames[kind])
 	return s, r.items("{", other, true, func() error {
 		if kind == KindTree && r.peek().kind == nothing {
@@ -345,6 +360,9 @@ func (r *reader) readNodes(name token, kind Kind) (*nodesSyntax, error) {
 			return err
 		}
 		n := nodeSyntax{name: node}
+		if n.label, err = r.nodeLabel(); err != nil {
+			return err
+		}
 		if n.colon, n.value, err = r.optional(":"); err == nil && !n.colon.found() {
 			err = r.peek().errorf("expected \":\" and a value, as in %s: 3; found %s", node.text, r.peek())
 		}
@@ -363,8 +381,8 @@ func (r *reader) optional(sep string) (at, value token, err error) {
 	return at, value, into(&value, v, err)
 }
 
-func (r *reader) readMatrix(name token) (*matrixSyntax, error) {
-	s := &matrixSyntax{name: name}
+func (r *reader) readMatrix(d declared) (*matrixSyntax, error) {
+	s := &matrixSyntax{declared: d}
 	if r.isPunct("[") {
 		for _, what := range []string{"the number of rows", "the number of columns"} {
 			s.sizes = append(s.sizes, sizeSyntax{})
@@ -390,8 +408,8 @@ func (r *reader) readMatrix(name token) (*matrixSyntax, error) {
 	})
 }
 
-func (r *reader) readHash(name token) (*hashSyntax, error) {
-	s := &hashSyntax{name: name}
+func (r *reader) readHash(d declared) (*hashSyntax, error) {
+	s := &hashSyntax{declared: d}
 	if err := r.readSize(&s.size, "the number of buckets"); err != nil || !r.isPunct("=") {
 		return s, err
 	}
@@ -410,6 +428,9 @@ func (r *reader) readHash(name token) (*hashSyntax, error) {
 				return err
 			}
 			n := nodeSyntax{name: key}
+			if n.label, err = r.nodeLabel(); err != nil {
+				return err
+			}
 			n.colon, n.value, err = r.optional(":")
 			nodes := &s.chains[len(s.chains)-1].nodes
 			*nodes = append(*nodes, n)
@@ -428,8 +449,25 @@ func (r *reader) nodeKey() (token, error) {
 	return t, nil
 }
 
-func (r *reader) readGraph(name token) (*graphSyntax, error) {
-	s := &graphSyntax{name: name}
+// nodeLabel reads the label that a new node may have after its name.
+func (r *reader) nodeLabel() (label token, err error) {
+	if r.peek().kind != str {
+		return label, nil
+	}
+	label = r.next()
+	return label, label.blankLabel()
+}
+
+// blankLabel rejects a label that would show nothing.
+func (t token) blankLabel() error {
+	if t.kind == str && strings.TrimSpace(t.text) == "" {
+		return t.errorf("a label needs some text: without one, leave it out")
+	}
+	return nil
+}
+
+func (r *reader) readGraph(d declared) (*graphSyntax, error) {
+	s := &graphSyntax{declared: d}
 	err := r.punct("=")
 	if err == nil {
 		s.items, err = r.readGraphItems()
@@ -445,7 +483,13 @@ func (r *reader) readGraphItems() (items []graphItemSyntax, err error) {
 			return err
 		}
 		item := graphItemSyntax{from: from}
+		if item.label, err = r.nodeLabel(); err != nil {
+			return err
+		}
 		if r.peek().isJoint() {
+			if item.label.found() {
+				return item.label.errorf("an edge does not label its nodes: list this one by itself too, as in {%s %s, %[1]s-B}", from.text, item.label.literal())
+			}
 			if item.joint = r.next(); item.joint.kind == invalid {
 				return item.joint.err
 			}
@@ -455,7 +499,7 @@ func (r *reader) readGraphItems() (items []graphItemSyntax, err error) {
 				return err
 			}
 		}
-		item.colon, item.label, err = r.optional(":")
+		item.colon, item.value, err = r.optional(":")
 		items = append(items, item)
 		return err
 	})
@@ -579,6 +623,9 @@ func (t closing) single() error {
 
 // noRange checks the end of a node's name or a bucket's number.
 func (t closing) noRange(bracket string) error {
+	if t.kind == str && bracket == "}" {
+		return t.errorf("a label is given only once, where the node is declared: steps use the name alone")
+	}
 	if t.dots {
 		return t.errorf("nodes and buckets have no ranges, so name each one")
 	}
@@ -842,6 +889,9 @@ func (r *reader) readNew() (*newSyntax, error) {
 		}
 		node, err := r.nodeKey()
 		if err := into(&s.node, node, err); err != nil {
+			return s, err
+		}
+		if s.label, err = r.nodeLabel(); err != nil {
 			return s, err
 		}
 		if err := r.punct("}"); err != nil {

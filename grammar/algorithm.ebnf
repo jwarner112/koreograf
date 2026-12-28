@@ -13,7 +13,8 @@ AlgorithmSteps        = { End [ AlgorithmStep ] } .
 
 AlgorithmDeclaration = Structure | AlgorithmLayout | AlgorithmMark .
 
-Structure = name ":" ( Array | Row | List | Tree | Matrix | Hash | Graph | Pointer ) .
+// Strings before a colon or a value are labels, which are only for readers. Steps use names.
+Structure = name [ string ] ":" ( Array | Row | List | Tree | Matrix | Hash | Graph | Pointer ) .
 
 Array = "array" ( Size | "=" "[" Breaks Slot { Comma Slot } Breaks "]" ) .
 Slot  = Value | "_" .                                           // "_" is an empty cell
@@ -27,15 +28,15 @@ Cells  = "[" Breaks Value { Comma Value } Breaks "]" .
 List  = "list" "=" "{" Breaks [ Entry { Comma Entry } Breaks ] "}" .
 Tree  = "tree" "=" "{" Breaks [ Child { Comma Child } Breaks ] "}" .
 Child = Entry | "_" .                                           // "_" is a missing child
-Entry = name ":" Value .
+Entry = name [ string ] ":" Value .
 
 Graph = "graph" "=" "{" Breaks [ Item { Comma Item } Breaks ] "}" .
-Item  = name [ Joint name ] [ ":" Value ] .                     // a node, or an edge
+Item  = ( name [ string ] | name Joint name ) [ ":" Value ] .  // a node, or an edge, which has no label
 Joint = OneWay | NoWay .
 
 Hash     = "hash" Size [ "=" "[" Breaks [ Chain { Comma Chain } Breaks ] "]" ] .
 Chain    = whole ":" "{" Breaks [ HashNode { Comma HashNode } Breaks ] "}" . // a bucket's number, and what is in it
-HashNode = HashKey [ ":" Value ] .                              // a value, if it differs from the key
+HashNode = HashKey [ string ] [ ":" Value ] .                   // a value, if it differs from the key
 HashKey  = name | number | string .                             // keys are data, so they need not be names
 
 Size            = "[" whole "]" .
@@ -60,7 +61,7 @@ Point              = "point" name "at" Target .                 // moves a point
 Push               = "push" name Source .
 Pop                = "pop" name .
 Insert             = "insert" Cell Source .                     // before that cell
-New                = "new" ( Node | NewEdge ) [ "=" Value ] .   // a node in a list or tree needs the value
+New                = "new" ( NewNode | NewEdge ) [ "=" Value ] . // a node in a list or tree needs the value
 Remove             = "remove" ( Cell | Edge ) .
 Tidy               = "tidy" name .
 
@@ -72,6 +73,7 @@ Link   = "next" | "left" | "right" .
 Cell     = name Index [ Index ] | Node .
 Node     = name "{" HashKey "}" .                               // only a hash table's nodes have keys that are not names
 Edge     = name "{" "from" name "to" name "}" .                 // whatever it looks like
+NewNode  = name "{" HashKey [ string ] "}" .
 NewEdge  = name "{" name Joint name "}" .
 Index    = "[" Position "]" .
 Position = whole | "top" | "front" | "back" | "last" .

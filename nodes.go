@@ -255,7 +255,7 @@ func newNodePointer[N interface {
 }](r *Recorder, structure int, name string, n N) *NodePointer[N] {
 	name = r.declare(name, "pointer")
 	p := &NodePointer[N]{r, len(r.scene.Pointers), structure}
-	r.scene.Pointers = append(r.scene.Pointers, name)
+	r.scene.addPointer(name)
 	f := r.scene.current()
 	f.Targets = append(f.Targets, Cell{structure, n.index(r, structure)})
 	return p

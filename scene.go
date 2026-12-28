@@ -11,16 +11,17 @@ import (
 // Scene is a compiled program: what exists, and a full snapshot per step.
 // The renderer animates by comparing consecutive snapshots.
 type Scene struct {
-	Mode       Mode
-	Title      string
-	Structures []Structure
-	Pointers   []string     // names
-	Values     []string     // element text, indexed by element ID
-	Origins    []int        // by element ID: the element it was copied from, or -1
-	Empty      map[int]bool // by element ID: it stands for an array's empty cell
-	Messages   []Message    // by message ID; only in a system
-	Inspectors []string     // names; only in a system
-	Frames     []Frame      // Frames[0] is the initial state
+	Mode          Mode
+	Title         string
+	Structures    []Structure
+	Pointers      []string     // names
+	PointerLabels []string     // by pointer: what is shown instead of its name, or empty
+	Values        []string     // element text, indexed by element ID
+	Origins       []int        // by element ID: the element it was copied from, or -1
+	Empty         map[int]bool // by element ID: it stands for an array's empty cell
+	Messages      []Message    // by message ID; only in a system
+	Inspectors    []string     // names; only in a system
+	Frames        []Frame      // Frames[0] is the initial state
 }
 
 // Mode is the type of drawing, which decides what it can contain. A source file
@@ -81,8 +82,10 @@ var kindNames = map[Kind]string{
 // as the tree its indexes imply.
 type Structure struct {
 	Name    string
+	Label   string // what an algorithm shows instead of the name, or empty
 	Kind    Kind
 	Nodes   []string         // node names, in creation order, or the names of properties; else nil
+	Labels  []string         // of an algorithm's nodes, for readers: each is empty or goes with the node, whatever its value
 	Edges   []Edge           // of a graph, in creation order
 	Buckets int              // of a hash table: its first nodes, which hold no value
 	Columns int              // of a matrix, whose cells are in order row by row
@@ -136,6 +139,11 @@ func (s *Scene) structure(name string) int {
 
 func (s *Scene) pointer(name string) int { return slices.Index(s.Pointers, name) }
 
+func (s *Scene) addPointer(name string) {
+	s.Pointers = append(s.Pointers, name)
+	s.PointerLabels = append(s.PointerLabels, "")
+}
+
 func (s *Scene) current() *Frame { return &s.Frames[len(s.Frames)-1] }
 
 func (s *Scene) addStructure(kind Kind, name string) int {
@@ -184,6 +192,7 @@ func (s *Scene) isBucket(c Cell) bool {
 func (s *Scene) addNode(a int, name, text string) int {
 	f := s.current()
 	s.Structures[a].Nodes = append(s.Structures[a].Nodes, name)
+	s.Structures[a].Labels = append(s.Structures[a].Labels, "")
 	f.Order[a] = append(f.Order[a], s.addElement(text, none))
 	f.Links[a] = append(f.Links[a], Links{none, none})
 	slot := 0

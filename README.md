@@ -103,6 +103,24 @@ step "Close the gap" { tidy l }
 - Declare structures and pointers before the first step.
 - Pointers may sit one cell before or after a row, as in `a[-1]`.
 
+Anything can have a label, which is for readers. Steps always use the name:
+
+```text
+algorithm
+
+l "Orders": list = {a "oldest": 3, b: 7}
+g: graph = {api "Order API", db "Postgres": 0, api->db}
+next "up next": pointer at l{a}
+
+step "Add" { new l{c "just added"} = 5; highlight g{api} }
+```
+
+- The label of a structure or pointer is shown instead of its name. So is that of a graph's node, until the node shows a value: then the label
+  goes above it. Other nodes have theirs above in small text.
+- A label belongs to the node, so it stays put when values are swapped. It cannot change during steps.
+
+![Getting dressed, a topological sort](examples/getting-dressed/getting-dressed.svg)
+
 A matrix is a grid. Name its cells by row, then column:
 
 ```text
@@ -305,6 +323,9 @@ j.PointAt(0)
 
 koreograf.Main(rec) // adds the -o and -check flags
 ```
+
+Anything can be called `""`, to have a name made up, as in `a1`. `a.SetLabel("Numbers")` shows a label instead of a name, and nodes and
+pointers have it too. Label a new node in the step that adds it. See `examples/getting-dressed`.
 
 `Step` shows its caption exactly as written, and `Stepf` formats it like `fmt.Sprintf`.
 

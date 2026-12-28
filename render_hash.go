@@ -8,6 +8,9 @@ import (
 // valueRune is the width of one character of a value.
 const valueRune = 12
 
+// pointerRune is the width of one character of a pointer's label.
+const pointerRune = 8.5
+
 // entry is a node of a map, which is a hash table that has a value for each key. It is
 // as wide as its longest text, so that it stays the same while its value changes.
 type entry struct {

@@ -45,6 +45,7 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 ```
 
 - `scene.go`: the shared model, with a full snapshot (`Frame`) per step. All state changes belong here.
+- `record_labels.go`: `SetLabel` for everything recorded.
 - `hash.go`, `matrix.go`: recorded hash tables and matrices. `graph.go`: graph edges and the five layouts.
 - `player.js`, `style.css`: embedded in every SVG. `main.go`: the `-o` and `-check` flags for recorded programs.
 - `grammar/`: the notation's syntax in EBNF, with a file per mode. `grammar_test.go` reads it, and checks that the reader accepts
@@ -52,7 +53,7 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 - `syntax.go`, and `syntax_algorithm.go` or `syntax_system.go` or `syntax_flowchart.go` for each mode: read tokens into a syntax tree, without checking
   what it means. `parse.go`, and `parse_algorithm.go`, `parse_graph.go`, `parse_system.go` or `parse_flowchart.go`, build the `Scene` from the tree.
 - `system.go`, `parse_system.go`, `render_system.go`: the `system` mode, which is a graph with shapes and messages.
-  `render_inspector.go` draws the windows that show properties.
+  `render_labels.go` places the labels of an algorithm's nodes. `render_inspector.go` draws the windows that show properties.
 - `flowchart.go`, `parse_flowchart.go`, `render_flowchart.go`: the `flowchart` mode, which shares most of `system`. `goRound` takes
   lines round what is in their way.
 

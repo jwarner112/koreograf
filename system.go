@@ -30,7 +30,7 @@ var componentShapes = []ComponentShape{ShapeService, ShapeDatabase, ShapeQueue, 
 type Send struct {
 	Message int
 	Edge    int
-	Back    bool // against the direction the edge was declared in
+	Back    bool // from the end that was declared last, on a line without a direction
 }
 
 // arrives is the component that the message ends at, given the edge it is sent along.
@@ -86,21 +86,13 @@ func (s *Scene) sent(message int) bool {
 	})
 }
 
-// send starts a message on its way in the newest frame. It reports false if no
-// line joins the two components.
-func (s *Scene) send(from, to, message int) bool {
-	edge, back := s.edge(0, from, to, true), false
-	if edge == none {
-		edge = s.edge(0, from, to, false)
-		if edge == none {
-			edge = s.edge(0, to, from, true)
-		}
-		if edge == none {
-			return false
-		}
-		back = s.Structures[0].Edges[edge].From != from
+// send starts a message on its way along a line in the newest frame. A line carries one
+// message each way in a step, so it reports false if another already goes the same way.
+func (s *Scene) send(from, edge, message int) bool {
+	f, back := s.current(), s.Structures[0].Edges[edge].From != from
+	if slices.ContainsFunc(f.Sends, func(m Send) bool { return m.Edge == edge && m.Back == back }) {
+		return false
 	}
-	f := s.current()
 	f.Sends = append(f.Sends, Send{message, edge, back})
 	return true
 }

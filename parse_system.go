@@ -305,7 +305,7 @@ func (p *parser) inspector(name token) (int, error) {
 	return w, nil
 }
 
-// send sends a message, which can also go back along a line, as a reply.
+// send sends a message along a line, in its direction if it has one.
 func (p *parser) send(s *sendSyntax) error {
 	message := none
 	declared := func() error {
@@ -339,9 +339,16 @@ func (p *parser) send(s *sendSyntax) error {
 	if s.message.kind == str {
 		message = p.scene.addMessage("", s.message.text)
 	}
-	if !p.scene.send(e.From, e.To, message) {
-		names := p.scene.Structures[0].Nodes
-		return p.unless(s.ends.from.errorf("no line joins %s and %s", names[e.From], names[e.To]), lines)
+	names := p.scene.Structures[0].Nodes
+	from, to := names[e.From], names[e.To]
+	edge := p.scene.named(0, e.From, e.To)
+	switch {
+	case edge == none && p.scene.named(0, e.To, e.From) != none:
+		return p.unless(s.ends.from.errorf("the line from %s to %s goes one way: use %[1]s <-> %[2]s if %[2]s replies", to, from), lines)
+	case edge == none:
+		return p.unless(s.ends.from.errorf("no line joins %s and %s", from, to), lines)
+	case !p.scene.send(e.From, edge, message):
+		return s.ends.from.errorf("a message already goes from %s to %s in this step: send this one in a later step", from, to)
 	}
 	return nil
 }

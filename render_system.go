@@ -289,7 +289,7 @@ func (l *layout) route(f Frame) (out []route) {
 		resting = append(resting, rest)
 		// The line behind the message, leaving out an arrowhead that points at its sender.
 		head := 0.0
-		if e.Both || m.Back && e.Directed {
+		if e.Both {
 			head = e.head() / max(e.head(), math.Hypot(line[3].x-line[0].x, line[3].y-line[0].y))
 		}
 		out = append(out, route{line.at(start), rest.c, line.between(head, start), line.between(head, end)})

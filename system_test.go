@@ -14,7 +14,7 @@ func TestSystemSteps(t *testing.T) {
 	s := mustParse(t, `system "T"
 		A: service "The A"
 		step: queue
-		A -> step: "TLS"
+		A - step: "TLS"
 		step "one" { send "hi" from A to step; send "ok" from step to A; mark A red; highlight from A to step }
 		step "two" {}`)
 	if s.Mode != ModeSystem || s.Title != "T" {
@@ -151,9 +151,9 @@ func TestMessagesRestInTheOpen(t *testing.T) {
 	for name, src := range map[string]string{
 		"the example":    string(order),
 		"both ways":      "system\nA: service\nB: service\nA -> B\nB -> A\nstep \"\" { send \"a long request\" from A to B; send \"a long reply\" from B to A }",
-		"one line":       "system\nA: service\nB: service\nA - B\nstep \"\" { send \"request\" from A to B; send \"reply\" from B to A; send \"another\" from A to B }",
+		"one line":       "system\nA: service\nB: service\nA - B\nstep \"\" { send \"a long request\" from A to B; send \"a long reply\" from B to A }",
 		"wide":           "system\nA: service\nB: service\nC: database\nA -> B: \"TLS\"\nB -> C\nlayout map { A B C }\nstep \"\" { send \"a long request\" from A to B; send \"INSERT\" from B to C }",
-		"vertical":       "system\nA: service\nB: service\nA -> B: \"TLS\"\nlayout map {\nA\nB\n}\nstep \"\" { send from A to B \"a message wider than its component\"; send \"ok\" from B to A }",
+		"vertical":       "system\nA: service\nB: service\nA <-> B: \"TLS\"\nlayout map {\nA\nB\n}\nstep \"\" { send from A to B \"a message wider than its component\"; send \"ok\" from B to A }",
 		"windows beside": inspected + "step \"\" { send M from A to B; inspect M via L; inspect B via K }",
 		"windows below":  inspected + "layout map { A B C }\nstep \"\" { send M from A to B; inspect M via L; inspect B via K }",
 		"fan in":         "system\nA: person\nB: person\nC: person\nD: database\nA -> D\nB -> D\nC -> D\nstep \"\" { send \"write one\" from A to D; send \"write two\" from B to D; send \"write three\" from C to D }",
@@ -228,5 +228,37 @@ func TestSystemEscapesText(t *testing.T) {
 	checkSVG(t, svg)
 	if n := bytes.Count(svg, []byte("<script>")); n != 1 {
 		t.Errorf("got %d script tags, want only the player", n)
+	}
+}
+
+// A line with an arrow is only used in its direction, and any other from either end.
+func TestMessagesFollowTheArrow(t *testing.T) {
+	const parts = "system\nA: service\nB: service\n"
+	for joint, back := range map[string]bool{
+		"-": true, "==": true, "--": true, "..": true, "<->": true, "<=>": true, "<-->": true, "<..>": true,
+		"->": false, "=>": false, "-->": false, "..>": false, "-->>": false, "..>>": false,
+	} {
+		for _, action := range []string{`send "m"`, "mark"} {
+			if _, err := Parse(parts + "A " + joint + " B\nstep \"x\" { " + action + " from A to B }"); err != nil {
+				t.Errorf("%s along A %s B: %v", action, joint, err)
+			}
+			if _, err := Parse(parts + "A " + joint + " B\nstep \"x\" { " + action + " from B to A }"); (err == nil) != back {
+				t.Errorf("%s back along A %s B: got %v, want it allowed: %v", action, joint, err, back)
+			}
+		}
+	}
+	for src, want := range map[string]string{
+		"A -> B\nstep \"x\" { send \"m\" from B to A }":                                               "5:26: the line from A to B goes one way: use A <-> B if B replies",
+		"A - B\nstep \"x\" { send \"1\" from A to B; send \"2\" from A to B }":                        "5:48: a message already goes from A to B in this step: send this one in a later step",
+		"M: message\nA -> B\nstep \"x\" { send M from A to B; send from A to B M }":                   "6:42: a message already goes from A to B",
+		"A - B\nstep \"x\" { send \"1\" from A to B; send \"2\" from B to A }":                        "",
+		"A -> B\nB -> A\nstep \"x\" { send \"1\" from A to B; send \"2\" from B to A }":               "",
+		"A -> B\nstep \"x\" { send \"1\" from A to B }\nstep \"y\" { send \"2\" from A to B }":        "",
+		"C: queue\nM: message\nA -> B\nA -> C\nstep \"x\" { send M from A to B; send M from A to C }": "",
+	} {
+		_, err := Parse(parts + src)
+		if want == "" && err != nil || want != "" && (err == nil || !strings.HasPrefix(err.Error(), want)) {
+			t.Errorf("%s: got %v, want %q", src, err, want)
+		}
 	}
 }

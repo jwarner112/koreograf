@@ -202,7 +202,7 @@ that say how to fix them.
 
 1. `system`, the first version:
    - [x] Lines without brackets, `DB: database "Postgres"` and `API -> DB: "TLS"`, or `<->`, and boxes sized to their text
-   - [x] `send "label" from A to B`, or with the message last, also backwards for replies. Those in one step travel together, and rest until the next
+   - [x] `send "label" from A to B`, or with the message last, in the direction of the line. Those in one step travel together, and rest until the next
    - [x] Shapes: service, database, queue, person. Top to bottom by default, or any graph layout
    - [x] Steps held for as long as there is text to read
    - [x] Seeing it in a browser, and `browsercheck`

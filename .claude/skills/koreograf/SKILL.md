@@ -171,8 +171,8 @@ step "The queue is stuck" { mark Jobs, from API to Jobs red }
 ```
 
 - Parts are `service`, `database`, `queue` and `person`. Only these can be joined by lines.
-- `send "text" from A to B` needs a line between A and B, but can go either way along it. The message can also come last. One
-  line between two parts is enough, even for replies.
+- `send "text" from A to B` needs a line that goes from A to B: `->` carries messages one way, and `<->` or `-` either way, so use `<->`
+  if B replies. The message can also come last. In one step, a line carries only one message each way.
 - Usually a message is only text in quotes. Declare one with `message` if people should see inside it, or it is sent more than once.
   A declared one is sent by its name, without quotes.
 - An `inspector` is a window. `inspect X via Lens` shows the properties of a part or message until `close Lens`. A message can only be

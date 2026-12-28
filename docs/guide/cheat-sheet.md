@@ -671,8 +671,8 @@ step "Reply" {
 
 </div>
 
-A message needs a line between the two parts, but can go either way along it, whichever way the arrow points. It is gone
-after its step.
+A message needs a line between the two parts, and follows its arrow: `->` lets it go one way, and `<->` or `-` either way. It is gone
+after its step. In one step, a line carries only one message each way.
 
 The message can also come last, as in `send from API to DB "SELECT * FROM orders"`, which suits longer ones.
 

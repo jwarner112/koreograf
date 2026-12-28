@@ -211,10 +211,11 @@ DB: database
 API <-> DB: "TLS"                 # a line, which can also have a label
 
 step "Save it" { send "INSERT" from API to DB }
-step "It is safe" { send "ok" from DB to API; mark DB }    # replies go back along the same line
+step "It is safe" { send "ok" from DB to API; mark DB }    # <-> lets replies come back
 ```
 
-- A message can go either way along any line, and come before or after its route: `send from API to DB "INSERT"` is the same.
+- A message follows the arrow: `->` lets it go one way, and `<->` or `-` either way. In one step, a line carries one message each way.
+- A message can come before or after its route: `send from API to DB "INSERT"` is the same.
 - Lines are drawn with these. A second `>` makes the dashes or dots move, for something that never stops, such as a stream.
   In steps, `from` and `to` name a line, whatever it looks like, as in `mark from API to DB`.
 

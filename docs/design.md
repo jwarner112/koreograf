@@ -119,8 +119,10 @@ The agreed direction, from before a second mode exists. **(user)**
 - A mark or highlight on a line goes **under its arrowheads**. **(user)** They get a path of their own, without a stroke, only if the line is ever lit.
 - Marks and highlights on a line keep its dashes, but a message lights a solid trail behind it.
 - `-check` ignores styles, as it does layouts, since they do not change what an algorithm did.
-- `<->` is **one line with an arrowhead at each end**, only in a system. **(user)** It says that a reply is expected, but
-  replies along `->` are allowed too. In an algorithm it is an error, since two-way edges there may have two weights.
+- `<->` is **one line with an arrowhead at each end**, only in a system. **(user)** It says that a reply is expected. In an algorithm it is an error, since two-way edges there may have two weights.
+- **A line with an arrow is only used in its own direction, and any other from either end.** **(user)** So `from B to A` means the same in
+  `send` as in `mark`. Replies along `->` were allowed at first, against its arrow.
+- **A line carries one message each way in a step.** **(user)** Two going the same way would travel on top of each other.
 - A message **lights the line behind it** until the next step, so a still shows which way it went. **(user)** This
   recolours the line at its own width, up to any arrowhead, since a wider trail showed its square ends. **(user)**
   The message starts at its sender's edge, not behind it, because most of a short trip would then be hidden.

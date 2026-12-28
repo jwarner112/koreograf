@@ -255,7 +255,7 @@ Ideas, none discussed with the user:
 - `llms.txt` on the site is a common place for this, with one plain file that holds everything. `grammar/` is already exact, but does not say
   what things mean or which mode to choose.
 - An AI needs to correct itself, so the instructions should say how to check its notation. Errors already say where and how to fix it.
-- In a call, something has to draw the notation. For now that is an AI with a browser. The playground could also take steps in a link.
+- In a call, something has to draw the notation. For now that is an AI with a browser. The playground also takes steps in a link, `#diagram=` or `?diagram=` **(user)**.
 - **WebMCP, noted for later (user).** A page offers tools to an AI in the browser, so the playground could offer "draw this" and use the
   WebAssembly it already has. In May 2026 Chrome planned to try it in versions 149 to 156. The site cannot be an ordinary MCP
   server, since GitHub Pages only serves files and answers a POST with an error. That would need a small hosted server, or a local one.

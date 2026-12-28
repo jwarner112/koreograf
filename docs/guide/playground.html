@@ -51,6 +51,13 @@ one, or Escape to close the list. To ask for suggestions, press Command-period o
 <a href="cheat-sheet.html">cheat sheet</a> lists everything you can write. Nothing is sent anywhere: koreograf runs in your
 browser.</p>
 
+<details>
+<summary>Link to a drawing</summary>
+<p>Add <code>#diagram=</code> to this page's address, then your steps as UTF-8 text in base64. The link opens with those steps, already
+drawn. Browsers do not send what follows the <code>#</code>, but anyone who has the link can read the steps. <code>?diagram=</code> works too, but
+sends them to the server that hosts this page.</p>
+</details>
+
 <noscript><p>The playground needs JavaScript. <a href="https://github.com/jwarner112/koreograf#readme">The README</a> shows how
 to run koreograf yourself.</p></noscript>
 
@@ -317,13 +324,14 @@ step "No, so plug it in" { visit Plug }
     worker.postMessage(drawn);
   }
 
-  button.addEventListener("click", () => {
+  function drawNow() {
     quiet = false;
     button.disabled = true;
     button.textContent = "Drawing…";
     if (!busy) draw();
     else if (drawn !== text()) outdated = again = true;
-  });
+  }
+  button.addEventListener("click", drawNow);
 
   // Drawing the same text again would only send the animation back to its start.
   function drawChanges() {
@@ -339,9 +347,9 @@ step "No, so plug it in" { visit Plug }
     clock = setInterval(drawChanges, 1000);
   });
 
-  function useStarter(name) {
-    if (editor) editor.replace(starters[name]);
-    else source.value = starters[name];
+  function replaceSteps(steps) {
+    if (editor) editor.replace(steps);
+    else source.value = steps;
     outdated = busy;
     drawn = undefined;
     clearError();
@@ -351,13 +359,34 @@ step "No, so plug it in" { visit Plug }
     choice.addEventListener("click", () => {
       const own = !Object.values(starters).includes(text());
       if (own && !confirm("Replace your steps with this starter?")) return;
-      useStarter(choice.dataset.starter);
+      replaceSteps(starters[choice.dataset.starter]);
     });
   }
   document.querySelector(".starters").hidden = false;
   // The tutorials link to a starter, as in playground.html#system.
   const wanted = location.hash.slice(1);
-  if (Object.hasOwn(starters, wanted)) useStarter(wanted);
+  if (Object.hasOwn(starters, wanted)) replaceSteps(starters[wanted]);
+
+  // A link can hold the steps themselves, as UTF-8 in base64: playground.html#diagram=c3lzdGVt. They are drawn at once.
+  // After a "?" works too, but sends them to the server. openLink says whether there is something to draw.
+  const linkedIn = (part) => new URLSearchParams(part.slice(1)).get("diagram");
+  function openLink(linked) {
+    if (linked === null) return false;
+    try {
+      // A "+" in an address means a space, and the kind of base64 made for addresses has "-" and "_" instead of "+" and "/".
+      const bytes = atob(linked.replace(/[ -]/g, "+").replaceAll("_", "/"));
+      replaceSteps(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bytes, (c) => c.charCodeAt(0))));
+      return true;
+    } catch {
+      outdated = busy;
+      quiet = false;
+      showError("The diagram in this page's address is not UTF-8 text in base64. The link may be cut short.");
+      return false;
+    }
+  }
+  const opened = openLink(linkedIn(location.hash) ?? linkedIn(location.search));
+  // Following another such link in the same tab does not load the page again.
+  addEventListener("hashchange", () => { if (openLink(linkedIn(location.hash))) drawNow(); });
   start();
 
   // The plain text box works by itself, and stays if the editor cannot load.
@@ -370,6 +399,7 @@ step "No, so plug it in" { visit Plug }
     label.removeAttribute("for");
     label.addEventListener("click", editor.focus);
     if (focused) editor.focus();
-  }).catch((err) => console.warn("The editor did not load, so this is a plain text box.", err));
+  }).catch((err) => console.warn("The editor did not load, so this is a plain text box.", err))
+    .finally(() => { if (opened) drawNow(); }); // last, so that the editor can mark any errors
 }
 </script>

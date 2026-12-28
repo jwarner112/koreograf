@@ -30,6 +30,9 @@ rest were implementation choices and can be revisited.
   the first person, such as "I want to draw a flowchart", followed in the playground. The recorder is described in the README.
 - Each tutorial begins with the playground's starter for its mode, and `playground.html#system` opens with that starter. A test
   keeps them the same.
+- **`playground.html#diagram=` opens with the steps in the address**, as base64, and draws them. **(user)** It is for AIs, which can then get an
+  SVG without typing into the editor. Browsers do not send what follows the "#", so nothing leaves the page and the server cannot refuse
+  a long one. `?diagram=` works too **(user)**, but does send it. Both kinds of base64 work, and a "+" that was not escaped.
 - **Auto-render** redraws once a second while its box is ticked. **(user)** It is off at first, skips text that has not changed,
   since that would restart the animation, and leaves the last good drawing up while a step is half written.
 

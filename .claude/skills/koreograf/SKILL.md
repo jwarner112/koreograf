@@ -46,6 +46,34 @@ To read the present steps, get `view` the same way and use `view.state.doc.toStr
 **If you can only click and type**, click in the editor, select everything, type the notation, and press **Draw**. The editor suggests
 words as you type, and Enter accepts one, so press Escape first if a list is open. Then read the text back to check it.
 
+### Open it with a link
+
+A link can hold the notation, as UTF-8 text in base64: `playground.html#diagram=...`. The page fills in the steps and draws them at once,
+so this needs no typing. It must be opened in a real browser: fetching the address returns only the page, not the SVG. With the
+notation in a file, make the link with:
+
+```sh
+echo "https://jwarner112.github.io/koreograf/playground.html#diagram=$(base64 < steps.kgf | tr -d '\n' | tr '+/' '-_')"
+```
+
+Do not work out base64 by hand. The browser does not send what follows the `#`, but the link stays in its history, and anyone who has the link can
+read the steps. `?diagram=` works too, but sends them to the web server, which may refuse a long one, so use it only if something removes the `#`.
+Opening a link replaces what is in the editor.
+
+### Get the SVG
+
+To get the SVG as text after drawing in any of these ways, run this. It returns the errors instead if there are any:
+
+```js
+await (async () => {
+  const link = document.getElementById("download"), error = document.getElementById("error");
+  for (let i = 0; i < 100 && link.hidden && !error.innerText; i++) await new Promise((done) => setTimeout(done, 100));
+  return error.innerText || (link.hidden ? "not drawn yet" : await (await fetch(link.href)).text());
+})()
+```
+
+### Check the result
+
 Errors appear under the button, each with its line and column, and usually say what to write instead. All of them are listed at once.
 
 Then take a screenshot. The drawing has buttons for back, play and next: press next to see one step at a time. **Download SVG** saves
@@ -299,7 +327,7 @@ await (async (step) => {
   const prefers = (query) => matchMedia(`(prefers-${query})`).matches;
   const facts = {
     published: wasm.headers.get("last-modified"),
-    page: location.href,
+    page: location.origin + location.pathname, // without any steps in the address
     browser: navigator.userAgent,
     window: [innerWidth, innerHeight, devicePixelRatio],
     dark: prefers("color-scheme: dark"),

@@ -5,7 +5,7 @@
 - **[How to read this page](#how-to-read-this-page)**
 - **[Basics](#basics)**
 - **[Any structure](#any-structure)**: [highlight](#highlight-for-one-step) · [mark](#mark-until-you-unmark) · [mark
-  in a color](#mark-in-a-color) · [swap](#swap) · [set a value](#set-a-value) · [copy a value](#copy-a-value) · [move
+  in a color](#mark-in-a-color) · [mark everything](#a-whole-structure) · [swap](#swap) · [set a value](#set-a-value) · [copy a value](#copy-a-value) · [move
   a pointer](#move-a-pointer)
 - **[Arrays and matrices](#arrays-and-matrices)**: [ranges](#highlight-or-mark-a-range) · [empty cells](#empty-cells)
   · [matrix](#matrix) · [ranges in a matrix](#range-in-a-matrix)
@@ -112,6 +112,28 @@ step "Unmark both" {
 
 The colors are `red`, `blue`, `purple`, `black` and `teal`, which a plain `mark` uses. A mark can also come before the first
 step.
+
+### A whole structure
+
+<div class="pair" markdown="1">
+
+```kgf
+algorithm
+
+array a = [5, 2, 8]
+graph g = [A-B, B-C]
+
+step "All of both" { mark a; mark g blue }
+step "One structure" { unmark g }
+step "Whatever is left" { unmark }
+```
+
+![Every cell of the array is marked, and every node and edge of the graph in blue. The graph is unmarked, and then the array.](cheat-sheet/whole.svg)
+
+</div>
+
+A name alone means everything in the structure: `highlight a`, `mark a red`, `unmark a`. In a graph that includes the edges. `unmark` by
+itself clears every mark in the drawing, in systems and flowcharts too.
 
 ### Swap
 
@@ -889,6 +911,7 @@ Square brackets hold a number, counting from 0. Braces hold a name, such as a no
 | `a[0]` | a cell of an array or heap, counting from 0 |
 | `a[last]`, `m[last][0]` | the last cell, or a matrix's last row or column |
 | `a[1..3]` | cells 1, 2 and 3, to highlight, mark or unmark |
+| `a` | everything in a structure, to highlight, mark or unmark |
 | `m[0][2]` | row 0, column 2 of a matrix |
 | `s[top]`, `q[front]`, `q[back]` | the ends of a stack or queue |
 | `l{7}` | the node holding 7 in a list or tree |

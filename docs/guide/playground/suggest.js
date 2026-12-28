@@ -168,7 +168,8 @@ function expected(before, text, pos, asked) {
       const edge = names.get(t[open - 1])?.kind === "graph" && (emphasis || first === "set" || first === "remove");
       return inside.length ? [] : edge ? [...all, ...keywords("from")] : all;
     }
-    if (first === "mark" && /[\]}]/.test(last)) return keywords(colors);
+    // A color follows a cell, a node, or the name of a whole structure.
+    if (first === "mark" && (/[\]}]/.test(last) || (names.has(last) && ["mark", ","].includes(t.at(-2))))) return keywords(colors);
     if (first === "point" && t.length === 2) return keywords("at");
     if ((first === "pointer" && last === "->") || (first === "point" && t.length === 3)) return named(structures);
     if (!inStep && first !== "mark") return [];

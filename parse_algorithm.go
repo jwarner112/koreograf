@@ -461,10 +461,38 @@ func (p *parser) within(t token, name, what string, n int) (int, error) {
 	return i, err
 }
 
+// whole finds a structure to emphasize all of.
+func (p *parser) whole(how emphasis, name token) (int, error) {
+	a := p.scene.structure(name.text)
+	switch {
+	case a < 0 && p.scene.pointer(name.text) >= 0:
+		return a, name.errorf("%s is a pointer, and only structures and what is in them can be highlighted or marked", name.text)
+	case a < 0:
+		return a, p.unlessName(name.errorf("nothing named %q has been declared", name.text), name.text)
+	}
+	if cells, _ := p.scene.current().all(a); len(cells) == 0 && how != unmark {
+		return a, p.unlessPart(name.errorf("%s is empty", name.text), name.text)
+	}
+	return a, nil
+}
+
 func (p *parser) emphasize(how emphasis, s *markSyntax, f *Frame) error {
+	if len(s.parts) == 0 {
+		f.unmarkAll()
+		return nil
+	}
 	var cells []Cell
 	var edges []*EdgeState
 	for _, part := range s.parts {
+		if part.cell != nil && part.cell.name.found() && !part.cell.open.found() {
+			a, err := p.whole(how, part.cell.name)
+			if err != nil {
+				return err
+			}
+			cs, es := f.all(a)
+			cells, edges = append(cells, cs...), append(edges, es...)
+			continue
+		}
 		if part.edge != nil {
 			a, i, err := p.edge(part.edge)
 			if err != nil {

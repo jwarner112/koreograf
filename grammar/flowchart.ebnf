@@ -27,6 +27,6 @@ Visit = "visit" name [ ":" Value ] .                            // along the lin
 
 FlowchartHighlight = "highlight" FlowchartParts .
 FlowchartMark      = "mark" FlowchartParts [ Color ] .
-FlowchartUnmark    = "unmark" FlowchartParts .
+FlowchartUnmark    = "unmark" [ FlowchartParts ] .              // everything, if it names nothing
 FlowchartParts     = FlowchartPart { "," Breaks FlowchartPart } .
 FlowchartPart      = name | Route .

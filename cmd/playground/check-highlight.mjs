@@ -54,6 +54,7 @@ const cases = [
   [algorithm, step("highlight a[0], # c\n\n  g{from A to B}\nmark a[0],\n a[1] red\nswap a[0],\na[1]"), 'step:keyword "x":string highlight:keyword a:name 0:number # c:comment g:name from:keyword A:string to:keyword B:string mark:keyword a:name 0:number a:name 1:number red:atom swap:keyword a:name 0:number a:name 1:number'],
   [system, "mark A,\n from A to B,\n mark red", "mark:keyword A:name from:keyword A:name to:keyword B:name mark:name red:atom"],
   [algorithm, step("mark a[0],\npush s x"), 'step:keyword "x":string mark:keyword a:name 0:number push:keyword s:name x:string'], // a comma too many
+  [algorithm, step("mark a red; unmark; unmark a\nunmark"), 'step:keyword "x":string mark:keyword a:name red:atom unmark:keyword unmark:keyword a:name unmark:keyword'],
   // Half written: a new step is still colored.
   [algorithm, 'array a = [1,\nstep "y" { swap', 'array:keyword a:new 1:number step:keyword "y":string swap:keyword'],
   [system, 'A: service {\nstep "y" { send', 'A:new service:type step:keyword "y":string send:keyword'],

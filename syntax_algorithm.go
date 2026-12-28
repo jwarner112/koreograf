@@ -126,11 +126,11 @@ type edgeSyntax struct {
 
 // markSyntax is what follows highlight, mark or unmark.
 type markSyntax struct {
-	parts []markedSyntax
-	color token // may be left out
+	parts []markedSyntax // none for an unmark of everything
+	color token          // may be left out
 }
 
-// markedSyntax is an edge or a cell.
+// markedSyntax is an edge or a cell, or a whole structure if the cell has no bracket.
 type markedSyntax struct {
 	edge *edgeSyntax
 	cell *cellSyntax
@@ -605,17 +605,23 @@ func (r *reader) readEdge(drawn bool) (*edgeSyntax, error) {
 	return e, err
 }
 
-func (r *reader) readMarked(ranges bool) (m markedSyntax, err error) {
+// readMarked reads what an action is for. Only emphasis can be for a range or a whole structure.
+func (r *reader) readMarked(whole bool) (m markedSyntax, err error) {
 	if r.edgeAhead(false) {
 		m.edge, err = r.readEdge(false)
+	} else if after := r.toks[min(r.pos+1, len(r.toks)-1)]; whole && r.peek().kind == ident && !after.is("[") && !after.is("{") {
+		m.cell = &cellSyntax{name: r.next()}
 	} else {
-		m.cell, err = r.readCell(ranges)
+		m.cell, err = r.readCell(whole)
 	}
 	return m, err
 }
 
 func (r *reader) readMark(how emphasis) (*markSyntax, error) {
 	s := &markSyntax{}
+	if r.unmarksAll(how) {
+		return s, nil
+	}
 	for {
 		part, err := r.readMarked(true)
 		s.parts = append(s.parts, part)

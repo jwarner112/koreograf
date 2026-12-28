@@ -93,6 +93,12 @@ func (r *reader) comma() error {
 	return nil
 }
 
+// unmarksAll reports whether an unmark names nothing, and so clears every mark.
+func (r *reader) unmarksAll(how emphasis) bool {
+	t := r.peek()
+	return how == unmark && (t.kind == newline || t.kind == eof || t.is("}"))
+}
+
 // lineBreak reports whether a real line break is next, and not a ";".
 func (r *reader) lineBreak() bool { return r.peek().kind == newline && r.peek().text != ";" }
 

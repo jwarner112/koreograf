@@ -91,6 +91,7 @@ If you have this repository and Go, you can also draw without a browser: `go run
 - `#` starts a comment. There are no loops, conditions or variables: write out every step.
 - `highlight X` lasts for one step. `mark X` stays until `unmark X`, and can have a color: `teal`, `red`, `blue`, `purple` or `black`,
   as in `mark X red`. All three take a list, as in `highlight X, Y`, which can go on in the next line after a comma.
+- `unmark` by itself clears every mark in the drawing.
 
 ### Lines
 
@@ -252,7 +253,7 @@ step "Another shape" { remove g{from B to C}; layout g layers from A }
 ```
 
 - `set a[1] = a[0]` copies, and the value slides across. `swap` exchanges two values in the same structure. A range such as `a[1..3]`
-  includes both ends, and works only in `highlight`, `mark` and `unmark`.
+  includes both ends, and works only in `highlight`, `mark` and `unmark`. So does a structure's name alone, as in `mark g red`, which covers everything in it.
 - `pop` takes from the top of a stack, the front of a queue, or the end of a heap. koreograf does not sort a heap or balance a tree:
   write each swap yourself.
 - A new node is not linked until you `set` a link to it: `.next` in a list or hash table, `.left` and `.right` in a tree. Remove a node only

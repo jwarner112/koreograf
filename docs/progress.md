@@ -6,7 +6,7 @@ Last updated 2026-12-27.
 
 **The issues on GitHub from the notation review** ([#1](https://github.com/jwarner112/koreograf/issues/1)) are being solved one by one, in this order: #6, #8, #7, #3, then
 #5, #10, #2 and #4 on one branch, because they break files and are published together, and #9 last. After each, Claude notifies the user and
-waits for a yes before the full tests, `browsercheck` included **(user)**. #6 and #8 are done.
+waits for a yes before the full tests, `browsercheck` included **(user)**. #6, #8 and #7 are done.
 
 **Thick, dashed, dotted and moving lines are built**, and steps name lines with `from` and `to` instead of arrows. `examples/live-prices` shows them.
 `browsercheck` passed in Firefox and Safari on 2026-12-27, moving dots included. No example has a thick, dashed and moving, or arrowless

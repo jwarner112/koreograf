@@ -40,7 +40,7 @@ Close       = "close" name .
 
 SystemHighlight = "highlight" SystemParts .
 SystemMark      = "mark" SystemParts [ Color ] .
-SystemUnmark    = "unmark" SystemParts .
+SystemUnmark    = "unmark" [ SystemParts ] .                    // everything, if it names nothing
 SystemParts     = SystemPart { "," Breaks SystemPart } .
 SystemPart      = name | Owned | Route .                        // a line, whatever it looks like
 Owned           = name "." Key .                                // a property, as in Order.status

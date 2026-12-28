@@ -33,8 +33,8 @@ type lineSyntax struct {
 
 // emphasisSyntax is what follows highlight, mark or unmark.
 type emphasisSyntax struct {
-	parts []partSyntax
-	color token // may be left out
+	parts []partSyntax // none for an unmark of everything
+	color token        // may be left out
 }
 
 // partSyntax is a property if owned has an owner, a line if ends has a joint,
@@ -217,6 +217,9 @@ func (r *reader) component(t token) (token, error) {
 
 func (r *reader) readEmphasis(how emphasis) (*emphasisSyntax, error) {
 	e := &emphasisSyntax{}
+	if r.unmarksAll(how) {
+		return e, nil
+	}
 	for {
 		part, err := r.readPart()
 		e.parts = append(e.parts, part)

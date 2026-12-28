@@ -95,6 +95,8 @@ step "Close the gap" { tidy l }
   graph edges too.
 - `mark a[0], a[1] red` marks in a color: `red`, `blue`, `purple`, `black` or `teal`, the usual one. Marking again
   changes the color. A `mark` before the first step chooses how things start.
+- `highlight a`, `mark a red` and `unmark a` cover everything in a structure, and in a graph the edges too. `unmark` by itself clears
+  every mark in the drawing.
 - `highlight a[1..3]` is short for `a[1], a[2], a[3]`. Ranges work in `highlight`, `mark` and `unmark`, for anything
   whose cells are numbered: in a matrix, `m[0][0..2]` is a row and `m[0..1][1..2]` a block.
 - Declare structures and pointers before the first step.
@@ -221,7 +223,7 @@ step "It is safe" { send "ok" from DB to API; mark DB }    # replies go back alo
   | Both ways | `<->` | `<=>` | `<-->` | `<..>` |
   | No arrows | `-` | `==` | `--` | `..` |
 
-- Messages in one step travel together, lighting the line behind them, and are gone after it. `highlight`, `mark` and `unmark` take components and lines.
+- Messages in one step travel together, lighting the line behind them, and are gone after it. `highlight`, `mark` and `unmark` take components and lines, and `unmark` by itself clears every mark.
 - Components go from top to bottom along the lines, since pages scroll that way, and side by side where lines branch. For
   a wide drawing, choose a graph layout before the first step, as in `layout map { API DB }`.
 - Steps last longer when there is more to read. There is no Go API for systems yet.

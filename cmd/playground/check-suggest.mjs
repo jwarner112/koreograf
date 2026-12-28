@@ -59,6 +59,9 @@ const cases = [
   [algorithm, step("new l{w}\n  highlight l{z|"), "x y w"],
   [algorithm, step("new l{z|"), ""],
   [algorithm, step("mark a[0] z|"), "teal red blue purple black"],
+  [algorithm, step("mark a z|"), "teal red blue purple black"],
+  [algorithm, step("mark a[0], g z|"), "teal red blue purple black"],
+  [algorithm, step("unmark a z|"), ""],
   [algorithm, step("push z|"), "s q"],
   [algorithm, step("push s z|"), ""], // any value
   [algorithm, step("?push s |"), all],

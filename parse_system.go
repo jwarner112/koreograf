@@ -183,6 +183,10 @@ func (p *parser) unknown(name token) error {
 }
 
 func (p *parser) systemEmphasis(how emphasis, s *emphasisSyntax, f *Frame) error {
+	if len(s.parts) == 0 {
+		f.unmarkAll()
+		return nil
+	}
 	var cells []Cell
 	var edges []*EdgeState
 	for _, part := range s.parts {

@@ -397,6 +397,31 @@ func (f *Frame) emphasize(how emphasis, color Color, c Cell) {
 	}
 }
 
+// all lists everything in a structure that can be emphasized.
+func (f *Frame) all(structure int) (cells []Cell, edges []*EdgeState) {
+	for i, id := range f.Order[structure] {
+		if id != none {
+			cells = append(cells, Cell{structure, i})
+		}
+	}
+	for i := range f.Edges[structure] {
+		if e := &f.Edges[structure][i]; e.Exists {
+			edges = append(edges, e)
+		}
+	}
+	return cells, edges
+}
+
+// unmarkAll clears every mark in the drawing.
+func (f *Frame) unmarkAll() {
+	clear(f.Marked)
+	for _, edges := range f.Edges {
+		for i := range edges {
+			edges[i].Marked = ""
+		}
+	}
+}
+
 func (e *EdgeState) emphasize(how emphasis, color Color) {
 	switch how {
 	case highlight:

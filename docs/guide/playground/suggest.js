@@ -37,6 +37,11 @@ const joints = ["->", "=>", "-->", "..>", "-->>", "..>>", "<->", "<=>", "<-->", 
 const isName = /^[\p{L}_][\p{L}\p{N}_]*$/u;
 const isValue = /^[\p{L}\p{N}_"]|^-\d/u;
 
+// A list without brackets goes on in the next line after a comma, unless that starts a new action or step.
+const actions = [...new Set(Object.values(words).flatMap(({ act }) => act.split(" ")))].join("|");
+const anew = new RegExp(`^\\s*(?:(?:${actions})\\s+(?!(?:${colors.replaceAll(" ", "|")})(?![\\p{L}\\p{N}_]))(?:[\\p{L}_]|$)|(?:send|step)\\s*"|\\})`, "u");
+export const goesOn = (first, last, rest) => last === "," && ["highlight", "mark", "unmark", "swap"].includes(first) && !anew.test(rest);
+
 // scan splits text into statements, each a list of tokens. The last statement is the unfinished one.
 // It is null if the text stops inside a string or comment.
 function scan(text) {
@@ -56,6 +61,7 @@ function scan(text) {
     const { tokens } = current;
     if (t === "\n" || t === ";") {
       // Outside a step, a list or map may span lines.
+      if (t === "\n" && goesOn(tokens[0], tokens.at(-1), text.slice(index))) continue;
       if (!depth || inStep) next();
     } else if (t === "{" && !inStep && tokens[0] === "step") {
       inStep = afterStep = true;

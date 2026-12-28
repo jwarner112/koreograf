@@ -226,7 +226,9 @@ func (r *reader) readEmphasis(how emphasis) (*emphasisSyntax, error) {
 		if !r.isPunct(",") {
 			break
 		}
-		r.next()
+		if err := r.comma(); err != nil {
+			return e, err
+		}
 	}
 	var err error
 	e.color, err = r.color(how)

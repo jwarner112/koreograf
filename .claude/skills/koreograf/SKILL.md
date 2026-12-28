@@ -90,7 +90,7 @@ If you have this repository and Go, you can also draw without a browser: `go run
 - Names are single words, such as `API`. For more words, add a label: `API: service "Order API"`.
 - `#` starts a comment. There are no loops, conditions or variables: write out every step.
 - `highlight X` lasts for one step. `mark X` stays until `unmark X`, and can have a color: `teal`, `red`, `blue`, `purple` or `black`,
-  as in `mark X red`. All three take a list, as in `highlight X, Y`.
+  as in `mark X red`. All three take a list, as in `highlight X, Y`, which can go on in the next line after a comma.
 
 ### Lines
 

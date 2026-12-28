@@ -47,7 +47,7 @@ AlgorithmAction = AlgorithmHighlight | AlgorithmMark | AlgorithmUnmark | Algorit
 AlgorithmHighlight = "highlight" AlgorithmParts .
 AlgorithmMark      = "mark" AlgorithmParts [ Color ] .
 AlgorithmUnmark    = "unmark" AlgorithmParts .
-Swap               = "swap" Cell "," Cell .
+Swap               = "swap" Cell "," Breaks Cell .
 Set                = "set" ( Cell "=" ( Source | "_" )
                            | Node "." Link "=" ( Node | "_" )
                            | Edge "=" Source ) .
@@ -72,6 +72,6 @@ Index    = "[" Position "]" .
 Position = whole | "top" | "front" | "back" | "last" .
 
 // Only emphasis takes ranges, which include both ends: a[0..3].
-AlgorithmParts = AlgorithmPart { "," AlgorithmPart } .
+AlgorithmParts = AlgorithmPart { "," Breaks AlgorithmPart } .
 AlgorithmPart  = name Range [ Range ] | Node | Edge .
 Range          = "[" Position [ ".." Position ] "]" .

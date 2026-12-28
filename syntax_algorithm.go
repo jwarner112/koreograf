@@ -625,7 +625,9 @@ func (r *reader) readMark(how emphasis) (*markSyntax, error) {
 		if !r.isPunct(",") {
 			break
 		}
-		r.next()
+		if err := r.comma(); err != nil {
+			return s, err
+		}
 	}
 	var err error
 	s.color, err = r.color(how)
@@ -687,7 +689,7 @@ func (r *reader) readSwap() (*swapSyntax, error) {
 		return s, err
 	}
 	comma := r.peek()
-	if err := into(&s.comma, comma, r.punct(",")); err != nil {
+	if err := into(&s.comma, comma, r.comma()); err != nil {
 		return s, err
 	}
 	s.b, err = r.readCell(false)

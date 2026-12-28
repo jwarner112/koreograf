@@ -40,6 +40,10 @@ const cases = [
   [algorithm, step("highlight a[0]; h|"), words.algorithm.act],
   [algorithm, step("highlight z|"), all],
   [algorithm, step("highlight a[0], z|"), all],
+  [algorithm, step("highlight a[0],\n    z|"), all],
+  [algorithm, step("mark a[0],\n    a[1] z|"), "teal red blue purple black"],
+  [algorithm, step("swap a[0],\n    a[1]\n  h|"), words.algorithm.act],
+  [algorithm, step("highlight a[0],\n  tidy z|"), "l"], // a comma too many
   [algorithm, step("highlight a|"), ""], // finished, so Enter starts a new line
   [algorithm, step("?highlight a|"), all],
   [algorithm, step("highlight g{z|"), 'A B "C D" from'],

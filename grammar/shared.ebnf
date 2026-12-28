@@ -33,7 +33,8 @@ End   = newline | ";" .
 Value = name | number | string .
 Color = "teal" | "red" | "blue" | "purple" | "black" .
 
-// Lists may span lines, but a line cannot end them early.
+// Lists in brackets may span lines, but a line cannot end them early. Lists without brackets,
+// as in highlight A, B, may go on after a comma: "," Breaks.
 Breaks = { newline } .
 Comma  = Breaks "," Breaks .
 

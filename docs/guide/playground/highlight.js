@@ -1,6 +1,6 @@
 // Colors koreograf's notation in the playground's editor, for CodeMirror's StreamLanguage. Like suggest.js, it reads the
 // text only roughly, since it is usually half written. It returns CodeMirror's own names for kinds of token.
-import { colors, layouts, words } from "./suggest.js";
+import { colors, goesOn, layouts, words } from "./suggest.js";
 
 const has = (list, word) => list.split(" ").includes(word);
 const structures = "array list tree stack queue heap graph hash matrix";
@@ -17,7 +17,7 @@ export const highlighter = {
       // Only a layout spans lines within a step, and a new step ends whatever someone has left open.
       if (stream.match(/^\s*step\s*"/, false)) open.length = 0;
       else if (open.includes("step") && state.first !== "layout") open.length = open.indexOf("step") + 1;
-      if (separate(open)) begin(state);
+      if (separate(open) && !goesOn(state.first, state.last, stream.string)) begin(state);
     }
     if (stream.eatSpace()) return null;
     if (stream.match(/^#.*/)) return "comment";
@@ -114,7 +114,7 @@ function wordKind(word, stream, state) {
     if (last === "layers" && word === "from") return "keyword";
     return algorithm && count >= at ? "string" : "variableName";
   }
-  if (first === "mark" && has(colors, word) && !inside?.match(/[[{]/) && !["mark", ",", "."].includes(last) && lastKind !== "keyword") return "atom";
+  if (first === "mark" && count > 1 && has(colors, word) && !inside?.match(/[[{]/) && ![",", "."].includes(last) && lastKind !== "keyword") return "atom";
 
   if (!algorithm) {
     if (first === "send") {

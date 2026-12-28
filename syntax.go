@@ -76,6 +76,50 @@ func (r *reader) skipBreaks() error {
 	return nil
 }
 
+// comma reads a "," in a list without brackets, which may go on in the next line.
+func (r *reader) comma() error {
+	comma := r.peek()
+	if err := r.punct(","); err != nil {
+		return err
+	}
+	after := r.pos
+	for r.lineBreak() {
+		r.next()
+	}
+	if t := r.peek(); r.pos > after && (t.is("}") || t.kind == eof || r.startsAnew()) {
+		r.pos = after
+		return comma.errorf("expected more after this \",\": write it on the next line, or remove the \",\"")
+	}
+	return nil
+}
+
+// lineBreak reports whether a real line break is next, and not a ";".
+func (r *reader) lineBreak() bool { return r.peek().kind == newline && r.peek().text != ";" }
+
+// startsAnew reports whether a new action or step is next, rather than more of a list. Words
+// are not reserved, so a part may be called mark, and even be followed by a color.
+func (r *reader) startsAnew() bool {
+	if r.atStep() {
+		return true
+	}
+	t, after := r.peek(), r.toks[min(r.pos+1, len(r.toks)-1)]
+	return t.kind == ident && slices.Contains(actions, t.text) &&
+		(after.kind == str || after.kind == ident && !slices.Contains(colors, Color(after.text)))
+}
+
+// goesOn reports whether the statement that began at start continues after the line break that is next.
+func (r *reader) goesOn(start int) bool {
+	if !r.lineBreak() || !r.toks[r.pos-1].is(",") || !slices.Contains([]string{"highlight", "mark", "unmark", "swap"}, r.toks[start].text) {
+		return false
+	}
+	at := r.pos
+	defer func() { r.pos = at }()
+	for r.lineBreak() {
+		r.next()
+	}
+	return !r.startsAnew()
+}
+
 // list parses "[item, item]".
 func (r *reader) list(allowEmpty bool, item func() error) error {
 	if err := r.punct("["); err != nil {
@@ -335,7 +379,7 @@ func (r *reader) recover(start int, err error) {
 			depth++
 		case t.is("]") || t.is("}"):
 			depth = max(0, depth-1)
-		case t.kind == newline && r.pos >= from && depth == 0:
+		case t.kind == newline && r.pos >= from && depth == 0 && !r.goesOn(start):
 			return
 		}
 		if r.pos > start && r.toks[r.pos-1].kind == newline && r.atStep() {
@@ -354,14 +398,14 @@ func (r *reader) recover(start int, err error) {
 }
 
 // recoverAction skips the rest of a bad action that began at start, up to the end
-// of its line or of the step. Only a layout may span lines. A "}" ends
+// of its line or of the step. Only a layout may span lines, or a list after a comma. A "}" ends
 // the step only at the end of a line, since it may belong to the action.
 func (r *reader) recoverAction(start int, err error) {
 	from, depth := r.failedAt(start, err), 0
 	spans := r.toks[start].text == "layout"
 	for r.pos = start; r.peek().kind != eof; r.pos++ {
 		switch t := r.peek(); {
-		case r.pos >= from && t.kind == newline && (depth == 0 || !spans):
+		case r.pos >= from && t.kind == newline && (depth == 0 || !spans) && !r.goesOn(start):
 			return
 		case r.pos >= from && t.is("}") && depth == 0:
 			if after := r.toks[r.pos+1]; after.kind == newline || after.kind == eof {

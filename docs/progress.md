@@ -1,26 +1,14 @@
 # Progress
 
-Last updated 2026-12-27.
+Last updated 2026-12-28.
 
 ## Pick up here
 
-**The issues on GitHub from the notation review** ([#1](https://github.com/jwarner112/koreograf/issues/1)) are being solved one by one. The user asked Claude to choose the
-order and work alone, with the full tests in between.
+**The notation review is finished** ([#1](https://github.com/jwarner112/koreograf/issues/1)). The nine issues that came out of it, #2 to #10, are
+solved, merged into `main` and published on 2026-12-28, together with arrowheads that stay on top of a highlight **(user)**. All passed `build.sh` and
+`browsercheck`. What the review leaves open is under [possible TODOs](#todo-possible-from-the-notation-review). A comment on #1 says why each other point was not taken up.
 
-| Done, one commit each | Branch, each built on the one before |
-|---|---|
-| #6: `last` in everything with numbered cells | `last-everywhere` |
-| #8: a comma continues the line | `comma-continues` |
-| #7: emphasize a whole structure, and a bare `unmark` | `whole-structures` |
-| #3: a map's nodes read `key: value` | `hash-entries` |
-| Arrowheads stay on top of a highlight **(user)** | `arrowheads-on-top` |
-| #5, #10, #2 and #4, which break files and must be published together | `breaking-notation` |
-| #9: errors that say what to write for blank cells and names with hyphens | `breaking-notation` |
-
-All passed `build.sh` and `browsercheck`. `breaking-notation` has everything. Nothing is merged or pushed. The commits say "Closes", so GitHub closes
-the issues once they reach `main`, and each push there publishes the site.
-
-**Every issue from the review is done.** Next, the user decides whether to merge `breaking-notation` into `main` and push, which publishes it.
+Each push to `main` publishes the site, and a commit that says "Closes" closes its issue there.
 
 **Chosen by Claude alone on 2026-12-27, for the user to confirm:**
 
@@ -218,7 +206,18 @@ that say how to fix them.
 4. Later
    - [ ] Curved edges that leave and enter at chosen sides, and lines that avoid the components between their ends
    - [ ] Groups, such as a box around several services
-   - [ ] Changing a system during a step: new components and lines, or another layout
+
+## TODO: possible, from the notation review
+
+Not agreed, and in no order. The user kept them as possibilities on 2026-12-28, when #1 was closed. Agree on the notation before building any.
+
+- [ ] Changing a system during its steps: new components and lines, or another layout, as in "now we add a cache". For now, several drawings
+  can show it, one for each stage
+- [ ] Changing a line's label in a system during a step, as `set g{from A to B} = 3` does in a graph. The user did not want this on 2026-12-27
+- [ ] A shorter way to name a path in a graph, such as `mark g{path A, C, B}`. For now, name each line
+- [ ] A message that takes several hops, such as `send "x" from A to B to C`. For now, send once for each hop
+
+Whether marks name a color or a meaning is under styling and themes, below.
 
 ## TODO: styling and themes
 

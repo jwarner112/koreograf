@@ -896,8 +896,8 @@ Square brackets hold a number, counting from 0. Braces hold a name, such as a no
 | `l{7}.next`, `t{8}.left`, `t{8}.right` | a node's links |
 | `h[1]` | bucket 1 of a hash table, counting from 0 |
 | `g{A}`, `g{from A to B}` | a node or edge of a graph; a `new` edge is drawn, as in `g{A-B}` or `g{A->B}` |
-| `API`, `API to DB` | a part or line of a system |
-| `Check`, `Check to Count` | a box or line of a flowchart |
+| `API`, `from API to DB` | a part or line of a system |
+| `Check`, `from Check to Count` | a box or line of a flowchart |
 | `Order.status` | a property of a part or message in a system |
 
 If two nodes hold the same value, name them: `list m = [a: 1, b: 1]` makes `m{a}` and `m{b}`.

@@ -13,6 +13,9 @@ as in a GitHub README, the same file is an image that plays by itself and loops.
 
 **[Open the playground](https://jwarner112.github.io/koreograf/playground.html)** to try it. There is nothing to install.
 
+**Using an AI?** If it can use a browser, give it [the koreograf skill](https://raw.githubusercontent.com/jwarner112/koreograf/main/.claude/skills/koreograf/SKILL.md),
+then describe what you want to show. If you are an AI, read the skill before you draw: it has the whole notation, and how to use the playground.
+
 ## Use cases
 
 - [I want to draw an algorithm](draw-an-algorithm.md)

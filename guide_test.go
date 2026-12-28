@@ -226,6 +226,20 @@ func TestCheatSheetContents(t *testing.T) {
 	}
 }
 
+// An AI that finds the site should find the skill too, without running any scripts.
+func TestSiteLinksToSkill(t *testing.T) {
+	const link = "https://raw.githubusercontent.com/jwarner112/koreograf/main/.claude/skills/koreograf/SKILL.md"
+	for _, file := range []string{"docs/guide/README.md", "docs/guide/playground.html"} {
+		text, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(text), link) {
+			t.Errorf("%s does not link to the skill", file)
+		}
+	}
+}
+
 // An AI has only the skill to go by, so its examples must draw, and it must name everything it can use.
 func TestSkill(t *testing.T) {
 	text, err := os.ReadFile(".claude/skills/koreograf/SKILL.md")

@@ -279,7 +279,7 @@ aim under "diagram modes", of dictating what a system does while an AI writes th
 - [x] A test that its examples parse, and that it names every action, shape, line, layout and color
 - [x] How to tell a bug from a mistake, and report it in enough detail that Claude could fix it from the report alone **(user)**
 - [x] Trying its playground instructions and its fact script on the live site, in the Claude app's browser. No report has been submitted yet
-- [ ] A place on the site where any AI will find the same instructions
+- [x] A note on the home page and the playground that sends any AI to the skill. It links to the file on GitHub, so there is one copy
 - [ ] Try the notation: give only the instructions to an AI that has not seen the project, describe some diagrams, and count what parses first time
 
 Ideas, none discussed with the user:

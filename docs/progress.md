@@ -25,7 +25,7 @@ Next, in no agreed order: Go constructors for `system` and `flowchart`, groups, 
 Twitter are done, and [experiments.md](experiments.md) has the results and their notation. Nothing has been changed because of
 them yet, and the user has not chosen whether to add either as an example.
 
-`main` was pushed in full. The branch `tree-sitter-trial` holds a trial that the user has set aside for now.
+`main` was pushed in full.
 
 The user picks each piece, and was last adding features to the wishlist, which is the TODO sections below. The first
 of these is wanted soon; the others are not chosen yet:
@@ -278,8 +278,7 @@ Notes for whoever builds it, none discussed with the user:
 
 ## TODO: formal grammar and syntax tree
 
-Agreed on 2026-12-26: **EBNF files and a parser written by hand, with no libraries (user)**, instead of building the `Scene` with
-tree-sitter. See [design.md](design.md#modes-and-their-syntax). The language server needs the tree.
+Agreed on 2026-12-26: **EBNF files and a parser written by hand, with no libraries (user)**. See [design.md](design.md#modes-and-their-syntax). The language server needs the tree.
 
 - [x] The grammar in `grammar/`, one file per mode **(user)**. It was compared with the parser on every example, every source in the
       tests, and hundreds of thousands of damaged ones
@@ -293,12 +292,11 @@ tree-sitter. See [design.md](design.md#modes-and-their-syntax). The language ser
 The grammar is the source of truth **(user)**, so the parser no longer accepts what it had allowed by accident: `;` inside a list, as
 in `[1;, 2]`; `_` as a name; and hexadecimal numbers, as in `0x1p4`.
 
-Tree-sitter is now only a possible way to highlight in editors. Notes from before the decision that still apply:
+Notes from before the decision that still apply:
 
-- Neovim, Helix and Zed can highlight from a tree-sitter grammar. VS Code does not by itself: its extension needs a
-  TextMate grammar, or highlighting sent by the language server.
+- VS Code's extension needs a TextMate grammar, or highlighting sent by the language server.
 - A preview while typing meets half-written files, so it should keep the last good drawing until the file is valid.
-- ANTLR 4 and goyacc were compared and set aside.
+- Tree-sitter, ANTLR 4 and goyacc were compared, and none is used. The trial of tree-sitter was deleted on 2026-12-27 **(user)**.
 - The syntax is context-free (type 2), and in fact regular (type 3), since nothing nests to any depth. Rules such as
   declaring a name before using it are beyond a grammar, and are checked when the `Scene` is built.
 - `lex` reads `-` by looking at the character before it, to tell `A-B` from `-5`. A grammar should leave that to the
@@ -308,27 +306,6 @@ Tree-sitter is now only a possible way to highlight in editors. Notes from befor
 - Doing this before new modes or structures saves moving their parsing over later.
 - Make the mode a choice at the top of the grammar from the start, as [design.md](design.md#modes-and-their-syntax) says.
 - It describes the notation as it is. It must not become a programming language (see `CLAUDE.md`).
-
-### The trial, 2026-12-23
-
-On the branch `tree-sitter-trial`, `tree-sitter-koreograf/` holds the grammar, highlighting rules and `build.sh`. Its
-`trial/` folder is a separate Go module, so `koreograf` itself still has no libraries. 894 files were compared: the examples, every snippet in the tests, odd
-cases, and broken copies of the examples.
-
-- Trees from gotreesitter **v1.0.0-rc.4** were identical to the C parser's for all 894, 537 of them broken.
-- v0.59.0, the latest full release, was right on every valid file, but recovered differently from 405 of the broken ones.
-- Make the tables from `parser.c` with `ts2go`. Making them from `grammar.json` with `grammargen` gave wrong trees for 22
-  valid files, in both versions. All of them name a bucket, as in `h[bucket 2]`.
-- The branch is older than the change to `l{7}` for nodes and `h[2]` for buckets, so its grammar needs both.
-- The grammar accepts all that `parse.go` does, except a structure named `_`. What only `parse.go` rejects is about
-  meaning, such as an index out of range or an undeclared name.
-- In broken files, its first error is on the line that `parse.go` names in 523 of 537. It says where, but not what is
-  wrong: messages such as "write _ for nothing, not nil" would have to be written for the tree.
-- It parses four examples in 15 to 40 microseconds, about twice as long as `parse.go` and less than drawing them takes.
-  The tables take 14 KB, and a program that uses it grows by about 3.4 MB. It builds for Linux, Windows and WebAssembly
-  without C.
-- Its `go.mod` names `golang.org/x/sync` and `yaml.v3`, and neither ends up in the program.
-- Not tried: building a `Scene` from the tree, updating a tree while typing, or using the grammar in an editor.
 
 ## TODO: command line and editor tools
 

@@ -2,7 +2,7 @@
 <title>Dijkstra&#39;s shortest paths from A, recorded</title>
 <desc>A is closest, so its distance 0 is final; B through A is 4: better; C through A is 1: better; C is closest, so its distance 1 is final; B through C is 3: better; D through C is 9: better; B is closest, so its distance 3 is final; D through B is 8: better; D is closest, so its distance 8 is final; E through D is 11: better; E is closest, so its distance 11 is final; The shortest path from A to E</desc>
 <style>
-.koreograf-0f2e0f1a { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; max-width: 100%; height: auto; }
+.koreograf-0f2e0f1a { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; color-scheme: light dark; max-width: 100%; height: auto; }
 @media (prefers-color-scheme: dark) {
   .koreograf-0f2e0f1a { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
 }

@@ -147,6 +147,17 @@ func TestRenderEscapesText(t *testing.T) {
 	}
 }
 
+// Without this, browsers put white behind the round corners of an embedded drawing in dark mode.
+func TestRenderDeclaresColorScheme(t *testing.T) {
+	s, err := Parse("algorithm\narray a = [1]")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(Render(s)), "color-scheme: light dark;") {
+		t.Error("the SVG does not declare that it has light and dark colors")
+	}
+}
+
 func TestRenderWithoutSteps(t *testing.T) {
 	// Only the progress bar moves.
 	if n := checkSVG(t, Render(mustParse(t, "algorithm\narray a = [1]"))); n != 1 {

@@ -9,6 +9,8 @@ rest were implementation choices and can be revisited.
   and also offer controls when scripts run. `setCurrentTime` and `pauseAnimations` give the
   player seeking for free. **(user: must work both as a static embed and interactively)**
 - The controls start hidden, and the script reveals them, so images never show dead buttons.
+- The SVG declares `color-scheme: light dark`. Without it, browsers put white behind an embedded drawing in dark mode, which shows at its
+  round corners. A page that is always light has the opposite: in dark mode the corners are dark, like the drawing.
 - Everything is computed at compile time. Letting viewers type their own input would need a
   separate web player that includes the compiler. The guides' playground is that: the SVGs themselves still compute nothing.
 - The playground compiles in a worker, and gives up after 5 seconds or 2 MB, because one extra digit in a size can ask

@@ -183,3 +183,39 @@ func TestPointErrors(t *testing.T) {
 		}
 	}
 }
+
+// Emphasis goes between a line and its arrowheads, and ends inside them.
+func TestArrowheadsOverEmphasis(t *testing.T) {
+	const algorithm, system = "algorithm\ngraph g = [A%sB]\n", "system\nA: service\nB: service\nA %s B\n"
+	for _, c := range []struct {
+		head, joint, action string
+		starts, ends        int
+	}{
+		{algorithm, "->", "highlight g{from A to B}", 0, 1},
+		{algorithm, "-", "mark g{from A to B}", 0, 0},
+		{system, "..>>", "highlight from A to B", 0, 1},
+		{system, "=>", "mark from A to B red", 0, 1},
+		{system, "<-->", "mark from A to B; highlight from A to B", 1, 1},
+		{"flowchart\nA: process\nB: process\nA %s B\n", "->", "highlight from A to B", 0, 1},
+	} {
+		s := mustParse(t, strings.Replace(c.head, "%s", c.joint, 1)+`step "x" { `+c.action+" }")
+		svg := string(Render(s))
+		checkSVG(t, []byte(svg))
+		if a, b := strings.Count(svg, "marker-start="), strings.Count(svg, "marker-end="); a != c.starts || b != c.ends {
+			t.Errorf("%s: %d arrowheads at the start and %d at the end, want %d and %d", c.joint, a, b, c.starts, c.ends)
+		}
+		lit := max(strings.LastIndex(svg, `<path class="link-mark`), strings.LastIndex(svg, `<path class="link-glow`))
+		if at := strings.Index(svg, `<path class="heads"`); at < lit != (c.ends == 0) {
+			t.Errorf("%s: arrowheads at %d, and emphasis at %d", c.joint, at, lit)
+		}
+	}
+	e := Edge{Both: true}
+	line := curve{{0, 0}, {40, 0}, {80, 0}, {120, 0}}
+	if got, want := line.inside(e), e.head()/2; math.Abs(got[0].x-want) > 0.01 || math.Abs(got[3].x-120+want) > 0.01 {
+		t.Errorf("the color goes from %v to %v, want %v short of each end", got[0].x, got[3].x, want)
+	}
+	// Without emphasis, a line keeps its own arrowheads.
+	if svg := string(Render(mustParse(t, "algorithm\ngraph g = [A->B]"))); strings.Contains(svg, `class="heads"`) {
+		t.Error("an unlit line needs no second path")
+	}
+}

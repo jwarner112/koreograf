@@ -20,6 +20,7 @@
 .koreograf-6d8fbeac .link { fill: none; stroke: var(--muted); stroke-width: 2; }
 .koreograf-6d8fbeac .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
 .koreograf-6d8fbeac .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-6d8fbeac .heads { fill: none; stroke: none; stroke-width: 2; }
 .koreograf-6d8fbeac .thick { stroke-width: 4; }
 .koreograf-6d8fbeac .link-mark.thick, .koreograf-6d8fbeac .link-glow.thick { stroke-width: 8; }
 .koreograf-6d8fbeac .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }

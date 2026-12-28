@@ -113,6 +113,7 @@ The agreed direction, from before a second mode exists. **(user)**
   animation over the whole drawing, by a whole number of dashes, so that the loop does not jump. It pauses with everything else.
 - **`=>` is thick.** **(user)** Its arrowhead has its own size, since one that grew with the line would be huge, so the line also stops a
   little sooner. What lights up along it is as wide.
+- A mark or highlight on a line goes **under its arrowheads**. **(user)** They get a path of their own, without a stroke, only if the line is ever lit.
 - Marks and highlights on a line keep its dashes, but a message lights a solid trail behind it.
 - `-check` ignores styles, as it does layouts, since they do not change what an algorithm did.
 - `<->` is **one line with an arrowhead at each end**, only in a system. **(user)** It says that a reply is expected, but

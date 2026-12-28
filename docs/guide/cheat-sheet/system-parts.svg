@@ -20,6 +20,7 @@
 .koreograf-f9ef1046 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
 .koreograf-f9ef1046 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
 .koreograf-f9ef1046 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-f9ef1046 .heads { fill: none; stroke: none; stroke-width: 2; }
 .koreograf-f9ef1046 .thick { stroke-width: 4; }
 .koreograf-f9ef1046 .link-mark.thick, .koreograf-f9ef1046 .link-glow.thick { stroke-width: 8; }
 .koreograf-f9ef1046 .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }
@@ -74,8 +75,9 @@
 </style>
 <rect class="bg" width="320" height="388" rx="12"/>
 <defs><marker id="koreograf-f9ef1046-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker><marker id="koreograf-f9ef1046-arrow-back" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 0l-8 4 8 4z"/></marker></defs>
-<path class="link" marker-start="url(#koreograf-f9ef1046-arrow-back)" marker-end="url(#koreograf-f9ef1046-arrow)" d="M160 82C160 99.333 160 116.667 160 134" opacity="1"></path>
-<path class="link-glow" d="M160 82C160 99.333 160 116.667 160 134" opacity="0"><animate attributeName="opacity" dur="4.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.250000;0.331818;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path>
+<path class="link" d="M160 82C160 99.333 160 116.667 160 134" opacity="1"></path>
+<path class="link-glow" d="M160 87.25C160 101.083 160 114.917 160 128.75" opacity="0"><animate attributeName="opacity" dur="4.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.250000;0.331818;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path>
+<path class="heads" marker-start="url(#koreograf-f9ef1046-arrow-back)" marker-end="url(#koreograf-f9ef1046-arrow)" d="M160 82C160 99.333 160 116.667 160 134" opacity="1"></path>
 <g transform="translate(160 0)" opacity="1"><g transform="translate(0 108)"><text class="weight">HTTPS</text></g></g>
 <path class="link" d="M160 164C131.833 201.333 103.667 238.667 75.5 276" opacity="1"></path>
 <path class="link" marker-end="url(#koreograf-f9ef1046-arrow)" d="M181.125 192C194.807 210.134 208.489 228.269 222.17 246.403" opacity="1"></path>

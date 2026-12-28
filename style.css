@@ -17,6 +17,7 @@ ROOT .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-b
 ROOT .link { fill: none; stroke: var(--muted); stroke-width: 2; }
 ROOT .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
 ROOT .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+ROOT .heads { fill: none; stroke: none; stroke-width: 2; }
 ROOT .thick { stroke-width: 4; }
 ROOT .link-mark.thick, ROOT .link-glow.thick { stroke-width: 8; }
 ROOT .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }

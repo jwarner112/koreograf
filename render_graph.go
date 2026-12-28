@@ -99,25 +99,46 @@ func (r *renderer) edge(a, i int) {
 	if e.Both || e.Directed {
 		marker += fmt.Sprintf(` marker-end="url(#%s-arrow%s)"`, r.class, size)
 	}
+	var overlays []overlay
+	for _, over := range append(markLayers("link-mark", marked), overlay{"link-glow", glow}) {
+		if slices.Contains(over.visible, 1) {
+			overlays = append(overlays, over)
+		}
+	}
+	// A color goes between a line and its arrowheads, which are then drawn by themselves. It
+	// ends inside them, since it is wider than their tips.
+	heads, start, under := "", "", paths
+	if marker != "" && len(overlays) > 0 {
+		heads, marker, under = marker, "", nil
+		for _, line := range lines {
+			under = append(under, line.inside(e).String())
+		}
+		if e.Both && e.Style != "" { // keep any dashes in step with the line's own
+			start = fmt.Sprintf(` stroke-dashoffset="%s"`, num(e.head()/2))
+		}
+	}
 	done := r.gaps(fmt.Sprintf("%d-%d", a, i), a, lines, ends, exists)
 	fmt.Fprintf(r, `<path class="link%s"%s d="%s" opacity="%s">`, e.class(), marker, paths[0], num(exists[0]))
 	r.flow(e)
 	r.animateText("d", changes(r.timing, paths, r.transition), ease)
 	r.animate("opacity", changes(r.timing, exists, r.transition), "0 0 1 1")
 	r.WriteString("</path>\n")
-	for _, over := range append(markLayers("link-mark", marked), overlay{"link-glow", glow}) {
-		if !slices.Contains(over.visible, 1) {
-			continue
-		}
-		fmt.Fprintf(r, `<path class="%s%s" d="%s" opacity="%s">`, over.class, e.class(), paths[0], num(over.visible[0]))
+	for _, over := range overlays {
+		fmt.Fprintf(r, `<path class="%s%s"%s d="%s" opacity="%s">`, over.class, e.class(), start, under[0], num(over.visible[0]))
 		r.flow(e)
-		r.animateText("d", changes(r.timing, paths, r.transition), ease)
+		r.animateText("d", changes(r.timing, under, r.transition), ease)
 		r.animate("opacity", changes(r.timing, over.visible, r.transition*0.3), "0 0 1 1")
 		r.WriteString("</path>\n")
 	}
 
 	r.trails(i) // only a system has any
 	r.walks(i)  // and only a flowchart has these
+	if heads != "" {
+		fmt.Fprintf(r, `<path class="heads"%s d="%s" opacity="%s">`, heads, paths[0], num(exists[0]))
+		r.animateText("d", changes(r.timing, paths, r.transition), ease)
+		r.animate("opacity", changes(r.timing, exists, r.transition), "0 0 1 1")
+		r.WriteString("</path>\n")
+	}
 	done()
 
 	// One text per distinct label, cross-fading.
@@ -168,6 +189,19 @@ func (e Edge) head() float64 {
 		return thickArrow
 	}
 	return arrowLength
+}
+
+// inside returns the part of an edge's line that ends halfway into its arrowheads.
+func (c curve) inside(e Edge) curve {
+	// A curve sets off, and arrives, at three times the distance to its control point.
+	cut := func(p, q point) float64 {
+		return min(0.45, e.head()/2/max(1, 3*math.Hypot(q.x-p.x, q.y-p.y)))
+	}
+	from, to := 0.0, 1-cut(c[2], c[3])
+	if e.Both {
+		from = cut(c[0], c[1])
+	}
+	return c.between(from, to)
 }
 
 // flow moves the dashes or dots of an edge along it, for as long as the drawing

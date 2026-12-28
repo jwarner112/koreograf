@@ -20,6 +20,7 @@
 .koreograf-57f20289 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
 .koreograf-57f20289 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
 .koreograf-57f20289 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-57f20289 .heads { fill: none; stroke: none; stroke-width: 2; }
 .koreograf-57f20289 .thick { stroke-width: 4; }
 .koreograf-57f20289 .link-mark.thick, .koreograf-57f20289 .link-glow.thick { stroke-width: 8; }
 .koreograf-57f20289 .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }
@@ -76,10 +77,12 @@
 <defs><marker id="koreograf-57f20289-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker><marker id="koreograf-57f20289-arrow-back" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 0l-8 4 8 4z"/></marker><marker id="koreograf-57f20289-arrow-thick" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>
 <path class="link" marker-start="url(#koreograf-57f20289-arrow-back)" marker-end="url(#koreograf-57f20289-arrow)" d="M108.038 81.614C119.331 99.182 130.625 116.75 141.918 134.318" opacity="1"></path>
 <path class="link thick" marker-end="url(#koreograf-57f20289-arrow-thick)" d="M179 192C190.099 209.265 201.197 226.529 212.296 243.794" opacity="1"></path>
-<path class="link dashed" marker-end="url(#koreograf-57f20289-arrow)" d="M143 192C131.361 210.106 119.721 228.212 108.082 246.318" opacity="1"></path>
-<path class="link-mark blue dashed" d="M143 192C131.361 210.106 119.721 228.212 108.082 246.318" opacity="0"><animate attributeName="opacity" dur="6.7s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.507463;0.561194;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path>
-<path class="link dotted" marker-end="url(#koreograf-57f20289-arrow)" d="M215 80C203.361 98.106 191.721 116.212 180.082 134.318" opacity="1"><animate attributeName="stroke-dashoffset" dur="6.7s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;1.000000" keySplines="0 0 1 1" values="0;-186"/></path>
-<path class="link-glow dotted" d="M215 80C203.361 98.106 191.721 116.212 180.082 134.318" opacity="0"><animate attributeName="stroke-dashoffset" dur="6.7s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;1.000000" keySplines="0 0 1 1" values="0;-186"/><animate attributeName="opacity" dur="6.7s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.164179;0.217910;0.507463;0.561194;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></path>
+<path class="link dashed" d="M143 192C131.361 210.106 119.721 228.212 108.082 246.318" opacity="1"></path>
+<path class="link-mark blue dashed" d="M143 192C132.307 208.634 121.614 225.268 110.92 241.901" opacity="0"><animate attributeName="opacity" dur="6.7s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.507463;0.561194;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path>
+<path class="heads" marker-end="url(#koreograf-57f20289-arrow)" d="M143 192C131.361 210.106 119.721 228.212 108.082 246.318" opacity="1"></path>
+<path class="link dotted" d="M215 80C203.361 98.106 191.721 116.212 180.082 134.318" opacity="1"><animate attributeName="stroke-dashoffset" dur="6.7s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;1.000000" keySplines="0 0 1 1" values="0;-186"/></path>
+<path class="link-glow dotted" d="M215 80C204.307 96.634 193.614 113.268 182.92 129.901" opacity="0"><animate attributeName="stroke-dashoffset" dur="6.7s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;1.000000" keySplines="0 0 1 1" values="0;-186"/><animate attributeName="opacity" dur="6.7s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.164179;0.217910;0.507463;0.561194;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></path>
+<path class="heads" marker-end="url(#koreograf-57f20289-arrow)" d="M215 80C203.361 98.106 191.721 116.212 180.082 134.318" opacity="1"></path>
 <g transform="translate(197.541 0)" opacity="1"><g transform="translate(0 107.159)"><text class="weight">prices</text></g></g>
 <g class="component" transform="translate(45 24)"><path class="cell" d="M28 0H60A28 28 0 0 1 88 28V28A28 28 0 0 1 60 56H28A28 28 0 0 1 0 28V28A28 28 0 0 1 28 0Z"/><path class="figure" d="M18 21a7 7 0 1 1 14 0a7 7 0 1 1 -14 0ZM13 42a12 11 0 0 1 24 0Z"/><text x="58" y="28">App</text></g>
 <g class="component" transform="translate(117 136)"><path class="cell" d="M8 0H80A8 8 0 0 1 88 8V48A8 8 0 0 1 80 56H8A8 8 0 0 1 0 48V8A8 8 0 0 1 8 0Z"/><text x="44" y="28">API</text></g>

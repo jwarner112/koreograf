@@ -8,9 +8,7 @@ Last updated 2026-12-27.
 #5, #10, #2 and #4 on one branch, because they break files and are published together, and #9 last. After each, Claude notifies the user and
 waits for a yes before the full tests, `browsercheck` included **(user)**. #6, #8, #7 and #3 are done.
 
-- [ ] **Arrowheads under a highlight (user, 2026-12-27).** A highlighted or marked line covers its own arrowheads, as in the moving dotted line of
-      `examples/live-prices`. `edge` in `render_graph.go` draws the arrowheads with the line, and then the colour over both. Proposed: draw the
-      line and the colour first, and then the arrowheads again on a path without a stroke, in every mode.
+**Arrowheads stay on top of a highlight (user, 2026-12-27).** Done: the color ends inside the arrowhead, which is drawn after it.
 
 **Thick, dashed, dotted and moving lines are built**, and steps name lines with `from` and `to` instead of arrows. `examples/live-prices` shows them.
 `browsercheck` passed in Firefox and Safari on 2026-12-27, moving dots included. No example has a thick, dashed and moving, or arrowless
@@ -358,8 +356,7 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
 - A system with many parts at one stage is still wide, since a row never wraps. `map` can arrange it by hand.
 - Lists are singly linked and trees are binary.
 - Stacks are drawn sideways. Text widths are estimates, so very wide characters may not fit.
-- In a system, two messages that cross on one line cover each other halfway, and a mark or highlight covers a short line's
-  arrowheads.
+- In a system, two messages that cross on one line cover each other halfway.
 - Lines can pass under unrelated nodes. They break on either side.
 - In a crowded graph, a weight may find no clear place on its edge. Labels in a system do not move off crossings yet.
 - `swap` works only within one structure. A range that should stay in place while values move needs `highlight` in

@@ -21,6 +21,9 @@ show how to draw [an algorithm](docs/guide/draw-an-algorithm.md), [a system diag
 [a flowchart](docs/guide/draw-a-flowchart.md), and the [cheat sheet](docs/guide/cheat-sheet.md) shows every action beside what it
 draws. All of them are at <https://jwarner112.github.io/koreograf/>, where the drawings have controls.
 
+An AI that can use a browser can draw for you: give it [the koreograf skill](.claude/skills/koreograf/SKILL.md), then describe what you want to show.
+Claude Code finds the skill by itself in this repository.
+
 ## Notation
 
 Notation files end in `.kgf`. Each starts with its mode, the type of drawing, and an optional title. `algorithm` is for

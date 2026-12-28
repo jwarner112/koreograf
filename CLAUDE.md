@@ -32,7 +32,7 @@ sh cmd/playground/build.sh                                          # only the p
 
 **Finish every change with `sh build.sh`.** The SVGs and the playground are generated, and publishing runs the same script. It
 fails if the playground draws anything differently from the command line. A new word in the notation also goes in
-`docs/guide/playground/suggest.js`, which a test checks. After a change to rendering, also run `browsercheck`. **Ask the user first, every time**: it takes over the Safari window for about 40 seconds. If you animate a new
+`docs/guide/playground/suggest.js` and in the skill that teaches AIs the notation, `.claude/skills/koreograf/SKILL.md`. Tests check both. After a change to rendering, also run `browsercheck`. **Ask the user first, every time**: it takes over the Safari window for about 40 seconds. If you animate a new
 attribute, teach `cmd/browsercheck/probe.js` to read it.
 
 ## How it fits together

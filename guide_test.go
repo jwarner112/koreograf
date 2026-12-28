@@ -224,3 +224,44 @@ func TestCheatSheetContents(t *testing.T) {
 		t.Errorf("headings are %q\ncontents link to %q", headings, links)
 	}
 }
+
+// An AI has only the skill to go by, so its examples must draw, and it must name everything it can use.
+func TestSkill(t *testing.T) {
+	text, err := os.ReadFile(".claude/skills/koreograf/SKILL.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	blocks := regexp.MustCompile("(?ms)^```kgf\n(.*?)^```$").FindAllStringSubmatch(string(text), -1)
+	if len(blocks) < 3 {
+		t.Errorf("found %d examples, want at least one for each mode", len(blocks))
+	}
+	// The script holds a drawing too.
+	script := regexp.MustCompile("(?s)String\\.raw`(.*?)`").FindStringSubmatch(string(text))
+	if script == nil {
+		t.Fatal("no notation in the script")
+	}
+	for _, m := range append(blocks, script) {
+		s, err := Parse(m[1])
+		if err != nil {
+			t.Errorf("%v, in:\n%s", err, m[1])
+			continue
+		}
+		checkSVG(t, Render(s))
+	}
+	words := append(slices.Clone(actions), "array", "matrix", "stack", "queue", "heap", "list", "tree", "hash", "graph", "pointer",
+		"service", "database", "person", "message", "inspector", "terminal", "process", "decision", "input", "output",
+		"circle", "map", "at", "layers", "force")
+	for _, c := range colors {
+		words = append(words, string(c))
+	}
+	for _, w := range words {
+		if !regexp.MustCompile(`\b` + w + `\b`).Match(text) {
+			t.Errorf("the skill does not mention %s", w)
+		}
+	}
+	for _, j := range append(slices.Clone(joints), "-") {
+		if !strings.Contains(string(text), "`"+j+"`") {
+			t.Errorf("the skill does not show the line %s", j)
+		}
+	}
+}

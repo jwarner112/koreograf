@@ -229,7 +229,7 @@ pointer i -> a[0]
 pointer cur -> l{3}
 
 step "Cells" {
-  highlight a[0..1], m[1][0]
+  highlight a[0..last], m[last][0]   # last works in anything with numbered cells
   swap a[0], a[1]
   set a[3] = 7
   set empty[0] = a[0]

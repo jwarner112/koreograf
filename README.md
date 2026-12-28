@@ -129,7 +129,8 @@ step "Remove the root" { swap h[0], h[last]; pop h }
 ```
 
 - `push` takes a value, or a cell to copy one from.
-- Name the ends of stacks and queues with `s[top]`, `q[front]` and `q[back]`.
+- `last` is the last cell of anything with numbered cells: `a[last]`, `m[last][0]`, `a[1..last]`. The ends of stacks and queues are
+  also `s[top]`, `q[front]` and `q[back]`.
 - For priority queues and cancelled jobs, queues also allow `insert q[2] 5`, which puts 5
   before the element at 2, and `remove q[1]`.
 - A pointer into a stack or queue follows its element as others come and go. Move it away

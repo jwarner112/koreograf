@@ -87,7 +87,7 @@ The agreed direction, from before a second mode exists. **(user)**
   Wrap a new error in `unless` if an earlier mistake could cause it. A name that was never declared is reported at every use.
 - Declarations and steps are separate rules, so that a drawing inside another could have the first without the second.
 - **A cell in the tree keeps the tokens in its brackets, even wrong ones.** What may stand there, and what to say otherwise, depends
-  on the structure: `top` is an index in a stack but not in an array, and only a matrix has two indexes.
+  on the structure: `top` is an index in a stack but not in an array, although `last` is one in both, and only a matrix has two indexes.
 - Each mode has its own statements, in `syntax_algorithm.go` and `parse_algorithm.go` or `syntax_system.go` and
   `parse_system.go`. They share the lexer, steps, layouts and colors.
 

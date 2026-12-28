@@ -507,7 +507,8 @@ func (r *reader) readIndex(i *indexSyntax, ranges bool) error {
 	return i.close.single()
 }
 
-// positions are the words that stand for an index, each in its own structure.
+// positions are the words that stand for an index. Every structure with numbered cells has
+// a last one, and the others belong to stacks and queues.
 var positions = []string{"top", "front", "back", "last"}
 
 // position checks that a token could be an index in some structure.

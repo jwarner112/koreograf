@@ -887,7 +887,7 @@ Square brackets hold a number, counting from 0. Braces hold a name, such as a no
 | Write | For |
 |---|---|
 | `a[0]` | a cell of an array or heap, counting from 0 |
-| `h[last]` | the last cell of a heap |
+| `a[last]`, `m[last][0]` | the last cell, or a matrix's last row or column |
 | `a[1..3]` | cells 1, 2 and 3, to highlight, mark or unmark |
 | `m[0][2]` | row 0, column 2 of a matrix |
 | `s[top]`, `q[front]`, `q[back]` | the ends of a stack or queue |

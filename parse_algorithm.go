@@ -422,9 +422,10 @@ func (p *parser) index(a int, t token, slack int) (int, error) {
 		i, ok := map[Kind]map[string]int{
 			KindStack: {"top": size - 1},
 			KindQueue: {"front": 0, "back": size - 1},
-			KindHeap:  {"last": size - 1},
 		}[p.scene.Structures[a].Kind][t.text]
-		if !ok {
+		if t.text == "last" {
+			i = size - 1
+		} else if !ok {
 			return 0, p.unlessName(t.errorf("expected an index, found %s", t), name)
 		}
 		if size == 0 {
@@ -447,6 +448,9 @@ func (p *parser) index(a int, t token, slack int) (int, error) {
 
 // within finds a matrix's row or column, or a bucket, where there are n of them.
 func (p *parser) within(t token, name, what string, n int) (int, error) {
+	if t.isWord("last") && what != "bucket" {
+		return n - 1, nil
+	}
 	i, err := t.whole("a " + what + " number")
 	if err == nil && (i < 0 || i >= n) {
 		err = t.errorf("%s %d is out of range: %s has %ss 0 to %d", what, i, name, what, n-1)

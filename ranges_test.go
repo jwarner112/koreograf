@@ -30,6 +30,12 @@ func TestRangesEqualLists(t *testing.T) {
 		"mark s[1..top]":                  "mark s[1], s[2]",
 		"highlight q[front..back]":        "highlight q[0], q[1], q[2]",
 		"mark h[0..last]; unmark h[1..2]": "mark h[0]",
+		"mark a[1..last]":                 "mark a[1], a[2], a[3]",
+		"highlight s[last], q[last]":      "highlight s[top], q[back]",
+		"highlight m[last][0..last]":      "highlight m[1][0], m[1][1], m[1][2]",
+		"set a[last] = m[0][last]":        "set a[3] = m[0][2]",
+		"swap a[0], a[last]":              "swap a[0], a[3]",
+		"push s 4; highlight s[last]":     "push s 4; highlight s[3]",
 	} {
 		a := mustParse(t, rangeStructures+`step "x" { `+short+" }")
 		b := mustParse(t, rangeStructures+`step "x" { `+long+" }")
@@ -49,6 +55,10 @@ func TestRangeErrors(t *testing.T) {
 		"highlight m[0..2][0]": "row 2 is out of range",
 		"highlight m[0][2..0]": "this range runs backwards",
 		"highlight m[0..1]":    "expected a row and a column",
+		"highlight a[top]":     `expected an index, found "top"`,
+		"highlight m[back][0]": "expected a row number",
+		"highlight t[last]":    "expected a bucket number",
+		"highlight a[last..0]": "this range runs backwards, from 3 to 0",
 		"highlight l{1..2}":    "nodes and buckets have no ranges",
 		"highlight g{A..B}":    "nodes and buckets have no ranges",
 		"highlight t[0..1]":    "nodes and buckets have no ranges",

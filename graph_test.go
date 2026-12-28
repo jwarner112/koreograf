@@ -195,14 +195,13 @@ func TestRecordedGraphMatchesNotation(t *testing.T) {
 			set g{B} = 5
 			highlight g{B}
 			point p at g{B}
-			push q g{B}
+			push q B
 			remove g{from B to C}
 			remove g{C}
 			layout g layers from A
 		}`)
 	got := r.Scene()
-	// A pushed node shows its name; a pushed cell shows its value.
-	got.Values[len(got.Values)-1] = "5"
+	// A pushed node shows its name, not its value.
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got  %+v\nwant %+v", got, want)
 	}

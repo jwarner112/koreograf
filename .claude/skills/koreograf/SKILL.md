@@ -233,7 +233,7 @@ step "Cells" {
   highlight a[0..last], m[last][0]   # last works in anything with numbered cells
   swap a[0], a[1]
   set a[3] = 7
-  set empty[0] = a[0]
+  set empty[0] = a[2]
   point i at a[1]
 }
 step "Ends" {
@@ -252,7 +252,8 @@ step "A graph" { set g{from A to B} = 5; set g{D} = 0; new g{C-D}; mark g{A}, g{
 step "Another shape" { remove g{from B to C}; layout g layers from A }
 ```
 
-- `set a[1] = a[0]` copies, and the value slides across. `swap` exchanges two values in the same structure. A range such as `a[1..3]`
+- `set a[1] = a[0]` copies, and the value slides across. `swap` exchanges two values in the same structure. A step cannot copy from a
+  cell that it has already changed: use `swap`, or copy in a later step. A range such as `a[1..3]`
   includes both ends, and works only in `highlight`, `mark` and `unmark`. So does a structure's name alone, as in `mark g red`, which covers everything in it.
 - `pop` takes from the top of a stack, the front of a queue, or the end of a heap. koreograf does not sort a heap or balance a tree:
   write each swap yourself.

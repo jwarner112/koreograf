@@ -10,7 +10,7 @@ func TestEmptyCells(t *testing.T) {
 	s := mustParse(t, `algorithm
 		array t = [_, 6, "_", _]
 		array b[3]
-		step "s" { highlight t[3]; mark t[0]; set t[3] = 16; set t[1] = _; swap t[0], t[2]; set b[1] = t[3] }`)
+		step "s" { highlight t[3]; mark t[0]; set t[3] = 16; set t[1] = _; swap t[0], t[2]; set b[1] = 16 }`)
 	empties := func(k, a int) string {
 		out := ""
 		for _, id := range s.Frames[k].Order[a] {

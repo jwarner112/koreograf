@@ -85,6 +85,9 @@ The agreed direction, from before a second mode exists. **(user)**
 - **An error that may only follow from an earlier one is held back.** A bad statement leaves things in doubt, such as what a name
   stands for or how long a queue is (`doubt` in `parse.go`), and an error that depends on one of them (`unless`) is not reported.
   Wrap a new error in `unless` if an earlier mistake could cause it. A name that was never declared is reported at every use.
+- **A step cannot copy a value that it has itself put somewhere**, by `set`, `push`, `insert`, `new` or `swap`. Actions apply in order but are seen
+  together, so `set a[0] = a[1]; set a[1] = a[0]` would look like an exchange and not be one. The recorder allows it, since it runs real
+  code. Emphasis after a `swap` is fine, because it follows the element.
 - Declarations and steps are separate rules, so that a drawing inside another could have the first without the second.
 - **A cell in the tree keeps the tokens in its brackets, even wrong ones.** What may stand there, and what to say otherwise, depends
   on the structure: `top` is an index in a stack but not in an array, although `last` is one in both, and only a matrix has two indexes.

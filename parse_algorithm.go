@@ -532,6 +532,7 @@ func (p *parser) action(s statement, f *Frame) error {
 			return err
 		}
 		p.scene.push(a, text, origin)
+		p.wrote(Cell{a, len(f.Order[a]) - 1})
 		return p.over(b.source.cell)
 	case *popSyntax:
 		a, err := p.growing(b.name)
@@ -561,7 +562,10 @@ func (p *parser) action(s statement, f *Frame) error {
 		if !b.closed {
 			return errCut
 		}
-		_, err = p.newNode(a, nodeSyntax{b.node, b.equals, b.value})
+		i, err := p.newNode(a, nodeSyntax{b.node, b.equals, b.value})
+		if err == nil {
+			p.wrote(Cell{a, i})
+		}
 		return err
 	case *removeSyntax:
 		return p.remove(b)
@@ -619,6 +623,8 @@ func (p *parser) swap(s *swapSyntax, keyword token, f *Frame) error {
 	}
 	o := f.Order[a.Structure]
 	o[a.Index], o[b.Index] = o[b.Index], o[a.Index]
+	p.wrote(a)
+	p.wrote(b)
 	return p.over(s.b)
 }
 
@@ -654,6 +660,7 @@ func (p *parser) insert(s *insertSyntax, f *Frame) error {
 		return err
 	}
 	p.scene.insert(c, text, origin)
+	p.wrote(c)
 	return p.over(s.source.cell)
 }
 
@@ -797,6 +804,7 @@ func (p *parser) set(s *assignSyntax, f *Frame) error {
 		return err
 	}
 	p.scene.write(dst, text, origin)
+	p.wrote(dst)
 	return p.over(s.source.cell)
 }
 
@@ -820,5 +828,14 @@ func (p *parser) source(s sourceSyntax, f *Frame) (string, int, error) {
 	if p.scene.Empty[id] {
 		return "", none, p.unless(s.first.errorf("%s[%d] is empty, so there is nothing to copy", s.first.text, src.Index), emptiness, parts, aName+s.first.text, membersOf+s.first.text)
 	}
+	if slices.Contains(p.written, id) {
+		return "", none, s.first.errorf("an action before this one put this value here, but a step's actions are seen together: exchange values with swap, or copy this in a later step")
+	}
 	return p.scene.Values[id], id, nil
+}
+
+// wrote notes that an action put a value in a cell. The rest of the step cannot copy it from
+// there, since a viewer sees the two happen at once.
+func (p *parser) wrote(c Cell) {
+	p.written = append(p.written, p.scene.current().Order[c.Structure][c.Index])
 }

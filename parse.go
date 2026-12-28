@@ -243,6 +243,7 @@ type parser struct {
 	placedAt token   // what to blame if a layout fails
 	mapped   []named // nodes named by layouts, which may be created later
 	early    []token // messages inspected in this step before being sent
+	written  []int   // elements that this step has put somewhere, which it cannot also copy
 
 	errs   Errors
 	doubts map[string]bool // see unless
@@ -501,6 +502,7 @@ func (p *parser) step(s *stepSyntax, act func(statement, *Frame) error) error {
 		p.report(p.settle())
 	}
 	f := p.scene.addFrame(s.caption.text)
+	p.written = nil
 	for _, a := range s.actions {
 		p.finishAction(a, act(a, f))
 	}

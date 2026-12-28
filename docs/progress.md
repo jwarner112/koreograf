@@ -4,11 +4,49 @@ Last updated 2026-12-27.
 
 ## Pick up here
 
-**The issues on GitHub from the notation review** ([#1](https://github.com/jwarner112/koreograf/issues/1)) are being solved one by one, in this order: #6, #8, #7, #3, then
-#5, #10, #2 and #4 on one branch, because they break files and are published together, and #9 last. After each, Claude notifies the user and
-waits for a yes before the full tests, `browsercheck` included **(user)**. #6, #8, #7 and #3 are done.
+**The issues on GitHub from the notation review** ([#1](https://github.com/jwarner112/koreograf/issues/1)) are being solved one by one. The user asked Claude to choose the
+order and work alone, with the full tests in between.
 
-**Arrowheads stay on top of a highlight (user, 2026-12-27).** Done: the color ends inside the arrowhead, which is drawn after it.
+| Done, one commit each | Branch, each built on the one before |
+|---|---|
+| #6: `last` in everything with numbered cells | `last-everywhere` |
+| #8: a comma continues the line | `comma-continues` |
+| #7: emphasize a whole structure, and a bare `unmark` | `whole-structures` |
+| #3: a map's nodes read `key: value` | `hash-entries` |
+| Arrowheads stay on top of a highlight **(user)** | `arrowheads-on-top` |
+
+All passed `build.sh` and `browsercheck`. `arrowheads-on-top` has everything. Nothing is merged or pushed. The commits say "Closes", so GitHub closes
+the issues once they reach `main`.
+
+**Next, in this order:**
+
+1. **The breaking branch**, from `arrowheads-on-top`: #5, #10, #2, then #4. They are published together, so do not push any of it to `main` before all
+   four are done, since each push publishes the site. Not started: the user was last asked whether to go on with #5.
+2. **#9** last, since its error about hyphens comes from reading declarations, which #2 rewrites.
+
+**How each one goes:** the user asked for the notification, and to be asked before the full tests. The rest is how it has gone so far.
+
+- Work on it with `go vet ./... && go test ./...` only. Then send a notification to the MacBook's desktop, with
+  `osascript -e 'display notification "..." with title "koreograf" sound name "Glass"'`, and stop.
+- Run `build.sh` and `browsercheck` only once the user says so, each time. `browsercheck` takes about 80 seconds. Give it any new or changed cheat sheet
+  drawings too, in a second run, since by itself it checks only the examples.
+- Ask for the tests and the commit in one question, as in "run them for #5, and commit it if they pass?". The user has not asked for a push.
+
+**Notes for #5:** `p.source` in `parse_algorithm.go` finds the cell that `set`, `push` and `insert` copy from. The issue lists the example in `SKILL.md` and the tests
+that copy this way now.
+
+**Notes for #2:**
+
+- **Generated names in Go (user, 2026-12-27).** The recorder names what has no name with the first letter of its type and the next number: nodes
+  `n1`, `n2` and so on, as in `n24`, and arrays as in `a12`. It is a count, not the value, which `newCore` in `nodes.go` uses now. So the issue's "the Go
+  API does not change here" no longer quite holds.
+- Told to the user, who has not confirmed it: each letter has one count for the whole drawing, so a heap and a hash table share `h`. Names in use are skipped. A
+  structure gets such a name only if the program passes `""`, since `-check` matches structures by name. Hash nodes keep their keys. Graph nodes keep
+  the names in their spec, and names that are not words, such as `1`, become an error.
+- `-check` does not compare the names of list and tree nodes, but suggests them, as in `new t{n4} = 25`.
+- `Value` loses bare words, so a line's label and the answer in `visit` need quotes too. The issue's table does not show that.
+
+**Notes for #4:** its Go names are not agreed, so sketch them first. #7 has no Go names either: a program marks each element by itself.
 
 **Thick, dashed, dotted and moving lines are built**, and steps name lines with `from` and `to` instead of arrows. `examples/live-prices` shows them.
 `browsercheck` passed in Firefox and Safari on 2026-12-27, moving dots included. No example has a thick, dashed and moving, or arrowless

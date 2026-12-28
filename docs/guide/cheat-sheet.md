@@ -41,7 +41,8 @@ go run ./cmd/koreograf -o out.svg steps.kgf
 
 - The first line is `algorithm`, `system` for a [system](#systems), or `flowchart` for a [flowchart](#flowcharts). Add a title to show it, as in `algorithm "Sorting"`.
 - Declare structures and pointers first, then write the steps.
-- A step is `step "Caption" { actions }`. Its actions apply in order, then animate together.
+- A step is `step "Caption" { actions }`. Its actions apply in order, then animate together, so a step cannot
+  copy from a cell that it has already changed.
 - Put each action on its own line, or put `;` between them.
 - Values are numbers, words or `"quoted strings"`. `_` means nothing is there.
 - `#` starts a comment.

@@ -20,7 +20,7 @@ func TestPushAndPop(t *testing.T) {
 		stack s = [1, 2]
 		queue q = [1, 2]
 		heap h = [1, 2]
-		step "a" { push s 3; push q s[top]; push h q[back] }
+		step "a" { push s 3; push q 3; push h q[front]; set h[2] = 3 }
 		step "b" { pop s; pop s; pop q; pop h }
 		step "c" { push s q[front]; pop q; pop q }`)
 	for _, c := range []struct {

@@ -88,8 +88,9 @@ step "Close the gap" { tidy l }
   them up in link order.
 - A node can only be removed once no link or pointer refers to it.
 
-- Actions in a step apply in order, then animate together. Separate them with newlines or `;`. A line that ends in a comma
-  goes on in the next, as in a long `highlight a[0],`.
+- Actions in a step apply in order, then animate together. So a step cannot copy from a cell
+  that it has already changed: use `swap`, or a later step. Separate actions with newlines or `;`. A line that ends in a comma goes
+  on in the next, as in a long `highlight a[0],`.
 - `highlight a[0]` picks out an element for one step. `mark a[0]` lasts until `unmark a[0]`.
   Both belong to the element, so they follow it through swaps. They work on nodes and
   graph edges too.

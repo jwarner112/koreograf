@@ -59,7 +59,8 @@ The agreed direction, from before a second mode exists. **(user)**
 
 - Each mode owns its statements, so that modes do not constrain one another. Their syntaxes should look alike, but need
   not agree on everything.
-- **Modes may differ in what they offer, but the same word or symbol never means two different things.**
+- **Modes may differ in what they offer, but a word or symbol should mean the same in each.** It may have several uses where what is around
+  it makes clear which is meant: `..` is a dotted line, a range, or two gaps in a map. **(user)**
 
 | Shared by all modes | Owned by each mode |
 |---|---|

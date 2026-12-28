@@ -3,3 +3,7 @@
 /docs/guide/playground/wasm_exec.js
 /docs/guide/playground/codemirror/
 /cmd/playground/node_modules/
+
+# Built by go build ./cmd/koreograf
+/koreograf
+/koreograf.exe

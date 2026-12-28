@@ -7,7 +7,7 @@ import (
 
 // graph declares nodes and edges. Nodes exist from their first mention.
 func (p *parser) graph(s *graphSyntax) error {
-	if err := p.declare(s.name); err != nil {
+	if err := p.declare(s.declared); err != nil {
 		return err
 	}
 	a := p.scene.addStructure(KindGraph, s.name.text)
@@ -41,6 +41,9 @@ func (p *parser) graphItems(a int, items []graphItemSyntax) error {
 			return item.from.errorf("there is already a node called %s", item.from)
 		}
 		stated[item.from.text] = true
+		if err := item.label.blankLabel(); err != nil {
+			return err
+		}
 		p.scene.Structures[a].Labels[from] = item.label.text
 		if unread {
 			return errCut

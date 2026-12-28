@@ -27,6 +27,9 @@ func (p *parser) declaration(d *declarationSyntax) error {
 	if p.whatIs(name) != "" {
 		return d.name.errorf("%q is already declared", name)
 	}
+	if err := d.label.blankLabel(); err != nil {
+		return err
+	}
 	if !d.shape.found() {
 		return errCut
 	}

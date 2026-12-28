@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
-	"strings"
 )
 
 // The syntax tree of an algorithm, which follows grammar/algorithm.ebnf. As in
@@ -243,9 +242,6 @@ func (r *reader) readAlgorithmStatement(t token) (any, error) {
 // readStructure reads what follows the name of a structure or pointer.
 func (r *reader) readStructure(name token) (any, error) {
 	d := declared{name, r.label()}
-	if err := d.label.blankLabel(); err != nil {
-		return nil, err
-	}
 	t := r.next()
 	for _, s := range structures {
 		if !t.isWord(s.word) {
@@ -366,9 +362,7 @@ func (r *reader) readNodes(d declared, kind Kind) (*nodesSyntax, error) {
 			return r.noHyphens(node, name)
 		}
 		n := nodeSyntax{name: node}
-		if n.label, err = r.nodeLabel(); err != nil {
-			return err
-		}
+		n.label = r.nodeLabel()
 		if n.colon, n.value, err = r.optional(":"); err == nil && !n.colon.found() {
 			err = r.peek().errorf("expected \":\" and a value, as in %s: 3; found %s", node.text, r.peek())
 		}
@@ -434,9 +428,7 @@ func (r *reader) readHash(d declared) (*hashSyntax, error) {
 				return err
 			}
 			n := nodeSyntax{name: key}
-			if n.label, err = r.nodeLabel(); err != nil {
-				return err
-			}
+			n.label = r.nodeLabel()
 			n.colon, n.value, err = r.optional(":")
 			nodes := &s.chains[len(s.chains)-1].nodes
 			*nodes = append(*nodes, n)
@@ -456,20 +448,11 @@ func (r *reader) nodeKey() (token, error) {
 }
 
 // nodeLabel reads the label that a new node may have after its name.
-func (r *reader) nodeLabel() (label token, err error) {
-	if r.peek().kind != str {
-		return label, nil
+func (r *reader) nodeLabel() (label token) {
+	if r.peek().kind == str {
+		label = r.next()
 	}
-	label = r.next()
-	return label, label.blankLabel()
-}
-
-// blankLabel rejects a label that would show nothing.
-func (t token) blankLabel() error {
-	if t.kind == str && strings.TrimSpace(t.text) == "" {
-		return t.errorf("a label needs some text: without one, leave it out")
-	}
-	return nil
+	return label
 }
 
 func (r *reader) readGraph(d declared) (*graphSyntax, error) {
@@ -489,9 +472,7 @@ func (r *reader) readGraphItems() (items []graphItemSyntax, err error) {
 			return err
 		}
 		item := graphItemSyntax{from: from}
-		if item.label, err = r.nodeLabel(); err != nil {
-			return err
-		}
+		item.label = r.nodeLabel()
 		if r.peek().isJoint() {
 			if item.label.found() {
 				return item.label.errorf("an edge does not label its nodes: list this one by itself too, as in {%s %s, %[1]s-B}", from.text, item.label.literal())
@@ -897,9 +878,7 @@ func (r *reader) readNew() (*newSyntax, error) {
 		if err := into(&s.node, node, err); err != nil {
 			return s, err
 		}
-		if s.label, err = r.nodeLabel(); err != nil {
-			return s, err
-		}
+		s.label = r.nodeLabel()
 		if err := r.punct("}"); err != nil {
 			return s, err
 		}

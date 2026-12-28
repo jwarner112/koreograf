@@ -1,6 +1,7 @@
 package koreograf
 
 import (
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -120,10 +121,24 @@ func TestLabelErrors(t *testing.T) {
 func TestBlankLabels(t *testing.T) {
 	for _, src := range []string{
 		"algorithm\nA \"\": array = [1]", "system\nA \"\": service", "system\nA \" \": message { a: 1 }", "flowchart\nA \"\": process",
+		"algorithm\nA \"\": graph = {b}", "algorithm\nA \"\": pointer at _",
 	} {
 		const want = "2:3: a label needs some text: without one, leave it out"
 		if _, err := Parse(src + "\nstep \"x\" { mark A }"); err == nil || !strings.HasPrefix(err.Error(), want) {
 			t.Errorf("%s: got %v", src, err)
+		}
+	}
+	for _, src := range []string{`g: graph = {A ""}`, `t: tree = {a "": 1}`, `h: hash[1] = [0: {a ""}]`} {
+		col := strings.Index(src, `""`) + 1
+		want := fmt.Sprintf("2:%d: a label needs some text", col)
+		if _, err := Parse("algorithm\n" + src); err == nil || !strings.HasPrefix(err.Error(), want) {
+			t.Errorf("%s: got %v, want %s", src, err, want)
+		}
+	}
+	for _, node := range []string{`g{B ""}`, `l{b ""} = 1`} {
+		src := "algorithm\ng: graph = {A}\nl: list = {a: 1}\nstep \"x\" { new " + node + " }"
+		if _, err := Parse(src); err == nil || !strings.HasPrefix(err.Error(), "4:20: a label needs some text") {
+			t.Errorf("new %s: got %v", node, err)
 		}
 	}
 }

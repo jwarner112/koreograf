@@ -3,6 +3,7 @@ package koreograf
 import (
 	"slices"
 	"strconv"
+	"strings"
 )
 
 func (p *parser) algorithmStatement(s statement) error {
@@ -30,13 +31,22 @@ func (p *parser) algorithmStatement(s statement) error {
 	return errCut
 }
 
-// declare checks the name of something new.
-func (p *parser) declare(name token) error {
+// declare checks the name and label of something new.
+func (p *parser) declare(d declared) error {
+	name := d.name
 	if !name.found() {
 		return errCut
 	}
 	if p.scene.structure(name.text) >= 0 || p.scene.pointer(name.text) >= 0 {
 		return name.errorf("%q is already declared", name.text)
+	}
+	return d.label.blankLabel()
+}
+
+// blankLabel rejects a label that would show nothing. The grammar allows any text there.
+func (t token) blankLabel() error {
+	if t.kind == str && strings.TrimSpace(t.text) == "" {
+		return t.errorf("a label needs some text: without one, leave it out")
 	}
 	return nil
 }
@@ -61,7 +71,7 @@ func (s sizeSyntax) size(tooFew string) (int, error) {
 
 // row declares a structure that has no links.
 func (p *parser) row(s *rowSyntax) error {
-	if err := p.declare(s.name); err != nil {
+	if err := p.declare(s.declared); err != nil {
 		return err
 	}
 	var values []string
@@ -97,7 +107,7 @@ func (p *parser) row(s *rowSyntax) error {
 // nodes declares a list or tree. Trees are in level order, with _ for a missing
 // child.
 func (p *parser) nodes(s *nodesSyntax) error {
-	if err := p.declare(s.name); err != nil {
+	if err := p.declare(s.declared); err != nil {
 		return err
 	}
 	a := p.scene.addStructure(s.kind, s.name.text)
@@ -145,6 +155,9 @@ func (p *parser) newNode(a int, n nodeSyntax) (int, error) {
 	if p.node(a, n.name.text) != none {
 		return 0, p.unlessPart(n.name.errorf("there is already a node called %s; give this one another name", n.name), p.scene.Structures[a].Name)
 	}
+	if err := n.label.blankLabel(); err != nil {
+		return 0, err
+	}
 	value := n.name
 	if n.colon.found() {
 		if value = n.value; !value.found() {
@@ -157,7 +170,7 @@ func (p *parser) newNode(a int, n nodeSyntax) (int, error) {
 }
 
 func (p *parser) matrix(s *matrixSyntax) error {
-	if err := p.declare(s.name); err != nil {
+	if err := p.declare(s.declared); err != nil {
 		return err
 	}
 	if len(s.sizes) > 0 {
@@ -196,7 +209,7 @@ func (p *parser) matrix(s *matrixSyntax) error {
 }
 
 func (p *parser) hash(s *hashSyntax) error {
-	if err := p.declare(s.name); err != nil {
+	if err := p.declare(s.declared); err != nil {
 		return err
 	}
 	size, err := s.size.size("a hash table needs at least one bucket")
@@ -229,7 +242,7 @@ func (p *parser) hash(s *hashSyntax) error {
 }
 
 func (p *parser) pointer(s *pointerSyntax) error {
-	if err := p.declare(s.name); err != nil {
+	if err := p.declare(s.declared); err != nil {
 		return err
 	}
 	// A pointer that starts at nothing belongs to the latest list, tree or graph.

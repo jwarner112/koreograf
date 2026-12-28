@@ -385,7 +385,7 @@ func TestReaderFollowsGrammar(t *testing.T) {
 	}
 	// Every kind of statement, with each token in turn replaced by every symbol, or
 	// left out. Chance alone would rarely try the wrong symbol in the right place.
-	symbols := append(strings.Fields("-> => == <=> point at <-> - --> <--> -->> -- ..> <..> ..>> .. to from , : . = [ ] { } ; _ x 1"), `"s"`, "\n", "")
+	symbols := append(strings.Fields("-> => == <=> point at <-> - --> <--> -->> -- ..> <..> ..>> .. to from , : . = [ ] { } ; _ x 1"), `"s"`, `""`, "\n", "")
 	for _, kind := range []struct{ rule, before, after string }{
 		{"AlgorithmDeclaration", "algorithm\n", ""}, {"AlgorithmAction", "algorithm\nstep \"\" {", "}"},
 		{"SystemDeclaration", "system\n", ""}, {"SystemAction", "system\nstep \"\" {", "}"},

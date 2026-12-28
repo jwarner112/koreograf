@@ -3,16 +3,16 @@ import assert from "node:assert/strict";
 import { suggest, words } from "../../docs/guide/playground/suggest.js";
 
 const algorithm = `algorithm "Test"
-array a = [1, 2]
-stack s = []
-queue q = [1]
-list l = [x: 1, y]
-graph g = [A-B: 7, "C D"]
-hash h[2] = [0: [k: 5]]
-pointer p -> a[0]
+a: array = [1, 2]
+s: stack = []
+q: queue = [1]
+l: list = {x: 1, y: "z"}
+g: graph = {A-B: 7, C}
+h: hash[2] = [0: {k: 5, 6}]
+p: pointer at a[0]
 `;
 const system = `system
-API: service "The API" {
+API "The API": service {
   port: 80
 }
 DB: database
@@ -29,13 +29,19 @@ const cases = [
   ["", 'algorithm "al|"', ""],
   ["", "algorithm # al|", ""],
   [algorithm, "st|", words.algorithm.declare],
-  [algorithm, "array st|", ""],
-  [algorithm, "array b = [st|", ""],
-  [algorithm, "pointer r -> z|", all],
+  [algorithm, "b: array st|", ""],
+  [algorithm, "b: array = [st|", ""],
+  [algorithm, "b: z|", words.algorithm.shapes],
+  [algorithm, "r: pointer z|", "at"],
+  [algorithm, "r: pointer at z|", all],
+  [algorithm, "r: pointer at a z|", ""],
+  [algorithm, "r: pointer at l{z|", "x y"],
+  [algorithm, "layout: z|", words.algorithm.shapes],
+  [algorithm, 'step: list = {w: 1}\nr: pointer at step{z|', "w"],
   [algorithm, "layout z|", "g"],
   [algorithm, "layout g z|", "map at circle layers force"],
   [algorithm, "layout g layers f|", "from"],
-  [algorithm, "layout g layers from z|", 'A B "C D"'],
+  [algorithm, "layout g layers from z|", 'A B C'],
   [algorithm, step("h|"), words.algorithm.act],
   [algorithm, step("highlight a[0]; h|"), words.algorithm.act],
   [algorithm, step("highlight z|"), all],
@@ -46,17 +52,17 @@ const cases = [
   [algorithm, step("highlight a[0],\n  tidy z|"), "l"], // a comma too many
   [algorithm, step("highlight a|"), ""], // finished, so Enter starts a new line
   [algorithm, step("?highlight a|"), all],
-  [algorithm, step("highlight g{z|"), 'A B "C D" from'],
+  [algorithm, step("highlight g{z|"), 'A B C from'],
   [algorithm, step("highlight g{A z|"), ""],
-  [algorithm, step("highlight g{from z|"), 'A B "C D"'],
+  [algorithm, step("highlight g{from z|"), 'A B C'],
   [algorithm, step("highlight g{from A z|"), "to"],
   [algorithm, step("highlight g{from A to B z|"), ""],
-  [algorithm, step("new g{A=>z|"), 'A B "C D"'],
-  [algorithm, step("highlight g{from A to z|"), 'A B "C D"'],
-  [algorithm, step("new g{A-->z|"), 'A B "C D"'],
+  [algorithm, step("new g{A=>z|"), 'A B C'],
+  [algorithm, step("highlight g{from A to z|"), 'A B C'],
+  [algorithm, step("new g{A-->z|"), 'A B C'],
   [algorithm, step("highlight l{z|"), "x y"],
-  [algorithm, step("highlight h{z|"), "k"],
-  [algorithm, step("new l{w}\n  highlight l{z|"), "x y w"],
+  [algorithm, step("highlight h{z|"), "k 6"],
+  [algorithm, step("new l{w} = 3\n  highlight l{z|"), "x y w"],
   [algorithm, step("new l{z|"), ""],
   [algorithm, step("mark a[0] z|"), "teal red blue purple black"],
   [algorithm, step("mark a z|"), "teal red blue purple black"],
@@ -74,6 +80,7 @@ const cases = [
   [algorithm, 'step "x" { } z|', ""],
   [system, "z|", "layout mark step API DB"],
   [system, "Web: z|", words.system.shapes],
+  [system, 'Web "The web": z|', words.system.shapes],
   [system, "API -> z|", "API DB"],
   [system, "layout z|", "map at circle layers force"],
   [system, step("z|"), words.system.act],
@@ -91,7 +98,7 @@ const cases = [
   [system, step("mark API, from API z|"), "to"],
   [system, "API => z|", "API DB"],
   [system, "API <=> z|", "API DB"],
-  [algorithm, step("new g{A==z|"), 'A B "C D"'],
+  [algorithm, step("new g{A==z|"), 'A B C'],
   [system, step("highlight from API to z|"), "API DB"],
   [system, step("highlight from API to DB z|"), ""],
   [system, step("mark from API to DB z|"), "teal red blue purple black"],

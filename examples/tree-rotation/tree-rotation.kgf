@@ -1,6 +1,6 @@
 algorithm "Rotate right around y"
 
-tree t = [y, x, C, A, B]
+t: tree = {y: "y", x: "x", C: "C", A: "A", B: "B"}
 
 step "x moves above y" { highlight t{x}, t{y} }
 step "B changes parent, order is unchanged" {

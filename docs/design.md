@@ -108,7 +108,7 @@ The agreed direction, from before a second mode exists. **(user)**
 - **`from` always comes with `to` when a step names a line.** **(user)** So it is `mark from A to B` and `g{from A to B}`, like `send`, `layers from A`
   and the errors. In `mark from red`, a part called `from` is marked red.
 - **`point i at a[1]` moves a pointer.** **(user)** It replaced `move i to a[1]`: only pointers could move, and `to` now belongs to lines.
-  Its declaration is still `pointer i -> a[0]`, and in Go the method is `PointAt`.
+  Its declaration is `i: pointer at a[0]`, and in Go the method is `PointAt`.
 - **`send` takes either order.** **(user)** `send "hi" from A to B` reads well when it is short, and `send from A to B "..."` when the
   message is long. Words are not reserved, so the reader looks two words ahead to tell a message called `from` from the word.
 - **`-->` is dashed and `..>` dotted, and a second `>` makes either move.** **(user)** `->` stayed solid, so that existing files look
@@ -173,9 +173,17 @@ The agreed direction, from before a second mode exists. **(user)**
 - **Weights move off crossings by themselves.** **(user)** A weight sits halfway along its edge, or as near to that as keeps it
   clear of other edges, weights and nodes. There is no notation for an offset, since it would have to be worked out again
   after every `layout`. All the edges there will ever be count, so weights move only when nodes do.
-- **`[]` finds by number and `{}` by name.** **(user)** `a[0]` is a cell and `h[1]` a bucket, while `l{7}`, `h{7}` and
-  `g{A-B}` are nodes and edges. With `[]` for both, `l[1]` looked like the second node of a list. Declarations keep `[]`,
-  since they list contents. Braces also hold steps and maps, but a lookup's brace always follows a structure's name.
+- **`[]` finds by number and `{}` by name.** **(user)** `a[0]` is a cell and `h[1]` a bucket, while `l{b}`, `h{7}` and
+  `g{A-B}` are nodes and edges. With `[]` for both, `l[1]` looked like the second node of a list. Declarations do the same, **(user)** so a list
+  is in braces although its order matters. Braces also hold steps and maps, but a lookup's brace always follows a structure's name.
+- **Every declaration is `name: type`, in all modes.** **(user)** An optional label goes after the name, as in `API "Order API": service`.
+- **Names are words, and text is always quoted.** **(user)** So a bare word is a name wherever it stands. The exception is a hash table's
+  keys, which are data and not made up, so they can be numbers or quoted text too.
+- **Nodes of lists and trees need a name and a value.** **(user)** A node used to take its starting value as its name, which then went stale: after
+  `set l{7} = 4`, `l{7}` was the box that shows 4.
+- **The recorder makes up names**: the first letter of the type and the next number, as in `n24` or `a12`. **(user)** Each letter has one count for
+  the whole drawing, which skips names in use. A structure or pointer gets one only if the program passes `""`, since `-check` matches those by
+  name. It does not compare the names of list and tree nodes, but suggests them, and picks others if the hand-written steps use them already.
 - **Swaps** arc: rightward movers pass above, leftward movers below.
 - **Lists** keep their nodes in place until `tidy`, so relinking stays readable.
 - **Trees** lay themselves out on every step, using in-order position for x, so rotations glide.

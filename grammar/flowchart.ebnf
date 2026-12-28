@@ -12,7 +12,7 @@ FlowchartSteps        = { End [ FlowchartStep ] } .
 
 FlowchartDeclaration = Box | FlowchartLine | FlowchartLayout | FlowchartMark .
 
-Box           = name ":" BoxShape [ string ] .
+Box           = name [ string ] ":" BoxShape .                  // the string is a label for readers
 BoxShape      = "terminal" | "process" | "decision" | "input" | "output" .
 FlowchartLine = name OneWay name [ ":" Value ] .
 

@@ -11,9 +11,9 @@ import (
 
 const inspected = `system
 A: service
-B: database "Rows" { rows: 41 }
+B "Rows": database { rows: 41 }
 C: service
-M: message "INSERT" { "Content-Type": "json"; status: "new" }
+M "INSERT": message { "Content-Type": "json"; status: "new" }
 P: message
 L: inspector
 K: inspector
@@ -95,7 +95,7 @@ func TestInspectorErrors(t *testing.T) {
 		{`M: service`, "already declared", 1},
 		{`L: service`, "already declared", 1},
 		{`D: service {}`, "no properties here", 12},
-		{`D: service { a: b }`, "text in quotes", 17},
+		{`D: service { a: b }`, "text goes in quotes", 17},
 		{`D: service { a: 1, b: 2 }`, "separate properties", 18},
 		{`D: service { a: 1; a: 2 }`, "already has a property", 20},
 		{`D: service { a "b" }`, `expected ":"`, 16},
@@ -132,7 +132,7 @@ func TestInspectorErrors(t *testing.T) {
 
 func TestInspectorEscapesText(t *testing.T) {
 	svg := Render(mustParse(t, `system
-		A: service "<i>" { "<b>": "</text>" }
+		A "<i>": service { "<b>": "</text>" }
 		L: inspector
 		step "x" { inspect A via L }`))
 	checkSVG(t, svg)

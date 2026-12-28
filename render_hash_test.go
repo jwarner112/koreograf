@@ -6,9 +6,9 @@ import (
 )
 
 const mapSource = `algorithm
-	array a = [1, 2]
-	hash h[2] = [0: [ann: 41, x: 1], 1: [bob: 7]]
-	pointer p -> h{bob}
+	a: array = [1, 2]
+	h: hash[2] = [0: {ann: 41, x: 1}, 1: {bob: 7}]
+	p: pointer at h{bob}
 `
 
 func TestMapDrawsKeysAndValues(t *testing.T) {
@@ -29,7 +29,7 @@ func TestMapDrawsKeysAndValues(t *testing.T) {
 }
 
 func TestSetShowsOnlyKeys(t *testing.T) {
-	s := mustParse(t, "algorithm\nhash h[2] = [0: [ann, bob]]\nstep \"x\" { new h{cat} }")
+	s := mustParse(t, "algorithm\nh: hash[2] = [0: {ann, bob}]\nstep \"x\" { new h{cat} }")
 	if svg := string(Render(s)); strings.Contains(svg, `class="entry-key"`) || !strings.Contains(svg, ">ann</text>") {
 		t.Error("a set should show each key once, as a value")
 	}

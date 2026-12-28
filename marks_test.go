@@ -8,8 +8,8 @@ import (
 
 func TestMarkColors(t *testing.T) {
 	s := mustParse(t, `algorithm
-		array a = [1, 2, 3]
-		graph g = [A-B, red]
+		a: array = [1, 2, 3]
+		g: graph = {A-B, red}
 		mark a[0], a[1], g{from A to B} red
 		step "recolor" { mark a[1] black; mark a[2], g{red} }
 		step "swap and write" { swap a[0], a[2]; set a[1] = 9 }
@@ -48,7 +48,7 @@ func TestMarkColorErrors(t *testing.T) {
 		"step \"x\" { }\nmark a[0]":        "put a later mark inside a step",
 		`mark a[2]`:                        "index 2 is out of range",
 	} {
-		_, err := Parse("algorithm\narray a = [1, 2]\n" + src)
+		_, err := Parse("algorithm\na: array = [1, 2]\n" + src)
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: got %v, want %q", src, err, want)
 		}
@@ -74,20 +74,20 @@ func TestRecordedMarkColorsMatchNotation(t *testing.T) {
 	g.Node("A").MarkAs(Teal)
 	h.MarkBucketAs(Red, 1)
 	want := mustParse(t, `algorithm
-		array a = [1, 2]
-		queue q = [3]
-		matrix m = [[5, 6]]
-		list l = [4]
-		graph g = [A-B]
-		hash h[2]
+		a: array = [1, 2]
+		q: queue = [3]
+		m: matrix = [[5, 6]]
+		l: list = {n1: 4}
+		g: graph = {A-B}
+		h: hash[2]
 		mark a[0] red
-		mark l{4}
+		mark l{n1}
 		mark g{from A to B} blue
 		step "x" {
 			mark a[0], a[1] black
 			mark q[front] purple
 			mark m[0][1] blue
-			mark l{4} red
+			mark l{n1} red
 			mark g{A} teal
 			mark h[1] red
 		}`)

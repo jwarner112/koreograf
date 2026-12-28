@@ -12,7 +12,7 @@ import (
 
 func TestSystemSteps(t *testing.T) {
 	s := mustParse(t, `system "T"
-		A: service "The A"
+		A "The A": service
 		step: queue
 		A - step: "TLS"
 		step "one" { send "hi" from A to step; send "ok" from step to A; mark A red; highlight from A to step }
@@ -59,7 +59,7 @@ func TestTwoWayLines(t *testing.T) {
 	if starts, ends := bytes.Count(svg, []byte("marker-start=")), bytes.Count(svg, []byte("marker-end=")); starts != 1 || ends != 2 {
 		t.Errorf("%d lines start with an arrowhead and %d end with one, want 1 and 2", starts, ends)
 	}
-	for src, col := range map[string]int{"algorithm\ngraph g = [A<->B]": 13, "algorithm\ngraph g = [A-B]; step \"x\" { mark g{A<->B} }": 37} {
+	for src, col := range map[string]int{"algorithm\ng: graph = {A<->B}": 14, "algorithm\ng: graph = {A-B}; step \"x\" { mark g{A<->B} }": 38} {
 		var e *Error
 		if _, err := Parse(src); !errors.As(err, &e) || !strings.Contains(e.Msg, "only for a system") || e.Line != 2 || e.Col != col {
 			t.Errorf("%q: got %v", src, err)
@@ -221,7 +221,7 @@ func TestSystemsHaveNoCheck(t *testing.T) {
 
 func TestSystemEscapesText(t *testing.T) {
 	svg := Render(mustParse(t, `system
-		A: service "<b>"
+		A "<b>": service
 		B: service
 		A -> B: "</text>"
 		step "x" { send "]]><script>" from A to B }`))

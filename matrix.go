@@ -41,7 +41,7 @@ func newMatrix[T any](r *Recorder, name string, columns int, values []T, text []
 	if len(values) == 0 {
 		panic("koreograf: a matrix needs at least one row and one column")
 	}
-	r.checkDeclare(name)
+	name = r.declare(name, "matrix")
 	return &Matrix[T]{&Array[T]{r, r.scene.addMatrix(name, columns, text), values}, columns}
 }
 

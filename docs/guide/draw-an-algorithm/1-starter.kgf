@@ -1,7 +1,7 @@
 algorithm "My first algorithm"
 
 # A row of cells: the first is a[0]
-array a = [5, 2, 8, 1]
+a: array = [5, 2, 8, 1]
 
 # Each step has a caption, then what happens
 step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }

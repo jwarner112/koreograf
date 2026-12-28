@@ -7,14 +7,14 @@ import (
 )
 
 const wholeStructures = `algorithm
-	array a = [1, _]
-	matrix m = [[1, 2]]
-	stack s = [3]
-	stack none = []
-	list l = [x, y]
-	hash h[2] = [1: [k]]
-	graph g = [A-B, B->C]
-	pointer p -> a[0]
+	a: array = [1, _]
+	m: matrix = [[1, 2]]
+	s: stack = [3]
+	none: stack = []
+	l: list = {x: "x", y: "y"}
+	h: hash[2] = [1: {k}]
+	g: graph = {A-B, B->C}
+	p: pointer at a[0]
 `
 
 // A name alone is only a shorter way to list everything in a structure.

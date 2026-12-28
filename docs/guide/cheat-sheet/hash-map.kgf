@@ -1,6 +1,6 @@
 algorithm
 
-hash ages[3] = [0: [ann: 41], 2: [bob: 7]]
+ages: hash[3] = [0: {ann: 41}, 2: {bob: 7}]
 
 step "Ann has a birthday" {
   set ages{ann} = 42

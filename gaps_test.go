@@ -7,22 +7,22 @@ import (
 )
 
 func TestLinesBreakUnderBoxes(t *testing.T) {
-	const row = "algorithm\ngraph g = [A->C: 5, B]\nlayout g map { A B C }\n"
+	const row = "algorithm\ng: graph = {A->C: 5, B}\nlayout g map { A B C }\n"
 	for _, c := range []struct {
 		name, src string
 		masks     int
 	}{
 		{"straight under a node", row, 1},
-		{"undirected", "algorithm\ngraph g = [A-C, B]\nlayout g map { A B C }", 1},
-		{"only its own nodes", "algorithm\ngraph g = [A->B, B->C]\nlayout g map { A B C }", 0},
-		{"past, not under", "algorithm\ngraph g = [A->C, B]\nlayout g map {\nA . C\n. B .\n}", 0},
-		{"grazing", "algorithm\ngraph g = [A-C, B]\nlayout g at [A: 0 0, B: 1 0.27, C: 2 0]", 1},
-		{"only later", "algorithm\ngraph g = [A->C, B]\nlayout g map {\nA . C\n. B .\n}\nstep \"s\" { layout g map { A B C } }", 1},
-		{"a hidden line", "algorithm\ngraph g = [A->C, B]\nlayout g map {\nA . C\n. B .\n}\nstep \"s\" { remove g{from A to C}; layout g map { A B C } }", 0},
+		{"undirected", "algorithm\ng: graph = {A-C, B}\nlayout g map { A B C }", 1},
+		{"only its own nodes", "algorithm\ng: graph = {A->B, B->C}\nlayout g map { A B C }", 0},
+		{"past, not under", "algorithm\ng: graph = {A->C, B}\nlayout g map {\nA . C\n. B .\n}", 0},
+		{"grazing", "algorithm\ng: graph = {A-C, B}\nlayout g at {A: 0 0, B: 1 0.27, C: 2 0}", 1},
+		{"only later", "algorithm\ng: graph = {A->C, B}\nlayout g map {\nA . C\n. B .\n}\nstep \"s\" { layout g map { A B C } }", 1},
+		{"a hidden line", "algorithm\ng: graph = {A->C, B}\nlayout g map {\nA . C\n. B .\n}\nstep \"s\" { remove g{from A to C}; layout g map { A B C } }", 0},
 		{"a hidden node", row + "step \"s\" { remove g{B} }", 1},
-		{"in a hash table", "algorithm\nhash h[2] = [0: [a], 1: [b]]\nstep \"s\" { new h{c}; set h{c}.next = h{a} }", 1},
-		{"a tidy list", "algorithm\nlist l = [1, 2, 3]", 0},
-		{"a tree", "algorithm\ntree t = [4, 2, 6, 1, 3, 5, 7]", 0},
+		{"in a hash table", "algorithm\nh: hash[2] = [0: {a}, 1: {b}]\nstep \"s\" { new h{c}; set h{c}.next = h{a} }", 1},
+		{"a tidy list", "algorithm\nl: list = {n1: 1, n2: 2, n3: 3}", 0},
+		{"a tree", "algorithm\nt: tree = {n4: 4, n2: 2, n6: 6, n1: 1, n3: 3, n5: 5, n7: 7}", 0},
 	} {
 		svg := Render(mustParse(t, c.src))
 		checkSVG(t, svg)
@@ -39,7 +39,7 @@ func TestLinesBreakUnderBoxes(t *testing.T) {
 }
 
 func TestUnderFollowsRoundedCorners(t *testing.T) {
-	s := mustParse(t, "algorithm\ngraph g = [A]\nlist l = [1]")
+	s := mustParse(t, "algorithm\ng: graph = {A}\nl: list = {n1: 1}")
 	l := newLayout(s)
 	for a, want := range []bool{false, true} { // a pill, then a box
 		p := l.pos[a][0][0]

@@ -8,11 +8,11 @@ import (
 
 func TestMatrixParse(t *testing.T) {
 	s := mustParse(t, `algorithm
-		matrix m = [[1, 2, 3],
+		m: matrix = [[1, 2, 3],
 		            [4, 5, 6]]
-		matrix zero[2][3] = 0
-		matrix blank[3][1]
-		pointer p -> m[0][2]
+		zero: matrix[2][3] = 0
+		blank: matrix[3][1]
+		p: pointer at m[0][2]
 		step "s" { highlight m[1][0]; swap m[0][0], m[1][2]; set blank[2][0] = m[0][1]; point p at zero[1][1] }`)
 	if got := contents(s, 1, 0); got != "6 2 3 4 5 1" {
 		t.Errorf("m: got %s", got)
@@ -30,7 +30,7 @@ func TestMatrixParse(t *testing.T) {
 }
 
 func TestMatrixErrors(t *testing.T) {
-	const head = "algorithm\nmatrix m = [[1, 2, 3], [4, 5, 6]]\narray a = [1]\npointer p -> m[0][0]\n"
+	const head = "algorithm\nm: matrix = [[1, 2, 3], [4, 5, 6]]\na: array = [1]\np: pointer at m[0][0]\n"
 	for body, want := range map[string]string{
 		"highlight m[2][0]":     "row 2 is out of range: m has rows 0 to 1",
 		"highlight m[0][3]":     "column 3 is out of range: m has columns 0 to 2",
@@ -53,14 +53,14 @@ func TestMatrixErrors(t *testing.T) {
 		}
 	}
 	for src, want := range map[string]string{
-		"matrix m = [[1, 2], [3]]": "3:21: every row needs the same number of cells: this one has 1, not 2",
-		"matrix m = []":            "expected",
-		"matrix m = [[]]":          "expected a value",
-		"matrix m = [1, 2]":        "expected \"[\"",
-		"matrix m[0][2]":           "at least one row",
-		"matrix m[2]":              "expected \"[\"",
-		"matrix m[2][1.5]":         "whole number",
-		"matrix m":                 "expected \"=\"",
+		"m: matrix = [[1, 2], [3]]": "3:22: every row needs the same number of cells: this one has 1, not 2",
+		"m: matrix = []":            "expected",
+		"m: matrix = [[]]":          "expected a number",
+		"m: matrix = [1, 2]":        "expected \"[\"",
+		"m: matrix[0][2]":           "at least one row",
+		"m: matrix[2]":              "expected \"[\"",
+		"m: matrix[2][1.5]":         "whole number",
+		"m: matrix":                 "expected \"=\"",
 	} {
 		if _, err := Parse("algorithm\n\n" + src); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: got %v, want %q", src, err, want)
@@ -69,8 +69,8 @@ func TestMatrixErrors(t *testing.T) {
 }
 
 func TestMatrixLayout(t *testing.T) {
-	for _, pointer := range []string{"", "\npointer p -> m[0][0]\npointer q -> m[0][0]"} {
-		l := newLayout(mustParse(t, "algorithm\nmatrix m = [[1, 2, 3], [4, 5, 6]]"+pointer))
+	for _, pointer := range []string{"", "\np: pointer at m[0][0]\nq: pointer at m[0][0]"} {
+		l := newLayout(mustParse(t, "algorithm\nm: matrix = [[1, 2, 3], [4, 5, 6]]"+pointer))
 		at := l.pos[0][0]
 		for i := range at {
 			if row, column := i/3, i%3; at[i].x != at[column].x || at[i].y != at[row*3].y {
@@ -89,7 +89,7 @@ func TestMatrixLayout(t *testing.T) {
 
 // Elements that swap within a column must pass beside each other.
 func TestSwapsWithinAColumn(t *testing.T) {
-	s := mustParse(t, "algorithm\nmatrix m = [[1], [2]]\nstep \"s\" { swap m[0][0], m[1][0] }")
+	s := mustParse(t, "algorithm\nm: matrix = [[1], [2]]\nstep \"s\" { swap m[0][0], m[1][0] }")
 	l := newLayout(s)
 	if 2*l.aside() < l.cellW {
 		t.Error("the elements would touch")
@@ -125,10 +125,10 @@ func TestRecordedMatrixMatchesNotation(t *testing.T) {
 	m.Unmark(1, 1)
 	m.Set(1, 0, 7)
 	want := mustParse(t, `algorithm
-		matrix m = [[1, 2], [3, 4], [5, 6]]
-		matrix b[1][2]
-		array a = [9]
-		pointer p -> m[0][1]
+		m: matrix = [[1, 2], [3, 4], [5, 6]]
+		b: matrix[1][2]
+		a: array = [9]
+		p: pointer at m[0][1]
 		step "s" { highlight m[2][0]; mark m[1][1]; swap m[0][0], m[2][1]; set b[0][1] = m[1][0]; set b[0][0] = a[0]; point p at m[2][1] }
 		step "t" { unmark m[1][1]; set m[1][0] = 7 }`)
 	if !reflect.DeepEqual(r.Scene(), want) {
@@ -165,16 +165,16 @@ func TestMatrixPanicsOnMisuse(t *testing.T) {
 }
 
 func TestCheckMatrix(t *testing.T) {
-	const head = "algorithm\nmatrix m = [[1, 2, 3], [4, 5, 6]]\npointer p -> m[0][0]\n"
+	const head = "algorithm\nm: matrix = [[1, 2, 3], [4, 5, 6]]\np: pointer at m[0][0]\n"
 	recorded := mustParse(t, head+`step "r" { set m[1][2] = 9; point p at m[1][0] }`)
 	for _, c := range []struct{ name, src, want string }{
 		{"same", head + `step "x" { point p at m[1][0]; set m[1][2] = 9 }`, ""},
 		{"other cell", head + `step "x" { set m[0][2] = 9; point p at m[0][1] }`,
 			"you, step 1 \"x\": set m[0][2] = 9; point p at m[0][1]\n  algorithm, step 1 \"r\": set m[1][2] = 9; point p at m[1][0]"},
 		{"swap", head + `step "x" { swap m[0][1], m[1][1] }`, "swap m[0][1], m[1][1]"},
-		{"same cells, other shape", "algorithm\nmatrix m = [[1, 2], [3, 4], [5, 6]]",
+		{"same cells, other shape", "algorithm\nm: matrix = [[1, 2], [3, 4], [5, 6]]",
 			"you have [[1, 2], [3, 4], [5, 6]], the algorithm has [[1, 2, 3], [4, 5, 6]]"},
-		{"other kind", "algorithm\narray m = [1, 2, 3, 4, 5, 6]", "no array named"},
+		{"other kind", "algorithm\nm: array = [1, 2, 3, 4, 5, 6]", "no array named"},
 	} {
 		err := Check(mustParse(t, c.src), recorded)
 		if c.want == "" && err != nil {

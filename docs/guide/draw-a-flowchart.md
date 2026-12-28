@@ -12,10 +12,10 @@ you are already there. Then press **Draw**.
 flowchart "My first flowchart"
 
 # The boxes
-Start: terminal "The lamp is off"
-Plugged: decision "Plugged in?"
-Plug: process "Plug it in"
-Bulb: process "Change the bulb"
+Start "The lamp is off": terminal
+Plugged "Plugged in?": decision
+Plug "Plug it in": process
+Bulb "Change the bulb": process
 
 # The lines between them
 Start -> Plugged
@@ -31,7 +31,7 @@ step "No, so plug it in" { visit Plug }
 ![A pill leads down to a diamond asking whether the lamp is plugged in, and two boxes follow it. The way goes along the line labelled no, to the box that says to plug it in.](draw-a-flowchart/1-starter.svg)
 
 - The first line says what kind of drawing this is, and gives it a title.
-- Next come the boxes. Each has a name, a shape and the text to show. A `terminal` is a start or an end, a `decision` asks a
+- Next come the boxes. Each has a name, the text to show and a shape. A `terminal` is a start or an end, a `decision` asks a
   question, and a `process` is something to do.
 - `Plugged -> Plug: "no"` draws a line with a label. You never say where anything goes: koreograf arranges it.
 - `#` starts a comment, which is only for people reading the steps.
@@ -48,8 +48,8 @@ Whichever way you go, the next question is whether the lamp works. Change the ti
 the others:
 
 ```kgf
-Works: decision "Working?"
-Done: terminal "Enjoy the light"
+Works "Working?": decision
+Done "Enjoy the light": terminal
 ```
 
 Add their lines below the other lines:
@@ -101,12 +101,12 @@ Try it before opening the answer.
 flowchart "Fixing a lamp"
 
 # The boxes
-Start: terminal "The lamp is off"
-Plugged: decision "Plugged in?"
-Plug: process "Plug it in"
-Bulb: process "Change the bulb"
-Works: decision "Working?"
-Done: terminal "Enjoy the light"
+Start "The lamp is off": terminal
+Plugged "Plugged in?": decision
+Plug "Plug it in": process
+Bulb "Change the bulb": process
+Works "Working?": decision
+Done "Enjoy the light": terminal
 
 # The lines between them
 Start -> Plugged

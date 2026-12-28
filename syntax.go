@@ -126,15 +126,20 @@ func (r *reader) goesOn(start int) bool {
 	return !r.startsAnew()
 }
 
-// list parses "[item, item]".
-func (r *reader) list(allowEmpty bool, item func() error) error {
-	if err := r.punct("["); err != nil {
+// list parses "[item, item]", or "{item, item}" if open is a brace. In case of the other
+// bracket, other says why it is the wrong one.
+func (r *reader) list(open, other string, allowEmpty bool, item func() error) error {
+	end := map[string]string{"[": "]", "{": "}"}[open]
+	if t := r.peek(); (t.is("[") || t.is("{")) && !t.is(open) {
+		return t.errorf("%s", other)
+	}
+	if err := r.punct(open); err != nil {
 		return err
 	}
 	if err := r.skipBreaks(); err != nil {
 		return err
 	}
-	if allowEmpty && r.isPunct("]") {
+	if allowEmpty && r.isPunct(end) {
 		r.next()
 		return nil
 	}
@@ -149,30 +154,50 @@ func (r *reader) list(allowEmpty bool, item func() error) error {
 			return err
 		}
 		if !r.isPunct(",") {
-			return r.punct("]")
+			return r.punct(end)
 		}
 		r.next()
 	}
 }
 
+// value reads a number, or text in quotes.
 func (r *reader) value() (token, error) {
-	v := r.next()
-	if !v.isValue() {
-		return v, v.errorf("expected a value, found %s", v)
-	}
-	return v, nil
-}
-
-// filled parses a value where a cell cannot be empty.
-func (r *reader) filled() (token, error) {
-	if t := r.peek(); t.kind == nothing {
+	t := r.next()
+	switch {
+	case t.isValue():
+		return t, nil
+	case t.kind == nothing:
 		return t, t.notEmpty()
+	case t.kind == ident:
+		return t, t.errorf("text goes in quotes: write %q, not %s", t.text, t.text)
 	}
-	return r.value()
+	return t, t.errorf("expected a number, or text in quotes, found %s", t)
 }
 
 func (t token) notEmpty() error {
 	return t.errorf("only arrays have empty cells; for an underscore, write \"_\" in quotes")
+}
+
+// nodeName reads the name of a node or component.
+func (r *reader) nodeName() (token, error) {
+	t := r.next()
+	if t.kind != ident {
+		return t, t.notName()
+	}
+	return t, nil
+}
+
+// notName explains what is wrong with a token where a node's name should be.
+func (t token) notName() error {
+	switch t.kind {
+	case nothing:
+		return t.errorf("_ means that nothing is there, so it cannot be a name")
+	case number:
+		return t.errorf("a name starts with a letter, as in n1; found %s", t)
+	case str:
+		return t.errorf("a name is one word without quotes, as in n1; found %s", t)
+	}
+	return t.errorf("expected the name of a node, found %s", t)
 }
 
 // isWord reports whether the next token is this bare word, such as nil, and
@@ -231,7 +256,7 @@ type arrangement struct {
 type place struct{ name, column, row token }
 
 // readArrangement reads "circle", "force", "layers from A", "map {...}" or
-// "at [A: 0 0, ...]". With an error, it also returns what came before it.
+// "at {A: 0 0, ...}". With an error, it also returns what came before it.
 func (r *reader) readArrangement() (l arrangement, err error) {
 	if l.kind, err = r.expect(ident, "a layout"); err != nil {
 		return l, err
@@ -243,8 +268,8 @@ func (r *reader) readArrangement() (l arrangement, err error) {
 		if t := r.next(); t.kind != ident || t.text != "from" {
 			return l, t.errorf("expected \"from\" and a node, found %s", t)
 		}
-		l.from, err = r.value()
-		return l, err
+		from, err := r.nodeName()
+		return l, into(&l.from, from, err)
 	case "map":
 		if err := r.punct("{"); err != nil {
 			return l, err
@@ -258,16 +283,16 @@ func (r *reader) readArrangement() (l arrangement, err error) {
 		l.cells = r.toks[start:r.pos]
 		r.next()
 		for i, t := range l.cells {
-			if t.kind != newline && !t.isValue() && !t.is(".") && !t.is("..") {
+			if t.kind != newline && t.kind != ident && !t.is(".") && !t.is("..") {
 				l.cells = l.cells[:i]
 				return l, t.notOnMap()
 			}
 		}
 		return l, nil
 	case "at":
-		err := r.list(false, func() (err error) {
+		err := r.list("{", "names go in braces, as in at {A: 0 0}", false, func() (err error) {
 			var at place
-			if at.name, err = r.value(); err != nil {
+			if at.name, err = r.nodeName(); err != nil {
 				return err
 			}
 			if err = r.punct(":"); err != nil {
@@ -348,9 +373,20 @@ func (r *reader) readStatements(read func(token) (any, error)) []statement {
 	}
 }
 
-// atStep reports whether a new step is next, which cannot be inside another.
+// atStep reports whether a new step is next, which cannot be inside another. A string and then a
+// colon would label something that is called step.
 func (r *reader) atStep() bool {
-	return r.isWord("step") && (r.toks[r.pos+1].kind == str || r.toks[r.pos+1].isOpenString())
+	if !r.isWord("step") {
+		return false
+	}
+	caption := r.toks[r.pos+1]
+	return caption.kind == str && !r.toks[r.pos+2].is(":") || caption.isOpenString()
+}
+
+// declares reports whether the name that has just been read is that of something new, which a
+// colon follows. There may be a label before it.
+func (r *reader) declares() bool {
+	return r.isPunct(":") || r.peek().kind == str && r.toks[r.pos+1].is(":")
 }
 
 // strayed reports whether a bad statement looks like the rest of a broken one: a

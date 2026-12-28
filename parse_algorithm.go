@@ -8,9 +8,9 @@ import (
 func (p *parser) algorithmStatement(s statement) error {
 	switch b := s.body.(type) {
 	case *rowSyntax:
-		return p.row(b, map[string]Kind{"array": KindArray, "stack": KindStack, "queue": KindQueue, "heap": KindHeap}[s.first.text])
+		return p.row(b)
 	case *nodesSyntax:
-		return p.nodes(b, map[string]Kind{"list": KindList, "tree": KindTree}[s.first.text])
+		return p.nodes(b)
 	case *graphSyntax:
 		p.placedAt = s.first
 		return p.graph(b)
@@ -60,7 +60,7 @@ func (s sizeSyntax) size(tooFew string) (int, error) {
 }
 
 // row declares a structure that has no links.
-func (p *parser) row(s *rowSyntax, kind Kind) error {
+func (p *parser) row(s *rowSyntax) error {
 	if err := p.declare(s.name); err != nil {
 		return err
 	}
@@ -86,7 +86,7 @@ func (p *parser) row(s *rowSyntax, kind Kind) error {
 		}
 		values = append(values, v.text)
 	}
-	a := p.scene.addRow(kind, s.name.text, values)
+	a := p.scene.addRow(s.kind, s.name.text, values)
 	for _, i := range empty {
 		p.scene.clear(Cell{a, i})
 	}
@@ -95,14 +95,14 @@ func (p *parser) row(s *rowSyntax, kind Kind) error {
 
 // nodes declares a list or tree. Trees are in level order, with _ for a missing
 // child.
-func (p *parser) nodes(s *nodesSyntax, kind Kind) error {
+func (p *parser) nodes(s *nodesSyntax) error {
 	if err := p.declare(s.name); err != nil {
 		return err
 	}
-	a := p.scene.addStructure(kind, s.name.text)
+	a := p.scene.addStructure(s.kind, s.name.text)
 	var places []int // node at each position, or none
 	for at, item := range s.items {
-		if kind == KindTree && item.name.kind == nothing {
+		if s.kind == KindTree && item.name.kind == nothing {
 			places = append(places, none)
 			continue
 		}
@@ -115,7 +115,7 @@ func (p *parser) nodes(s *nodesSyntax, kind Kind) error {
 			continue
 		}
 		from, field := at-1, next
-		if kind == KindTree {
+		if s.kind == KindTree {
 			from, field = (at-1)/2, (at-1)%2
 		}
 		if places[from] == none {
@@ -126,7 +126,20 @@ func (p *parser) nodes(s *nodesSyntax, kind Kind) error {
 	return nil
 }
 
+// newNode adds a node. Only a hash table's key can do without a value, or a graph's node, as they
+// then show themselves.
 func (p *parser) newNode(a int, n nodeSyntax) (int, error) {
+	kind, structure := p.scene.Structures[a].Kind, p.scene.Structures[a].Name
+	if kind != KindHash && n.name.kind != ident {
+		return 0, p.unlessName(n.name.notName(), structure)
+	}
+	if (kind == KindList || kind == KindTree) && !n.colon.found() {
+		example := n.name.text + ": 9"
+		if len(p.scene.Frames) > 1 {
+			example = "new " + structure + "{" + n.name.text + "} = 9"
+		}
+		return 0, p.unlessName(n.name.errorf("a node in a %s needs a value, as in %s", kindNames[kind], example), structure)
+	}
 	if p.node(a, n.name.text) != none {
 		return 0, p.unlessPart(n.name.errorf("there is already a node called %s; give this one another name", n.name), p.scene.Structures[a].Name)
 	}
@@ -288,8 +301,11 @@ func (p *parser) cellWithin(s *cellSyntax, slack int) (Cell, error) {
 		return Cell{}, err
 	}
 	if st.Kind.linked() {
-		if !s.node.isValue() {
+		if !s.node.isKey() {
 			return Cell{}, errCut
+		}
+		if st.Kind != KindHash && s.node.kind != ident {
+			return Cell{}, p.unlessName(p.scene.byName(a, s.node), name)
 		}
 		i := p.node(a, s.node.text)
 		if i == none && !s.close.dots {
@@ -316,6 +332,21 @@ func (p *parser) cellWithin(s *cellSyntax, slack int) (Cell, error) {
 		return Cell{}, err
 	}
 	return Cell{a, i}, s.first.close.single()
+}
+
+// byName explains that a list, tree or graph finds its nodes by name, to someone who used a value.
+func (s *Scene) byName(a int, value token) error {
+	st, f := s.Structures[a], s.current()
+	example, showing := "", 0
+	for i, id := range f.Order[a] {
+		if id != none && s.Values[id] == value.text {
+			example, showing = st.Nodes[i], showing+1
+		}
+	}
+	if showing == 1 {
+		return value.errorf("nodes go by name: the one that shows %s is %s{%s}", value.text, st.Name, example)
+	}
+	return value.errorf("nodes go by name, which is one word without quotes that starts with a letter; found %s", value)
 }
 
 // cells finds a cell, or a range of them that includes both ends.

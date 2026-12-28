@@ -44,7 +44,9 @@ go run ./cmd/koreograf -o out.svg steps.kgf
 - A step is `step "Caption" { actions }`. Its actions apply in order, then animate together, so a step cannot
   copy from a cell that it has already changed.
 - Put each action on its own line, or put `;` between them.
-- Values are numbers, words or `"quoted strings"`. `_` means nothing is there.
+- Everything is declared as `name: type`. A name is one word that starts with a letter.
+- Values are numbers or `"text in quotes"`. A word without quotes is always a name. `_` means nothing is there.
+- `[ ]` holds positions, and `{ }` holds names.
 - `#` starts a comment.
 
 ## Any structure
@@ -56,7 +58,7 @@ go run ./cmd/koreograf -o out.svg steps.kgf
 ```kgf
 algorithm
 
-array a = [5, 2, 8]
+a: array = [5, 2, 8]
 
 step "Look at two cells" {
   highlight a[0], a[1]
@@ -75,7 +77,7 @@ step "The highlight is gone" { }
 ```kgf
 algorithm
 
-array a = [5, 2, 8]
+a: array = [5, 2, 8]
 
 step "Mark the 5" { mark a[0] }
 step "Still marked" {
@@ -95,7 +97,7 @@ step "Unmark it" { unmark a[0] }
 ```kgf
 algorithm
 
-array a = [5, 2, 8, 1]
+a: array = [5, 2, 8, 1]
 mark a[0] blue
 
 step "Red" { mark a[1], a[2] red }
@@ -121,8 +123,8 @@ step.
 ```kgf
 algorithm
 
-array a = [5, 2, 8]
-graph g = [A-B, B-C]
+a: array = [5, 2, 8]
+g: graph = {A-B, B-C}
 
 step "All of both" { mark a; mark g blue }
 step "One structure" { unmark g }
@@ -143,7 +145,7 @@ itself clears every mark in the drawing, in systems and flowcharts too.
 ```kgf
 algorithm
 
-array a = [5, 2, 8]
+a: array = [5, 2, 8]
 
 step "Swap" { swap a[0], a[2] }
 ```
@@ -161,7 +163,7 @@ In lists and trees, `swap` exchanges the values and leaves the links alone.
 ```kgf
 algorithm
 
-array a = [5, 2, 8]
+a: array = [5, 2, 8]
 
 step "Write 7" { set a[1] = 7 }
 ```
@@ -177,7 +179,7 @@ step "Write 7" { set a[1] = 7 }
 ```kgf
 algorithm
 
-array a = [5, 2, 8]
+a: array = [5, 2, 8]
 
 step "Copy" { set a[2] = a[0] }
 ```
@@ -193,8 +195,8 @@ step "Copy" { set a[2] = a[0] }
 ```kgf
 algorithm
 
-array a = [5, 2, 8]
-pointer i -> a[0]
+a: array = [5, 2, 8]
+i: pointer at a[0]
 
 step "Next" { point i at a[1] }
 step "Past the end" {
@@ -218,7 +220,7 @@ nothing.
 ```kgf
 algorithm
 
-array a = [1, 3, 4, 7, 9]
+a: array = [1, 3, 4, 7, 9]
 
 step "Cells 1 to 3" {
   highlight a[1..3]
@@ -242,7 +244,7 @@ A mark follows its value, so it leaves the range if that value is swapped out.
 ```kgf
 algorithm
 
-array t = [_, 6, 11]
+t: array = [_, 6, 11]
 
 step "Fill one" { set t[0] = 4 }
 step "Empty one" { set t[1] = _ }
@@ -252,7 +254,7 @@ step "Empty one" { set t[1] = _ }
 
 </div>
 
-`array buf[8]` makes 8 empty cells.
+`buf: array[8]` makes 8 empty cells.
 
 ### Matrix
 
@@ -261,7 +263,7 @@ step "Empty one" { set t[1] = _ }
 ```kgf
 algorithm
 
-matrix m = [[1, 2], [3, 4]]
+m: matrix = [[1, 2], [3, 4]]
 
 step "Row 0, column 1" {
   highlight m[0][1]
@@ -275,7 +277,7 @@ step "Copy it down" {
 
 </div>
 
-`matrix d[4][4]` is blank, and `matrix z[2][3] = 0` starts filled.
+`d: matrix[4][4]` is blank, and `z: matrix[2][3] = 0` starts filled.
 
 ### Range in a matrix
 
@@ -284,7 +286,7 @@ step "Copy it down" {
 ```kgf
 algorithm
 
-matrix m = [[1, 2, 3], [4, 5, 6]]
+m: matrix = [[1, 2, 3], [4, 5, 6]]
 
 step "Row 0" { highlight m[0][0..2] }
 step "Column 1" {
@@ -308,7 +310,7 @@ step "A block" {
 ```kgf
 algorithm
 
-stack s = [1, 2]
+s: stack = [1, 2]
 
 step "Push" { push s 3 }
 step "Look" { highlight s[top] }
@@ -326,7 +328,7 @@ step "Pop" { pop s }
 ```kgf
 algorithm
 
-queue q = [1, 2]
+q: queue = [1, 2]
 
 step "Join the back" { push q 3 }
 step "Leave the front" { pop q }
@@ -345,7 +347,7 @@ The ends are `q[front]` and `q[back]`.
 ```kgf
 algorithm
 
-queue q = [1, 2, 4]
+q: queue = [1, 2, 4]
 
 step "Insert" { insert q[2] 3 }
 step "Remove" { remove q[1] }
@@ -364,7 +366,7 @@ step "Remove" { remove q[1] }
 ```kgf
 algorithm
 
-heap h = [1, 3, 2]
+h: heap = [1, 3, 2]
 
 step "Add at the end" { push h 4 }
 step "Swap the ends" {
@@ -388,12 +390,12 @@ step "Drop the last" { pop h }
 ```kgf
 algorithm
 
-list l = [3, 9]
+l: list = {n3: 3, n9: 9}
 
-step "New node" { new l{7} }
+step "New node" { new l{n7} = 7 }
 step "Link it in" {
-  set l{7}.next = l{9}
-  set l{3}.next = l{7}
+  set l{n7}.next = l{n9}
+  set l{n3}.next = l{n7}
 }
 step "Line them up" { tidy l }
 ```
@@ -402,6 +404,8 @@ step "Line them up" { tidy l }
 
 </div>
 
+You make up the names of nodes, and they are never shown. A name stays the same when the value changes.
+
 ### Remove from a list
 
 <div class="pair" markdown="1">
@@ -409,12 +413,12 @@ step "Line them up" { tidy l }
 ```kgf
 algorithm
 
-list l = [3, 7, 9]
+l: list = {n3: 3, n7: 7, n9: 9}
 
 step "Go around 7" {
-  set l{3}.next = l{9}
+  set l{n3}.next = l{n9}
 }
-step "Remove it" { remove l{7} }
+step "Remove it" { remove l{n7} }
 step "Close the gap" { tidy l }
 ```
 
@@ -431,23 +435,23 @@ Remove a node only once no link or pointer leads to it.
 ```kgf
 algorithm
 
-tree t = [8, 3, 10]
+t: tree = {n8: 8, n3: 3, n10: 10}
 
-step "New node" { new t{6} }
+step "New node" { new t{n6} = 6 }
 step "Link it" {
-  set t{3}.right = t{6}
+  set t{n3}.right = t{n6}
 }
 step "Unlink 10" {
-  set t{8}.right = _
+  set t{n8}.right = _
 }
-step "Remove it" { remove t{10} }
+step "Remove it" { remove t{n10} }
 ```
 
 ![A node holding 6 appears and becomes the right child of 3. The 10 is then unlinked from the 8 and removed.](cheat-sheet/tree.svg)
 
 </div>
 
-Trees arrange themselves. Children are `.left` and `.right`.
+List a tree level by level, with `_` for a missing child. Trees arrange themselves. Children are `.left` and `.right`.
 
 ## Hash tables
 
@@ -458,7 +462,7 @@ Trees arrange themselves. Children are `.left` and `.right`.
 ```kgf
 algorithm
 
-hash h[3] = [0: [6], 1: [4]]
+h: hash[3] = [0: {6}, 1: {4}]
 
 step "7 mod 3 = 1" {
   highlight h[1]
@@ -481,7 +485,7 @@ step "Put 7 at the front" {
 ```kgf
 algorithm
 
-hash ages[3] = [0: [ann: 41], 2: [bob: 7]]
+ages: hash[3] = [0: {ann: 41}, 2: {bob: 7}]
 
 step "Ann has a birthday" {
   set ages{ann} = 42
@@ -496,7 +500,7 @@ step "Look at Bob" { mark ages{bob} }
 
 </div>
 
-Name a node by its key. Setting a value replaces only the value. Add a node with `new ages{cat} = 3`. A table in which every key
+Name a node by its key, which can be a name, a number or `"text in quotes"`. Setting a value replaces only the value. Add a node with `new ages{cat} = 3`. A table in which every key
 is the same as its value shows only the keys, as in the drawing before this one.
 
 ## Graphs
@@ -508,7 +512,7 @@ is the same as its value shows only the keys, as in the drawing before this one.
 ```kgf
 algorithm
 
-graph g = [A-B: 4, B->C: 1]
+g: graph = {A-B: 4, B->C: 1}
 
 step "Follow an edge" {
   highlight g{from A to B}, g{B}
@@ -535,7 +539,7 @@ dotted or moving](#style-a-line), but only a system has lines that go both ways.
 ```kgf
 algorithm
 
-graph g = [A-B, B-C, D]
+g: graph = {A-B, B-C, D}
 
 step "Add" { new g{C-D} }
 step "Remove" { remove g{from A to B} }
@@ -552,7 +556,7 @@ step "Remove" { remove g{from A to B} }
 ```kgf
 algorithm
 
-graph g = [A-B, A-C, B-D, C-D]
+g: graph = {A-B, A-C, B-D, C-D}
 
 step "By distance from A" {
   layout g layers from A
@@ -570,7 +574,7 @@ Choose a layout before the first step, or inside a step to rearrange the graph:
 | `layout g circle` | evenly around a ring (the default) |
 | `layout g layers from A` | in columns by distance from a node |
 | `layout g force` | by treating edges as springs |
-| `layout g at [A: 0 0, B: 1.5 1]` | at a column and row |
+| `layout g at {A: 0 0, B: 1.5 1}` | at a column and row |
 | `layout g map { ... }` | where you type them, one row per line; `.` is an empty space |
 
 ## Systems
@@ -586,7 +590,7 @@ first, then the lines between them.
 system
 
 User: person
-API: service "Order API"
+API "Order API": service
 DB: database
 Jobs: queue
 
@@ -603,7 +607,7 @@ step "Find the way in" {
 
 </div>
 
-The shapes are `service`, `database`, `queue` and `person`. The text after one is optional, and is shown instead of the name.
+The shapes are `service`, `database`, `queue` and `person`. The label in quotes is optional, and is shown instead of the name.
 A line goes one way with `->`, both ways with `<->`, or has no arrows with `-`. Its label is optional too.
 
 ### Style a line
@@ -740,7 +744,7 @@ API: service
 DB: database {
   rows: 41
 }
-Order: message "INSERT" {
+Order "INSERT": message {
   item: "Lamp"
   status: "new"
 }
@@ -814,10 +818,10 @@ first, then the lines between them.
 flowchart
 
 Start: terminal
-Read: input "Read a number"
-Even: decision "Is it even?"
-Halve: process "Halve it"
-Show: output "Show it"
+Read "Read a number": input
+Even "Is it even?": decision
+Halve "Halve it": process
+Show "Show it": output
 
 Start -> Read
 Read -> Even
@@ -844,9 +848,9 @@ and is shown instead of the name. Lines only go one way, with `->` or a [thick, 
 ```kgf
 flowchart
 
-Start: terminal "Ring the bell"
-Home: decision "Anyone in?"
-Leave: process "Leave a note"
+Start "Ring the bell": terminal
+Home "Anyone in?": decision
+Leave "Leave a note": process
 Start -> Home
 Home -> Leave: "no"
 
@@ -875,9 +879,9 @@ and a step without a `visit` stays where it is.
 ```kgf
 flowchart
 
-Try: process "Try the key"
-Open: decision "Open?"
-Enter: terminal "Go in"
+Try "Try the key": process
+Open "Open?": decision
+Enter "Go in": terminal
 Try -> Open
 Open -> Try: "no"
 Open -> Enter: "yes"
@@ -903,9 +907,9 @@ boxes and lines, as in `mark from Open to Try red`. A [layout](#rearrange-a-grap
 ```kgf
 flowchart
 
-Ask: decision "Is it done?"
-Ship: terminal "Ship it"
-Fix: process "Work on it"
+Ask "Is it done?": decision
+Ship "Ship it": terminal
+Fix "Work on it": process
 Ask -> Ship: "yes"
 Ask -> Fix: "no"
 Ask -> Fix: "maybe"
@@ -928,7 +932,7 @@ that part of the label stands out. You need the label only where there is a choi
 
 ## Naming parts
 
-Square brackets hold a number, counting from 0. Braces hold a name, such as a node's value or key.
+Square brackets hold a position, counting from 0. Braces hold a node's name, or its key in a hash table.
 
 | Write | For |
 |---|---|
@@ -938,13 +942,11 @@ Square brackets hold a number, counting from 0. Braces hold a name, such as a no
 | `a` | everything in a structure, to highlight, mark or unmark |
 | `m[0][2]` | row 0, column 2 of a matrix |
 | `s[top]`, `q[front]`, `q[back]` | the ends of a stack or queue |
-| `l{7}` | the node holding 7 in a list or tree |
+| `l{b}` | the node called b in a list or tree |
 | `h{7}` | the node with key 7 in a hash table |
-| `l{7}.next`, `t{8}.left`, `t{8}.right` | a node's links |
+| `l{b}.next`, `t{b}.left`, `t{b}.right` | a node's links |
 | `h[1]` | bucket 1 of a hash table, counting from 0 |
 | `g{A}`, `g{from A to B}` | a node or edge of a graph; a `new` edge is drawn, as in `g{A-B}` or `g{A->B}` |
 | `API`, `from API to DB` | a part or line of a system |
 | `Check`, `from Check to Count` | a box or line of a flowchart |
 | `Order.status` | a property of a part or message in a system |
-
-If two nodes hold the same value, name them: `list m = [a: 1, b: 1]` makes `m{a}` and `m{b}`.

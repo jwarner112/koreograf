@@ -2,8 +2,8 @@ system "Live prices"
 
 App: person
 API: service
-Feed: service "Price feed"
-Log: database "Price log"
+Feed "Price feed": service
+Log "Price log": database
 
 App <-> API
 Feed ..>> API: "prices"

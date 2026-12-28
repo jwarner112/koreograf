@@ -1,8 +1,8 @@
 algorithm "Are the brackets balanced?"
 
-array text = ["(", "[", "]", ")"]
-stack open = []
-pointer i -> text[0]
+text: array = ["(", "[", "]", ")"]
+open: stack = []
+i: pointer at text[0]
 
 step "( opens: push it" { push open text[0] }
 step "[ opens: push it" { point i at text[1]; push open text[1] }

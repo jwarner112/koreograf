@@ -25,8 +25,8 @@ func mustParse(t *testing.T, src string) *Scene {
 func TestStepsBuildSnapshots(t *testing.T) {
 	s := mustParse(t, `algorithm
 		
-		array a = [7, 7, -1.5]  # equal values stay distinct
-		pointer i -> a[0]
+		a: array = [7, 7, -1.5]  # equal values stay distinct
+		i: pointer at a[0]
 		step "one" { highlight a[0]; swap a[0], a[2]; point i at a[2] }
 		step "two" {}`)
 	if len(s.Frames) != 3 {
@@ -56,21 +56,21 @@ func TestErrorsHavePositions(t *testing.T) {
 		line, col int
 	}{
 		{"", "start with the type of drawing", 1, 1},
-		{"\narray a = [1]", "start with the type of drawing", 2, 1},
+		{"\na: array = [1]", "start with the type of drawing", 2, 1},
 		{"title \"T\"\narray a = [1]", "start with the type of drawing", 1, 1},
 		{"algorithm T", "expected end of line", 1, 11},
 		{"algorithm", "nothing to draw", 1, 10},
-		{"algorithm\narray a = [1]\nalgorithm", "unknown statement", 3, 1},
-		{"algorithm\narray a = []", "expected a value", 2, 12},
-		{"algorithm\narray a = [1]\narray a = [2]", "already declared", 3, 7},
-		{"algorithm\narray a = [1]\nstep \"x\" {\n  swap a[0], a[9]\n}", "out of range", 4, 16},
-		{"algorithm\narray a = [1]\nstep \"x\" { point k at a[0] }", "no pointer", 3, 18},
-		{"algorithm\narray a = [1]\nstep \"x\" { explode a[0] }", "unknown action", 3, 12},
-		{"algorithm\narray a = [1]\nstep \"x\" { highlight a[0]", "end of file", 3, 26},
-		{"algorithm\narray a = [1]\nstep \"x", "unterminated", 3, 6},
-		{"algorithm\narray a = [1]\nstep \"x\" {}\narray b = [1]", "before the first step", 4, 1},
-		{"algorithm\narray a = [1]\narray b = [1]\nstep \"x\" { swap a[0], b[0] }", "same structure", 4, 12},
-		{"algorithm\narray a = [1x]", "invalid number", 2, 12},
+		{"algorithm\na: array = [1]\nalgorithm", "expected a structure", 3, 1},
+		{"algorithm\na: array = []", "expected a number", 2, 13},
+		{"algorithm\na: array = [1]\na: array = [2]", "already declared", 3, 1},
+		{"algorithm\na: array = [1]\nstep \"x\" {\n  swap a[0], a[9]\n}", "out of range", 4, 16},
+		{"algorithm\na: array = [1]\nstep \"x\" { point k at a[0] }", "no pointer", 3, 18},
+		{"algorithm\na: array = [1]\nstep \"x\" { explode a[0] }", "unknown action", 3, 12},
+		{"algorithm\na: array = [1]\nstep \"x\" { highlight a[0]", "end of file", 3, 26},
+		{"algorithm\na: array = [1]\nstep \"x", "unterminated", 3, 6},
+		{"algorithm\na: array = [1]\nstep \"x\" {}\nb: array = [1]", "before the first step", 4, 1},
+		{"algorithm\na: array = [1]\nb: array = [1]\nstep \"x\" { swap a[0], b[0] }", "same structure", 4, 12},
+		{"algorithm\na: array = [1x]", "invalid number", 2, 13},
 	} {
 		_, err := Parse(c.src)
 		var e *Error
@@ -86,14 +86,14 @@ func TestErrorsHavePositions(t *testing.T) {
 
 func TestModeLine(t *testing.T) {
 	for src, title := range map[string]string{
-		"algorithm\narray a = [1]":                        "",
-		"# comment\n\nalgorithm \"T\" # x\narray a = [1]": "T",
+		"algorithm\na: array = [1]":                        "",
+		"# comment\n\nalgorithm \"T\" # x\na: array = [1]": "T",
 	} {
 		if s := mustParse(t, src); s.Mode != ModeAlgorithm || s.Title != title {
 			t.Errorf("%q: got mode %q, title %q", src, s.Mode, s.Title)
 		}
 	}
-	s := mustParse(t, "algorithm\narray a = [1]")
+	s := mustParse(t, "algorithm\na: array = [1]")
 	if err := Check(&Scene{Mode: "other"}, s); err == nil || !strings.Contains(err.Error(), "different types") {
 		t.Errorf("scenes of different modes should not compare: %v", err)
 	}
@@ -139,7 +139,7 @@ func checkSVG(t *testing.T, svg []byte) (animations int) {
 
 func TestRenderEscapesText(t *testing.T) {
 	svg := Render(mustParse(t, `algorithm "a < b && c"
-		array a = ["<b>", "]]>"]
+		a: array = ["<b>", "]]>"]
 		step "</text><script>" { swap a[0], a[1] }`))
 	checkSVG(t, svg)
 	if n := bytes.Count(svg, []byte("<script>")); n != 1 {
@@ -149,7 +149,7 @@ func TestRenderEscapesText(t *testing.T) {
 
 // Without this, browsers put white behind the round corners of an embedded drawing in dark mode.
 func TestRenderDeclaresColorScheme(t *testing.T) {
-	s, err := Parse("algorithm\narray a = [1]")
+	s, err := Parse("algorithm\na: array = [1]")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,7 +160,7 @@ func TestRenderDeclaresColorScheme(t *testing.T) {
 
 func TestRenderWithoutSteps(t *testing.T) {
 	// Only the progress bar moves.
-	if n := checkSVG(t, Render(mustParse(t, "algorithm\narray a = [1]"))); n != 1 {
+	if n := checkSVG(t, Render(mustParse(t, "algorithm\na: array = [1]"))); n != 1 {
 		t.Errorf("got %d animations, want 1", n)
 	}
 }

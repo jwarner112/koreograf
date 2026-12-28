@@ -1,7 +1,7 @@
 algorithm "Hash table with linear probing"
 
-array t = [_, 8, _, 10, _, _, _]
-pointer i -> t[0]
+t: array = [_, 8, _, 10, _, _, _]
+i: pointer at t[0]
 
 step "Add 15: 15 mod 7 = 1, so try cell 1" { highlight t[1]; point i at t[1] }
 step "8 is in the way: try the next cell" { highlight t[2]; point i at t[2] }

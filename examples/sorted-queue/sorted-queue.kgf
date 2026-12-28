@@ -1,7 +1,7 @@
 algorithm "Priority queue as a sorted queue"
 
-queue q = [1, 3, 7]
-pointer i -> q[front]
+q: queue = [1, 3, 7]
+i: pointer at q[front]
 
 step "5 goes after 1" { highlight q[0]; point i at q[1] }
 step "5 goes after 3" { highlight q[1]; point i at q[2] }

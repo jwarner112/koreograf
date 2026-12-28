@@ -4,7 +4,7 @@ API: service
 DB: database {
   rows: 41
 }
-Order: message "INSERT" {
+Order "INSERT": message {
   item: "Lamp"
   status: "new"
 }

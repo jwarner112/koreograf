@@ -381,7 +381,7 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
 ## TODO: data structures
 
 - [x] Hash table with chaining
-- [x] Hash table with probing: empty cells in an array, as in `array t = [_, 6, 11, _]`
+- [x] Hash table with probing: empty cells in an array, as in `t: array = [_, 6, 11, _]`
 - [ ] Resizing a hash table: nodes cannot move between two tables yet
 - [x] Matrix (2D array)
 - [ ] Names for a matrix's rows and columns, such as the letters being compared (an idea, not agreed)

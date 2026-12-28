@@ -20,7 +20,7 @@ func TestLineStyles(t *testing.T) {
 		want.To = 1
 		sources := map[string]string{"system": "system\nA: service\nB: service\nA" + symbol + "B: 1\nstep \"\" { mark from A to B; send \"m\" from A to B }"}
 		if !want.Both {
-			sources["algorithm"] = "algorithm\ngraph g = [A" + symbol + "B: 1]\nstep \"\" { mark g{from A to B} }"
+			sources["algorithm"] = "algorithm\ng: graph = {A" + symbol + "B: 1}\nstep \"\" { mark g{from A to B} }"
 		}
 		if want.Directed {
 			sources["flowchart"] = "flowchart\nA: process\nB: process\nA" + symbol + "B: 1\nstep \"\" { visit A }\nstep \"\" { visit B; highlight from A to B }"
@@ -93,7 +93,7 @@ func TestSendEitherWayRound(t *testing.T) {
 
 // A step says which way with the order of the names, and a line without a direction has either.
 func TestStepsNameLines(t *testing.T) {
-	s := mustParse(t, "algorithm\ngraph g = [A-->B, B->A, B..C]\nstep \"s\" { mark g{from B to A}, g{from C to B}; new g{C..>>A} }")
+	s := mustParse(t, "algorithm\ng: graph = {A-->B, B->A, B..C}\nstep \"s\" { mark g{from B to A}, g{from C to B}; new g{C..>>A} }")
 	for i, want := range []Color{"", Teal, Teal, ""} {
 		if got := s.Frames[1].Edges[0][i].Marked; got != want {
 			t.Errorf("edge %d is marked %q, want %q", i, got, want)
@@ -106,7 +106,7 @@ func TestStepsNameLines(t *testing.T) {
 
 // Two dots without a space are still two gaps on a map.
 func TestMapGaps(t *testing.T) {
-	const head = "algorithm\ngraph g = [A-B]\nlayout g map { "
+	const head = "algorithm\ng: graph = {A-B}\nlayout g map { "
 	if a, b := mustParse(t, head+"A . . B }"), mustParse(t, head+"A..B }"); !reflect.DeepEqual(a, b) {
 		t.Error("A..B and A . . B are not the same map")
 	}
@@ -115,7 +115,7 @@ func TestMapGaps(t *testing.T) {
 func TestRecordedLineStyles(t *testing.T) {
 	r := NewAlgorithm("")
 	NewGraph(r, "g", "A-->B, B..C, C..>>A")
-	want := mustParse(t, "algorithm\ngraph g = [A-->B, B..C, C..>>A]")
+	want := mustParse(t, "algorithm\ng: graph = {A-->B, B..C, C..>>A}")
 	if got := r.Scene(); !reflect.DeepEqual(got, want) {
 		t.Errorf("recorded %+v\nwant %+v", got, want)
 	}
@@ -150,7 +150,7 @@ func TestLinesFromFrom(t *testing.T) {
 	if got := s.Frames[0].Edges[0]; got[0].Marked != "" || got[1].Marked != "" {
 		t.Errorf("mark from red should mark the part, not a line: %+v", got)
 	}
-	s = mustParse(t, "algorithm\ngraph g = [from->to]\nstep \"s\" { mark g{from}, g{to}; highlight g{from from to to} }")
+	s = mustParse(t, "algorithm\ng: graph = {from->to}\nstep \"s\" { mark g{from}, g{to}; highlight g{from from to to} }")
 	if got := s.Frames[1].Edges[0][0]; !got.Highlight || got.Marked != "" {
 		t.Errorf("edge %+v", got)
 	}
@@ -171,7 +171,7 @@ func TestThickBothWays(t *testing.T) {
 }
 
 func TestPointErrors(t *testing.T) {
-	const head = "algorithm\narray a = [1, 2]\npointer i -> a[0]\nstep \"s\" { "
+	const head = "algorithm\na: array = [1, 2]\ni: pointer at a[0]\nstep \"s\" { "
 	for src, want := range map[string]string{
 		"move i to a[1]":  `4:12: a pointer moves with "point", as in point i at a[0]`,
 		"point i to a[1]": `4:20: expected "at", as in point i at a[0], found "to"`,
@@ -186,7 +186,7 @@ func TestPointErrors(t *testing.T) {
 
 // Emphasis goes between a line and its arrowheads, and ends inside them.
 func TestArrowheadsOverEmphasis(t *testing.T) {
-	const algorithm, system = "algorithm\ngraph g = [A%sB]\n", "system\nA: service\nB: service\nA %s B\n"
+	const algorithm, system = "algorithm\ng: graph = {A%sB}\n", "system\nA: service\nB: service\nA %s B\n"
 	for _, c := range []struct {
 		head, joint, action string
 		starts, ends        int
@@ -215,7 +215,7 @@ func TestArrowheadsOverEmphasis(t *testing.T) {
 		t.Errorf("the color goes from %v to %v, want %v short of each end", got[0].x, got[3].x, want)
 	}
 	// Without emphasis, a line keeps its own arrowheads.
-	if svg := string(Render(mustParse(t, "algorithm\ngraph g = [A->B]"))); strings.Contains(svg, `class="heads"`) {
+	if svg := string(Render(mustParse(t, "algorithm\ng: graph = {A->B}"))); strings.Contains(svg, `class="heads"`) {
 		t.Error("an unlit line needs no second path")
 	}
 }

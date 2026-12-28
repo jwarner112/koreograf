@@ -55,7 +55,7 @@ Disputed: service
 Declined: service
 Voided: service
 Refunded: service
-ChargedBack: service "Charged back"
+ChargedBack "Charged back": service
 
 Created -> Authorized: "authorize"
 Created -> Declined: "decline"
@@ -82,16 +82,16 @@ system "Designing Twitter"
 
 User: person
 CDN: service
-Media: database "Media storage"
-Gateway: service "API gateway"
-Search: service "Search index"
-Tweets: service "Tweet service"
-Timelines: service "Timeline service"
-Events: queue "New tweets"
-TweetDB: database "Tweets"
-Fanout: service "Fan-out workers"
-Cache: database "Timeline cache"
-Follows: database "Follows"
+Media "Media storage": database
+Gateway "API gateway": service
+Search "Search index": service
+Tweets "Tweet service": service
+Timelines "Timeline service": service
+Events "New tweets": queue
+TweetDB "Tweets": database
+Fanout "Fan-out workers": service
+Cache "Timeline cache": database
+Follows "Follows": database
 
 User <-> CDN
 User -> Media
@@ -110,14 +110,14 @@ Timelines <-> Cache
 Timelines <-> Follows
 Timelines <-> TweetDB
 
-layout at [
+layout at {
   User: 1 0, CDN: 2 0, Media: 3 1,
   Gateway: 1 1,
   Search: 0 2, Tweets: 1 2, Timelines: 3 2,
   Events: 0 3, TweetDB: 1 3,
   Fanout: 0 4, Cache: 2 4,
   Follows: 3 5
-]
+}
 
 step "Posting: a photo goes straight to storage, past our services" { send "photo" from User to Media }
 step "The tweet itself is tiny" { send "POST /tweets" from User to Gateway }

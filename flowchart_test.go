@@ -12,7 +12,7 @@ import (
 
 func TestFlowchartVisits(t *testing.T) {
 	s := mustParse(t, `flowchart "T"
-		A: terminal "The A"
+		A "The A": terminal
 		visit: decision
 		A -> visit: "go"
 		visit -> A
@@ -53,7 +53,7 @@ func TestFlowchartErrors(t *testing.T) {
 		{start + "C -> D: \"x\"\nC -> D: \"y\"\nstep \"x\" { visit C }\nstep \"y\" { visit D: \"z\" }", `12:21: no line labelled "z" leads from C to D: the one there is labelled "x" or "y"`},
 		{start + "step \"x\" { visit A }\nstep \"y\" { visit B: \"z\" }", `10:21: no line labelled "z" leads from A to B: the one there has no label`},
 		{start + `step "x" { visit A: "z" }`, "9:21: no line leads to the first box that is visited, so leave out the label"},
-		{start + `step "x" { visit A: }`, `9:21: expected a value, found "}"`},
+		{start + `step "x" { visit A: }`, `9:21: expected a number, or text in quotes, found "}"`},
 		{start + "A <-> C", `9:3: a flowchart's lines go one way, so use ->, with a second line for a way back; found "<->"`},
 		{start + "mark A - B", `9:8: arrows only draw lines: name one with "from" and "to", as in highlight from A to B; found "-"`},
 		{start + "A --> B: \"x\"", "9:1: lines from A to B are drawn as one, so give them all the same arrow"},
@@ -99,7 +99,7 @@ func TestFlowchartLinesAreClear(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const boxes = "flowchart\nA: terminal\nB: decision \"Is it so?\"\nC: process\nD: input\nE: terminal\n"
+	const boxes = "flowchart\nA: terminal\nB \"Is it so?\": decision\nC: process\nD: input\nE: terminal\n"
 	for name, c := range map[string]struct {
 		src   string
 		round int // how many lines are not straight
@@ -191,14 +191,14 @@ func TestFlowchartAnswers(t *testing.T) {
 		A: decision
 		B: process
 		A -> B: "no"
-		A -> B: maybe
+		A -> B: "maybe"
 		B -> A
 		A -> A: "<wait>"
 		step "1" { visit A }
 		step "2" { visit A }
 		step "3" { visit B: "maybe" }
 		step "4" { visit A }
-		step "5" { visit B: no; mark from A to B red }`)
+		step "5" { visit B: "no"; mark from A to B red }`)
 	st := s.Structures[0]
 	if want := [][]string{{"no", "maybe"}, {""}, {"<wait>"}}; !reflect.DeepEqual(st.Answers, want) || len(st.Edges) != 3 {
 		t.Errorf("answers %q on %d edges, want %q", st.Answers, len(st.Edges), want)

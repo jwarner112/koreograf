@@ -32,8 +32,8 @@ decisions and loops.
 
 ```text
 algorithm "Example"
-array a = [5, 2, "x y"]      # numbers, words or quoted strings
-pointer i -> a[0]
+a: array = [5, 2, "x y"]      # numbers, words or quoted strings
+i: pointer at a[0]
 
 step "Compare" { highlight a[0], a[1] }
 step "Swap" {
@@ -49,8 +49,8 @@ An array can have empty cells, for hash tables with probing and circular buffers
 ```text
 algorithm
 
-array t = [_, 6, 11, _]      # _ is empty; write "_" in quotes for an underscore
-array buf[8]                 # 8 empty cells
+t: array = [_, 6, 11, _]      # _ is empty; write "_" in quotes for an underscore
+buf: array[8]                 # 8 empty cells
 
 step "Cell 3 is free" { highlight t[3] }
 step "Put 16 there" { set t[3] = 16 }
@@ -63,27 +63,27 @@ step "Move 11 back" { swap t[1], t[2] }
 
 ![Hash table with linear probing](examples/linear-probing/linear-probing.svg)
 
-Lists and binary trees are made of nodes, which have links as well as values. Numbered cells go in square brackets, as in
-`a[0]`, and named nodes in braces, as in `l{7}`:
+Lists and binary trees are made of nodes, which have names, values and links. Square brackets hold positions, as in `a[0]`, and
+braces hold names, as in `l{b}`:
 
 ```text
 algorithm
 
-list l = [3, 7, 9]
-list m = [a: 1, b: 1]        # names tell equal values apart: m{a}, m{b}
-tree t = [8, 3, 10, _, 6]    # level order; _ is a missing child
-pointer cur -> t{8}
-pointer prev -> _            # at nothing, drawn as a box marked null
+l: list = {a: 3, b: 7, c: 9}  # from first to last: l{b} is the node that starts with 7
+t: tree = {n8: 8, n3: 3, n10: 10, _, n6: 6}    # level by level; _ is a missing child
+cur: pointer at t{n8}
+prev: pointer at _            # at nothing, drawn as a box marked null
 
 step "Insert 4" {
-  new t{4}                   # or: new t{x} = 4
-  set t{6}.left = t{4}
+  new t{n4} = 4
+  set t{n6}.left = t{n4}
 }
-step "Unlink 7" { set l{3}.next = l{9}; remove l{7} }
+step "Unlink 7" { set l{a}.next = l{c}; remove l{b} }
 step "Close the gap" { tidy l }
 ```
 
-- `highlight`, `swap`, `set`, and `point` work on nodes too. `swap` exchanges values, not links.
+- A node keeps its name for good, whatever its value becomes. Names are made up by you, start with a letter, and are never shown.
+- `highlight`, `swap`, `set`, and `point` work on nodes too. `swap` exchanges values, not links or names.
 - Trees rearrange themselves when links change. List nodes stay put until `tidy` lines
   them up in link order.
 - A node can only be removed once no link or pointer refers to it.
@@ -108,10 +108,10 @@ A matrix is a grid. Name its cells by row, then column:
 ```text
 algorithm
 
-matrix m = [[1, 2, 3], [4, 5, 6]]
-matrix d[4][4]               # 4 rows and 4 columns, left blank
-matrix zeros[2][3] = 0       # every cell starts as 0
-pointer p -> m[0][2]
+m: matrix = [[1, 2, 3], [4, 5, 6]]
+d: matrix[4][4]               # 4 rows and 4 columns, left blank
+zeros: matrix[2][3] = 0       # every cell starts as 0
+p: pointer at m[0][2]
 
 step "Copy the diagonal" { highlight m[0][1]; set d[1][1] = d[0][0]; point p at m[1][2] }
 ```
@@ -123,9 +123,9 @@ Stacks, queues and heaps grow and shrink:
 ```text
 algorithm
 
-stack s = []
-queue q = [1, 2]             # front to back
-heap h = [2, 4, 3]           # drawn as a row and as a tree
+s: stack = []
+q: queue = [1, 2]             # front to back
+h: heap = [2, 4, 3]           # drawn as a row and as a tree
 
 step "Push" { push s 5; push q h[0] }
 step "Pop" { highlight q[front]; pop q }
@@ -146,17 +146,18 @@ A hash table has numbered buckets, each leading to a chain of nodes:
 ```text
 algorithm
 
-hash h[5] = [1: [6, 11], 3: [8]]    # 5 buckets; the others are empty
-hash ages[3] = [0: [ann: 41]]       # a map, drawn as ann: 41
+h: hash[5] = [1: {6, 11}, 3: {8}]    # 5 buckets; the others are empty
+ages: hash[3] = [0: {ann: 41}]       # a map, drawn as ann: 41
 
 step "16 mod 5 = 1" { highlight h[1] }
 step "Put 16 at the front" {
-  new h{16}                         # or, in a map: new ages{bob} = 7
+  new h{16}                       # or, in a map: new ages{bob} = 7
   set h{16}.next = h{6}
-  set h[1] = h{16}                  # or _, to empty the bucket
+  set h[1] = h{16}                # or _, to empty the bucket
 }
 ```
 
+- Keys are data and not made-up names, so they can also be numbers or `"quoted text"`.
 - A node shows `key: value`, or only the key if every key in the table equals its value. Setting or copying a value leaves the key in place.
 - `h[1]` is a bucket, and `h{6}` is the node with key 6. You work out the bucket yourself.
 - Chains arrange themselves when links change. A node that no bucket leads to waits in a row below.
@@ -168,7 +169,7 @@ Graphs have edges, which can be one-way and can carry a weight:
 ```text
 algorithm
 
-graph g = [A-B: 4, B->C, D, A: 0]   # D has no edges; A shows 0 beside its name
+g: graph = {A-B: 4, B->C, D, A: 0}   # D has no edges; A shows 0 beside its name
 
 layout g map {
   A . C
@@ -188,7 +189,7 @@ Choose a layout before the first step, or inside a step to rearrange the graph:
 |---|---|
 | `circle` | evenly around a ring (the default) |
 | `map { ... }` | where you type them; `.` is an empty space |
-| `at [A: 0 0, B: 1.5 1]` | at a column and row |
+| `at {A: 0 0, B: 1.5 1}` | at a column and row |
 | `layers from A` | in columns by distance from a node |
 | `force` | by treating edges as springs |
 
@@ -206,7 +207,7 @@ Otherwise nodes stay put, unless one is added: then the current layout runs agai
 ```text
 system "Saving an order"
 
-API: service "Order API"          # or database, queue, person; the label is optional
+API "Order API": service          # or database, queue, person; the label is optional
 DB: database
 API <-> DB: "TLS"                 # a line, which can also have a label
 
@@ -242,7 +243,7 @@ system "What is inside an order"
 
 API: service
 DB: database { table: "orders"; rows: 41 }           # numbers, or text in quotes
-Order: message "INSERT" { item: "Lamp"; status: "new" }
+Order "INSERT": message { item: "Lamp"; status: "new" }
 Lens: inspector
 API -> DB
 
@@ -267,9 +268,9 @@ step "Done" { close Lens }
 ```text
 flowchart "Logging in"
 
-Enter: input "Enter password"     # or terminal, process, decision, output; the label is optional
-Check: decision "Correct?"
-In: terminal "Logged in"
+Enter "Enter password": input     # or terminal, process, decision, output; the label is optional
+Check "Correct?": decision
+In "Logged in": terminal
 Enter -> Check
 Check -> In: "yes"                # a line, which always goes one way, but can be => or -->
 Check -> Enter: "no"

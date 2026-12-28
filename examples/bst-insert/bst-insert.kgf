@@ -1,9 +1,9 @@
 algorithm "Binary search tree: insert 4"
 
-tree t = [8, 3, 10, 1, 6]
-pointer cur -> t{8}
+t: tree = {n8: 8, n3: 3, n10: 10, n1: 1, n6: 6}
+cur: pointer at t{n8}
 
-step "4 is smaller than 8: go left" { highlight t{8}; point cur at t{3} }
-step "4 is bigger than 3: go right" { highlight t{3}; point cur at t{6} }
-step "4 is smaller than 6: go left" { highlight t{6} }
-step "There is a gap, so add 4" { new t{4}; set t{6}.left = t{4} }
+step "4 is smaller than 8: go left" { highlight t{n8}; point cur at t{n3} }
+step "4 is bigger than 3: go right" { highlight t{n3}; point cur at t{n6} }
+step "4 is smaller than 6: go left" { highlight t{n6} }
+step "There is a gap, so add 4" { new t{n4} = 4; set t{n6}.left = t{n4} }

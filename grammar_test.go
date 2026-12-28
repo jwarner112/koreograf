@@ -372,7 +372,7 @@ func TestReaderFollowsGrammar(t *testing.T) {
 		}
 	}
 	for _, src := range []string{
-		"algorithm\narray a = [1;, 2]", "algorithm\narray _ = [1]", "algorithm\nlist l = [_]", "algorithm\nstep \"\" {}\narray a = [1]",
+		"algorithm\na: array = [1;, 2]", "algorithm\narray _ = [1]", "algorithm\nl: list = {_}", "algorithm\nstep \"\" {}\na: array = [1]",
 		"algorithm\nstep \"\" { set l{a}.other = _ }", "algorithm\nstep \"\" { set l{a}.next = h[0] }", "algorithm\nstep \"\" { set a[0].next = _ }",
 		"system\n_: service", "system\nA: service { _: 1 }", "system\nstep \"\" {}\nA: service",
 		"flowchart\nA: service", "flowchart\nA <-> B", "flowchart\nA: process { a: 1 }", "flowchart\nstep \"\" {}\nA -> B", "flowchart\nstep \"\" { visit A->B }",
@@ -450,6 +450,44 @@ func TestReaderFollowsGrammar(t *testing.T) {
 	}
 	if allowed < damaged/20 {
 		t.Errorf("%d of %d damaged sources are allowed, so this compares too little", allowed, damaged)
+	}
+}
+
+// The parser gives up silently where the reader stopped, since the reader has said why. So it must never
+// do that in something well formed, or an action would vanish without an error.
+func TestNothingVanishes(t *testing.T) {
+	g := wholeGrammar(t)
+	rnd := rand.New(rand.NewSource(1))
+	for range 4000 {
+		var words []string
+		g.write(g["File"], rnd, &words)
+		src := strings.Join(words, " ")
+		p, tree, err := read(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		statement, action := p.algorithmStatement, p.action
+		switch p.scene.Mode {
+		case ModeSystem:
+			statement, action = p.systemStatement, p.systemAction
+		case ModeFlowchart:
+			statement, action = p.flowchartStatement, p.flowchartAction
+		}
+		for _, s := range tree {
+			body, step := s.body.(*stepSyntax)
+			if !step {
+				if statement(s) == errCut {
+					t.Fatalf("%s is ignored without an error in:\n%s", s.first, src)
+				}
+				continue
+			}
+			f := p.scene.addFrame("")
+			for _, a := range body.actions {
+				if action(a, f) == errCut {
+					t.Fatalf("%s is ignored without an error in:\n%s", a.first, src)
+				}
+			}
+		}
 	}
 }
 

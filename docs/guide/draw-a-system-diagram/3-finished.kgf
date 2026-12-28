@@ -7,11 +7,11 @@ DB: database
 Cache: database
 
 # Messages with something inside
-Request: message "GET /profile" {
+Request "GET /profile": message {
   user: "ada"
   format: "JSON"
 }
-Record: message "1 row" {
+Record "1 row": message {
   name: "Ada"
   plan: "free"
   visits: 41

@@ -1,7 +1,7 @@
 system
 
 User: person
-API: service "Order API"
+API "Order API": service
 DB: database
 Jobs: queue
 

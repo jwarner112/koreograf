@@ -87,7 +87,9 @@ If you have this repository and Go, you can also draw without a browser: `go run
 - Declare everything first, one thing on each line. Steps come after, and nothing can be declared after the first step.
 - A step is `step "Caption" { ... }`. Put `;` or a new line between actions. The actions of one step animate together, so if one thing
   must wait for another, put it in a later step.
-- Names are single words, such as `API`. For more words, add a label: `API: service "Order API"`.
+- Everything is declared as `name: type`. Names are single words that start with a letter, such as `API`. For more words, add a label before
+  the colon: `API "Order API": service`.
+- Text is always in quotes. A word without quotes is always a name.
 - `#` starts a comment. There are no loops, conditions or variables: write out every step.
 - `highlight X` lasts for one step. `mark X` stays until `unmark X`, and can have a color: `teal`, `red`, `blue`, `purple` or `black`,
   as in `mark X red`. All three take a list, as in `highlight X, Y`, which can go on in the next line after a comma.
@@ -109,7 +111,7 @@ something that never stops, such as a stream. A label goes after a colon: `A -> 
 
 Leave the layout out at first: systems and flowcharts go from top to bottom, and graphs form a ring. To choose one, write it after the
 lines: `layout map { A B C }` puts each name where you type it, with one row on each line and `.` for a gap. Others are `layout circle`, `layout force`,
-`layout layers from A` and `layout at [A: 0 0, B: 1.5 1]`. In an algorithm, name the graph first, as in `layout g circle`.
+`layout layers from A` and `layout at {A: 0 0, B: 1.5 1}`. In an algorithm, name the graph first, as in `layout g circle`.
 
 If a line runs behind parts that it does not join, use `map` to put the parts it joins beside each other:
 
@@ -142,10 +144,10 @@ step "The link arrives" { send "reset link" from Inbox to User }
 system "Saving an order"
 
 User: person
-API: service "Order API"
+API "Order API": service
 DB: database { rows: 41 }
 Jobs: queue
-Order: message "INSERT" { item: "Lamp"; status: "new" }
+Order "INSERT": message { item: "Lamp"; status: "new" }
 Lens: inspector
 
 User <-> API: "HTTPS"
@@ -184,11 +186,11 @@ step "The queue is stuck" { mark Jobs, from API to Jobs red }
 ```kgf
 flowchart "Logging in"
 
-Enter: input "Enter password"
-Check: decision "Correct?"
-Count: decision "Third try?"
-In: terminal "Logged in"
-Locked: terminal "Locked out"
+Enter "Enter password": input
+Check "Correct?": decision
+Count "Third try?": decision
+In "Logged in": terminal
+Locked "Locked out": terminal
 
 Enter -> Check
 Check -> In: "yes"
@@ -211,23 +213,23 @@ step "They are in" { visit In; mark In }
 
 ## algorithm
 
-Square brackets hold a position, counting from 0. Braces hold a name. `_` means nothing.
+Square brackets hold a position, counting from 0. Braces hold a name. `_` means nothing. Values are numbers or text in quotes.
 
 ```kgf
 algorithm "Everything at once"
 
-array a = [5, 2, "x y", _]
-array empty[3]
-matrix m = [[1, 2], [3, 4]]
-stack s = [1, 2]
-queue q = [1, 2, 4]
-heap h = [1, 3, 2]
-list l = [3, 7, 9]
-tree t = [8, 3, 10]
-hash ages[3] = [0: [ann: 41], 2: [bob: 7]]
-graph g = [A-B: 4, B->C, D]
-pointer i -> a[0]
-pointer cur -> l{3}
+a: array = [5, 2, "x y", _]
+empty: array[3]
+m: matrix = [[1, 2], [3, 4]]
+s: stack = [1, 2]
+q: queue = [1, 2, 4]
+h: heap = [1, 3, 2]
+l: list = {a: 3, b: 7, c: 9}
+t: tree = {n8: 8, n3: 3, n10: 10}
+ages: hash[3] = [0: {ann: 41}, 2: {bob: 7}]
+g: graph = {A-B: 4, B->C, D}
+i: pointer at a[0]
+cur: pointer at l{a}
 
 step "Cells" {
   highlight a[0..last], m[last][0]   # last works in anything with numbered cells
@@ -244,9 +246,9 @@ step "Ends" {
   swap h[0], h[last]
 }
 step "More ends" { pop h; remove q[0]; highlight s[top], q[back] }
-step "Unlink a node" { set l{3}.next = l{9}; remove l{7} }
+step "Unlink a node" { set l{a}.next = l{c}; remove l{b} }
 step "Close the gap" { tidy l; point cur at _ }
-step "A tree" { new t{1}; set t{3}.left = t{1} }
+step "A tree" { new t{n1} = 1; set t{n3}.left = t{n1} }
 step "A hash table" { new ages{cat} = 3; set ages{cat}.next = ages{ann}; set ages[0] = ages{cat} }
 step "A graph" { set g{from A to B} = 5; set g{D} = 0; new g{C-D}; mark g{A}, g{from A to B} blue }
 step "Another shape" { remove g{from B to C}; layout g layers from A }
@@ -259,8 +261,11 @@ step "Another shape" { remove g{from B to C}; layout g layers from A }
   write each swap yourself.
 - A new node is not linked until you `set` a link to it: `.next` in a list or hash table, `.left` and `.right` in a tree. Remove a node only
   once no link or pointer leads to it. `tidy` puts a list back in order.
+- Every node of a list or tree has a name that you make up and a value, as in `a: 3`. Only the value is shown. The name stays the same when the
+  value changes, so `l{b}` is always the same node.
 - A tree is listed level by level, with `_` for a missing child.
-- If two nodes hold the same value, name them: `list l = [a: 1, b: 1]` makes `l{a}` and `l{b}`.
+- The nodes of a hash table go by their keys, which may also be numbers or text in quotes, as in `h{7}`. A key without a value, as in
+  `[0: {6}]`, shows only the key.
 - Work the algorithm out first. koreograf draws what you write, and does not check that it is right.
 
 ## Drawings that explain well

@@ -1,8 +1,8 @@
 flowchart
 
-Start: terminal "Ring the bell"
-Home: decision "Anyone in?"
-Leave: process "Leave a note"
+Start "Ring the bell": terminal
+Home "Anyone in?": decision
+Leave "Leave a note": process
 Start -> Home
 Home -> Leave: "no"
 

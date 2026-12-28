@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-const continueAlgorithm = "algorithm\narray a = [1, 2, 3]\ngraph g = [A-B]\n"
+const continueAlgorithm = "algorithm\na: array = [1, 2, 3]\ng: graph = {A-B}\n"
 const continueSystem = "system\nA: service\nmark: service\nA -> mark\n"
 const continueFlowchart = "flowchart\nA: process\nB: process\nA -> B\n"
 
@@ -35,7 +35,7 @@ func TestCommaErrors(t *testing.T) {
 		{continueAlgorithm + `step "x" { highlight a[0],; mark a[1] }`, `4:27: expected a cell like a[0], found end of line`},
 		// The rest of a list is not taken for new actions once something in it is wrong.
 		{continueAlgorithm + "step \"x\" {\n highlight a[x],\n  a[1]\n mark a[9]\n}", "5:14: expected an index, found \"x\"\n7:9: index 9 is out of range: a has cells 0 to 2"},
-		{continueAlgorithm + "mark a[x],\n a[1]\narray a = [1]", "4:8: expected an index, found \"x\"\n6:7: \"a\" is already declared"},
+		{continueAlgorithm + "mark a[x],\n a[1]\na: array = [1]", "4:8: expected an index, found \"x\"\n6:1: \"a\" is already declared"},
 	} {
 		if _, err := Parse(c.src); err == nil || err.Error() != c.want {
 			t.Errorf("%s\ngot\n%v\nwant\n%s", c.src, err, c.want)

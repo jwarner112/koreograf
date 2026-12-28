@@ -1,9 +1,9 @@
 algorithm
 
-list l = [3, 7, 9]
+l: list = {n3: 3, n7: 7, n9: 9}
 
 step "Go around 7" {
-  set l{3}.next = l{9}
+  set l{n3}.next = l{n9}
 }
-step "Remove it" { remove l{7} }
+step "Remove it" { remove l{n7} }
 step "Close the gap" { tidy l }

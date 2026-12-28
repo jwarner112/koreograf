@@ -11,16 +11,16 @@ import (
 
 func TestGraphParse(t *testing.T) {
 	s := mustParse(t, `algorithm
-		graph g = [1-2: 4, 2->3: "x y", 3->2, D, 1: start]
+		g: graph = {n1-n2: 4, n2->n3: "x y", n3->n2, D, n1: "start"}
 		step "s" {
-			set g{from 2 to 1} = 5
+			set g{from n2 to n1} = 5
 			new g{E}; new g{E->D} = -3
-			remove g{from 3 to 2}
-			highlight g{from 1 to 2}, g{3}
+			remove g{from n3 to n2}
+			highlight g{from n1 to n2}, g{n3}
 		}
 		step "t" {}`)
 	st := s.Structures[0]
-	if !reflect.DeepEqual(st.Nodes, []string{"1", "2", "3", "D", "E"}) {
+	if !reflect.DeepEqual(st.Nodes, []string{"n1", "n2", "n3", "D", "E"}) {
 		t.Errorf("nodes %v", st.Nodes)
 	}
 	if want := []Edge{{From: 0, To: 1}, {From: 1, To: 2, Directed: true}, {From: 2, To: 1, Directed: true}, {From: 4, To: 3, Directed: true}}; !reflect.DeepEqual(st.Edges, want) {
@@ -32,21 +32,21 @@ func TestGraphParse(t *testing.T) {
 	if s.Frames[2].Edges[0][0].Highlight {
 		t.Error("an edge highlight should last one step")
 	}
-	if got := contents(s, 0, 0); got != "start 2 3 D" {
+	if got := contents(s, 0, 0); got != "start n2 n3 D" {
 		t.Errorf("values %q", got)
 	}
 	checkSVG(t, Render(s))
 }
 
 func TestMinusSigns(t *testing.T) {
-	s := mustParse(t, "algorithm\narray a = [-1, 2]\nstack s = []\nstep \"x\" { push s -5; set a[0] = -2 }")
+	s := mustParse(t, "algorithm\na: array = [-1, 2]\ns: stack = []\nstep \"x\" { push s -5; set a[0] = -2 }")
 	if contents(s, 1, 0) != "-2 2" || contents(s, 1, 1) != "-5" {
 		t.Error("negative numbers should still parse")
 	}
 }
 
 func TestGraphErrors(t *testing.T) {
-	const head = "algorithm\ngraph g = [A-B, B->C]\narray a = [1]\npointer p -> g{C}\n"
+	const head = "algorithm\ng: graph = {A-B, B->C}\na: array = [1]\np: pointer at g{C}\n"
 	for body, want := range map[string]string{
 		"highlight g{A-B}":                   `name one with "from" and "to", as in g{from A to B}; found "-"`,
 		"highlight g{A to B}":                `expected "from", as in g{from A to B}, found "A"`,
@@ -69,7 +69,7 @@ func TestGraphErrors(t *testing.T) {
 		"layout g map { A B }":               "C has no position",
 		"layout g map { A B C Z }":           "no node called \"Z\"",
 		"layout g map { A B C A }":           "already on the map",
-		"layout g at [A: 0 0, B: 1 1]":       "C has no position",
+		"layout g at {A: 0 0, B: 1 1}":       "C has no position",
 		"layout g map { A B C }; new g{D}":   "D has no position",
 	} {
 		_, err := Parse(head + "step \"s\" { " + body + " }")
@@ -81,10 +81,10 @@ func TestGraphErrors(t *testing.T) {
 		}
 	}
 	for src, want := range map[string]string{
-		"algorithm\ngraph g = [A-B, B-A]":                          "already joined",
-		"algorithm\ngraph g = [A, A]":                              "already a node",
-		"algorithm\ngraph g = [A]\nlayout g map {\nA":              "at the end of the map",
-		"algorithm\ngraph g = [A]\nstep \"s\" {}\nlayout g circle": "inside a step",
+		"algorithm\ng: graph = {A-B, B-A}":                          "already joined",
+		"algorithm\ng: graph = {A, A}":                              "already a node",
+		"algorithm\ng: graph = {A}\nlayout g map {\nA":              "at the end of the map",
+		"algorithm\ng: graph = {A}\nstep \"s\" {}\nlayout g circle": "inside a step",
 	} {
 		if _, err := Parse(src); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: got %v, want %q", src, err, want)
@@ -125,7 +125,7 @@ func TestLayoutsKeepNodesApart(t *testing.T) {
 }
 
 func TestLayersFollowDistance(t *testing.T) {
-	s := mustParse(t, "algorithm\ngraph g = [A-B, B->C, D->A, E]\nlayout g layers from A")
+	s := mustParse(t, "algorithm\ng: graph = {A-B, B->C, D->A, E}\nlayout g layers from A")
 	p := s.Frames[0].Places[0]
 	// D cannot be reached along its arrow, so it joins E at the end.
 	if !(p[0].X < p[1].X && p[1].X < p[2].X && p[2].X < p[3].X && p[3].X == p[4].X) {
@@ -135,7 +135,7 @@ func TestLayersFollowDistance(t *testing.T) {
 
 func TestNodesStayPutUnlessLaidOutAgain(t *testing.T) {
 	s := mustParse(t, `algorithm
-		graph g = [A-B, C]
+		g: graph = {A-B, C}
 		layout g map { A B
 			. C
 			. D }
@@ -184,9 +184,9 @@ func TestRecordedGraphMatchesNotation(t *testing.T) {
 	g.RemoveNode(c)
 	g.Layout(Layers("A"))
 	want := mustParse(t, `algorithm
-		graph g = [A-B: 4, B->C, A: 0]
-		queue q = []
-		pointer p -> g{A}
+		g: graph = {A-B: 4, B->C, A: 0}
+		q: queue = []
+		p: pointer at g{A}
 		step "s" {
 			new g{D}
 			new g{D->A} = 7
@@ -195,7 +195,7 @@ func TestRecordedGraphMatchesNotation(t *testing.T) {
 			set g{B} = 5
 			highlight g{B}
 			point p at g{B}
-			push q B
+			push q "B"
 			remove g{from B to C}
 			remove g{C}
 			layout g layers from A
@@ -215,11 +215,11 @@ func TestRecordedGraphMatchesNotation(t *testing.T) {
 
 func TestCheckGraphs(t *testing.T) {
 	recorded := mustParse(t, `algorithm
-		graph g = [A-B: 4, B->C, C: 9]
+		g: graph = {A-B: 4, B->C, C: 9}
 		step "look" { highlight g{from A to B}; layout g force }
 		step "one" { set g{A} = 0; set g{from A to B} = 3 }
 		step "two" { new g{C->A} = 2; remove g{from B to C} }`)
-	const head = "algorithm\ngraph g = [C: 9, B->C, B-A: 4]\n" // another order
+	const head = "algorithm\ng: graph = {C: 9, B->C, B-A: 4}\n" // another order
 	for _, c := range []struct{ name, src, want string }{
 		{"same", head + `step "x" { set g{A} = 0; set g{from B to A} = 3 }
 			step "y" { new g{C->A} = 2; remove g{from B to C} }`, ""},
@@ -228,9 +228,9 @@ func TestCheckGraphs(t *testing.T) {
 		{"direction", head + `step "x" { set g{A} = 0; set g{from B to A} = 3 }
 			step "y" { new g{A->C} = 2; remove g{from B to C} }`, "remove g{from B to C}; new g{A->C} = 2\n"},
 		{"new node", head + `step "x" { new g{D} }`, "new g{D}"},
-		{"other nodes", "algorithm\ngraph g = [A-B: 4, B->D]", "you have nodes [A, B, D]"},
-		{"other edges", "algorithm\ngraph g = [A-B: 4, C->B, C: 9]", "you have edges [A-B: 4, C->B]"},
-		{"other values", "algorithm\ngraph g = [A-B: 4, B->C]", "you show [A, B, C]"},
+		{"other nodes", "algorithm\ng: graph = {A-B: 4, B->D}", "you have nodes [A, B, D]"},
+		{"other edges", "algorithm\ng: graph = {A-B: 4, C->B, C: 9}", "you have edges [A-B: 4, C->B]"},
+		{"other values", "algorithm\ng: graph = {A-B: 4, B->C}", `you show ["A", "B", "C"]`},
 	} {
 		err := Check(mustParse(t, c.src), recorded)
 		if c.want == "" && err != nil {
@@ -243,7 +243,7 @@ func TestCheckGraphs(t *testing.T) {
 
 func TestReadmeGraphExample(t *testing.T) {
 	checkSVG(t, Render(mustParse(t, `algorithm
-		graph g = [A-B: 4, B->C, D, A: 0]   # comment
+		g: graph = {A-B: 4, B->C, D, A: 0}   # comment
 		layout g map {
 		  A . C
 		  . B D
@@ -255,8 +255,8 @@ func TestReadmeGraphExample(t *testing.T) {
 
 func TestMarksLast(t *testing.T) {
 	s := mustParse(t, `algorithm
-		array a = [1, 2]
-		graph g = [A-B]
+		a: array = [1, 2]
+		g: graph = {A-B}
 		step "mark" { mark a[0], g{from A to B}, g{A} }
 		step "swap" { swap a[0], a[1] }
 		step "write" { set a[1] = 9; set g{from A to B} = 5; layout g force }
@@ -297,23 +297,23 @@ func TestRecordedMarksMatchNotation(t *testing.T) {
 	g.Node("A").Unmark()
 	g.Node("A").Edges()[0].Unmark()
 	want := mustParse(t, `algorithm
-		array a = [1, 2]
-		queue q = [3]
-		list l = [4]
-		graph g = [A-B]
-		step "x" { mark a[0], a[1]; unmark a[1]; mark q[front], l{4}, g{A}, g{from A to B} }
-		step "y" { unmark q[front], l{4}, g{A}, g{from A to B} }`)
+		a: array = [1, 2]
+		q: queue = [3]
+		l: list = {n1: 4}
+		g: graph = {A-B}
+		step "x" { mark a[0], a[1]; unmark a[1]; mark q[front], l{n1}, g{A}, g{from A to B} }
+		step "y" { unmark q[front], l{n1}, g{A}, g{from A to B} }`)
 	if !reflect.DeepEqual(r.Scene(), want) {
 		t.Errorf("got  %+v\nwant %+v", r.Scene(), want)
 	}
-	if err := Check(mustParse(t, "algorithm\narray a = [1, 2]\nstep \"z\" { mark a[1] }"), r.Scene()); err != nil {
+	if err := Check(mustParse(t, "algorithm\na: array = [1, 2]\nstep \"z\" { mark a[1] }"), r.Scene()); err != nil {
 		t.Errorf("the checker should ignore marks: %v", err)
 	}
 }
 
 func TestWeightsKeepClearOfOtherEdges(t *testing.T) {
 	s := mustParse(t, `algorithm
-		graph g = [A-B: 1, B-C: 2, C-D: 3, D-A: 4, A-C: 55, B-D: 66]
+		g: graph = {A-B: 1, B-C: 2, C-D: 3, D-A: 4, A-C: 55, B-D: 66}
 		layout g map { A B
 			D C }
 		step "x" { highlight g{from A to C} }`)

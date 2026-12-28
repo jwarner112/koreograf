@@ -22,7 +22,7 @@ func NewHash[K, V any](r *Recorder, name string, buckets int) *Hash[K, V] {
 	if buckets < 1 {
 		panic("koreograf: a hash table needs at least one bucket")
 	}
-	r.checkDeclare(name)
+	name = r.declare(name, "hash")
 	return &Hash[K, V]{r, r.scene.addHash(name, buckets), make([]*HashNode[K, V], buckets)}
 }
 

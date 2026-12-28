@@ -121,17 +121,18 @@ func chains(s *Scene, a int) string {
 			if v.node < st.Buckets {
 				continue
 			}
-			item := literal(st.Nodes[v.node])
-			if value := literal(s.Values[f.Order[a][v.node]]); value != item {
-				item += ": " + value
+			name, value := st.Nodes[v.node], s.Values[f.Order[a][v.node]]
+			item := nodeText(name)
+			if value != name {
+				item += ": " + literal(value)
 			}
 			items = append(items, item)
 		}
 		switch first := chain[0].node; {
 		case first >= st.Buckets:
-			out = append(out, "unlinked: ["+strings.Join(items, ", ")+"]")
+			out = append(out, "unlinked: {"+strings.Join(items, ", ")+"}")
 		case items != nil:
-			out = append(out, fmt.Sprintf("%d: [%s]", first, strings.Join(items, ", ")))
+			out = append(out, fmt.Sprintf("%d: {%s}", first, strings.Join(items, ", ")))
 		}
 	}
 	return strings.Join(out, ", ")
@@ -182,7 +183,7 @@ func edgeTexts(s *Scene, f Frame, a int) []edgeText {
 			continue
 		}
 		e := s.Structures[a].Edges[i]
-		from, to, joint := literal(s.Structures[a].Nodes[e.From]), literal(s.Structures[a].Nodes[e.To]), "->"
+		from, to, joint := s.Structures[a].Nodes[e.From], s.Structures[a].Nodes[e.To], "->"
 		if !e.Directed {
 			joint = "-"
 			from, to = min(from, to), max(from, to)
@@ -352,7 +353,7 @@ func (c checker) describe(from, to state) string {
 			case i >= len(old.cells) && st.Kind == KindHeap:
 				add("push %s %s", st.Name, now.text(old, i))
 			case i >= len(old.cells):
-				if name, v := literal(now.names[i]), now.cells[i].written; name != v {
+				if v := now.cells[i].written; !now.keyed || literal(now.names[i]) != v {
 					add("new %s = %s", cell(i), v)
 				} else {
 					add("new %s", cell(i))
@@ -557,9 +558,21 @@ func (c checker) cell(from, to state, t Cell) string {
 	}
 	names := from.parts[t.Structure].names
 	if t.Index >= len(names) {
-		names = to.parts[t.Structure].names
+		names = suggested(names, to.parts[t.Structure].names)
 	}
-	return fmt.Sprintf("%s{%s}", st.Name, literal(names[t.Index]))
+	return fmt.Sprintf("%s{%s}", st.Name, nodeText(names[t.Index]))
+}
+
+// suggested names the nodes that are new in to. The recorder made up those of lists and trees, so
+// one that the hand-written steps use already becomes the next that is free.
+func suggested(from, to []string) []string {
+	names := slices.Clone(to)
+	for i := len(from); i < len(to); i++ {
+		for n := 1; slices.Contains(from, names[i]) || n > 1 && slices.Contains(names[len(from):i], names[i]); n++ {
+			names[i] = fmt.Sprintf("n%d", n)
+		}
+	}
+	return names
 }
 
 // notation writes an element as the notation would: _ if it is an empty cell.
@@ -570,12 +583,32 @@ func notation(s *Scene, id int) string {
 	return literal(s.Values[id])
 }
 
-// literal writes a value as the notation would, quoted only if necessary. A bare
-// _ would mean that something is empty.
+// literal writes a value as the notation would: a number, or text in quotes.
 func literal(v string) string {
-	if toks, err := lex(v); v != "_" && err == nil && len(toks) == 2 && toks[0].text == v &&
-		(toks[0].kind == ident || toks[0].kind == number) {
+	if is(v, number) {
 		return v
 	}
 	return strconv.Quote(v)
+}
+
+// nodeText writes a node's name as the notation would. In a hash table that may be any value.
+func nodeText(name string) string {
+	if is(name, ident) {
+		return name
+	}
+	return literal(name)
+}
+
+// is reports whether text is one token of this kind.
+func is(text string, k kind) bool {
+	toks, err := lex(text)
+	return err == nil && len(toks) == 2 && toks[0].kind == k && toks[0].text == text
+}
+
+// literal writes the token as it was.
+func (t token) literal() string {
+	if t.kind == str {
+		return strconv.Quote(t.text)
+	}
+	return t.text
 }

@@ -1,9 +1,9 @@
 system "What is inside an order"
 
 User: person
-API: service "Order API"
-DB: database "Postgres" { table: "orders"; rows: 41 }
-Order: message "POST /orders" {
+API "Order API": service
+DB "Postgres": database { table: "orders"; rows: 41 }
+Order "POST /orders": message {
   item: "Lamp"
   quantity: 2
   status: "new"

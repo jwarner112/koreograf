@@ -13,11 +13,13 @@ import (
 type Recorder struct {
 	scene  *Scene
 	placer placer
+	counts map[string]int // names made up so far, by their letter
 }
 
-// NewAlgorithm starts recording an algorithm. The title may be empty.
+// NewAlgorithm starts recording an algorithm. The title may be empty. So may the name of anything declared
+// later, which is then made up, as in a1 for an array.
 func NewAlgorithm(title string) *Recorder {
-	return &Recorder{scene: newScene(ModeAlgorithm, title)}
+	return &Recorder{scene: newScene(ModeAlgorithm, title), counts: map[string]int{}}
 }
 
 // Scene returns what has been recorded so far.
@@ -43,12 +45,31 @@ func (r *Recorder) Step(caption string) {
 // Stepf is Step with a caption formatted as by fmt.Sprintf.
 func (r *Recorder) Stepf(format string, args ...any) { r.Step(fmt.Sprintf(format, args...)) }
 
-func (r *Recorder) checkDeclare(name string) {
+// declare checks the name of something new, and returns it. If it is empty, a name is made up from
+// what it is, as in a1 for an array.
+func (r *Recorder) declare(name, what string) string {
 	if len(r.scene.Frames) > 1 {
 		panic(fmt.Sprintf("koreograf: declare %q before the first Step", name))
 	}
 	if r.scene.structure(name) >= 0 || r.scene.pointer(name) >= 0 {
 		panic(fmt.Sprintf("koreograf: %q is already declared", name))
+	}
+	if name == "" {
+		return r.makeName(what[:1])
+	}
+	return name
+}
+
+// makeName returns a letter and the next number, as in n24. Each letter has one count for the whole
+// drawing, which skips names that are in use.
+func (r *Recorder) makeName(letter string) string {
+	for {
+		r.counts[letter]++
+		name := fmt.Sprintf("%s%d", letter, r.counts[letter])
+		inUse := slices.ContainsFunc(r.scene.Structures, func(st Structure) bool { return st.Name == name || slices.Contains(st.Nodes, name) })
+		if !inUse && r.scene.pointer(name) < 0 {
+			return name
+		}
 	}
 }
 
@@ -95,7 +116,7 @@ func NewEmptyArray[T any](r *Recorder, name string, size int) *Array[T] {
 }
 
 func newRow[T any](r *Recorder, kind Kind, name string, values []T) *Array[T] {
-	r.checkDeclare(name)
+	name = r.declare(name, kindNames[kind])
 	text := make([]string, len(values))
 	for i, v := range values {
 		text[i] = fmt.Sprint(v)
@@ -205,7 +226,7 @@ func (a *Array[T]) emphasize(how emphasis, color Color, indexes []int) {
 // Pointer declares a named pointer to cell i. It may also sit one cell before
 // the start (-1) or one past the end (Len).
 func (a *Array[T]) Pointer(name string, i int) *Pointer {
-	a.rec.checkDeclare(name)
+	name = a.rec.declare(name, "pointer")
 	p := &Pointer{a.rec, len(a.rec.scene.Pointers)}
 	c := p.at(a, i)
 	a.rec.scene.Pointers = append(a.rec.scene.Pointers, name)

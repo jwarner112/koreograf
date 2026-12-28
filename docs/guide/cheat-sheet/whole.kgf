@@ -1,7 +1,7 @@
 algorithm
 
-array a = [5, 2, 8]
-graph g = [A-B, B-C]
+a: array = [5, 2, 8]
+g: graph = {A-B, B-C}
 
 step "All of both" { mark a; mark g blue }
 step "One structure" { unmark g }

@@ -1,8 +1,8 @@
 flowchart
 
-Ask: decision "Is it done?"
-Ship: terminal "Ship it"
-Fix: process "Work on it"
+Ask "Is it done?": decision
+Ship "Ship it": terminal
+Fix "Work on it": process
 Ask -> Ship: "yes"
 Ask -> Fix: "no"
 Ask -> Fix: "maybe"

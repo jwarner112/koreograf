@@ -1,8 +1,8 @@
 algorithm "Insertion sort"
 
-array a = [5, 2, 8, 1]
-pointer i -> a[1]
-pointer j -> a[1]
+a: array = [5, 2, 8, 1]
+i: pointer at a[1]
+j: pointer at a[1]
 
 step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }
 step "Swap them" {

@@ -1,6 +1,6 @@
 algorithm
 
-stack s = [1, 2]
+s: stack = [1, 2]
 
 step "Push" { push s 3 }
 step "Look" { highlight s[top] }

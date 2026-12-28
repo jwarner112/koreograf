@@ -1,12 +1,12 @@
 flowchart "Logging in"
 
-Start: terminal "Log in"
-Enter: input "Enter password"
-Check: decision "Correct?"
-Count: process "Count the attempt"
-Many: decision "Third try?"
-In: terminal "Logged in"
-Locked: terminal "Account locked"
+Start "Log in": terminal
+Enter "Enter password": input
+Check "Correct?": decision
+Count "Count the attempt": process
+Many "Third try?": decision
+In "Logged in": terminal
+Locked "Account locked": terminal
 
 Start -> Enter
 Enter -> Check

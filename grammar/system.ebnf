@@ -13,16 +13,15 @@ SystemSteps        = { End [ SystemStep ] } .
 
 SystemDeclaration = Component | Message | Inspector | Line | SystemLayout | SystemMark .
 
-Component = name ":" Shape [ string ] [ Properties ] .
+Component = name [ string ] ":" Shape [ Properties ] .           // the string is a label for readers
 Shape     = "service" | "database" | "queue" | "person" .
-Message   = name ":" "message" [ string ] [ Properties ] .
+Message   = name [ string ] ":" "message" [ Properties ] .       // or the text of the message
 Inspector = name ":" "inspector" .
 Line      = name ( OneWay | BothWays | NoWay ) name [ ":" Value ] .
 
 Properties = "{" { End } Property { End [ Property ] } "}" .
-Property   = Key ":" Content .
+Property   = Key ":" Value .
 Key        = name | string .
-Content    = number | string .
 
 SystemLayout = "layout" Arrangement .
 
@@ -34,7 +33,7 @@ SystemAction = Send | SetProperty | Inspect | Close
 
 Send        = "send" ( Sent Route | Route Sent ) .              // whichever reads better
 Sent        = string | name .                                   // the text, or a declared message
-SetProperty = "set" Owned "=" Content .
+SetProperty = "set" Owned "=" Value .
 Inspect     = "inspect" name "via" name .
 Close       = "close" name .
 

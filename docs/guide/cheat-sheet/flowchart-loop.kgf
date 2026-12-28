@@ -1,8 +1,8 @@
 flowchart
 
-Try: process "Try the key"
-Open: decision "Open?"
-Enter: terminal "Go in"
+Try "Try the key": process
+Open "Open?": decision
+Enter "Go in": terminal
 Try -> Open
 Open -> Try: "no"
 Open -> Enter: "yes"

@@ -1,11 +1,11 @@
 system "Placing an order"
 
 User: person
-API: service "Order API"
-DB: database "Postgres"
+API "Order API": service
+DB "Postgres": database
 Jobs: queue
 Worker: service
-Email: service "Email provider"
+Email "Email provider": service
 
 User <-> API
 API <-> DB

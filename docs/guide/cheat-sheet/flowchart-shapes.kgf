@@ -1,10 +1,10 @@
 flowchart
 
 Start: terminal
-Read: input "Read a number"
-Even: decision "Is it even?"
-Halve: process "Halve it"
-Show: output "Show it"
+Read "Read a number": input
+Even "Is it even?": decision
+Halve "Halve it": process
+Show "Show it": output
 
 Start -> Read
 Read -> Even

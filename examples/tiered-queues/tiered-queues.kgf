@@ -1,9 +1,9 @@
 algorithm "Tiered queues: serve high before low"
 
-queue high = [A]
-queue low = [x, y, z]
-array served = ["", "", ""]
-pointer next -> high[front]
+high: queue = ["A"]
+low: queue = ["x", "y", "z"]
+served: array = ["", "", ""]
+next: pointer at high[front]
 
 step "Serve A from the high tier" { highlight high[front]; set served[0] = high[front]; point next at low[front]; pop high }
 step "High is empty, so serve x from low" { highlight low[front]; set served[1] = low[front]; point next at low[1]; pop low }

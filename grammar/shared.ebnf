@@ -19,6 +19,9 @@
 // have spaces, tabs and comments between them. Those that start with a small
 // letter are made of characters, and are the tokens themselves.
 //
+// Every declaration is a name, a colon and a type. Square brackets hold positions, and braces hold
+// names.
+//
 // Words such as "step" are not reserved. They mean something only where a
 // production names them, so a component can be called step.
 
@@ -30,7 +33,7 @@ File = { End } ( Algorithm | System | Flowchart ) .
 // ---------------------------------------------------------------- Shared by all modes
 
 End   = newline | ";" .
-Value = name | number | string .
+Value = number | string .                                       // text is always quoted: a bare word is a name
 Color = "teal" | "red" | "blue" | "purple" | "black" .
 
 // Lists in brackets may span lines, but a line cannot end them early. Lists without brackets,
@@ -47,10 +50,10 @@ Route    = "from" name "to" name .                              // words are not
 
 // How a graph is arranged. A system or flowchart is one graph, so it uses these too.
 Arrangement = "circle" | "force" | Layers | Map | At .
-Layers      = "layers" "from" Value .
-Map         = "map" "{" { Value | "." | ".." | End } "}" .      // "." is a gap, ".." is two, and End starts a row
-At          = "at" "[" Breaks Place { Comma Place } Breaks "]" .
-Place       = Value ":" number number .                         // a column and a row
+Layers      = "layers" "from" name .
+Map         = "map" "{" { name | "." | ".." | End } "}" .      // "." is a gap, ".." is two, and End starts a row
+At          = "at" "{" Breaks Place { Comma Place } Breaks "}" .
+Place       = name ":" number number .                         // a column and a row
 
 // ---------------------------------------------------------------- Tokens
 

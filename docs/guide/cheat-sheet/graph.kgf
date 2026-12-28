@@ -1,6 +1,6 @@
 algorithm
 
-graph g = [A-B: 4, B->C: 1]
+g: graph = {A-B: 4, B->C: 1}
 
 step "Follow an edge" {
   highlight g{from A to B}, g{B}

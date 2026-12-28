@@ -3,13 +3,12 @@
 import { colors, goesOn, layouts, words } from "./suggest.js";
 
 const has = (list, word) => list.split(" ").includes(word);
-const structures = "array list tree stack queue heap graph hash matrix";
 const positions = "top front back last"; // in an index, as in s[top]
 
 export const highlighter = {
   // A statement is a list of tokens, of which only the first and last and how many there are matter. Open holds what is
   // not closed yet: "step" and "props" have statements of their own inside, but "[" and "{" do not.
-  startState: () => ({ mode: "", open: [], first: "", last: "", lastKind: "", count: 0, routeFirst: false, from: null, declares: false }),
+  startState: () => ({ mode: "", open: [], first: "", last: "", lastKind: "", count: 0, routeFirst: false, from: null, declares: false, type: "" }),
 
   token(stream, state) {
     const { open } = state;
@@ -35,6 +34,7 @@ function begin(state) {
   state.from = null;
   state.count = 0;
   state.declares = false;
+  state.type = "";
 }
 
 function read(stream, state, before) {
@@ -70,7 +70,7 @@ function read(stream, state, before) {
   } else if (c === "{" && state.first === "step" && last === '"' && !open.length) {
     open.push("step");
     begin(state);
-  } else if (c === "{" && state.declares) {
+  } else if (c === "{" && state.declares && mode !== "algorithm") {
     open.push("props");
     begin(state);
   } else if (c === "}" && separate(open)) {
@@ -80,7 +80,7 @@ function read(stream, state, before) {
   } else {
     if ("[{".includes(c)) open.push(c);
     if ("]}".includes(c)) open.pop();
-    if (c === ":" && count === 1 && !open.length && mode !== "algorithm") state.declares = true;
+    if (c === ":" && !open.length && (count === 1 || (count === 2 && last === '"'))) state.declares = true; // a label may come first
     took(c);
   }
   return ":,.".includes(c) ? "punctuation" : null;
@@ -100,19 +100,30 @@ function wordKind(word, stream, state) {
 
   if (!count) {
     // Words are not reserved, so a part can be called step.
-    if (!algorithm && !inStep && stream.match(/^\s*:/, false)) return "variableName.definition";
+    if (!inStep && stream.match(/^\s*(?:"(?:[^"\\]|\\.)*"\s*)?:/, false)) return "variableName.definition";
     if (!algorithm && !inStep && stream.match(/^\s*(?:<|-|\.\.|=[=>])/, false)) return "variableName";
     if (has(inStep ? act : declare, word)) return "keyword";
     return algorithm || inStep ? null : "variableName";
   }
   if (first === "}" || (first === "step" && !inStep)) return null;
-  if (declares) return count === 2 && has(shapes, word) ? "typeName" : null;
+  if (declares) {
+    if (!state.type) {
+      state.type = word;
+      return has(shapes, word) ? "typeName" : null;
+    }
+    if (!algorithm) return null;
+    if (state.type === "pointer") {
+      if (last === "pointer") return word === "at" ? "keyword" : null;
+      return inside !== "[" ? "variableName" : has(positions, word) ? "atom" : null;
+    }
+    return inside === "{" && last !== ":" ? "variableName" : null; // text without quotes is a mistake
+  }
 
   if (first === "layout") {
     const at = algorithm ? 2 : 1; // an algorithm names the graph first
     if (count === at && has(layouts, word)) return "keyword";
     if (last === "layers" && word === "from") return "keyword";
-    return algorithm && count >= at ? "string" : "variableName";
+    return "variableName";
   }
   if (first === "mark" && count > 1 && has(colors, word) && !inside?.match(/[[{]/) && ![",", "."].includes(last) && lastKind !== "keyword") return "atom";
 
@@ -131,12 +142,11 @@ function wordKind(word, stream, state) {
     if (word === "to" && state.from === count - 2) return "keyword";
     if (first === "inspect" && count === 2 && word === "via") return "keyword";
     if (last === ".") return "propertyName";
-    return last === ":" ? "string" : "variableName"; // a line's label may have no quotes
+    return last === ":" ? null : "variableName"; // text without quotes is a mistake
   }
   if (first === "point" && count === 2 && word === "at") return "keyword";
-  if (count === 1 && has(`${structures} pointer`, first)) return "variableName.definition";
   if (inside) {
-    if (inside === "[" && !has(structures, first) && has(positions, word)) return "atom";
+    if (inside === "[" && has(positions, word)) return "atom";
     if (inside === "{" && first !== "new") { // g{from A to B}, but not h{from}
       if (word === "from" && last === "{" && stream.match(/^\s*[^\s}]/, false)) {
         state.from = count;
@@ -144,9 +154,9 @@ function wordKind(word, stream, state) {
       }
       if (word === "to" && state.from === count - 2) return "keyword";
     }
-    if (inside !== "step") return "string"; // a value or a node's name, which need no quotes
+    if (inside !== "step") return inside === "{" ? "variableName" : null;
   }
   if (last === ".") return "propertyName"; // a node's link
   const value = last === "=" || (first === "push" && count === 2) || (first === "insert" && last === "]");
-  return value && !stream.match(/^\s*[[{]/, false) ? "string" : "variableName";
+  return value && !stream.match(/^\s*[[{]/, false) ? null : "variableName";
 }

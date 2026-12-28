@@ -9,10 +9,10 @@ import (
 
 func TestWrites(t *testing.T) {
 	s := mustParse(t, `algorithm
-		array a = [1, 2, 3]
+		a: array = [1, 2, 3]
 		step "in place" { highlight a[0]; set a[0] = "x y" }
 		step "twice" { set a[1] = a[0]; set a[2] = a[0] }
-		step "copy, then overwrite the source" { set a[1] = a[2]; set a[2] = word }`)
+		step "copy, then overwrite the source" { set a[1] = a[2]; set a[2] = "word" }`)
 	var got []string
 	for _, id := range s.Frames[3].Order[0] {
 		got = append(got, s.Values[id])
@@ -38,18 +38,18 @@ func TestWrites(t *testing.T) {
 // viewer sees both happen at once.
 func TestCopyingWhatTheStepWrote(t *testing.T) {
 	const head = `algorithm
-		array a = [1, 2]
-		stack s = [1]
-		queue q = [1, 2]
-		heap h = [1, 2]
-		matrix m = [[1, 2]]
-		list l = [3, 7]
-		graph g = [A-B: 4]
+		a: array = [1, 2]
+		s: stack = [1]
+		q: queue = [1, 2]
+		h: heap = [1, 2]
+		m: matrix = [[1, 2]]
+		l: list = {n3: 3, n7: 7}
+		g: graph = {A-B: 4}
 		step "x" { `
 	for _, body := range []string{
 		"set a[0] = a[1]; set a[1] = a[0]", "set a[0] = 5; push s a[0]", "push s 2; push q s[top]", "push h 0; set a[0] = h[last]",
 		"insert q[1] 5; push s q[1]", "swap a[0], a[1]; set m[0][0] = a[1]", "set m[0][1] = 5; insert q[0] m[0][1]",
-		"new l{5}; set a[0] = l{5}", "set l{3} = 4; set g{from A to B} = l{3}",
+		"new l{n5} = 5; set a[0] = l{n5}", "set l{n3} = 4; set g{from A to B} = l{n3}",
 	} {
 		if _, err := Parse(head + body + " }"); err == nil || !strings.Contains(err.Error(), "copy this in a later step") {
 			t.Errorf("%s: got %v", body, err)
@@ -84,8 +84,8 @@ func TestRecordedChainOfCopies(t *testing.T) {
 
 func TestOverwrittenWithinAStepIsNotDrawn(t *testing.T) {
 	svg := Render(mustParse(t, `algorithm
-		array a = [1]
-		step "x" { set a[0] = hidden; set a[0] = shown }`))
+		a: array = [1]
+		step "x" { set a[0] = "hidden"; set a[0] = "shown" }`))
 	checkSVG(t, svg)
 	if bytes.Contains(svg, []byte(">hidden<")) || !bytes.Contains(svg, []byte(">shown<")) {
 		t.Error("want only the final value")
@@ -100,8 +100,8 @@ func TestRecorderWritesMatchNotation(t *testing.T) {
 	b.Copy(0, a, 1)
 	a.Set(1, 7)
 	want := mustParse(t, `algorithm
-		array a = [1, 2]
-		array b = [0]
+		a: array = [1, 2]
+		b: array = [0]
 		step "s" { set b[0] = a[1]; set a[1] = 7 }`)
 	if !reflect.DeepEqual(r.Scene(), want) {
 		t.Errorf("got %+v\nwant %+v", r.Scene(), want)
@@ -112,7 +112,7 @@ func TestRecorderWritesMatchNotation(t *testing.T) {
 }
 
 func TestCheckWrites(t *testing.T) {
-	const head = "algorithm\narray a = [1, 2]\n"
+	const head = "algorithm\na: array = [1, 2]\n"
 	recorded := mustParse(t, head+`step "s" { set a[1] = a[0] }`)
 	if err := Check(mustParse(t, head+`step "h" { set a[1] = 1 }`), recorded); err != nil {
 		t.Errorf("a copy and a literal of the same value should match: %v", err)
@@ -128,7 +128,7 @@ func TestCheckWrites(t *testing.T) {
 }
 
 func TestCheckNoticesRewritingTheSameValue(t *testing.T) {
-	const head = "algorithm\narray a = [1, 2]\n"
+	const head = "algorithm\na: array = [1, 2]\n"
 	recorded := mustParse(t, head+`step "s" { set a[1] = 1 }`)
 	err := Check(mustParse(t, head+`step "wrong" { set a[0] = 1 }
 		step "later" { set a[1] = 1 }`), recorded)
@@ -139,7 +139,7 @@ func TestCheckNoticesRewritingTheSameValue(t *testing.T) {
 
 func TestSetErrors(t *testing.T) {
 	for _, body := range []string{"set a[0]", "set a[0] = ", "set a[0] = b[0]", "set a[0] = a[5]", "set a[9] = 1"} {
-		if _, err := Parse("algorithm\narray a = [1]\nstep \"s\" { " + body + " }"); err == nil {
+		if _, err := Parse("algorithm\na: array = [1]\nstep \"s\" { " + body + " }"); err == nil {
 			t.Errorf("%s: expected an error", body)
 		}
 	}

@@ -8,14 +8,14 @@ import (
 // As TestFirstErrorWins, for algorithms. What a cell's brackets may hold depends
 // on the structure, so those errors are found only once its kind is known.
 func TestFirstErrorWinsInAlgorithms(t *testing.T) {
-	const start = "algorithm\narray a = [1, _]\nmatrix m = [[1, 2]]\nstack s = [1]\nlist l = [x, y]\nhash h[2] = [1: [k]]\ngraph g = [A-B]\n"
+	const start = "algorithm\na: array = [1, _]\nm: matrix = [[1, 2]]\ns: stack = [1]\nl: list = {x: \"x\", y: \"y\"}\nh: hash[2] = [1: {k}]\ng: graph = {A-B}\n"
 	for _, c := range []struct{ name, src, want string }{
-		{"meaning, on an earlier line", start + "pointer p -> b[0]\npointer ,", `8:14: nothing named "b" has been declared`},
-		{"syntax, on an earlier line", start + "pointer ,\npointer p -> b[0]", "8:9: expected pointer name"},
-		{"meaning, before a list is cut short", start + "list n = [x, x: ,]", `8:14: there is already a node called "x"`},
+		{"meaning, on an earlier line", start + "p: pointer at b[0]\nq: pointer ,", `8:15: nothing named "b" has been declared`},
+		{"syntax, on an earlier line", start + "q: pointer ,\np: pointer at b[0]", `8:12: expected "at"`},
+		{"meaning, before a list is cut short", start + "n: list = {x: \"x\", x: ,}", `8:20: there is already a node called "x"`},
 		{"meaning, earlier in an action", start + `step "" { set l{z}.next 5 }`, `8:17: l has no node called "z"`},
-		{"a graph without a name", start + "graph = [A]", "8:7: expected graph name"},
-		{"a word for another structure's index", start + "pointer p -> a[top]", `8:16: expected an index, found "top"`},
+		{"a graph without a name", start + "= {A}", "8:1: expected a structure"},
+		{"a word for another structure's index", start + "p: pointer at a[top]", `8:17: expected an index, found "top"`},
 		{"a row that is not closed", start + `step "" { highlight m[0 [1] }`, "8:25: expected a row and a column"},
 		{"a row without a column", start + `step "" { set m[0] = 5 }`, "8:20: expected a row and a column"},
 		{"a second index where nothing may follow", start + `step "" { highlight a[0][1] }`, `8:25: expected end of line or "}", found "["`},
@@ -23,9 +23,9 @@ func TestFirstErrorWinsInAlgorithms(t *testing.T) {
 		{"the same, where = should follow", start + `step "" { set a[0][1] = 5 }`, `8:19: expected "=", found "["`},
 		{"the same, but the stack matters first", start + `step "" { set s[0][1] = 5 }`, "8:15: stack and queue elements cannot be changed"},
 		{"a value where a bucket needs a node", start + `step "" { set h[0] = 5 }`, "8:22: expected a node or _"},
-		{"a semicolon in a list", start + "array n = [1;, 2]", `8:13: separate the items of a list with ",", not ";"`},
-		{"_ as a name", start + "array _ = [1]", `8:7: expected structure name, found "_", which means that nothing is there`},
-		{"a hexadecimal number", start + "array n = [0x1p4]", `8:12: invalid number "0x1p4"`},
+		{"a semicolon in a list", start + "n: array = [1;, 2]", `8:14: separate the items of a list with ",", not ";"`},
+		{"_ as a name", start + "_: array = [1]", `8:1: _ means that nothing is there, so it cannot be a name`},
+		{"a hexadecimal number", start + "n: array = [0x1p4]", `8:13: invalid number "0x1p4"`},
 		{"a range of buckets", start + `step "" { highlight h[0..1] }`, "8:24: nodes and buckets have no ranges"},
 	} {
 		if _, err := Parse(c.src); err == nil || !strings.HasPrefix(err.Error(), c.want) {
@@ -36,11 +36,11 @@ func TestFirstErrorWinsInAlgorithms(t *testing.T) {
 
 // The tree can be built without a scene, for names that mean nothing.
 func TestAlgorithmSyntaxTree(t *testing.T) {
-	tree := mustRead(t, "algorithm\nlist l = [x, y: 5]\nstep \"s\" { mark m[0..1][2] red; set l{x}.next = _ }")
+	tree := mustRead(t, "algorithm\nl: list = {x: \"z\", y: 5}\nstep \"s\" { mark m[0..1][2] red; set l{x}.next = _ }")
 	if len(tree) != 2 {
 		t.Fatalf("got %d statements, want 2", len(tree))
 	}
-	if l, ok := tree[0].body.(*nodesSyntax); !ok || len(l.items) != 2 || l.items[0].value.found() || l.items[1].value.text != "5" {
+	if l, ok := tree[0].body.(*nodesSyntax); !ok || len(l.items) != 2 || l.items[0].value.text != "z" || l.items[1].value.text != "5" {
 		t.Errorf("list: got %+v", tree[0])
 	}
 	step, ok := tree[1].body.(*stepSyntax)
@@ -53,7 +53,7 @@ func TestAlgorithmSyntaxTree(t *testing.T) {
 	if s, ok := step.actions[1].body.(*assignSyntax); !ok || s.link.text != "next" || s.source.first.kind != nothing {
 		t.Errorf("set: got %+v", step.actions[1])
 	}
-	tree = mustRead(t, "algorithm\nlist l = [x]\npointer p ->")
+	tree = mustRead(t, "algorithm\nl: list = {x: \"x\"}\np: pointer at")
 	if p, ok := tree[1].body.(*pointerSyntax); !ok || p.name.text != "p" || p.target.cell.name.found() || tree[1].bad == nil {
 		t.Errorf("unfinished pointer: got %+v", tree[1])
 	}

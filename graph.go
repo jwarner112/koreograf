@@ -213,7 +213,7 @@ func readMap(toks []token) (map[string]Point, []token, error) {
 		case t.is("."):
 		case t.is(".."):
 			column++ // one more than any other
-		case t.isValue():
+		case t.kind == ident:
 			if _, ok := places[t.text]; ok {
 				return nil, nil, t.errorf("%s is already on the map", t)
 			}

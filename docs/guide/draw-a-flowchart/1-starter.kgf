@@ -1,10 +1,10 @@
 flowchart "My first flowchart"
 
 # The boxes
-Start: terminal "The lamp is off"
-Plugged: decision "Plugged in?"
-Plug: process "Plug it in"
-Bulb: process "Change the bulb"
+Start "The lamp is off": terminal
+Plugged "Plugged in?": decision
+Plug "Plug it in": process
+Bulb "Change the bulb": process
 
 # The lines between them
 Start -> Plugged

@@ -5,7 +5,7 @@ import "slices"
 // The syntax tree of a system, which follows grammar/system.ebnf. It holds what
 // was written, without checking what it means: parse_system.go does that.
 
-// declarationSyntax is DB: database "Postgres" { rows: 41 }, or a message or inspector.
+// declarationSyntax is DB "Postgres": database { rows: 41 }, or a message or inspector.
 type declarationSyntax struct {
 	name, shape token
 	label       token // may be left out
@@ -63,12 +63,12 @@ type closeSyntax struct{ inspector token }
 // mark or a step. What follows a name tells them apart, so a component can be
 // called "step".
 func (r *reader) readSystemStatement(t token) (any, error) {
-	if t.kind == nothing && r.isPunct(":") {
-		return nil, notNameable(t)
+	if t.kind == nothing && r.declares() {
+		return nil, t.notName()
 	}
 	if t.kind == ident {
 		switch {
-		case r.isPunct(":"):
+		case r.declares():
 			if r.began {
 				return nil, t.errorf("declare every component, message and inspector before the first step")
 			}
@@ -92,29 +92,53 @@ func (r *reader) readSystemStatement(t token) (any, error) {
 		case t.text == "step":
 			return r.readStep(r.readSystemAction)
 		}
+		if label := r.peek(); label.kind == str {
+			return nil, r.toks[r.pos+1].noType(t, label, "service")
+		}
 	}
 	return nil, t.errorf("expected a component such as API: service, a message, an inspector, a line such as API -> DB, layout, mark or step; found %s", t)
 }
 
 func (r *reader) readDeclaration(name token) (*declarationSyntax, error) {
-	d := &declarationSyntax{name: name}
-	r.next() // the colon
+	d := &declarationSyntax{name: name, label: r.label()}
 	shape := r.next()
 	if shape.kind != ident || shape.text != "message" && shape.text != "inspector" && !slices.Contains(componentShapes, ComponentShape(shape.text)) {
 		return d, shape.errorf("expected service, database, queue, person, message or inspector, found %s", shape)
 	}
 	d.shape = shape
 	if shape.text == "inspector" {
+		if d.label.found() {
+			return d, d.label.errorf("an inspector has no label")
+		}
 		return d, nil
 	}
-	if r.peek().kind == str {
-		d.label = r.next()
+	if t := r.peek(); t.kind == str {
+		return d, t.labelFirst(d)
 	}
 	var err error
 	if r.isPunct("{") {
 		d.properties, err = r.readProperties(name.text)
 	}
 	return d, err
+}
+
+// label reads what may be between a new name and its type: a label, and the colon.
+func (r *reader) label() (label token) {
+	if r.peek().kind == str {
+		label = r.next()
+	}
+	r.next() // the colon, which declares has seen
+	return label
+}
+
+// labelFirst explains a label that comes after the type.
+func (t token) labelFirst(d *declarationSyntax) error {
+	return t.errorf("a label comes before the colon, as in %s %s: %s", d.name.text, t.literal(), d.shape.text)
+}
+
+// noType explains what is missing after a name and a label.
+func (t token) noType(name, label token, example string) error {
+	return t.errorf("expected \":\" and a type, as in %s %s: %s; found %s", name.text, label.literal(), example, t)
 }
 
 // readProperties reads { item: "Lamp"; count: 2 }, which may span lines.
@@ -139,7 +163,7 @@ func (r *reader) readProperties(owner string) (*propertiesSyntax, error) {
 		if err := r.punct(":"); err != nil {
 			return ps, err
 		}
-		value, err := r.readContent()
+		value, err := r.value()
 		if err != nil {
 			return ps, err
 		}
@@ -148,15 +172,6 @@ func (r *reader) readProperties(owner string) (*propertiesSyntax, error) {
 			return ps, end.errorf("separate properties with \";\" or a new line; found %s", end)
 		}
 	}
-}
-
-// readContent reads the value of a property.
-func (r *reader) readContent() (token, error) {
-	v := r.next()
-	if v.kind != str && v.kind != number {
-		return token{}, v.errorf("expected a number, or text in quotes, found %s", v)
-	}
-	return v, nil
 }
 
 // readOwned reads Order.status, whose owner has been taken already.
@@ -187,7 +202,7 @@ func (r *reader) readLine(first token) (*lineSyntax, error) {
 		return l, err
 	}
 	l.colon = r.next()
-	label, err := r.filled()
+	label, err := r.value()
 	if err == nil {
 		l.label = label
 	}
@@ -332,8 +347,8 @@ func (r *reader) readSet() (*setSyntax, error) {
 	if err := r.punct("="); err != nil {
 		return s, err
 	}
-	s.value, err = r.readContent()
-	return s, err
+	value, err := r.value()
+	return s, into(&s.value, value, err)
 }
 
 // readInspect reads Order via Lens.

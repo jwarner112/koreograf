@@ -8,8 +8,8 @@ import (
 
 func TestHashParse(t *testing.T) {
 	s := mustParse(t, `algorithm
-		hash h[3] = [2: [5, apple: 7], 0: []]
-		pointer p -> h[0]
+		h: hash[3] = [2: {5, apple: 7}, 0: {}]
+		p: pointer at h[0]
 		step "s" { highlight h[2]; new h{bucket} = 1; set h[0] = h{bucket}; set h{5}.next = _ }
 		step "t" { point p at h{apple}; mark h[0]; set h[2] = _ }`)
 	first, one, two := s.Frames[0].Links[0], s.Frames[1], s.Frames[2]
@@ -24,12 +24,12 @@ func TestHashParse(t *testing.T) {
 		t.Errorf("after t: %+v", two)
 	}
 	checkSVG(t, Render(s))
-	checkSVG(t, Render(mustParse(t, "algorithm\nhash h[1]")))
-	checkSVG(t, Render(mustParse(t, "algorithm\nhash h[2] = []")))
+	checkSVG(t, Render(mustParse(t, "algorithm\nh: hash[1]")))
+	checkSVG(t, Render(mustParse(t, "algorithm\nh: hash[2] = []")))
 }
 
 func TestHashErrors(t *testing.T) {
-	const head = "algorithm\nhash h[2] = [1: [a, b]]\nlist l = [1]\nstack s = []\n"
+	const head = "algorithm\nh: hash[2] = [1: {a, b}]\nl: list = {n1: 1}\ns: stack = []\n"
 	for body, want := range map[string]string{
 		"highlight h[2]":            "h has buckets 0 to 1",
 		"highlight h[a]":            "a bucket number",
@@ -45,7 +45,7 @@ func TestHashErrors(t *testing.T) {
 		"swap h{a}, h[0]":           "buckets hold links",
 		"swap h[0], h[1]":           "buckets hold links",
 		"set h[0] = 5":              "expected a node or _",
-		"set h[0] = l{1}":           "within one structure",
+		"set h[0] = l{n1}":          "within one structure",
 		"set h[0].next = h{a}":      "itself a link",
 		"set h{a}.next = h[0]":      "not a bucket",
 		"set h{a}.left = _":         "no link named",
@@ -59,13 +59,13 @@ func TestHashErrors(t *testing.T) {
 		}
 	}
 	for src, want := range map[string]string{
-		"hash h = [1]":               "expected \"[\"",
-		"hash h[0]":                  "at least one bucket",
-		"hash h[1.5]":                "whole number",
-		"hash h[2] = [2: [a]]":       "buckets 0 to 1",
-		"hash h[2] = [1: [a, a]]":    "already a node",
-		"hash h[2] = [1: a]":         "expected \"[\"",
-		"hash h[2] = [1: [a], 1: b]": "already filled",
+		"h: hash = [1]":               "expected \"[\"",
+		"h: hash[0]":                  "at least one bucket",
+		"h: hash[1.5]":                "whole number",
+		"h: hash[2] = [2: {a}]":       "buckets 0 to 1",
+		"h: hash[2] = [1: {a, a}]":    "already a node",
+		"h: hash[2] = [1: a]":         "expected \"{\"",
+		"h: hash[2] = [1: {a}, 1: b]": "already filled",
 	} {
 		if _, err := Parse("algorithm\n" + src); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: got %v, want %q", src, err, want)
@@ -75,7 +75,7 @@ func TestHashErrors(t *testing.T) {
 
 func TestHashLayout(t *testing.T) {
 	s := mustParse(t, `algorithm
-		hash h[3] = [0: [a, b], 2: [c]]
+		h: hash[3] = [0: {a, b}, 2: {c}]
 		step "detach a" { set h[0] = h{b} }
 		step "front" { new h{d}; set h{d}.next = h{c}; set h[2] = h{d} }`)
 	l := newLayout(s)
@@ -112,7 +112,7 @@ func TestHashLayout(t *testing.T) {
 // Chains pass through broken shapes while relinking; drawing must cope.
 func TestBrokenChainsRender(t *testing.T) {
 	checkSVG(t, Render(mustParse(t, `algorithm
-		hash h[2] = [0: [a, b], 1: [c]]
+		h: hash[2] = [0: {a, b}, 1: {c}]
 		step "shared" { set h{c}.next = h{b} }
 		step "one node, two buckets" { set h[1] = h{a} }
 		step "cycle" { set h{b}.next = h{a} }
@@ -141,8 +141,8 @@ func TestRecordedHashMatchesNotation(t *testing.T) {
 	h.Remove(a)
 	b.SetValue(9)
 	want := mustParse(t, `algorithm
-		hash h[2] = [1: [a: 1, b: 2]]
-		pointer p -> h{a}
+		h: hash[2] = [1: {a: 1, b: 2}]
+		p: pointer at h{a}
 		step "s" { highlight h[0]; mark h[1]; new h{c} = 3; set h[0] = h{c}; set h{c} = h{b} }
 		step "t" { unmark h[1]; point p at _; set h[1] = h{b}; set h{a}.next = _; remove h{a}; set h{b} = 9 }`)
 	if !reflect.DeepEqual(r.Scene(), want) {
@@ -167,7 +167,7 @@ func TestCheckHash(t *testing.T) {
 	b.SetNext(nil)
 	h.Remove(a)
 
-	const head = "algorithm\nhash h[2] = [1: [b: 2, a: 1]]\n"
+	const head = "algorithm\nh: hash[2] = [1: {b: 2, a: 1}]\n"
 	const drop = "\nstep \"y\" { set h{b}.next = _; remove h{a} }"
 	for _, c := range []struct{ name, src, want string }{
 		{"same", head + `step "x" { new h{c} = 3; set h[0] = h{c} }` + drop, ""},
@@ -177,10 +177,10 @@ func TestCheckHash(t *testing.T) {
 			"you, step 1 \"x\": new h{c} = 3; set h{a}.next = h{c}\n  algorithm, step 1 \"add\": new h{c} = 3; set h[0] = h{c}"},
 		{"wrong key", head + `step "x" { new h{d} = 3; set h[0] = h{d} }`, "you, step 1 \"x\": new h{d} = 3"},
 		{"wrong value", head + `step "x" { new h{c} = 4; set h[0] = h{c} }`, "new h{c} = 4"},
-		{"other size", "algorithm\nhash h[3]", "h has 3 buckets, but the algorithm has 2"},
-		{"other order", "algorithm\nhash h[2] = [1: [a: 1, b: 2]]", "you have [1: [a: 1, b: 2]], the algorithm has [1: [b: 2, a: 1]]"},
-		{"other bucket", "algorithm\nhash h[2] = [0: [b: 2, a: 1]]", "you have [0: [b: 2, a: 1]]"},
-		{"other start key", "algorithm\nhash h[2] = [1: [b: 2, z: 1]]", "z: 1"},
+		{"other size", "algorithm\nh: hash[3]", "h has 3 buckets, but the algorithm has 2"},
+		{"other order", "algorithm\nh: hash[2] = [1: {a: 1, b: 2}]", "you have [1: {a: 1, b: 2}], the algorithm has [1: {b: 2, a: 1}]"},
+		{"other bucket", "algorithm\nh: hash[2] = [0: {b: 2, a: 1}]", "you have [0: {b: 2, a: 1}]"},
+		{"other start key", "algorithm\nh: hash[2] = [1: {b: 2, z: 1}]", "z: 1"},
 	} {
 		err := Check(mustParse(t, c.src), r.Scene())
 		if c.want == "" && err != nil {

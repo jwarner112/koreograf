@@ -1,8 +1,8 @@
 algorithm "Edit distance: turn cat into cut"
 
-array from = [c, a, t]
-array to = [c, u, t]
-matrix d[4][4]              # d[i][j]: edits from the first i letters to the first j
+from: array = ["c", "a", "t"]
+to: array = ["c", "u", "t"]
+d: matrix[4][4]              # d[i][j]: edits from the first i letters to the first j
 
 step "No letters to j letters: add all j" { set d[0][0] = 0; set d[0][1] = 1; set d[0][2] = 2; set d[0][3] = 3 }
 step "i letters to no letters: remove all i" { set d[1][0] = 1; set d[2][0] = 2; set d[3][0] = 3 }

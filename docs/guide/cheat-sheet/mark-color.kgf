@@ -1,6 +1,6 @@
 algorithm
 
-array a = [5, 2, 8, 1]
+a: array = [5, 2, 8, 1]
 mark a[0] blue
 
 step "Red" { mark a[1], a[2] red }

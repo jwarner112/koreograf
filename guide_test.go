@@ -128,7 +128,8 @@ func TestEditorKnowsEveryKeyword(t *testing.T) {
 	}
 	for _, c := range []struct{ mode, list, src string }{
 		{"algorithm", "declare", "algorithm\noops"},
-		{"algorithm", "act", "algorithm\narray a = [1]\nstep \"\" { oops }"},
+		{"algorithm", "act", "algorithm\na: array = [1]\nstep \"\" { oops }"},
+		{"algorithm", "shapes", "algorithm\na: oops"},
 		{"system", "declare", "system\noops"},
 		{"system", "act", "system\nA: service\nstep \"\" { oops }"},
 		{"system", "shapes", "system\nA: oops"},

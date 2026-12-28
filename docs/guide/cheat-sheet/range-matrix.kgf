@@ -1,6 +1,6 @@
 algorithm
 
-matrix m = [[1, 2, 3], [4, 5, 6]]
+m: matrix = [[1, 2, 3], [4, 5, 6]]
 
 step "Row 0" { highlight m[0][0..2] }
 step "Column 1" {

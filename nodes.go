@@ -13,8 +13,7 @@ type core[T any] struct {
 }
 
 func newCore[T any](r *Recorder, structure int, v T) core[T] {
-	text := fmt.Sprint(v)
-	return core[T]{r, Cell{structure, r.scene.addNode(structure, text, text)}, v}
+	return core[T]{r, Cell{structure, r.scene.addNode(structure, r.makeName("n"), fmt.Sprint(v))}, v}
 }
 
 // Value reads the node's value. Reads are not recorded.
@@ -100,7 +99,7 @@ type ListNode[T any] struct {
 
 // NewList declares a list with one node per value, linked in order.
 func NewList[T any](r *Recorder, name string, values []T) *List[T] {
-	r.checkDeclare(name)
+	name = r.declare(name, "list")
 	l := &List[T]{rec: r, id: r.scene.addStructure(KindList, name)}
 	var last *ListNode[T]
 	for _, v := range values {
@@ -178,7 +177,7 @@ type TreeNode[T any] struct {
 // NewTree declares a tree filled from values in level order, without gaps. For
 // other shapes, pass nil and use New, SetLeft and SetRight before the first Step.
 func NewTree[T any](r *Recorder, name string, values []T) *Tree[T] {
-	r.checkDeclare(name)
+	name = r.declare(name, "tree")
 	t := &Tree[T]{rec: r, id: r.scene.addStructure(KindTree, name)}
 	var nodes []*TreeNode[T]
 	for i, v := range values {
@@ -254,7 +253,7 @@ type NodePointer[N interface {
 func newNodePointer[N interface {
 	index(*Recorder, int) int
 }](r *Recorder, structure int, name string, n N) *NodePointer[N] {
-	r.checkDeclare(name)
+	name = r.declare(name, "pointer")
 	p := &NodePointer[N]{r, len(r.scene.Pointers), structure}
 	r.scene.Pointers = append(r.scene.Pointers, name)
 	f := r.scene.current()

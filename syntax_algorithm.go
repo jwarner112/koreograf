@@ -14,10 +14,11 @@ import (
 // depends on the structure. So a cell keeps the tokens it found, even the one
 // that stopped the reader.
 
-// rowSyntax is a = [5, _, 8], or a[8] for an array of empty cells. It also
+// rowSyntax is a: array = [5, _, 8], or a: array[8] for empty cells. It also
 // serves stacks, queues and heaps.
 type rowSyntax struct {
 	name   token
+	kind   Kind
 	size   *sizeSyntax
 	values []token // _ is an empty cell
 	closed bool
@@ -29,18 +30,19 @@ type sizeSyntax struct {
 	closed bool
 }
 
-// nodesSyntax is l = [a, b: 5], for a list or tree.
+// nodesSyntax is l: list = {a: 3, b: 5}, or the same for a tree.
 type nodesSyntax struct {
 	name  token
+	kind  Kind
 	items []nodeSyntax
 }
 
 // nodeSyntax is b: 5, or in a tree, _ for a missing child.
 type nodeSyntax struct {
-	name, colon, value token // the last two may be left out
+	name, colon, value token // the last two may be left out for a key or a new node
 }
 
-// matrixSyntax is m = [[1, 2], [3, 4]], or m[2][3] = 0.
+// matrixSyntax is m: matrix = [[1, 2], [3, 4]], or m: matrix[2][3] = 0.
 type matrixSyntax struct {
 	name  token
 	sizes []sizeSyntax
@@ -54,7 +56,7 @@ type matrixRowSyntax struct {
 	closed bool
 }
 
-// hashSyntax is h[5] = [1: [6, 11], 3: [apple: 8]].
+// hashSyntax is h: hash[5] = [1: {6, 11}, 3: {apple: 8}].
 type hashSyntax struct {
 	name   token
 	size   sizeSyntax
@@ -66,7 +68,7 @@ type chainSyntax struct {
 	nodes  []nodeSyntax
 }
 
-// graphSyntax is g = [A-B: 4, B->C, D, E: value].
+// graphSyntax is g: graph = {A-B: 4, B->C, D, E: "value"}.
 type graphSyntax struct {
 	name  token
 	items []graphItemSyntax
@@ -182,41 +184,74 @@ type removeSyntax struct{ markedSyntax }
 
 type tidySyntax struct{ name token }
 
+// structures are the types that a declaration can have, each with an example of what follows it.
+var structures = []struct {
+	word    string
+	kind    Kind
+	example string
+}{
+	{"array", KindArray, " = [1, 2]"}, {"list", KindList, " = {a: 3, b: 7}"}, {"tree", KindTree, " = {a: 8, b: 3}"},
+	{"stack", KindStack, " = [1, 2]"}, {"queue", KindQueue, " = [1, 2]"}, {"heap", KindHeap, " = [1, 2]"},
+	{"graph", KindGraph, " = {A-B, C}"}, {"hash", KindHash, "[3]"}, {"matrix", KindMatrix, " = [[1, 2], [3, 4]]"},
+	{"pointer", none, " at a[0]"},
+}
+
 func (r *reader) readAlgorithmStatement(t token) (any, error) {
-	if t.kind != ident {
-		return nil, t.errorf("expected pointer, step or a structure, found %s", t)
+	if t.kind == nothing && r.declares() {
+		return nil, t.notName()
 	}
-	if r.began {
+	if t.kind == ident {
+		if r.declares() {
+			if r.began {
+				return nil, t.errorf("declare every structure and pointer before the first step")
+			}
+			return r.readStructure(t)
+		}
 		switch t.text {
-		case "array", "stack", "queue", "heap", "list", "tree", "graph", "hash", "matrix", "pointer":
-			return nil, t.errorf("declare every %s before the first step", t.text)
 		case "layout", "mark":
-			return nil, t.errorf("put a later %s inside a step", t.text)
+			if r.began {
+				return nil, t.errorf("put a later %s inside a step", t.text)
+			}
+			if t.text == "layout" {
+				return r.readLayout()
+			}
+			return r.readMark(mark)
+		case "step":
+			return r.readStep(r.readAlgorithmAction)
+		}
+		for _, s := range structures {
+			if name := r.peek(); t.text == s.word && name.kind == ident {
+				return nil, t.errorf("the name comes first, as in %s: %s%s", name.text, s.word, s.example)
+			}
 		}
 	}
-	switch t.text {
-	case "array", "stack", "queue", "heap":
-		return r.readRow(t.text == "array")
-	case "list", "tree":
-		return r.readNodes(t.text == "tree")
-	case "graph":
-		return r.readGraph()
-	case "hash":
-		return r.readHash()
-	case "matrix":
-		return r.readMatrix()
-	case "layout":
-		return r.readLayout()
-	case "mark":
-		return r.readMark(mark)
-	case "pointer":
-		s := &pointerSyntax{}
-		err := r.readPointer(s, "pointer name", false)
-		return s, err
-	case "step":
-		return r.readStep(r.readAlgorithmAction)
+	return nil, t.errorf("expected a structure such as a: array = [1, 2], a pointer, layout, mark or step; found %s", t)
+}
+
+// readStructure reads what follows the name of a structure or pointer.
+func (r *reader) readStructure(name token) (any, error) {
+	r.next() // the colon
+	t := r.next()
+	for _, s := range structures {
+		if !t.isWord(s.word) {
+			continue
+		}
+		switch s.word {
+		case "list", "tree":
+			return r.readNodes(name, s.kind)
+		case "graph":
+			return r.readGraph(name)
+		case "hash":
+			return r.readHash(name)
+		case "matrix":
+			return r.readMatrix(name)
+		case "pointer":
+			p := &pointerSyntax{name: name}
+			return p, r.readTarget(p, name.text+": pointer at a[0]")
+		}
+		return r.readRow(name, s.kind)
 	}
-	return nil, t.errorf("unknown statement %q (want array, list, tree, stack, queue, heap, graph, hash, matrix, layout, mark, pointer or step)", t.text)
+	return nil, t.errorf("expected array, list, tree, stack, queue, heap, graph, hash, matrix or pointer, found %s", t)
 }
 
 // into reads a token into place, and leaves it unfound if there is an error.
@@ -233,12 +268,12 @@ func (r *reader) name(place *token, what string) error {
 	return into(place, t, err)
 }
 
-// items reads "= [item, item]", which may span lines.
-func (r *reader) items(allowEmpty bool, item func() error) error {
+// items reads "= [item, item]", which may span lines. The arguments are those of list.
+func (r *reader) items(open, other string, allowEmpty bool, item func() error) error {
 	if err := r.punct("="); err != nil {
 		return err
 	}
-	return r.list(allowEmpty, item)
+	return r.list(open, other, allowEmpty, item)
 }
 
 // whole reads a whole number.
@@ -272,21 +307,21 @@ func (r *reader) readSize(s *sizeSyntax, what string) error {
 	return err
 }
 
-func (r *reader) readRow(array bool) (*rowSyntax, error) {
-	s := &rowSyntax{}
-	if err := r.name(&s.name, "structure name"); err != nil {
-		return s, err
-	}
+// inSquare says why cells and buckets are not in braces.
+const inSquare = "braces hold names, and this has positions, which go in square brackets, as in "
+
+func (r *reader) readRow(name token, kind Kind) (*rowSyntax, error) {
+	s, array := &rowSyntax{name: name, kind: kind}, kind == KindArray
 	if array && r.isPunct("[") {
 		s.size = &sizeSyntax{}
 		return s, r.readSize(s.size, "the number of cells")
 	}
-	err := r.items(!array, func() error {
+	err := r.items("[", inSquare+"[1, 2]", !array, func() error {
 		if array && r.peek().kind == nothing {
 			s.values = append(s.values, r.next())
 			return nil
 		}
-		v, err := r.filled()
+		v, err := r.value()
 		s.values = append(s.values, v)
 		return err
 	})
@@ -294,40 +329,28 @@ func (r *reader) readRow(array bool) (*rowSyntax, error) {
 	return s, err
 }
 
-func (r *reader) readNodes(tree bool) (*nodesSyntax, error) {
-	s := &nodesSyntax{}
-	if err := r.name(&s.name, "structure name"); err != nil {
-		return s, err
-	}
-	return s, r.items(true, func() error { return r.readNode(&s.items, tree) })
-}
-
-// readNode reads "name" or "name: value", and in a tree also _.
-func (r *reader) readNode(nodes *[]nodeSyntax, tree bool) error {
-	if tree && r.peek().kind == nothing {
-		*nodes = append(*nodes, nodeSyntax{name: r.next()})
-		return nil
-	}
-	name, err := r.nodeName()
-	if err != nil {
+func (r *reader) readNodes(name token, kind Kind) (*nodesSyntax, error) {
+	s := &nodesSyntax{name: name, kind: kind}
+	other := fmt.Sprintf("a %s's nodes have names, which go in braces, as in {a: 3, b: 7}", kindNames[kind])
+	return s, r.items("{", other, true, func() error {
+		if kind == KindTree && r.peek().kind == nothing {
+			s.items = append(s.items, nodeSyntax{name: r.next()})
+			return nil
+		}
+		if t := r.peek(); t.isValue() {
+			return t.errorf("a node needs a name and a value, as in a: %s", t.literal())
+		}
+		node, err := r.nodeName()
+		if err != nil {
+			return err
+		}
+		n := nodeSyntax{name: node}
+		if n.colon, n.value, err = r.optional(":"); err == nil && !n.colon.found() {
+			err = r.peek().errorf("expected \":\" and a value, as in %s: 3; found %s", node.text, r.peek())
+		}
+		s.items = append(s.items, n)
 		return err
-	}
-	n := nodeSyntax{name: name}
-	n.colon, n.value, err = r.optional(":")
-	*nodes = append(*nodes, n)
-	return err
-}
-
-// nodeName reads the name of a new node or component.
-func (r *reader) nodeName() (token, error) {
-	if t := r.peek(); t.kind == nothing {
-		return t, notNameable(t)
-	}
-	return r.value()
-}
-
-func notNameable(t token) error {
-	return t.errorf("a node cannot be called _, which means that nothing is there; for an underscore, write \"_\" in quotes")
+	})
 }
 
 // optional reads a value that may follow sep.
@@ -336,15 +359,12 @@ func (r *reader) optional(sep string) (at, value token, err error) {
 		return at, value, nil
 	}
 	at = r.next()
-	v, err := r.filled()
+	v, err := r.value()
 	return at, value, into(&value, v, err)
 }
 
-func (r *reader) readMatrix() (*matrixSyntax, error) {
-	s := &matrixSyntax{}
-	if err := r.name(&s.name, "matrix name"); err != nil {
-		return s, err
-	}
+func (r *reader) readMatrix(name token) (*matrixSyntax, error) {
+	s := &matrixSyntax{name: name}
 	if r.isPunct("[") {
 		for _, what := range []string{"the number of rows", "the number of columns"} {
 			s.sizes = append(s.sizes, sizeSyntax{})
@@ -356,10 +376,11 @@ func (r *reader) readMatrix() (*matrixSyntax, error) {
 		_, s.fill, err = r.optional("=")
 		return s, err
 	}
-	return s, r.items(false, func() error {
+	const other = inSquare + "[[1, 2], [3, 4]]"
+	return s, r.items("[", other, false, func() error {
 		row := matrixRowSyntax{open: r.peek()}
-		err := r.list(false, func() error {
-			v, err := r.filled()
+		err := r.list("[", other, false, func() error {
+			v, err := r.value()
 			row.values = append(row.values, v)
 			return err
 		})
@@ -369,15 +390,12 @@ func (r *reader) readMatrix() (*matrixSyntax, error) {
 	})
 }
 
-func (r *reader) readHash() (*hashSyntax, error) {
-	s := &hashSyntax{}
-	if err := r.name(&s.name, "hash table name"); err != nil {
-		return s, err
-	}
+func (r *reader) readHash(name token) (*hashSyntax, error) {
+	s := &hashSyntax{name: name}
 	if err := r.readSize(&s.size, "the number of buckets"); err != nil || !r.isPunct("=") {
 		return s, err
 	}
-	return s, r.items(true, func() error {
+	return s, r.items("[", "buckets have numbers, which go in square brackets, as in [0: {ann: 41}]", true, func() error {
 		bucket, err := r.whole("a bucket number")
 		if err != nil {
 			return err
@@ -386,25 +404,42 @@ func (r *reader) readHash() (*hashSyntax, error) {
 		if err := r.punct(":"); err != nil {
 			return err
 		}
-		return r.list(true, func() error { return r.readNode(&s.chains[len(s.chains)-1].nodes, false) })
+		return r.list("{", "a hash table's nodes have keys, which go in braces, as in 0: {ann: 41}", true, func() error {
+			key, err := r.nodeKey()
+			if err != nil {
+				return err
+			}
+			n := nodeSyntax{name: key}
+			n.colon, n.value, err = r.optional(":")
+			nodes := &s.chains[len(s.chains)-1].nodes
+			*nodes = append(*nodes, n)
+			return err
+		})
 	})
 }
 
-func (r *reader) readGraph() (*graphSyntax, error) {
-	s := &graphSyntax{}
-	err := r.name(&s.name, "graph name")
-	if err == nil {
-		err = r.punct("=")
+// nodeKey reads what stands for a node in braces. Only a hash table can have a key there that is
+// not a name, which the parser checks.
+func (r *reader) nodeKey() (token, error) {
+	t := r.next()
+	if !t.isKey() {
+		return t, t.notName()
 	}
+	return t, nil
+}
+
+func (r *reader) readGraph(name token) (*graphSyntax, error) {
+	s := &graphSyntax{name: name}
+	err := r.punct("=")
 	if err == nil {
 		s.items, err = r.readGraphItems()
 	}
 	return s, err
 }
 
-// readGraphItems reads "[A-B: 4, B->C, D, E: value]".
+// readGraphItems reads {A-B: 4, B->C, D, E: "value"}.
 func (r *reader) readGraphItems() (items []graphItemSyntax, err error) {
-	err = r.list(true, func() error {
+	err = r.list("{", "a graph's nodes have names, which go in braces, as in {A-B: 4, C}", true, func() error {
 		from, err := r.nodeName()
 		if err != nil {
 			return err
@@ -436,18 +471,12 @@ func (r *reader) readLayout() (*layoutSyntax, error) {
 	return s, err
 }
 
-// readPointer reads "p -> a[0]" or "p -> _", or "p at a[0]" if it moves there.
-func (r *reader) readPointer(s *pointerSyntax, what string, moves bool) error {
-	if err := r.name(&s.name, what); err != nil {
-		return err
+// readTarget reads "at a[0]" or "at _", which says where a pointer is.
+func (r *reader) readTarget(s *pointerSyntax, example string) error {
+	if t := r.peek(); !t.isWord("at") {
+		return t.errorf("expected \"at\", as in %s, found %s", example, t)
 	}
-	if t := r.peek(); moves && !t.isWord("at") {
-		return t.errorf("expected \"at\", as in point %s at a[0], found %s", s.name.text, t)
-	} else if moves {
-		r.next()
-	} else if err := r.punct("->"); err != nil {
-		return err
-	}
+	r.next()
 	if r.isWord("nil") {
 		return notNil(r.peek())
 	}
@@ -471,9 +500,8 @@ func (r *reader) readCell(ranges bool) (*cellSyntax, error) {
 	c.open = r.next()
 	switch {
 	case c.open.is("{"):
-		c.node = r.next()
-		if !c.node.isValue() {
-			return c, c.node.errorf("expected a value, found %s", c.node)
+		if c.node = r.next(); !c.node.isKey() {
+			return c, c.node.notName()
 		}
 		c.close = r.readClose()
 		return c, c.close.noRange("}")
@@ -567,23 +595,27 @@ func (r *reader) edgeAhead(drawn bool) bool {
 		return false
 	}
 	t := r.toks[r.pos:]
-	if t[0].kind != ident || !t[1].is("{") || !t[2].isValue() {
+	if t[0].kind != ident || !t[1].is("{") || !t[2].isKey() {
 		return false
 	}
-	return t[3].isJoint() && (drawn || !t[3].is("..")) || t[3].isWord("to") || t[2].isWord("from") && t[3].isValue()
+	return t[3].isJoint() && (drawn || !t[3].is("..")) || t[3].isWord("to") || t[2].isWord("from") && t[3].isKey()
 }
 
 // readEdge reads g{from A to B}, or g{A-B} for a new one, once edgeAhead has seen it.
 func (r *reader) readEdge(drawn bool) (*edgeSyntax, error) {
 	e := &edgeSyntax{name: r.next()}
-	r.next()                                              // the brace
-	from := r.isWord("from") && r.toks[r.pos+1].isValue() // or a node with that name
+	r.next()                                            // the brace
+	from := r.isWord("from") && r.toks[r.pos+1].isKey() // or a node with that name
 	if from && drawn {
 		return e, r.next().errorf("a new edge needs a line, as in new %s{A->B}, found \"from\"", e.name.text)
 	} else if from {
 		r.next()
 	}
-	e.from, e.joint = r.next(), r.next()
+	e.from = r.next()
+	if e.from.kind != ident {
+		return e, e.from.notName()
+	}
+	e.joint = r.next()
 	if joint := e.joint; joint.kind == invalid {
 		return e, joint.err
 	} else if joint.isJoint() != drawn {
@@ -596,7 +628,7 @@ func (r *reader) readEdge(drawn bool) (*edgeSyntax, error) {
 	} else if !drawn && !joint.isWord("to") {
 		return e, joint.errorf("expected \"to\", as in %s{from A to B}, found %s", e.name.text, joint)
 	}
-	to, err := r.value()
+	to, err := r.nodeName()
 	if err := into(&e.to, to, err); err != nil {
 		return e, err
 	}
@@ -680,7 +712,10 @@ func (r *reader) readAlgorithmAction(t token) (any, error) {
 		return nil, t.errorf("a pointer moves with \"point\", as in point i at a[0]")
 	case "point":
 		s := &pointSyntax{}
-		err := r.readPointer(&s.pointerSyntax, "a pointer name", true)
+		err := r.name(&s.name, "a pointer name")
+		if err == nil {
+			err = r.readTarget(&s.pointerSyntax, "point "+s.name.text+" at a[0]")
+		}
 		return s, err
 	}
 	return nil, t.errorf("unknown action %q (want highlight, mark, unmark, swap, set, point, push, pop, insert, new, remove, tidy or layout)", t.text)
@@ -755,6 +790,9 @@ func (t token) source() error {
 	if t.kind == nothing {
 		return t.notEmpty()
 	}
+	if t.kind == ident {
+		return t.errorf("for text, write %q in quotes; for a cell or node, name its structure too, as in a[0] or g{%s}", t.text, t.text)
+	}
 	if !t.isValue() {
 		return t.errorf("expected a value or a cell, found %s", t)
 	}
@@ -802,7 +840,7 @@ func (r *reader) readNew() (*newSyntax, error) {
 		if err := r.punct("{"); err != nil {
 			return s, err
 		}
-		node, err := r.nodeName()
+		node, err := r.nodeKey()
 		if err := into(&s.node, node, err); err != nil {
 			return s, err
 		}

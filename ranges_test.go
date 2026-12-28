@@ -7,14 +7,14 @@ import (
 )
 
 const rangeStructures = `algorithm
-	array a = [1, 2, 3, 4]
-	matrix m = [[1, 2, 3], [4, 5, 6]]
-	stack s = [1, 2, 3]
-	queue q = [1, 2, 3]
-	heap h = [1, 2, 3]
-	list l = [1, 2]
-	graph g = [A-B]
-	hash t[2]
+	a: array = [1, 2, 3, 4]
+	m: matrix = [[1, 2, 3], [4, 5, 6]]
+	s: stack = [1, 2, 3]
+	q: queue = [1, 2, 3]
+	h: heap = [1, 2, 3]
+	l: list = {n1: 1, n2: 2}
+	g: graph = {A-B}
+	t: hash[2]
 	layout g map { A..B }
 `
 
@@ -59,7 +59,7 @@ func TestRangeErrors(t *testing.T) {
 		"highlight m[back][0]": "expected a row number",
 		"highlight t[last]":    "expected a bucket number",
 		"highlight a[last..0]": "this range runs backwards, from 3 to 0",
-		"highlight l{1..2}":    "nodes and buckets have no ranges",
+		"highlight l{n1..n2}":  "nodes and buckets have no ranges",
 		"highlight g{A..B}":    "nodes and buckets have no ranges",
 		"highlight t[0..1]":    "nodes and buckets have no ranges",
 		"swap a[0..1], a[2]":   "ranges work only in highlight, mark and unmark",
@@ -92,10 +92,10 @@ func TestRecordedRangesMatchNotation(t *testing.T) {
 	q.UnmarkRange(0, 0)
 	h.MarkRange(1, 2)
 	want := mustParse(t, `algorithm
-		array a = [1, 2, 3, 4]
-		matrix m = [[1, 2, 3], [4, 5, 6]]
-		queue q = [1, 2, 3]
-		heap h = [1, 2, 3]
+		a: array = [1, 2, 3, 4]
+		m: matrix = [[1, 2, 3], [4, 5, 6]]
+		q: queue = [1, 2, 3]
+		h: heap = [1, 2, 3]
 		mark a[0..1] blue
 		step "x" {
 			highlight a[1..3]

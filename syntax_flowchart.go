@@ -18,12 +18,12 @@ type visitSyntax struct {
 // readFlowchartStatement reads a box, a line between two of them, a layout, a
 // mark or a step. As in a system, what follows a name tells them apart.
 func (r *reader) readFlowchartStatement(t token) (any, error) {
-	if t.kind == nothing && r.isPunct(":") {
-		return nil, notNameable(t)
+	if t.kind == nothing && r.declares() {
+		return nil, t.notName()
 	}
 	if t.kind == ident {
 		switch {
-		case r.isPunct(":"):
+		case r.declares():
 			if r.began {
 				return nil, t.errorf("declare every box before the first step")
 			}
@@ -50,20 +50,22 @@ func (r *reader) readFlowchartStatement(t token) (any, error) {
 		case t.text == "step":
 			return r.readStep(r.readFlowchartAction)
 		}
+		if label := r.peek(); label.kind == str {
+			return nil, r.toks[r.pos+1].noType(t, label, "process")
+		}
 	}
 	return nil, t.errorf("expected a box such as Start: terminal, a line such as Start -> Check, layout, mark or step; found %s", t)
 }
 
 func (r *reader) readBox(name token) (*declarationSyntax, error) {
-	d := &declarationSyntax{name: name}
-	r.next() // the colon
+	d := &declarationSyntax{name: name, label: r.label()}
 	shape := r.next()
 	if shape.kind != ident || !slices.Contains(boxShapes, ComponentShape(shape.text)) {
 		return d, shape.errorf("expected terminal, process, decision, input or output, found %s", shape)
 	}
 	d.shape = shape
-	if r.peek().kind == str {
-		d.label = r.next()
+	if t := r.peek(); t.kind == str {
+		return d, t.labelFirst(d)
 	}
 	return d, nil
 }
@@ -104,7 +106,7 @@ func (r *reader) readVisit() (*visitSyntax, error) {
 		return v, nil
 	}
 	v.colon = r.next()
-	label, err := r.filled()
+	label, err := r.value()
 	if err == nil {
 		v.label = label
 	}

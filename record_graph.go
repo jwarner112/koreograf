@@ -32,9 +32,9 @@ type GraphEdge struct {
 // NewGraph declares a graph from the notation's list of edges and nodes, such
 // as "A-B: 4, B->C, D". It is drawn as a Circle unless Layout is called.
 func NewGraph(r *Recorder, name, spec string) *Graph {
-	r.checkDeclare(name)
+	name = r.declare(name, "graph")
 	g := &Graph{rec: r, id: r.scene.addStructure(KindGraph, name)}
-	toks, err := lex("[" + spec + "]")
+	toks, err := lex("{" + spec + "}")
 	if err == nil {
 		p := &parser{reader: reader{toks: toks}, scene: r.scene}
 		items, bad := p.readGraphItems()
@@ -81,6 +81,9 @@ func (g *Graph) Node(name string) *GraphNode {
 
 // AddNode creates a node without edges. The layout runs again to fit it in.
 func (g *Graph) AddNode(name string) *GraphNode {
+	if !is(name, ident) {
+		panic(fmt.Sprintf("koreograf: %q cannot be a node's name, which is one word that starts with a letter", name))
+	}
 	if g.Node(name) != nil {
 		panic(fmt.Sprintf("koreograf: there is already a node called %s", name))
 	}

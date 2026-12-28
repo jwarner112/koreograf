@@ -18,11 +18,11 @@ DB: database
 Cache: database
 
 # Messages with something inside
-Request: message "GET /profile" {
+Request "GET /profile": message {
   user: "ada"
   format: "JSON"
 }
-Record: message "1 row" {
+Record "1 row": message {
   name: "Ada"
   plan: "free"
 }
@@ -56,7 +56,7 @@ step "The API saves a copy, and replies" {
 
 - The first line says what kind of drawing this is, and gives it a title.
 - Next come the parts. Each has a name and a shape: `person`, `service`, `database` or `queue`.
-- `Request` and `Record` are messages with something inside: a label, then properties in braces.
+- `Request` and `Record` are messages with something inside. Each has a label in quotes after its name, and properties in braces.
 - `Lens` is an inspector, a window that shows what is inside a part or a message.
 - `User <-> API` draws a line with an arrowhead at both ends, and `API -> Cache` with one. You never say where anything goes:
   koreograf arranges it.
@@ -79,7 +79,7 @@ To see changes as you make them, tick **Auto-render**. Otherwise, press **Draw**
 Give the record one more property, so that it reads:
 
 ```kgf
-Record: message "1 row" {
+Record "1 row": message {
   name: "Ada"
   plan: "free"
   visits: 41
@@ -126,11 +126,11 @@ DB: database
 Cache: database
 
 # Messages with something inside
-Request: message "GET /profile" {
+Request "GET /profile": message {
   user: "ada"
   format: "JSON"
 }
-Record: message "1 row" {
+Record "1 row": message {
   name: "Ada"
   plan: "free"
   visits: 41

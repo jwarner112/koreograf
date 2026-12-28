@@ -8,8 +8,8 @@ import (
 
 func TestEmptyCells(t *testing.T) {
 	s := mustParse(t, `algorithm
-		array t = [_, 6, "_", _]
-		array b[3]
+		t: array = [_, 6, "_", _]
+		b: array[3]
 		step "s" { highlight t[3]; mark t[0]; set t[3] = 16; set t[1] = _; swap t[0], t[2]; set b[1] = 16 }`)
 	empties := func(k, a int) string {
 		out := ""
@@ -38,7 +38,7 @@ func TestEmptyCells(t *testing.T) {
 }
 
 func TestEmptyCellErrors(t *testing.T) {
-	const head = "algorithm\narray t = [_, 6]\nstack s = []\nheap h = [1]\nmatrix m = [[1]]\nlist l = [a]\n"
+	const head = "algorithm\nt: array = [_, 6]\ns: stack = []\nh: heap = [1]\nm: matrix = [[1]]\nl: list = {a: \"a\"}\n"
 	for body, want := range map[string]string{
 		"set t[1] = t[0]": "t[0] is empty, so there is nothing to copy",
 		"push s t[0]":     "t[0] is empty",
@@ -47,7 +47,7 @@ func TestEmptyCellErrors(t *testing.T) {
 		"set m[0][0] = _": "only arrays have empty cells",
 		"set l{a} = _":    "only arrays have empty cells",
 		"new l{b} = _":    "only arrays have empty cells",
-		"new l{_}":        "cannot be called _",
+		"new l{_} = 1":    "cannot be a name",
 	} {
 		_, err := Parse(head + "step \"s\" { " + body + " }")
 		if err == nil || !strings.Contains(err.Error(), want) {
@@ -55,17 +55,17 @@ func TestEmptyCellErrors(t *testing.T) {
 		}
 	}
 	for src, want := range map[string]string{
-		"stack s = [_]":        "2:12: only arrays have empty cells",
-		"matrix m = [[1, _]]":  "only arrays have empty cells",
-		"matrix m[2][2] = _":   "only arrays have empty cells",
-		"list l = [1, _]":      "2:14: a node cannot be called _",
-		"list l = [a: _]":      "only arrays have empty cells",
-		"hash h[1] = [0: [_]]": "cannot be called _",
-		"graph g = [_-A]":      "cannot be called _",
-		"graph g = [A->_]":     "cannot be called _",
-		"array t[0]":           "at least one cell",
-		"array t[x]":           "the number of cells",
-		"array t[2] = 5":       "expected end of line",
+		"s: stack = [_]":        "2:13: only arrays have empty cells",
+		"m: matrix = [[1, _]]":  "only arrays have empty cells",
+		"m: matrix[2][2] = _":   "only arrays have empty cells",
+		"l: list = {n1: 1, _}":  "2:19: _ means that nothing is there",
+		"l: list = {a: _}":      "only arrays have empty cells",
+		"h: hash[1] = [0: {_}]": "cannot be a name",
+		"g: graph = {_-A}":      "cannot be a name",
+		"g: graph = {A->_}":     "cannot be a name",
+		"t: array[0]":           "at least one cell",
+		"t: array[x]":           "the number of cells",
+		"t: array[2] = 5":       "expected end of line",
 	} {
 		if _, err := Parse("algorithm\n" + src); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: got %v, want %q", src, err, want)
@@ -76,7 +76,7 @@ func TestEmptyCellErrors(t *testing.T) {
 // An empty cell is the slot that is always there, unless something picks it out.
 func TestEmptyCellsAreNotDrawn(t *testing.T) {
 	count := func(actions, class string) int {
-		svg := Render(mustParse(t, "algorithm\narray t = [_, 6]\nstep \"s\" { "+actions+" }"))
+		svg := Render(mustParse(t, "algorithm\nt: array = [_, 6]\nstep \"s\" { "+actions+" }"))
 		checkSVG(t, svg)
 		return strings.Count(string(svg), `<rect class="`+class+`"`)
 	}
@@ -91,7 +91,7 @@ func TestEmptyCellsAreNotDrawn(t *testing.T) {
 // Nothing covers a value when its cell is emptied, so it has to fade out itself.
 func TestClearedValuesFadeOut(t *testing.T) {
 	opacity := func(action string) string {
-		svg := string(Render(mustParse(t, "algorithm\narray t = [6]\nstep \"s\" { "+action+" }")))
+		svg := string(Render(mustParse(t, "algorithm\nt: array = [6]\nstep \"s\" { "+action+" }")))
 		_, after, _ := strings.Cut(svg, `attributeName="opacity"`)
 		_, after, _ = strings.Cut(after, `keyTimes="`)
 		times, _, _ := strings.Cut(after, `"`)
@@ -117,8 +117,8 @@ func TestRecordedEmptyCellsMatchNotation(t *testing.T) {
 	a.Swap(1, 2)
 	b.Copy(0, a, 3)
 	want := mustParse(t, `algorithm
-		array t = [_, 6, 11, _]
-		array b = [_, 2]
+		t: array = [_, 6, 11, _]
+		b: array = [_, 2]
 		step "s" { highlight t[3]; set t[3] = 16; set t[1] = _ }
 		step "u" { swap t[1], t[2]; set b[0] = t[3] }`)
 	if !reflect.DeepEqual(r.Scene(), want) {
@@ -150,7 +150,7 @@ func TestEmptyCellPanics(t *testing.T) {
 }
 
 func TestCheckEmptyCells(t *testing.T) {
-	const head = "algorithm\narray t = [_, 6]\n"
+	const head = "algorithm\nt: array = [_, 6]\n"
 	recorded := mustParse(t, head+`step "r" { set t[1] = _ }`)
 	for _, c := range []struct{ name, src, want string }{
 		{"same", head + `step "x" { set t[1] = _ }`, ""},
@@ -158,7 +158,7 @@ func TestCheckEmptyCells(t *testing.T) {
 			"you, step 1 \"x\": set t[1] = \"_\"\n  algorithm, step 1 \"r\": set t[1] = _"},
 		{"a blank is a value", head + `step "x" { set t[1] = "" }`, `set t[1] = ""`},
 		{"swap", head + `step "x" { swap t[0], t[1] }`, "swap t[0], t[1]"},
-		{"other start", "algorithm\narray t = [\"_\", 6]", `you have ["_", 6], the algorithm has [_, 6]`},
+		{"other start", "algorithm\nt: array = [\"_\", 6]", `you have ["_", 6], the algorithm has [_, 6]`},
 	} {
 		err := Check(mustParse(t, c.src), recorded)
 		if c.want == "" && err != nil {
@@ -170,8 +170,8 @@ func TestCheckEmptyCells(t *testing.T) {
 }
 
 func TestNothingIsAnUnderscore(t *testing.T) {
-	const head = "algorithm\narray a = [1]\nlist l = [x, y]\nhash h[1] = [0: [z]]\npointer p -> l{x}\n"
-	s := mustParse(t, head+`step "s" { set l{x}.next = _; set h[0] = _; point p at _; set a[0] = nil }`)
+	const head = "algorithm\na: array = [1]\nl: list = {x: \"x\", y: \"y\"}\nh: hash[1] = [0: {z}]\np: pointer at l{x}\n"
+	s := mustParse(t, head+`step "s" { set l{x}.next = _; set h[0] = _; point p at _; set a[0] = "nil" }`)
 	f := s.Frames[1]
 	if f.Links[1][0][next] != none || f.Links[2][0][next] != none || f.Targets[0] != (Cell{1, none}) {
 		t.Errorf("both links and the pointer should lead nowhere: %+v", f)

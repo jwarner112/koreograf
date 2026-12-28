@@ -79,7 +79,7 @@ to run koreograf yourself.</p></noscript>
 algorithm "My first algorithm"
 
 # A row of cells: the first is a[0]
-array a = [5, 2, 8, 1]
+a: array = [5, 2, 8, 1]
 
 # Each step has a caption, then what happens
 step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }
@@ -114,11 +114,11 @@ DB: database
 Cache: database
 
 # Messages with something inside
-Request: message "GET /profile" {
+Request "GET /profile": message {
   user: "ada"
   format: "JSON"
 }
-Record: message "1 row" {
+Record "1 row": message {
   name: "Ada"
   plan: "free"
 }
@@ -151,10 +151,10 @@ step "The API saves a copy, and replies" {
 flowchart "My first flowchart"
 
 # The boxes
-Start: terminal "The lamp is off"
-Plugged: decision "Plugged in?"
-Plug: process "Plug it in"
-Bulb: process "Change the bulb"
+Start "The lamp is off": terminal
+Plugged "Plugged in?": decision
+Plug "Plug it in": process
+Bulb "Change the bulb": process
 
 # The lines between them
 Start -> Plugged

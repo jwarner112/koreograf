@@ -16,8 +16,8 @@ func TestRecorderMatchesNotation(t *testing.T) {
 	p.PointAt(2)
 	r.Step("done")
 	want := mustParse(t, `algorithm "T"
-		array a = [3, 1, 2]
-		pointer p -> a[0]
+		a: array = [3, 1, 2]
+		p: pointer at a[0]
 		step "swap 1" { highlight a[0]; swap a[0], a[2]; point p at a[2] }
 		step "done" {}`)
 	if !reflect.DeepEqual(r.Scene(), want) {
@@ -64,19 +64,19 @@ func TestRecorderPanicsOnMisuse(t *testing.T) {
 func TestCheck(t *testing.T) {
 	// The recorded b comes first, so IDs differ between the two scenes.
 	recorded := mustParse(t, `algorithm
-		array b = [9]
-		array a = [7, 7, 1]
-		pointer i -> a[0]
+		b: array = [9]
+		a: array = [7, 7, 1]
+		i: pointer at a[0]
 		step "look" { highlight a[0] }
 		step "first" { swap a[0], a[1]; point i at a[1] }
 		step "second" { swap a[1], a[2] }`)
-	const head = "algorithm\narray a = [7, 7, 1]\npointer i -> a[0]\n"
+	const head = "algorithm\na: array = [7, 7, 1]\ni: pointer at a[0]\n"
 	for _, c := range []struct{ name, src, want string }{
 		{"same", head + `step "x" { point i at a[1]; swap a[1], a[0] }
 			step "note" {}
 			step "y" { swap a[1], a[2] }`, ""},
 		{"undeclared pointer is ignored", `algorithm
-			array a = [7, 7, 1]
+			a: array = [7, 7, 1]
 			step "x" { swap a[0], a[1] }
 			step "y" { swap a[1], a[2] }`, ""},
 		{"wrong swap", head + `step "x" { swap a[0], a[1]; point i at a[1] }
@@ -88,9 +88,9 @@ func TestCheck(t *testing.T) {
 		{"too long", head + `step "x" { swap a[0], a[1]; point i at a[1] }
 			step "y" { swap a[1], a[2] }
 			step "z" { point i at a[2] }`, "already finished"},
-		{"other input", "algorithm\narray a = [1, 2]", "you have [1, 2], the algorithm has [7, 7, 1]"},
-		{"other pointer start", "algorithm\narray a = [7, 7, 1]\npointer i -> a[2]", "you have a[2], the algorithm has a[0]"},
-		{"unknown array", "algorithm\narray z = [1]", "no array named"},
+		{"other input", "algorithm\na: array = [1, 2]", "you have [1, 2], the algorithm has [7, 7, 1]"},
+		{"other pointer start", "algorithm\na: array = [7, 7, 1]\ni: pointer at a[2]", "you have a[2], the algorithm has a[0]"},
+		{"unknown array", "algorithm\nz: array = [1]", "no array named"},
 	} {
 		err := Check(mustParse(t, c.src), recorded)
 		if c.want == "" && err != nil {

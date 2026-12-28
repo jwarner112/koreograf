@@ -1,6 +1,6 @@
 algorithm "Min-heap: add 1, then remove the minimum"
 
-heap h = [2, 4, 3, 9, 7]
+h: heap = [2, 4, 3, 9, 7]
 
 step "Add 1 in the last place" { push h 1 }
 step "1 is smaller than its parent 3: swap" { highlight h[5]; swap h[5], h[2] }

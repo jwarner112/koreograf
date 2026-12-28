@@ -11,7 +11,7 @@ you are already there. Then press **Draw**.
 algorithm "My first algorithm"
 
 # A row of cells: the first is a[0]
-array a = [5, 2, 8, 1]
+a: array = [5, 2, 8, 1]
 
 # Each step has a caption, then what happens
 step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }
@@ -24,7 +24,7 @@ step "Swap them" {
 ![The 5 and the 2 light up, then trade places, so the row reads 2, 5, 8, 1.](draw-an-algorithm/1-starter.svg)
 
 - The first line says what kind of drawing this is, and gives it a title.
-- `array` makes a row of cells named `a`. The small numbers below are their positions, which start at 0, so `a[0]` is the 5.
+- `a: array` makes a row of cells called `a`. The small numbers below are their positions, which start at 0, so `a[0]` is the 5.
 - `#` starts a comment, which is only for people reading the steps.
 - A `step` has a caption in quotes, then the actions that happen during it. They apply in order, then animate together.
 
@@ -49,8 +49,8 @@ Insertion sort takes each number in turn, and moves it left past every larger on
 is the number being inserted, and `j` is where that number is now. Add both below the array:
 
 ```kgf
-pointer i -> a[1]
-pointer j -> a[1]
+i: pointer at a[1]
+j: pointer at a[1]
 ```
 
 When the 2 moves, `j` should go with it, so point it there during the swap:
@@ -90,9 +90,9 @@ You already know every action you need. Try it before opening the answer.
 algorithm "Insertion sort"
 
 # A row of cells: the first is a[0]
-array a = [5, 2, 8, 1]
-pointer i -> a[1]
-pointer j -> a[1]
+a: array = [5, 2, 8, 1]
+i: pointer at a[1]
+j: pointer at a[1]
 
 # Each step has a caption, then what happens
 step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }

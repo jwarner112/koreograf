@@ -16,7 +16,7 @@ func TestFirstErrorWins(t *testing.T) {
 		{"meaning, earlier in a step", start + `step "x" { send "hi" from A to C; swap }`, "5:32: there is no component called C"},
 		{"meaning, earlier in an action", start + `step "x" { set C.x 5 }`, "5:16: expected the name of a component or message"},
 		{"meaning, before text left over", start + "A -> B B", "5:1: A and B are already joined"},
-		{"syntax, inside a line joined already", start + "A -> B: ,", "5:9: expected a value"},
+		{"syntax, inside a line joined already", start + "A -> B: ,", "5:9: expected a number"},
 		{"a missing word, before an unknown name", start + `step "x" { send "hi" from C B }`, `5:29: expected "to"`},
 		{"a step cut short, before what its end would check", start + "M: message { a: 1 }\nL: inspector\nstep \"x\" { inspect M via L", `7:27: expected end of line or "}"`},
 	} {

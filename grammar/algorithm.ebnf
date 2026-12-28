@@ -11,30 +11,35 @@ AlgorithmSteps        = { End [ AlgorithmStep ] } .
 
 // ---------------------------------------------------------------- Declarations
 
-AlgorithmDeclaration = Array | Row | List | Tree | Matrix | Hash | Graph | Pointer | AlgorithmLayout | AlgorithmMark .
+AlgorithmDeclaration = Structure | AlgorithmLayout | AlgorithmMark .
 
-Array = "array" name ( Size | "=" "[" Breaks Slot { Comma Slot } Breaks "]" ) .
+Structure = name ":" ( Array | Row | List | Tree | Matrix | Hash | Graph | Pointer ) .
+
+Array = "array" ( Size | "=" "[" Breaks Slot { Comma Slot } Breaks "]" ) .
 Slot  = Value | "_" .                                           // "_" is an empty cell
-Row   = ( "stack" | "queue" | "heap" ) name "=" "[" Breaks [ Value { Comma Value } Breaks ] "]" .
+Row   = ( "stack" | "queue" | "heap" ) "=" "[" Breaks [ Value { Comma Value } Breaks ] "]" .
 
-List    = "list" name "=" Nodes .
-Tree    = "tree" name "=" "[" Breaks [ Child { Comma Child } Breaks ] "]" . // in level order
-Child   = NewNode | "_" .                                       // "_" is a missing child
-Nodes   = "[" Breaks [ NewNode { Comma NewNode } Breaks ] "]" .
-NewNode = Value [ ":" Value ] .                                 // a name, and a value if it differs
-
-Matrix = "matrix" name ( Size Size [ "=" Value ] | "=" "[" Breaks Cells { Comma Cells } Breaks "]" ) .
+Matrix = "matrix" ( Size Size [ "=" Value ] | "=" "[" Breaks Cells { Comma Cells } Breaks "]" ) .
 Cells  = "[" Breaks Value { Comma Value } Breaks "]" .
 
-Hash  = "hash" name Size [ "=" "[" Breaks [ Chain { Comma Chain } Breaks ] "]" ] .
-Chain = whole ":" Nodes .                                       // a bucket's number, and what is in it
+// The order of nodes matters, although they are in braces: it is the order of a list, or of the
+// levels of a tree.
+List  = "list" "=" "{" Breaks [ Entry { Comma Entry } Breaks ] "}" .
+Tree  = "tree" "=" "{" Breaks [ Child { Comma Child } Breaks ] "}" .
+Child = Entry | "_" .                                           // "_" is a missing child
+Entry = name ":" Value .
 
-Graph = "graph" name "=" "[" Breaks [ Item { Comma Item } Breaks ] "]" .
-Item  = NewNode | Value Joint Value [ ":" Value ] .
+Graph = "graph" "=" "{" Breaks [ Item { Comma Item } Breaks ] "}" .
+Item  = name [ Joint name ] [ ":" Value ] .                     // a node, or an edge
 Joint = OneWay | NoWay .
 
+Hash     = "hash" Size [ "=" "[" Breaks [ Chain { Comma Chain } Breaks ] "]" ] .
+Chain    = whole ":" "{" Breaks [ HashNode { Comma HashNode } Breaks ] "}" . // a bucket's number, and what is in it
+HashNode = HashKey [ ":" Value ] .                              // a value, if it differs from the key
+HashKey  = name | number | string .                             // keys are data, so they need not be names
+
 Size            = "[" whole "]" .
-Pointer         = "pointer" name "->" Target .
+Pointer         = "pointer" "at" Target .
 Target          = Cell | "_" .                                  // "_" is nothing
 AlgorithmLayout = "layout" name Arrangement .
 
@@ -55,7 +60,7 @@ Point              = "point" name "at" Target .                 // moves a point
 Push               = "push" name Source .
 Pop                = "pop" name .
 Insert             = "insert" Cell Source .                     // before that cell
-New                = "new" ( Node | NewEdge ) [ "=" Value ] .
+New                = "new" ( Node | NewEdge ) [ "=" Value ] .   // a node in a list or tree needs the value
 Remove             = "remove" ( Cell | Edge ) .
 Tidy               = "tidy" name .
 
@@ -65,9 +70,9 @@ Link   = "next" | "left" | "right" .
 // Square brackets hold numbers, and braces hold names. Two indexes are a
 // matrix's row and column. One may also be a hash table's bucket.
 Cell     = name Index [ Index ] | Node .
-Node     = name "{" Value "}" .
-Edge     = name "{" "from" Value "to" Value "}" .               // whatever it looks like
-NewEdge  = name "{" Value Joint Value "}" .
+Node     = name "{" HashKey "}" .                               // only a hash table's nodes have keys that are not names
+Edge     = name "{" "from" name "to" name "}" .                 // whatever it looks like
+NewEdge  = name "{" name Joint name "}" .
 Index    = "[" Position "]" .
 Position = whole | "top" | "front" | "back" | "last" .
 

@@ -1,6 +1,6 @@
 algorithm
 
-heap h = [1, 3, 2]
+h: heap = [1, 3, 2]
 
 step "Add at the end" { push h 4 }
 step "Swap the ends" {

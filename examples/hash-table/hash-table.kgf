@@ -1,7 +1,7 @@
 algorithm "Hash table with chaining"
 
-hash h[5] = [1: [6, 11], 3: [8]]
-pointer cur -> _
+h: hash[5] = [1: {6, 11}, 3: {8}]
+cur: pointer at _
 
 step "Add 16: 16 mod 5 = 1, so look in bucket 1" { highlight h[1]; point cur at h{6} }
 step "6 is not 16: follow the link" { highlight h{6}; point cur at h{11} }

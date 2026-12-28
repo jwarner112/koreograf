@@ -83,7 +83,11 @@ func (t token) String() string {
 	return strconv.Quote(t.text)
 }
 
-func (t token) isValue() bool { return t.kind == number || t.kind == str || t.kind == ident }
+func (t token) isValue() bool { return t.kind == number || t.kind == str }
+
+// isKey reports whether a token could name a node. In a hash table that is a key, which is data
+// and so may be any value, and elsewhere it is a name.
+func (t token) isKey() bool { return t.isValue() || t.kind == ident }
 
 func isIdent(r rune) bool { return r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r) }
 
@@ -292,7 +296,7 @@ func Parse(src string) (*Scene, error) {
 		case p.scene.Mode == ModeFlowchart && len(p.scene.Structures[0].Nodes) == 0:
 			p.report(p.peek().errorf("nothing to draw: declare a box first, as in Start: terminal"))
 		case len(p.scene.Structures) == 0:
-			p.report(p.peek().errorf("nothing to draw: declare an array or other structure first"))
+			p.report(p.peek().errorf("nothing to draw: declare a structure first, as in a: array = [1, 2]"))
 		default:
 			return p.scene, nil
 		}
@@ -440,19 +444,17 @@ func (p *parser) finish(s statement, err error) {
 	if _, step := s.body.(*stepSyntax); step || err == nil && s.bad == nil {
 		return
 	}
-	switch s.first.text {
-	case "layout":
+	switch s.body.(type) {
+	case *layoutSyntax, *arrangement:
 		p.doubt(layouts)
 		return
-	case "mark":
+	case *markSyntax, *emphasisSyntax:
 		return
 	}
-	at := 1 // a name comes after a word such as array, but first in a system or flowchart
 	if p.scene.Mode != ModeAlgorithm {
-		at = 0
 		p.doubt(lines, membersOf+p.scene.Structures[0].Name)
 	}
-	if len(s.toks) <= at || s.toks[at].kind != ident {
+	if s.first.kind != ident {
 		p.doubt(names)
 	}
 	p.doubt(homes)

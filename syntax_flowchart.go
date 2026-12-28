@@ -62,6 +62,9 @@ func (r *reader) readFlowchartStatement(t token) (any, error) {
 
 func (r *reader) readBox(name token) (*declarationSyntax, error) {
 	d := &declarationSyntax{name: name, label: r.label()}
+	if err := d.label.blankLabel(); err != nil {
+		return d, err
+	}
 	shape := r.next()
 	if shape.kind != ident || !slices.Contains(boxShapes, ComponentShape(shape.text)) {
 		return d, shape.errorf("expected terminal, process, decision, input or output, found %s", shape)

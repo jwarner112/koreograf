@@ -27,7 +27,7 @@ the issues once they reach `main`, and each push there publishes the site.
 - **Labels in Go** are `SetLabel` on every structure, pointer and node, as graph edges already had. It panics once the step that adds the node is over.
 - **Where labels go**: columns move apart until the text above nodes is clear, and it moves aside for arrows. A graph with labels shows each one
   once, inside or above. One without still shows a name in both places, as it did before.
-- **An empty label** is an error in an algorithm. Systems and flowcharts still accept one, which leaves the box blank.
+- **An empty label** is an error in every mode **(user)**.
 - **Names made up in Go** share one count per letter, so a heap and a hash table share `h`. Structures and pointers get one only if the program passes `""`.
 - **In #5**, `swap` and `new` count as changing a cell, so a step cannot copy from it afterwards. Go still can, since real code does.
 - **Every old form is an error that shows the new one**, as in "the name comes first, as in b: array = [1, 2]". There is no converter for old files.

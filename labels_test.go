@@ -116,6 +116,18 @@ func TestLabelErrors(t *testing.T) {
 	}
 }
 
+// A label that shows nothing is a mistake in every mode.
+func TestBlankLabels(t *testing.T) {
+	for _, src := range []string{
+		"algorithm\nA \"\": array = [1]", "system\nA \"\": service", "system\nA \" \": message { a: 1 }", "flowchart\nA \"\": process",
+	} {
+		const want = "2:3: a label needs some text: without one, leave it out"
+		if _, err := Parse(src + "\nstep \"x\" { mark A }"); err == nil || !strings.HasPrefix(err.Error(), want) {
+			t.Errorf("%s: got %v", src, err)
+		}
+	}
+}
+
 func TestRecordedLabelsMatchNotation(t *testing.T) {
 	r := NewAlgorithm("")
 	a := NewArray(r, "a", []int{1, 2})

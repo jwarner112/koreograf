@@ -117,6 +117,9 @@ func shapeWords(shapes []ComponentShape) (words []string) {
 
 func (r *reader) readDeclaration(name token) (*declarationSyntax, error) {
 	d := &declarationSyntax{name: name, label: r.label()}
+	if err := d.label.blankLabel(); err != nil {
+		return d, err
+	}
 	shape := r.next()
 	if shape.kind != ident || !slices.Contains(systemTypes, shape.text) {
 		return d, shape.errorf("expected service, database, queue, person, message or inspector, found %s", shape)

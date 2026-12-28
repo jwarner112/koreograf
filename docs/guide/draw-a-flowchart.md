@@ -139,6 +139,6 @@ To write short actions on one line, put `;` between them, as in the last step.
 - **Use other shapes.** [The cheat sheet](cheat-sheet.md#boxes-and-lines) also has `input` and `output`, and shows how
   [several answers can share a line](cheat-sheet.md#share-a-line).
 - **Draw your own.** Pick a decision you make often, and follow one way through it.
-- **Keep it.** Press **Download SVG** to save the drawing. Copy your steps into a text file too, since the playground forgets
-  them when you close it.
+- **Keep it.** Press **Download SVG** to save the drawing. The playground forgets your steps when you
+  close it, so press **Share** too, and keep the link: it opens with your steps.
 - **Draw another kind of thing:** [an algorithm](draw-an-algorithm.md) or [a system diagram](draw-a-system-diagram.md).

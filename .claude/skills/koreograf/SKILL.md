@@ -58,7 +58,7 @@ echo "https://jwarner112.github.io/koreograf/playground.html#diagram=$(base64 < 
 
 Do not work out base64 by hand. The browser does not send what follows the `#`, but the link stays in its history, and anyone who has the link can
 read the steps. `?diagram=` works too, but sends them to the web server, which may refuse a long one, so use it only if something removes the `#`.
-Opening a link replaces what is in the editor.
+Opening a link replaces what is in the editor. **Share** makes such a link from the steps that are in the editor, and copies it.
 
 ### Get the SVG
 

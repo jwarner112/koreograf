@@ -186,6 +186,6 @@ step "The database had nothing to do" {
 - **Look inside other things.** [The cheat sheet](cheat-sheet.md#look-inside) shows an inspector on a database, which can have
   properties too.
 - **Draw your own.** Replace the parts with those of a system you know, then tell the story of one request.
-- **Keep it.** Press **Download SVG** to save the drawing. Copy your steps into a text file too, since the playground forgets
-  them when you close it.
+- **Keep it.** Press **Download SVG** to save the drawing. The playground forgets your steps when you
+  close it, so press **Share** too, and keep the link: it opens with your steps.
 - **Draw another kind of thing:** [an algorithm](draw-an-algorithm.md) or [a flowchart](draw-a-flowchart.md).

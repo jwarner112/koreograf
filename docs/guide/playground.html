@@ -16,6 +16,11 @@ title: Playground
 .playground .draw { gap: 0.5rem 1.5rem; }
 #download { padding: 0.4375rem 1.5rem; border: 1px solid var(--accent); border-radius: 8px; font-weight: 600; text-decoration: none; }
 #download[hidden] { display: none; }
+.playground #share { padding: 0.4375rem 1.5rem; border: 1px solid var(--accent); background: none; color: var(--accent); }
+#shared { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 1rem 0; }
+#shared[hidden] { display: none; }
+#link { box-sizing: border-box; flex: 1 1 16rem; min-width: 0; padding: 0.4375rem 0.75rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--code); color: var(--ink); font: 0.9375rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+#link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #download:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .playground .draw label { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-weight: 400; cursor: pointer; }
 .draw input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--accent); }
@@ -53,7 +58,8 @@ browser.</p>
 
 <details>
 <summary>Link to a drawing</summary>
-<p>Add <code>#diagram=</code> to this page's address, then your steps as UTF-8 text in base64. The link opens with those steps, already
+<p>Press Share to copy a link to your steps as they are at that moment. To make one yourself, add <code>#diagram=</code> to this page's
+address, then your steps as UTF-8 text in base64. The link opens with those steps, already
 drawn. Browsers do not send what follows the <code>#</code>, but anyone who has the link can read the steps. <code>?diagram=</code> works too, but
 sends them to the server that hosts this page.</p>
 </details>
@@ -86,7 +92,12 @@ step "Swap them" {
 <div class="draw">
 <button id="draw" type="button">Draw</button>
 <a id="download" hidden>Download SVG</a>
+<button id="share" type="button">Share</button>
 <label><input id="auto" type="checkbox" autocomplete="off"> Auto-render every second</label>
+</div>
+<div id="shared" hidden>
+<input id="link" type="text" readonly autocomplete="off" aria-label="Link to your steps">
+<span id="copied" role="status"></span>
 </div>
 <div id="error" role="alert"></div>
 <div id="drawing"></div>
@@ -348,6 +359,7 @@ step "No, so plug it in" { visit Plug }
   });
 
   function replaceSteps(steps) {
+    $("shared").hidden = true; // it links to the old steps
     if (editor) editor.replace(steps);
     else source.value = steps;
     outdated = busy;
@@ -388,6 +400,23 @@ step "No, so plug it in" { visit Plug }
   // Following another such link in the same tab does not load the page again.
   addEventListener("hashchange", () => { if (openLink(linkedIn(location.hash))) drawNow(); });
   start();
+
+  // Makes the kind of link that openLink reads.
+  $("share").addEventListener("click", async () => {
+    const link = $("link"), copied = $("copied");
+    const bytes = Array.from(new TextEncoder().encode(text()), (byte) => String.fromCharCode(byte)).join("");
+    const steps = btoa(bytes).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+    link.value = location.href.split(/[?#]/)[0] + "#diagram=" + steps;
+    copied.textContent = "";
+    $("shared").hidden = false;
+    try {
+      await navigator.clipboard.writeText(link.value);
+      copied.textContent = "Link copied";
+    } catch {
+      link.select(); // the browser does not let pages copy
+      copied.textContent = "Copy this link";
+    }
+  });
 
   // The plain text box works by itself, and stays if the editor cannot load.
   import("./playground/editor.js").then(({ createEditor }) => {

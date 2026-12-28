@@ -128,7 +128,7 @@ in this order:
 - [x] A brief front page, a "Use cases" menu and a copyright notice **(user)**
 - [x] A cheat sheet, `cheat-sheet.md`: each action's notation beside its animation
 - [x] A playground, `playground.html`: type notation, press Draw, and see the drawing or where the error is. It draws
-      on the button, or once a second with Auto-render ticked **(user)**, and has a starter for each mode and a download button **(user)**. `cmd/playground` is the compiler as WebAssembly; `build.sh` builds it, here and in the workflow.
+      on the button, or once a second with Auto-render ticked **(user)**, and has a starter for each mode and buttons to download the SVG and to share a link to the steps **(user)**. `cmd/playground` is the compiler as WebAssembly; `build.sh` builds it, here and in the workflow.
       The text editor is CodeMirror, chosen by the user. It suggests words and declared names, from `suggest.js`
 - [ ] Moving the syntax details from the README to the cheat sheet, so that the README can shrink
 - [ ] A workbook, set aside by the user for later: write the steps by hand, then check them. Insertion sort first, then

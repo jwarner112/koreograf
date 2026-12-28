@@ -135,6 +135,6 @@ To write short actions on one line, put `;` between them, as in "Next: insert 1"
 
 - **Draw something else.** [The cheat sheet](cheat-sheet.md) also has lists, trees, stacks, queues, heaps, hash tables, matrices
   and graphs.
-- **Keep it.** Press **Download SVG** to save the drawing. Copy your steps into a text file too, since the playground forgets
-  them when you close it.
+- **Keep it.** Press **Download SVG** to save the drawing. The playground forgets your steps when you
+  close it, so press **Share** too, and keep the link: it opens with your steps.
 - **Draw another kind of thing:** [a system diagram](draw-a-system-diagram.md) or [a flowchart](draw-a-flowchart.md).

@@ -33,6 +33,7 @@ rest were implementation choices and can be revisited.
 - **`playground.html#diagram=` opens with the steps in the address**, as base64, and draws them. **(user)** It is for AIs, which can then get an
   SVG without typing into the editor. Browsers do not send what follows the "#", so nothing leaves the page and the server cannot refuse
   a long one. `?diagram=` works too **(user)**, but does send it. Both kinds of base64 work, and a "+" that was not escaped.
+- **Share** makes a `#diagram=` link from the steps at that moment, **(user)** copies it, and shows it in case the browser refuses to copy.
 - **Auto-render** redraws once a second while its box is ticked. **(user)** It is off at first, skips text that has not changed,
   since that would restart the animation, and leaves the last good drawing up while a step is half written.
 

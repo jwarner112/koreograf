@@ -8,14 +8,30 @@ Cache: database
 
 # Messages with something inside
 Request "GET /profile": message {
-  user: "ada"
-  format: "JSON"
+  params { fields: "name, plan" }
+  headers {
+    Authorization: "Bearer abc"
+    "Accept-Language": "en"
+  }
 }
+
 Record "1 row": message {
   name: "Ada"
   plan: "free"
   visits: 41
 }
+
+Reply "200 OK": message {
+  headers {
+    "Content-Type": "application/json"
+    "Cache-Control": "max-age=60"
+  }
+  body {
+    name: "Ada"
+    plan: "free"
+  }
+}
+
 # A window to look inside them
 Lens: inspector
 
@@ -29,18 +45,22 @@ step "Someone opens their profile" {
   send Request from User to API
   inspect Request via Lens
 }
+
 # A simple message is only a label
 step "The API looks it up" { send "SELECT" from API to DB }
+
 step "The database finds the record" {
   send Record from DB to API
   inspect Record via Lens
 }
+
 step "The API counts the visit" {
   set Record.visits = 42
   highlight Record.visits
 }
+
 step "The API saves a copy, and replies" {
-  close Lens
   send "response" from API to Cache
-  send "200 OK" from API to User
+  send Reply from API to User
+  inspect Reply via Lens
 }

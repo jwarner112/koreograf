@@ -19,13 +19,29 @@ Cache: database
 
 # Messages with something inside
 Request "GET /profile": message {
-  user: "ada"
-  format: "JSON"
+  params { fields: "name, plan" }
+  headers {
+    Authorization: "Bearer abc"
+    "Accept-Language": "en"
+  }
 }
+
 Record "1 row": message {
   name: "Ada"
   plan: "free"
 }
+
+Reply "200 OK": message {
+  headers {
+    "Content-Type": "application/json"
+    "Cache-Control": "max-age=60"
+  }
+  body {
+    name: "Ada"
+    plan: "free"
+  }
+}
+
 # A window to look inside them
 Lens: inspector
 
@@ -39,24 +55,29 @@ step "Someone opens their profile" {
   send Request from User to API
   inspect Request via Lens
 }
+
 # A simple message is only a label
 step "The API looks it up" { send "SELECT" from API to DB }
+
 step "The database finds the record" {
   send Record from DB to API
   inspect Record via Lens
 }
+
 step "The API saves a copy, and replies" {
-  close Lens
   send "response" from API to Cache
-  send "200 OK" from API to User
+  send Reply from API to User
+  inspect Reply via Lens
 }
 ```
 
-![A person, an API, a database and a cache, joined by lines. A request travels to the API while a window lists what is in it. The API asks the database, and the window changes to the record that comes back. Then the window closes, and one message goes to the cache while another goes to the person.](draw-a-system-diagram/1-starter.svg)
+![A person, an API, a database and a cache, joined by lines. A request travels to the API while a window lists what is in it. The API asks the database, and the window changes to the record that comes back. Then one message goes to the cache while the reply goes to the person, and the window shows its headers and body.](draw-a-system-diagram/1-starter.svg)
 
 - The first line says what kind of drawing this is, and gives it a title.
 - Next come the parts. Each has a name and a shape: `person`, `service`, `database` or `queue`.
-- `Request` and `Record` are messages with something inside. Each has a label in quotes after its name, and properties in braces.
+- `Request`, `Record` and `Reply` are messages with something inside. Each has a label in quotes after its name, and properties in braces.
+- `params`, `headers` and `body` are sections, which group properties. You choose their names, and they have no colon.
+- A property's name goes in quotes if it is not a single word, as in `"Content-Type"`.
 - `Lens` is an inspector, a window that shows what is inside a part or a message.
 - `User <-> API` draws a line with an arrowhead at both ends, and `API -> Cache` with one. You never say where anything goes:
   koreograf arranges it.
@@ -68,7 +89,7 @@ step "The API saves a copy, and replies" {
 `send "response" from API to Cache`. Declare a message only to look inside it, change it or send it again.
 
 `inspect Request via Lens` opens the window. It stays open until you point it at something else, as the third step does, or
-`close` it.
+close it with `close Lens`.
 
 The buttons below the drawing go back a step, play or pause, and go forward a step. You can also drag the bar.
 
@@ -127,14 +148,30 @@ Cache: database
 
 # Messages with something inside
 Request "GET /profile": message {
-  user: "ada"
-  format: "JSON"
+  params { fields: "name, plan" }
+  headers {
+    Authorization: "Bearer abc"
+    "Accept-Language": "en"
+  }
 }
+
 Record "1 row": message {
   name: "Ada"
   plan: "free"
   visits: 41
 }
+
+Reply "200 OK": message {
+  headers {
+    "Content-Type": "application/json"
+    "Cache-Control": "max-age=60"
+  }
+  body {
+    name: "Ada"
+    plan: "free"
+  }
+}
+
 # A window to look inside them
 Lens: inspector
 
@@ -148,32 +185,43 @@ step "Someone opens their profile" {
   send Request from User to API
   inspect Request via Lens
 }
+
 # A simple message is only a label
 step "The API looks it up" { send "SELECT" from API to DB }
+
 step "The database finds the record" {
   send Record from DB to API
   inspect Record via Lens
 }
+
 step "The API counts the visit" {
   set Record.visits = 42
   highlight Record.visits
 }
+
 step "The API saves a copy, and replies" {
-  close Lens
   send "response" from API to Cache
-  send "200 OK" from API to User
+  send Reply from API to User
+  inspect Reply via Lens
 }
-step "They open it again" { send Request from User to API }
+
+step "They open it again" {
+  send Request from User to API
+  inspect Request via Lens
+}
+
 step "The API tries the cache first" { send "GET" from API to Cache }
+
 step "This time it is there" {
   mark Cache
   send Record from Cache to API
   inspect Record via Lens
 }
+
 step "The database had nothing to do" {
   close Lens
   highlight DB
-  send "200 OK" from API to User
+  send Reply from API to User
 }
 ```
 

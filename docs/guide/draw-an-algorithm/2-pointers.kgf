@@ -7,11 +7,13 @@ j: pointer at a[1]
 
 # Each step has a caption, then what happens
 step "Is 2 smaller than 5? Yes" { highlight a[0], a[1] }
+
 step "Swap them" {
   highlight a[1]
   swap a[0], a[1]
   point j at a[0]
 }
+
 step "Next: insert 8" {
   point i at a[2]
   point j at a[2]

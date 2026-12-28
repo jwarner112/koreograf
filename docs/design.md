@@ -141,6 +141,8 @@ The agreed direction, from before a second mode exists. **(user)**
   rather than a type of message for each protocol, since HTTP, queues and remote calls each have their own parts. A section has no colon because it is not
   a value, which leaves `key: { ... }` free. It is only a name beside each property (`Structure.Sections`), so marking
   one marks its properties. Properties outside sections come first, or they would look like a part of the section above them.
+- **A property's name with a hyphen goes in quotes**, as in `"Idempotency-Key"`. Allowing hyphens only there was considered on 2026-12-28,
+  but one rule for all names is more consistent. **(user)**
 - Components, messages and inspectors **share one set of names**, so `Order.status` means one thing.
 - Windows go below a system that is wider than it is tall, and otherwise beside it.
 

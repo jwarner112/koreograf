@@ -33,7 +33,7 @@ lines that share their ends, drawn as one (`no | maybe`), and lines from a box t
 test, because browsers take over the focus **(user)**. See [design.md](design.md#flowcharts).
 
 **`system` is published**, and drew correctly in the live playground on 2026-12-25. The cheat sheet has a Systems section, and
-every snippet there and in the README is a whole file, which tests check **(user)**. Weights in a graph now move off
+every snippet there is a whole file, which tests check **(user)**. Weights in a graph now move off
 crossings by themselves **(user)**. Nothing is half finished.
 
 **`message` and `inspect` are built**: flat properties on components and messages, and inspectors
@@ -150,7 +150,8 @@ in this order:
 - [x] A playground, `playground.html`: type notation, press Draw, and see the drawing or where the error is. It draws
       on the button, or once a second with Auto-render ticked **(user)**, and has a starter for each mode and buttons to download the SVG and to share a link to the steps **(user)**. `cmd/playground` is the compiler as WebAssembly; `build.sh` builds it, here and in the workflow.
       The text editor is CodeMirror, chosen by the user. It suggests words and declared names, from `suggest.js`
-- [ ] Moving the syntax details from the README to the cheat sheet, so that the README can shrink
+- [x] Moving the syntax details from the README to the cheat sheet, the Go API to `docs/recording.md`, and the rest to `docs/development.md`, with
+      a new README **(user)**
 - [ ] A workbook, set aside by the user for later: write the steps by hand, then check them. Insertion sort first, then
       reversing a list, search tree insert, Dijkstra, and recording Go code last. Proposed, not agreed: run it in the browser
       with the playground's editor and a Check button, comparing against a stored solution that a test keeps equal to the
@@ -350,11 +351,16 @@ Asked for by the user, for later. Nothing is designed yet.
 
 Notes for whoever builds them, none discussed with the user:
 
-- `urfave/cli` would be the first library. `CLAUDE.md` and the README both say that there are none, so update them.
+- `urfave/cli` would be the first library. `CLAUDE.md` and `docs/development.md` both say that there are none, so update them.
 - `koreograf.Main` in `main.go` adds `-o` and `-check` to recorded programs, and is part of the package itself. Using
   the library there would pass it on to everyone who records an algorithm, so perhaps only `cmd/` should use it.
 - The language server needs the syntax tree above, to report every error and to know where each name was declared.
 - The extension needs the language server first. Simple syntax highlighting needs neither, but should follow the grammar.
+
+## Binaries
+
+`.github/workflows/binaries.yml` compiles the command for Linux, macOS, Windows and WebAssembly (WASI) on each push to `main` and each pull request, with
+the commit as its version **(user)**. Pushing a version tag publishes them as a public release **(user)**. The first is `v0.0.1-alpha.2`.
 
 ## TODO: Go API
 

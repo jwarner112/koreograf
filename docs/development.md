@@ -1,0 +1,75 @@
+# Developing koreograf
+
+koreograf is written in Go, and uses only its standard library. [design.md](design.md) says why things are the way they are, and
+[progress.md](progress.md) what is done and what is left.
+
+## Contents
+
+- [Building and testing](#building-and-testing)
+- [What GitHub builds](#what-github-builds)
+- [Checking browsers](#checking-browsers)
+- [How the code fits together](#how-the-code-fits-together)
+
+## Building and testing
+
+You need the Go version in [go.mod](../go.mod), and npm for the playground.
+
+```sh
+sh build.sh                      # draws everything again, builds the playground, and runs every test
+go vet ./... && go test ./...    # quicker, while working
+```
+
+Finish every change with `build.sh`: the SVGs are generated, and committed with what they are drawn from.
+
+## What GitHub builds
+
+| Workflow | When | What |
+|---|---|---|
+| [Guides](../.github/workflows/pages.yml) | each push to `main` | runs `build.sh`, then publishes `docs/guide` at <https://jwarner112.github.io/koreograf/> |
+| [Binaries](../.github/workflows/binaries.yml) | each push to `main` or of a version tag, and pull requests | runs the tests, then compiles the command for Linux, macOS, Windows and WebAssembly. For a tag, also publishes a release |
+
+The binaries are kept with their run for a limited time, under "Artifacts".
+
+To publish [a release](https://github.com/jwarner112/koreograf/releases) with the binaries attached, push a tag that starts with `v`. One with
+a hyphen, such as `v0.0.1-alpha.2`, is a pre-release. Never move a tag that was pushed: Go keeps the first copy it sees of each version.
+
+The WebAssembly binary is the same command for WASI runtimes, such as wasmtime. The playground has its own, made by
+`cmd/playground/build.sh` for browsers.
+
+`koreograf -version` prints the commit that a binary was built from. The workflow sets it, as you can:
+
+```sh
+go build -ldflags "-X main.version=$(git rev-parse HEAD)" ./cmd/koreograf
+```
+
+Without that, it prints the version that Go records by itself, which also contains the commit, or `(devel)` with `go run`.
+
+## Checking browsers
+
+```sh
+go run ./cmd/browsercheck                              # every example, in Firefox and Safari
+go run ./cmd/browsercheck -browsers firefox my.svg     # one browser, chosen files
+go run ./cmd/browsercheck -browsers ios                # Safari on an iOS simulator
+```
+
+At every step, and halfway through every movement, it compares what the browser shows with the values in the file. It then uses the
+controls with a simulated mouse and keyboard, and checks `<img>` and `<object>` embeds.
+
+- **Firefox** runs without a window.
+- **Safari** needs "Allow remote automation" turned on in the Developer section of its settings. Quit Safari first, because recent
+  versions only accept automation if the check starts them. It opens a window that has to stay in front, so leave the Mac alone for the
+  40 seconds or so that each of Safari and `ios` takes.
+- **`ios`** needs Xcode with an iOS simulator, and a Mac Safari at least as new as the simulator's iOS. It uses touch instead of the
+  mouse. Start a simulator first, and if several are running, choose one with `-simulator "iPhone 18 Pro"`.
+
+`examples/index.html` compares the ways to embed a drawing. Serve it over HTTP.
+
+## How the code fits together
+
+- `syntax*.go` reads the notation into a tree, as the [grammar](../grammar) describes. `parse*.go` turns the tree into a `Scene`
+  (`scene.go`): a full snapshot per step.
+- `record*.go`, `rows.go`, `nodes.go`, `hash.go` and `matrix.go` build the same `Scene` from running Go code, and `check.go` compares
+  two of them.
+- `graph.go` holds the graph layouts, and `layout.go` places every cell in every snapshot.
+- `render*.go` compares consecutive snapshots to produce SMIL animations.
+- `player.js` only controls playback.

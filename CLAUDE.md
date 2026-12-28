@@ -4,10 +4,13 @@ Compiles a small step notation, or a recorded Go algorithm, into one self-contai
 animated SVG. Its purpose is **explaining how things work, step by step**: algorithms and data structures, and
 whole systems.
 
-Read next: [README.md](README.md) for the notation and Go API,
+Read next: [README.md](README.md) for an overview, [docs/guide/cheat-sheet.md](docs/guide/cheat-sheet.md) for the notation,
+[docs/recording.md](docs/recording.md) for the Go API, [docs/development.md](docs/development.md) for building and browser checks,
 [docs/progress.md](docs/progress.md) for status and what is left, and
 [docs/design.md](docs/design.md) before changing how anything works. The guides for users are in `docs/guide`, which
-`.github/workflows/pages.yml` publishes to GitHub Pages. `TestGuides` checks that their `kgf` blocks match their drawings.
+`.github/workflows/pages.yml` publishes to GitHub Pages. `TestGuides` checks that their `kgf` blocks, and those of the
+README, match their drawings. The README stays short: details of the notation go in the cheat sheet, and of the Go API in `docs/recording.md`.
+`.github/workflows/binaries.yml` compiles the command, with the commit as its version.
 
 ## Rules from the user
 
@@ -66,7 +69,7 @@ Every file starts with a mode. `algorithm` holds every structure; in Go it is `N
 3. Draw it, and teach `check.go` to compare it and describe it in the notation's own words.
 4. Test that the recorder and the notation build an identical `Scene` (`reflect.DeepEqual`), as the existing `TestRecorded...` tests do.
 5. Add an example in its own folder, `examples/name/name.kgf`, with any Go version in `main.go` beside it.
-   Add any new words to `docs/guide/playground/suggest.js`, update the README, run `build.sh`, and look at the result in a browser.
+   Add any new words to `docs/guide/playground/suggest.js`, update the cheat sheet and `docs/recording.md`, run `build.sh`, and look at the result in a browser.
 
 ## Things that are easy to break
 

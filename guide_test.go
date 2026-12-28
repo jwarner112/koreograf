@@ -14,13 +14,14 @@ import (
 // guidePart matches a block of notation, or a drawing.
 var guidePart = regexp.MustCompile("(?ms)^```kgf\n(.*?)^```$|^!\\[([^\\]]*)\\]\\(([^)]+)\\.svg\\)$")
 
-// Every block of notation in a guide must be part of the file that the next
+// Every block of notation in a guide or the README must be part of the file that the next
 // drawing is made from, so that readers who follow along get what is shown.
 func TestGuides(t *testing.T) {
 	files, _ := filepath.Glob("docs/guide/*.md")
 	if len(files) == 0 {
 		t.Fatal("no guides found")
 	}
+	files = append(files, "README.md")
 	for _, f := range files {
 		text, err := os.ReadFile(f)
 		if err != nil {
@@ -56,26 +57,6 @@ func TestGuides(t *testing.T) {
 		if len(blocks) > 0 {
 			t.Errorf("%s: no drawing follows this:\n%s", f, blocks[0])
 		}
-	}
-}
-
-// The README's snippets are whole files too, though most are not drawn beside it.
-func TestReadmeSnippets(t *testing.T) {
-	text, err := os.ReadFile("README.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	snippets := regexp.MustCompile("(?ms)^```text\n(.*?)^```$").FindAllStringSubmatch(string(text), -1)
-	if len(snippets) == 0 {
-		t.Fatal("no snippets found")
-	}
-	for _, m := range snippets {
-		s, err := Parse(m[1])
-		if err != nil {
-			t.Errorf("%v, in:\n%s", err, m[1])
-			continue
-		}
-		checkSVG(t, Render(s))
 	}
 }
 
@@ -277,6 +258,46 @@ func TestSkill(t *testing.T) {
 	for _, j := range append(slices.Clone(joints), "-") {
 		if !strings.Contains(string(text), "`"+j+"`") {
 			t.Errorf("the skill does not show the line %s", j)
+		}
+	}
+}
+
+// Links between the documents must lead to a file, and to a heading in it.
+func TestDocumentLinks(t *testing.T) {
+	files, _ := filepath.Glob("docs/*.md")
+	guides, _ := filepath.Glob("docs/guide/*.md")
+	files = append(append(files, guides...), "README.md", "CLAUDE.md")
+	headings := func(file string) []string {
+		text, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var ids []string
+		for _, m := range regexp.MustCompile(`(?m)^#+ (.*)$`).FindAllStringSubmatch(string(text), -1) {
+			id := regexp.MustCompile(`[^\w -]`).ReplaceAllString(strings.ToLower(m[1]), "")
+			ids = append(ids, strings.ReplaceAll(id, " ", "-"))
+		}
+		return ids
+	}
+	for _, f := range files {
+		text, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range regexp.MustCompile(`\]\(([^)\s]+)\)`).FindAllStringSubmatch(string(text), -1) {
+			if strings.Contains(m[1], "://") {
+				continue
+			}
+			path, id, _ := strings.Cut(m[1], "#")
+			target := f
+			if path != "" {
+				target = filepath.Join(filepath.Dir(f), path)
+			}
+			if _, err := os.Stat(target); err != nil {
+				t.Errorf("%s: %v", f, err)
+			} else if id != "" && !slices.Contains(headings(target), id) {
+				t.Errorf("%s: a link to %s leads nowhere", f, m[1])
+			}
 		}
 	}
 }

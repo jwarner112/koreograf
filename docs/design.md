@@ -15,6 +15,7 @@ rest were implementation choices and can be revisited.
   separate web player that includes the compiler. The guides' playground is that: the SVGs themselves still compute nothing.
 - The playground compiles in a worker, and gives up after 5 seconds or 2 MB, because one extra digit in a size can ask
   for a drawing that would freeze the page.
+- **A binary's version is its commit**, for now. **(user)** The workflow sets it with `-ldflags`, in releases too. Otherwise `-version` prints what Go records.
 - **Building the playground is part of the build**, not a step of its own. **(user)** `build.sh` draws every example again,
   builds the playground, and fails unless the playground draws them all the same way. The published site is built by it too.
 - Its editor is **CodeMirror**. **(user)** The site serves it, rather than another company's server, because the page says that
@@ -27,7 +28,7 @@ rest were implementation choices and can be revisited.
   the list, so that Enter starts a new line. Tab still leaves the editor, except while filling in a new step.
 
 - **The site leads with the playground, not the Go recorder.** **(user)** Its front page is brief, and its tutorials are use cases in
-  the first person, such as "I want to draw a flowchart", followed in the playground. The recorder is described in the README.
+  the first person, such as "I want to draw a flowchart", followed in the playground. The recorder is described in [recording.md](recording.md).
 - Each tutorial begins with the playground's starter for its mode, and `playground.html#system` opens with that starter. A test
   keeps them the same.
 - **`playground.html#diagram=` opens with the steps in the address**, as base64, and draws them. **(user)** It is for AIs, which can then get an

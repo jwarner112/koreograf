@@ -39,11 +39,12 @@ go run ./cmd/koreograf -o out.svg steps.kgf
 
 ## Basics
 
+- Save notation in a file that ends in `.kgf`.
 - The first line is `algorithm`, `system` for a [system](#systems), or `flowchart` for a [flowchart](#flowcharts). Add a title to show it, as in `algorithm "Sorting"`.
 - Declare structures and pointers first, then write the steps.
 - A step is `step "Caption" { actions }`. Its actions apply in order, then animate together, so a step cannot
   copy from a cell that it has already changed.
-- Put each action on its own line, or put `;` between them.
+- Put each action on its own line, or put `;` between them. A line that ends in a comma goes on in the next.
 - Everything is declared as `name: type`. A name is one word that starts with a letter, without hyphens, such as `order_api`.
 - Values are numbers or `"text in quotes"`. A word without quotes is always a name. `_` means nothing is there, and `""` leaves a value blank.
 - `[ ]` holds positions, and `{ }` holds names.
@@ -89,6 +90,8 @@ step "Unmark it" { unmark a[0] }
 ![The 5 is marked, stays marked while the 8 lights up, and is then unmarked.](cheat-sheet/mark.svg)
 
 </div>
+
+Highlights and marks belong to the value, so they follow it through swaps. They also work on nodes, and on the edges of a graph.
 
 ### Mark in a color
 
@@ -208,8 +211,8 @@ step "Past the end" {
 
 </div>
 
-A pointer may sit one cell before or after a row. In lists, trees, graphs and hash tables, `point p at _` points it at
-nothing.
+A pointer may sit one cell before or after a row, as in `a[-1]`, but cannot leave a matrix. In lists, trees, graphs and hash tables, `point p at _` points it at
+nothing, which is drawn as a box marked `null`.
 
 ## Arrays and matrices
 
@@ -254,7 +257,8 @@ step "Empty one" { set t[1] = _ }
 
 </div>
 
-`buf: array[8]` makes 8 empty cells.
+`buf: array[8]` makes 8 empty cells. Only arrays have them. They can be highlighted, marked, pointed at and swapped, but not copied
+from. For an underscore, write `"_"` in quotes.
 
 ### Matrix
 
@@ -277,7 +281,8 @@ step "Copy it down" {
 
 </div>
 
-`d: matrix[4][4]` is blank, and `z: matrix[2][3] = 0` starts filled.
+`d: matrix[4][4]` is blank, and `z: matrix[2][3] = 0` starts filled. Write `""` to leave one cell blank. A pointer
+can start at `m[0][2]`.
 
 ### Range in a matrix
 
@@ -321,6 +326,8 @@ step "Pop" { pop s }
 
 </div>
 
+`push` takes a value, or a cell to copy one from, as in `push s a[0]`.
+
 ### Queue
 
 <div class="pair" markdown="1">
@@ -338,7 +345,8 @@ step "Leave the front" { pop q }
 
 </div>
 
-The ends are `q[front]` and `q[back]`.
+The ends are `q[front]` and `q[back]`. A pointer into a stack or queue follows its element as others come and go. Move it away before
+removing that element.
 
 ### Queue, in the middle
 
@@ -379,7 +387,7 @@ step "Drop the last" { pop h }
 
 </div>
 
-`pop` removes the last cell. Keeping the heap in order is up to you.
+A heap is an array, drawn as a row and as a tree. `pop` removes the last cell. Keeping the heap in order is up to you.
 
 ## Lists and trees
 
@@ -405,6 +413,7 @@ step "Line them up" { tidy l }
 </div>
 
 You make up the names of nodes, and they are never shown. A name stays the same when the value changes.
+List nodes stay where they are until `tidy` lines them up in link order.
 
 ### Remove from a list
 
@@ -473,7 +482,10 @@ step "Serve 3" { point next at l{b} }
 </div>
 
 A label in quotes after a name is for readers, and steps still use the name. Every structure and pointer can have one, and so can the
-nodes of lists, trees, hash tables and graphs. A label stays with its node when values are swapped.
+nodes of lists, trees, hash tables and graphs. A label stays with its node when values are swapped, and cannot change during steps.
+
+The label of a structure or pointer is shown instead of its name. Nodes have theirs above them in small text, except in
+[a graph](#label-a-graphs-nodes), where it is inside until the node shows a value.
 
 ## Hash tables
 
@@ -499,6 +511,9 @@ step "Put 7 at the front" {
 ![Bucket 1 lights up, then a node holding 7 joins the front of its chain, before the 4.](cheat-sheet/hash.svg)
 
 </div>
+
+You work out the bucket yourself. `set h[1] = _` empties one. Chains arrange themselves when links change, and a node that no bucket leads
+to waits in a row below.
 
 ### Keys with values
 
@@ -551,7 +566,7 @@ step "New weight" {
 
 </div>
 
-`A-B` goes both ways, and `B->C` goes one way. In steps, `from` and `to` name an edge, whichever it is. Edges can also be [thick, dashed,
+`A-B` goes both ways, and `B->C` goes one way. A node without edges is listed by itself, and `A: 0` starts one with a value. In steps, `from` and `to` name an edge, whichever it is. Edges can also be [thick, dashed,
 dotted or moving](#style-a-line), but only a system has lines that go both ways.
 
 ### Add and remove edges
@@ -570,6 +585,9 @@ step "Remove" { remove g{from A to B} }
 ![An edge appears between C and D, then the edge between A and B disappears.](cheat-sheet/graph-edges.svg)
 
 </div>
+
+A new edge can have a weight, as in `new g{C-D} = 1`. `new g{E}` adds a node, and the graph is then laid out again. Otherwise nodes stay
+put.
 
 ### Label a graph's nodes
 
@@ -722,7 +740,7 @@ step "Reply" {
 </div>
 
 A message needs a line between the two parts, and follows its arrow: `->` lets it go one way, and `<->` or `-` either way. It is gone
-after its step. In one step, a line carries only one message each way.
+after its step. Steps last longer when there is more to read. In one step, a line carries only one message each way.
 
 The message can also come last, as in `send from API to DB "SELECT * FROM orders"`, which suits longer ones.
 
@@ -820,9 +838,10 @@ step "Done" {
 
 A part or a message can have properties: numbers, or text in quotes. An inspector shows them until you `close` it or point it at
 something else. Its line to a message is there only while the message travels. Declare several inspectors to compare things.
+Each keeps its place free while it is closed. Send a message before you inspect it, or in the same step.
 
 A message with a name can be sent more than once. Write one property as `Order.status`, or `Order."Content-Type"` if its name
-needs quotes. `highlight`, `mark` and `unmark` work on properties too.
+needs quotes. A name and its value can have 40 letters together. Parts, messages and inspectors share one set of names. `highlight`, `mark` and `unmark` work on properties too.
 
 ### Group properties into sections
 
@@ -1027,7 +1046,7 @@ Square brackets hold a position, counting from 0. Braces hold a node's name, or 
 |---|---|
 | `a[0]` | a cell of an array or heap, counting from 0 |
 | `a[last]`, `m[last][0]` | the last cell, or a matrix's last row or column |
-| `a[1..3]` | cells 1, 2 and 3, to highlight, mark or unmark |
+| `a[1..3]`, `a[1..last]` | cells 1, 2 and 3, or all from 1 on, to highlight, mark or unmark |
 | `a` | everything in a structure, to highlight, mark or unmark |
 | `m[0][2]` | row 0, column 2 of a matrix |
 | `s[top]`, `q[front]`, `q[back]` | the ends of a stack or queue |

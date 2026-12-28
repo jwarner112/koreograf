@@ -20,13 +20,17 @@ type propertiesSyntax struct {
 	closed bool
 }
 
-type propertySyntax struct{ key, value token }
+// propertySyntax is status: "new", or headers { Accept: "json" } if it has a section.
+type propertySyntax struct {
+	key, value token
+	section    *propertiesSyntax
+}
 
 // endsSyntax is A->B or any other line, or from A to B where a step names one.
 type endsSyntax struct{ from, joint, to token }
 
-// ownedSyntax is Order.status.
-type ownedSyntax struct{ owner, key token }
+// ownedSyntax is Order.status, or Order.headers.Accept if there is a second dot.
+type ownedSyntax struct{ owner, key, dot, inner token }
 
 // lineSyntax is API -> DB: "TLS".
 type lineSyntax struct {
@@ -136,7 +140,7 @@ func (r *reader) readDeclaration(name token) (*declarationSyntax, error) {
 	}
 	var err error
 	if r.isPunct("{") {
-		d.properties, err = r.readProperties(name.text)
+		d.properties, err = r.readProperties(name.text, false)
 	}
 	return d, err
 }
@@ -160,8 +164,8 @@ func (t token) noType(name, label token, example string) error {
 	return t.errorf("expected \":\" and a type, as in %s %s: %s; found %s", name.text, label.literal(), example, t)
 }
 
-// readProperties reads { item: "Lamp"; count: 2 }, which may span lines.
-func (r *reader) readProperties(owner string) (*propertiesSyntax, error) {
+// readProperties reads { item: "Lamp"; count: 2 }, which may span lines, and any sections in it.
+func (r *reader) readProperties(owner string, inSection bool) (*propertiesSyntax, error) {
 	open := r.next()
 	ps := &propertiesSyntax{}
 	for {
@@ -182,21 +186,38 @@ func (r *reader) readProperties(owner string) (*propertiesSyntax, error) {
 		if name, _ := r.hyphenated(key); name != "" && key.kind == ident {
 			return ps, key.errorf("a name cannot contain hyphens: write %q in quotes, or %s", name, strings.ReplaceAll(name, "-", "_"))
 		}
-		if err := r.punct(":"); err != nil {
-			return ps, err
+		item := &ps.items[len(ps.items)-1]
+		if r.isPunct("{") {
+			if inSection {
+				return ps, key.errorf("a section cannot be inside another: %s is already in %s", key.text, owner)
+			}
+			var err error
+			if item.section, err = r.readProperties(key.text, true); err != nil {
+				return ps, err
+			}
+		} else {
+			if err := r.punct(":"); err != nil {
+				return ps, err
+			}
+			if t := r.peek(); t.is("{") {
+				if inSection {
+					return ps, t.errorf("a property holds a number, or text in quotes, and sections go only one level deep")
+				}
+				return ps, t.errorf("a section has no colon: write %s { ... }", key.literal())
+			}
+			value, err := r.value()
+			if err != nil {
+				return ps, err
+			}
+			item.value = value
 		}
-		value, err := r.value()
-		if err != nil {
-			return ps, err
-		}
-		ps.items[len(ps.items)-1].value = value
 		if end := r.peek(); end.kind != newline && !r.isPunct("}") {
 			return ps, end.errorf("separate properties with \";\" or a new line; found %s", end)
 		}
 	}
 }
 
-// readOwned reads Order.status, whose owner has been taken already.
+// readOwned reads Order.status or Order.headers.Accept, whose owner has been taken already.
 func (r *reader) readOwned(owner token) (o ownedSyntax, err error) {
 	if owner.kind != ident {
 		return o, noContents(owner)
@@ -210,6 +231,18 @@ func (r *reader) readOwned(owner token) (o ownedSyntax, err error) {
 		return o, key.errorf("expected the name of a property, found %s", key)
 	}
 	o.key = key
+	if !r.isPunct(".") {
+		return o, nil
+	}
+	o.dot = r.next()
+	inner := r.next()
+	if inner.kind != ident && inner.kind != str {
+		return o, inner.errorf("expected the name of a property in %s, found %s", key.text, inner)
+	}
+	o.inner = inner
+	if t := r.peek(); t.is(".") {
+		return o, t.errorf("sections go only one level deep, as in %s.%s.%s", owner.text, key.literal(), inner.literal())
+	}
 	return o, nil
 }
 

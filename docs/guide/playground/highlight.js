@@ -70,7 +70,7 @@ function read(stream, state, before) {
   } else if (c === "{" && state.first === "step" && last === '"' && !open.length) {
     open.push("step");
     begin(state);
-  } else if (c === "{" && state.declares && mode !== "algorithm") {
+  } else if (c === "{" && (inside === "props" || (state.declares && mode !== "algorithm"))) {
     open.push("props");
     begin(state);
   } else if (c === "}" && separate(open)) {

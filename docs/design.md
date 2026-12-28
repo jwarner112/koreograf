@@ -135,8 +135,12 @@ The agreed direction, from before a second mode exists. **(user)**
 - It is **declared ahead**, so that the drawing keeps room for it, sized for the largest thing it ever shows. **(user)**
 - It **stays open until closed or pointed elsewhere**, like `mark`, so that a change can be watched in an open window. **(user)**
 - Its line to a message is drawn **only while the message travels**, since messages last one step. The window stays.
-- **Properties are flat**: names with numbers or quoted text. Deeper values can wait. **(user)** In the `Scene` they are a
-  structure (`KindProperties`) with the same name as its owner, so writing, highlights and marks need no special case.
+- **Properties are names with numbers or quoted text.** In the `Scene` they are a structure (`KindProperties`) with the same name
+  as its owner, so writing, highlights and marks need no special case.
+- **Sections group properties, one level deep**, for things like the headers and body of a request. **(user)** Their names are free,
+  rather than a type of message for each protocol, since HTTP, queues and remote calls each have their own parts. A section has no colon because it is not
+  a value, which leaves `key: { ... }` free. It is only a name beside each property (`Structure.Sections`), so marking
+  one marks its properties. Properties outside sections come first, or they would look like a part of the section above them.
 - Components, messages and inspectors **share one set of names**, so `Order.status` means one thing.
 - Windows go below a system that is wider than it is tall, and otherwise beside it.
 

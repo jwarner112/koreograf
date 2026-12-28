@@ -16,6 +16,7 @@ const (
 	windowMinW  = 160.0
 	windowTitle = 36.0 // height of its title
 	propertyH   = 26.0
+	sectionIn   = 12.0 // how far the properties in a section are indented
 	keyGap      = 16.0 // between a property's name and its value
 	titleRune   = 8.6  // estimated widths of a letter
 	keyRune     = 8.0
@@ -39,6 +40,25 @@ func (s *Scene) shows(inspector int) (out []int) {
 		}
 	}
 	return out
+}
+
+// rowOf is the row of a window that shows a property, counting the names of sections.
+func (st Structure) rowOf(i int) int {
+	row := i
+	for j := range i + 1 {
+		if st.begins(j) {
+			row++
+		}
+	}
+	return row
+}
+
+// indentOf is how far to indent a property.
+func (st Structure) indentOf(i int) float64 {
+	if st.sectionOf(i) == "" {
+		return 0
+	}
+	return sectionIn
 }
 
 // titleOf is the text of the component or message that a structure is inside.
@@ -65,9 +85,10 @@ func (l *layout) placeWindows(low, high point) {
 		for _, a := range shows {
 			st := l.s.Structures[a]
 			w.w = max(w.w, textWidth(l.s.titleOf(a), titleRune)+2*windowPad)
-			w.h = max(w.h, windowTitle+float64(len(st.Nodes))*propertyH+windowPad/2)
+			w.h = max(w.h, windowTitle+float64(st.rowOf(len(st.Nodes)-1)+1)*propertyH+windowPad/2)
 			for j, key := range st.Nodes {
-				w.keyW = max(w.keyW, textWidth(key, keyRune))
+				w.keyW = max(w.keyW, st.indentOf(j)+textWidth(key, keyRune))
+				w.w = max(w.w, textWidth(st.sectionOf(j), keyRune)+2*windowPad)
 				for _, f := range l.s.Frames {
 					valueW = max(valueW, textWidth(l.s.Values[f.Order[a][j]], keyRune))
 				}
@@ -204,9 +225,14 @@ func (r *renderer) inspectors() {
 	}
 }
 
-// property draws one row of a window: a name, and each value it ever has.
+// property draws one row of a window: a name, and each value it ever has. The name of a
+// section goes above the first of its properties.
 func (r *renderer) property(w window, a, i int) {
-	y := windowTitle + float64(i)*propertyH
+	st := r.s.Structures[a]
+	y := windowTitle + float64(st.rowOf(i))*propertyH
+	if st.begins(i) {
+		fmt.Fprintf(r, `<text class="section" x="%s" y="%s">%s</text>`+"\n", num(windowPad), num(y-propertyH/2), esc(st.sectionOf(i)))
+	}
 	var glow []float64
 	var marked []Color
 	var values []int
@@ -227,7 +253,7 @@ func (r *renderer) property(w window, a, i int) {
 		r.WriteString("</rect>")
 	}
 	middle := num(y + propertyH/2)
-	fmt.Fprintf(r, `<text class="key" x="%s" y="%s">%s</text>`, num(windowPad), middle, esc(r.s.Structures[a].Nodes[i]))
+	fmt.Fprintf(r, `<text class="key" x="%s" y="%s">%s</text>`, num(windowPad+st.indentOf(i)), middle, esc(st.Nodes[i]))
 	for _, id := range values {
 		keys := r.spells(r.framesWhere(func(f Frame) bool { return f.Order[a][i] == id }))
 		fmt.Fprintf(r, `<text x="%s" y="%s" opacity="%s">%s`, num(windowPad+w.keyW+keyGap), middle, num(keys[0].v), esc(r.s.Values[id]))

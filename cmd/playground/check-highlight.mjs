@@ -30,6 +30,8 @@ const cases = [
   [system, "API: service", "API:new service:type"],
   [system, 'DB "Postgres": database {\n  rows: 41\n  "a b": "c"\n}\nLens: inspector', 'DB:new "Postgres":string database:type rows:property 41:number "a b":property "c":string Lens:new inspector:type'],
   [system, 'Order: message { status: "new"; service: 1 }', 'Order:new message:type status:property "new":string service:property 1:number'],
+  [system, 'M: message {\n  a: 1\n  headers { mark: 2; "b c": "d" }\n  body {\n    e: 3\n  }\n}\nA: service', 'M:new message:type a:property 1:number headers:property mark:property 2:number "b c":property "d":string body:property e:property 3:number A:new service:type'],
+  [system, step("mark M.headers.a red"), 'step:keyword "x":string mark:keyword M:name headers:property a:property red:atom'],
   [system, "step \"Q\": queue { mark: 1 }\nstep -> API: \"yes\"", 'step:new "Q":string queue:type mark:property 1:number step:name API:name "yes":string'],
   [system, "User <-> API\nA-B", "User:name API:name A:name B:name"],
   [system, "layout layers from User", "layout:keyword layers:keyword from:keyword User:name"],

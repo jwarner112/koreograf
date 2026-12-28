@@ -81,16 +81,17 @@ var kindNames = map[Kind]string{
 // a bucket is a node whose next is the first in its chain. A heap is an array that is also drawn
 // as the tree its indexes imply.
 type Structure struct {
-	Name    string
-	Label   string // what an algorithm shows instead of the name, or empty
-	Kind    Kind
-	Nodes   []string         // node names, in creation order, or the names of properties; else nil
-	Labels  []string         // of an algorithm's nodes, for readers: each is empty or goes with the node, whatever its value
-	Edges   []Edge           // of a graph, in creation order
-	Buckets int              // of a hash table: its first nodes, which hold no value
-	Columns int              // of a matrix, whose cells are in order row by row
-	Answers [][]string       // of a flowchart: the labels that share each edge, which is drawn once; else nil
-	Shapes  []ComponentShape // of a system's components or a flowchart's boxes, by node; else nil
+	Name     string
+	Label    string // what an algorithm shows instead of the name, or empty
+	Kind     Kind
+	Nodes    []string         // node names, in creation order, or the names of properties; else nil
+	Labels   []string         // of an algorithm's nodes, for readers: each is empty or goes with the node, whatever its value
+	Edges    []Edge           // of a graph, in creation order
+	Buckets  int              // of a hash table: its first nodes, which hold no value
+	Sections []string         // of properties: the section that each is in, or empty; nil if there are none
+	Columns  int              // of a matrix, whose cells are in order row by row
+	Answers  [][]string       // of a flowchart: the labels that share each edge, which is drawn once; else nil
+	Shapes   []ComponentShape // of a system's components or a flowchart's boxes, by node; else nil
 }
 
 // Links are the node indexes that a node points to, or none.

@@ -64,20 +64,59 @@ func (p *parser) whatIs(name string) string {
 }
 
 func (p *parser) properties(owner string, ps *propertiesSyntax) error {
-	var keys, values []string
-	for _, item := range ps.items {
-		if slices.Contains(keys, item.key.text) {
-			return item.key.errorf("%s already has a property called %s", owner, item.key)
-		}
+	var keys, values, sections []string
+	named := map[string]string{} // what each name outside a section stands for
+	var last token               // the newest section
+	add := func(item propertySyntax, section string) error {
 		if err := fits(item.key.text, item.value); err != nil {
 			return err
 		}
-		keys, values = append(keys, item.key.text), append(values, item.value.text)
+		keys, values, sections = append(keys, item.key.text), append(values, item.value.text), append(sections, section)
+		return nil
+	}
+	for _, item := range ps.items {
+		key := item.key
+		if what := named[key.text]; what != "" {
+			return key.errorf("%s already has a %s called %s", owner, what, key)
+		}
+		if item.section == nil {
+			if !item.value.found() {
+				return errCut
+			}
+			if last.found() {
+				return key.errorf("put %s before the section %s, or it would look like a part of it", key.text, last.text)
+			}
+			named[key.text] = "property"
+			if err := add(item, ""); err != nil {
+				return err
+			}
+			continue
+		}
+		if key.text == "" {
+			return key.errorf("a section needs a name, as in headers { ... }")
+		}
+		if n := utf8.RuneCountInString(key.text); n > longestProperty {
+			return key.errorf("this is too long to show: it has %d letters, and %d fit, so shorten it", n, longestProperty)
+		}
+		named[key.text], last = "section", key
+		inside := map[string]bool{}
+		for _, item := range item.section.items {
+			if inside[item.key.text] {
+				return item.key.errorf("%s already has a property called %s", key.text, item.key)
+			}
+			inside[item.key.text] = true
+			if err := add(item, key.text); err != nil {
+				return err
+			}
+		}
 	}
 	if !ps.closed {
 		return errCut
 	}
-	p.scene.addProperties(owner, keys, values)
+	if !last.found() {
+		sections = nil
+	}
+	p.scene.addProperties(owner, keys, values, sections)
 	return nil
 }
 
@@ -95,21 +134,74 @@ func fits(key string, value token) error {
 	return nil
 }
 
-// property finds Order.status.
-func (p *parser) property(o ownedSyntax) (Cell, error) {
+// owned finds Order.status, Order.headers.Accept, or everything in the section Order.headers.
+// It also reports whether it is a whole section.
+func (p *parser) owned(o ownedSyntax) (cells []Cell, section bool, err error) {
 	a, err := p.contents(o.owner)
 	if err != nil {
-		return Cell{}, err
+		return nil, false, err
 	}
 	if !o.key.found() {
-		return Cell{}, errCut
+		return nil, false, errCut
 	}
-	keys := p.scene.Structures[a].Nodes
-	i := slices.Index(keys, o.key.text)
-	if i == none {
-		return Cell{}, p.unlessName(o.key.errorf("%s has no property called %s: it has %s", o.owner.text, o.key.text, strings.Join(keys, ", ")), o.owner.text)
+	st, owner, key := p.scene.Structures[a], o.owner.text, o.key
+	fail := func(t token, format string, args ...any) ([]Cell, bool, error) {
+		return nil, false, p.unlessName(t.errorf(format, args...), owner)
 	}
-	return Cell{a, i}, nil
+	// find looks for a property in one section, or outside them all.
+	find := func(name, section string) int {
+		for _, i := range st.inSection(section) {
+			if st.Nodes[i] == name {
+				return i
+			}
+		}
+		return none
+	}
+	loose := find(key.text, "")
+	var inside []int
+	if key.text != "" {
+		inside = st.inSection(key.text)
+	}
+	if !o.dot.found() {
+		if loose != none {
+			return []Cell{{a, loose}}, false, nil
+		}
+		for _, i := range inside {
+			cells = append(cells, Cell{a, i})
+		}
+		if cells != nil {
+			return cells, true, nil
+		}
+		if i := slices.Index(st.Nodes, key.text); i != none {
+			return fail(key, "%s is in a section: write %s.%s.%s", key.text, owner, nodeText(st.sectionOf(i)), nodeText(key.text))
+		}
+		var has []string
+		for i, name := range st.Nodes {
+			if section := st.sectionOf(i); section == "" {
+				has = append(has, name)
+			} else if st.begins(i) {
+				has = append(has, section)
+			}
+		}
+		return fail(key, "%s has no property called %s: it has %s", owner, key.text, strings.Join(has, ", "))
+	}
+	if inside == nil {
+		if loose != none {
+			return fail(key, "%s is a property, not a section, so nothing is inside it", key.text)
+		}
+		return fail(key, "%s has no section called %s", owner, key.text)
+	}
+	if !o.inner.found() {
+		return nil, false, errCut
+	}
+	if i := find(o.inner.text, key.text); i != none {
+		return []Cell{{a, i}}, false, nil
+	}
+	var has []string
+	for _, i := range inside {
+		has = append(has, st.Nodes[i])
+	}
+	return fail(o.inner, "%s has no property called %s: it has %s", key.text, o.inner.text, strings.Join(has, ", "))
 }
 
 // contents finds what is inside a component or message.
@@ -190,7 +282,15 @@ func (p *parser) systemEmphasis(how emphasis, s *emphasisSyntax, f *Frame) error
 	var cells []Cell
 	var edges []*EdgeState
 	for _, part := range s.parts {
-		c, e, err := p.part(part)
+		if part.owned.owner.found() {
+			owned, _, err := p.owned(part.owned)
+			if err != nil {
+				return err
+			}
+			cells = append(cells, owned...)
+			continue
+		}
+		c, e, err := p.part(part.ends)
 		if err != nil {
 			return err
 		}
@@ -204,22 +304,18 @@ func (p *parser) systemEmphasis(how emphasis, s *emphasisSyntax, f *Frame) error
 	return nil
 }
 
-// part finds something to highlight or mark: a component, a property such as
-// DB.rows, or a line such as A->B. The line is none except for a line.
-func (p *parser) part(s partSyntax) (Cell, int, error) {
-	if s.owned.owner.found() {
-		c, err := p.property(s.owned)
-		return c, none, err
-	}
-	first := s.ends.from
+// part finds a component to highlight or mark, or a line such as from A to B. The
+// line is none except for a line.
+func (p *parser) part(ends endsSyntax) (Cell, int, error) {
+	first := ends.from
 	if first.found() && p.whatIs(first.text) == "a message" {
 		return Cell{}, none, p.unlessName(first.errorf("%s is a message: name one of its properties, as in %s.status", first.text, first.text), first.text)
 	}
-	if !s.ends.joint.found() {
+	if !ends.joint.found() {
 		i, err := p.known(first)
 		return Cell{0, i}, none, err
 	}
-	e, err := p.between(s.ends)
+	e, err := p.between(ends)
 	if err != nil {
 		return Cell{}, none, err
 	}
@@ -255,14 +351,19 @@ func (p *parser) systemAction(s statement, f *Frame) error {
 }
 
 func (p *parser) setProperty(s *setSyntax) error {
-	c, err := p.property(s.owned)
+	cells, section, err := p.owned(s.owned)
 	if err != nil {
 		return err
 	}
-	if err := fits(s.owned.key.text, s.value); err != nil {
+	owner, name := s.owned.owner.text, p.scene.Structures[cells[0].Structure].Nodes[cells[0].Index]
+	if section {
+		key := s.owned.key
+		return p.unlessName(key.errorf("%s is a section: name one of its properties, as in %s.%s.%s", key.text, owner, nodeText(key.text), nodeText(name)), owner)
+	}
+	if err := fits(name, s.value); err != nil {
 		return err
 	}
-	p.scene.write(c, s.value.text, none)
+	p.scene.write(cells[0], s.value.text, none)
 	return nil
 }
 

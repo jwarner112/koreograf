@@ -19,7 +19,10 @@ Message   = name [ string ] ":" "message" [ Properties ] .       // or the text 
 Inspector = name ":" "inspector" .
 Line      = name ( OneWay | BothWays | NoWay ) name [ ":" Value ] .
 
-Properties = "{" { End } Property { End [ Property ] } "}" .
+// Properties may be grouped into sections, such as the headers and body of a request. A section
+// is a group, not a value, so it has no colon. It holds properties, never another section.
+Properties = "{" { End } ( Property | Section ) { End [ Property | Section ] } "}" .
+Section    = Key "{" { End } Property { End [ Property ] } "}" .
 Property   = Key ":" Value .
 Key        = name | string .
 
@@ -42,4 +45,4 @@ SystemMark      = "mark" SystemParts [ Color ] .
 SystemUnmark    = "unmark" [ SystemParts ] .                    // everything, if it names nothing
 SystemParts     = SystemPart { "," Breaks SystemPart } .
 SystemPart      = name | Owned | Route .                        // a line, whatever it looks like
-Owned           = name "." Key .                                // a property, as in Order.status
+Owned           = name "." Key [ "." Key ] .                    // a property, as in Order.status or Order.headers.Accept, or a section

@@ -56,6 +56,7 @@ ROOT .window { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
 ROOT .rule { fill: none; stroke: var(--line); }
 ROOT .inspector text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; dominant-baseline: central; }
 ROOT .inspector .heading { font-size: 14px; font-weight: 600; }
+ROOT .inspector .section { font-weight: 600; }
 ROOT .inspector .key { fill: var(--muted); }
 ROOT .inspector .mark, ROOT .inspector .glow { stroke-width: 1.5; }
 ROOT .pointer path { fill: var(--accent); }

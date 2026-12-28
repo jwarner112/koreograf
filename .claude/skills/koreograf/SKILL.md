@@ -180,7 +180,10 @@ step "The queue is stuck" { mark Jobs, from API to Jobs red }
   A declared one is sent by its name, without quotes.
 - An `inspector` is a window. `inspect X via Lens` shows the properties of a part or message until `close Lens`. A message can only be
   inspected once it has been sent, or in the same step.
-- Properties are numbers or text in quotes, one level deep. Change one with `set Order.status = "saved"`.
+- Properties are numbers or text in quotes. Change one with `set Order.status = "saved"`.
+- Properties can be grouped into sections, which suits an HTTP request: `message { status: "new"; headers { Accept: "text/html" }; body { item: "Lamp" } }`.
+  A section has a name of your choice and no colon, cannot hold another section, and comes after any properties outside sections.
+  Write one property as `Order.headers.Accept`. `highlight`, `mark` and `unmark` also take a whole section, as in `highlight Order.headers`.
 
 ## flowchart
 

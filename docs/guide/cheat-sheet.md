@@ -19,7 +19,7 @@
 - **[Systems](#systems)**: [parts and lines](#parts-and-lines) · [style a
   line](#style-a-line) · [send a message](#send-a-message) · [send several at
   once](#send-several-at-once) · [mark a part or a line](#mark-a-part-or-a-line) · [look
-  inside](#look-inside) · [arrange a system](#arrange-a-system)
+  inside](#look-inside) · [group properties into sections](#group-properties-into-sections) · [arrange a system](#arrange-a-system)
 - **[Flowcharts](#flowcharts)**: [boxes and lines](#boxes-and-lines) · [visit a box](#visit-a-box) · [go round a
   loop](#go-round-a-loop) · [share a line](#share-a-line)
 - **[Naming parts](#naming-parts)**
@@ -824,6 +824,49 @@ something else. Its line to a message is there only while the message travels. D
 A message with a name can be sent more than once. Write one property as `Order.status`, or `Order."Content-Type"` if its name
 needs quotes. `highlight`, `mark` and `unmark` work on properties too.
 
+### Group properties into sections
+
+<div class="pair" markdown="1">
+
+```kgf
+system
+
+User: person
+API: service
+Request "POST /orders": message {
+  headers {
+    Accept: "text/html"
+    Token: "abc"
+  }
+  body {
+    item: "Lamp"
+  }
+}
+Lens: inspector
+User -> API
+
+step "Look at the headers" {
+  send Request from User to API
+  inspect Request via Lens
+  highlight Request.headers
+}
+step "Change one" {
+  set Request.headers.Token = "hidden"
+}
+step "Look at the body" {
+  highlight Request.body
+}
+```
+
+![A window lists a request's properties under two headings, headers and body. The headers light up together, then the token in them changes, and then the body lights up.](cheat-sheet/system-sections.svg)
+
+</div>
+
+A section is a group with a name you choose, and has no colon. It can hold properties, but not another section. Properties outside
+sections come before them.
+
+Write one property as `Request.headers.Accept`. `highlight`, `mark` and `unmark` also take a whole section, as in `Request.headers`.
+
 ### Arrange a system
 
 <div class="pair" markdown="1">
@@ -996,3 +1039,5 @@ Square brackets hold a position, counting from 0. Braces hold a node's name, or 
 | `API`, `from API to DB` | a part or line of a system |
 | `Check`, `from Check to Count` | a box or line of a flowchart |
 | `Order.status` | a property of a part or message in a system |
+| `Order.headers.Accept` | a property in a section |
+| `Order.headers` | everything in a section, to highlight, mark or unmark |

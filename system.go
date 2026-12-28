@@ -73,10 +73,35 @@ func (s *Scene) addInspector(name string) {
 	f.Inspects = append(f.Inspects, none)
 }
 
-// addProperties gives the component or message called name its contents.
-func (s *Scene) addProperties(name string, keys, values []string) {
+// addProperties gives the component or message called name its contents. Sections names the
+// section of each property, or is nil if there are none. Those of one section are together.
+func (s *Scene) addProperties(name string, keys, values, sections []string) {
 	a := s.addRow(KindProperties, name, values)
-	s.Structures[a].Nodes = keys
+	s.Structures[a].Nodes, s.Structures[a].Sections = keys, sections
+}
+
+// sectionOf is the section that a property is in, or empty.
+func (st Structure) sectionOf(i int) string {
+	if st.Sections == nil {
+		return ""
+	}
+	return st.Sections[i]
+}
+
+// begins reports whether a property is the first in its section.
+func (st Structure) begins(i int) bool {
+	section := st.sectionOf(i)
+	return section != "" && (i == 0 || st.Sections[i-1] != section)
+}
+
+// inSection lists the properties in a section, or those in none if it is empty.
+func (st Structure) inSection(section string) (out []int) {
+	for i := range st.Nodes {
+		if st.sectionOf(i) == section {
+			out = append(out, i)
+		}
+	}
+	return out
 }
 
 // sent reports whether a message has been sent by the newest frame.
@@ -117,6 +142,9 @@ func (s *Scene) holdOf(k int) float64 {
 		for i, id := range f.Order[a] {
 			if opened {
 				n += utf8.RuneCountInString(s.Structures[a].Nodes[i])
+				if s.Structures[a].begins(i) {
+					n += utf8.RuneCountInString(s.Structures[a].sectionOf(i))
+				}
 			}
 			if opened || s.Frames[k-1].Order[a][i] != id {
 				n += utf8.RuneCountInString(s.Values[id])

@@ -279,6 +279,29 @@ step "Done" { close Lens }
 
 ![What is inside an order](examples/inspecting-an-order/inspecting-an-order.svg)
 
+Properties can be grouped into sections, such as those of an HTTP request:
+
+```text
+system "Checking a request"
+
+User: person
+API: service
+Request "POST /orders": message {
+  headers { Authorization: "Bearer abc"; "Content-Type": "application/json" }     # no colon: a section is not a value
+  body { item: "Lamp"; quantity: 2 }
+}
+Lens: inspector
+User -> API
+
+step "An order arrives" { send Request from User to API; inspect Request via Lens }
+step "Who is it from?" { highlight Request.headers.Authorization }              # one property
+step "What do they want?" { highlight Request.body }                            # a whole section
+```
+
+- Sections can have any names, and cannot hold other sections. Properties outside them come first.
+
+![Checking a request](examples/checking-a-request/checking-a-request.svg)
+
 ### Flowcharts
 
 `flowchart` draws boxes, and follows one way through them:

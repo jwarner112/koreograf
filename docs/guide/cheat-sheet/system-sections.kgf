@@ -1,0 +1,27 @@
+system
+
+User: person
+API: service
+Request "POST /orders": message {
+  headers {
+    Accept: "text/html"
+    Token: "abc"
+  }
+  body {
+    item: "Lamp"
+  }
+}
+Lens: inspector
+User -> API
+
+step "Look at the headers" {
+  send Request from User to API
+  inspect Request via Lens
+  highlight Request.headers
+}
+step "Change one" {
+  set Request.headers.Token = "hidden"
+}
+step "Look at the body" {
+  highlight Request.body
+}

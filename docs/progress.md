@@ -188,7 +188,8 @@ that say how to fix them.
    - [x] Inspectors, declared ahead, with a line that follows a message
    - [x] Declared messages, which can travel several times and change on the way
    - [x] Properties on components and messages, one level deep
-   - [ ] Deeper values, perhaps once there is a formal grammar **(user)**
+   - [x] Sections of properties, such as `headers { ... }`, one level deep, agreed on 2026-12-28
+   - [ ] Shorten a long value with "…" instead of rejecting it. A property's name and value can have 40 letters, which real headers exceed
    - [ ] Other contents, such as a real queue filling up inside `Jobs`. See "Ideas"
 3. `flowchart`: one current box moves and leaves a trail
    - [x] `visit box`, which is an error if no edge leads there, and lights the edge on the way

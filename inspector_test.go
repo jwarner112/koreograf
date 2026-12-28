@@ -14,6 +14,7 @@ A: service
 B "Rows": database { rows: 41 }
 C: service
 M "INSERT": message { "Content-Type": "json"; status: "new" }
+R: message { a: 1; h { a: 2; b: 3 }; "i j" { c: 4 } }
 P: message
 L: inspector
 K: inspector
@@ -63,6 +64,44 @@ func TestInspectorSteps(t *testing.T) {
 	}
 }
 
+func TestSections(t *testing.T) {
+	s := mustParse(t, inspected+`mark R.h blue
+		step "1" { send R from A to B; inspect R via L; highlight R."i j" }
+		step "2" { set R.h.a = 5; unmark R.h.b }`)
+	r := s.structure("R")
+	st := s.Structures[r]
+	if !reflect.DeepEqual(st.Nodes, []string{"a", "a", "b", "c"}) || !reflect.DeepEqual(st.Sections, []string{"", "h", "h", "i j"}) {
+		t.Errorf("properties %q in sections %q", st.Nodes, st.Sections)
+	}
+	if s.Structures[s.structure("M")].Sections != nil {
+		t.Error("a message without sections should have none")
+	}
+	look := func(k int) (values []string, marked, lit []bool) {
+		f := s.Frames[k]
+		for _, id := range f.Order[r] {
+			values, marked, lit = append(values, s.Values[id]), append(marked, f.Marked[id] == Blue), append(lit, f.Highlight[id])
+		}
+		return values, marked, lit
+	}
+	if v, marked, lit := look(1); !reflect.DeepEqual(v, []string{"1", "2", "3", "4"}) ||
+		!reflect.DeepEqual(marked, []bool{false, true, true, false}) || !reflect.DeepEqual(lit, []bool{false, false, false, true}) {
+		t.Errorf("a whole section: %v, marked %v, highlighted %v", v, marked, lit)
+	}
+	if v, marked, _ := look(2); !reflect.DeepEqual(v, []string{"1", "5", "3", "4"}) || !reflect.DeepEqual(marked, []bool{false, true, false, false}) {
+		t.Errorf("one property in a section: %v, marked %v", v, marked)
+	}
+	for i, want := range []int{0, 2, 3, 5} {
+		if got := st.rowOf(i); got != want {
+			t.Errorf("property %d is in row %d, want %d", i, got, want)
+		}
+	}
+	svg := Render(s)
+	checkSVG(t, svg)
+	if n := bytes.Count(svg, []byte(`class="section"`)); n != 2 {
+		t.Errorf("%d names of sections, want 2", n)
+	}
+}
+
 // Space is kept only for inspectors that open.
 func TestUnusedInspector(t *testing.T) {
 	const step = `step "x" { send M from A to B }`
@@ -100,6 +139,25 @@ func TestInspectorErrors(t *testing.T) {
 		{`D: service { a: 1; a: 2 }`, "already has a property", 20},
 		{`D: service { a "b" }`, `expected ":"`, 16},
 		{`D: service { a: "` + strings.Repeat("x", 40) + `" }`, "41 letters, and 40 fit", 17},
+		{`D: service { a: 1; a { b: 1 } }`, `already has a property called "a"`, 20},
+		{`D: service { a { b: 1 }; a { c: 1 } }`, `already has a section called "a"`, 26},
+		{`D: service { a { b: 1; b: 2 } }`, `a already has a property called "b"`, 24},
+		{`D: service { a { b: 1 }; c: 1 }`, "put c before the section a", 26},
+		{`D: service { a { b: 1 }; c }`, `expected ":"`, 28},
+		{`D: service { a { b { c: 1 } } }`, "a section cannot be inside another", 18},
+		{`D: service { a { b: { c: 1 } } }`, "only one level deep", 21},
+		{`D: service { a: { b: 1 } }`, "a section has no colon: write a { ... }", 17},
+		{`D: service { a {} }`, "a has no properties here", 16},
+		{`D: service { "" { b: 1 } }`, "a section needs a name", 14},
+		{`D: service { a { b: "` + strings.Repeat("x", 40) + `" } }`, "41 letters, and 40 fit", 21},
+		{`mark R.b`, "b is in a section: write R.h.b", 8},
+		{`mark R.x`, "no property called x: it has a, h, i j", 8},
+		{`mark R.x.b`, "no section called x", 8},
+		{`mark R.a.b`, "a is a property, not a section", 8},
+		{`mark R.h.x`, "h has no property called x: it has a, b", 10},
+		{`mark R.h.`, "expected the name of a property in h", 10},
+		{`mark R.h.a.b`, "only one level deep", 11},
+		{`step "x" { set R.h = 1 }`, "h is a section: name one of its properties, as in R.h.a", 18},
 		{`A -> M`, "M is a message, not a component", 6},
 		{`mark M`, "M is a message: name one of its properties", 6},
 		{`mark L`, "L is an inspector, not a component", 6},

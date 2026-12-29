@@ -838,7 +838,8 @@ step "Done" {
 </div>
 
 A part or a message can have properties: numbers, or text in quotes. An inspector shows them until you `close` it or point it at
-something else. Its line to a message is there only while the message travels. Declare several inspectors to compare things.
+something else. Its line to a message is there only while the message travels. Declare several inspectors to compare things,
+or to look at the top and the bottom of a wide system: each window goes above or below it, nearer to what it shows.
 Each keeps its place free while it is closed. Send a message before you inspect it, or in the same step.
 
 A message with a name can be sent more than once. Write one property as `Order.status`, or `Order."Content-Type"` if its name

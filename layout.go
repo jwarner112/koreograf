@@ -23,7 +23,7 @@ type layout struct {
 	detours       map[int]detour // by edge: a flowchart's lines that go round something
 	groups        []groupBox     // by group: a system's boxes round its components
 	windows       []window       // a system's inspectors, if they are ever open
-	windowsBelow  bool           // or else beside it
+	windowsBelow  bool           // or above it; else beside it
 	left          float64        // x of the first column
 	top           []float64      // y of each structure's first row
 	pos           [][][]point    // pos[structure][frame][cell]

@@ -152,7 +152,9 @@ The agreed direction, from before a second mode exists. **(user)**
 - **A box never goes round a component that is not in its group**, because that would say something untrue. It is an error, which `apart` finds
   from the finished layout, since it depends on widths. `topToBottom` keeps members in one row side by side, but cannot always avoid it.
 - A group's label goes where the fewest lines and messages run over it: a corner if one is free, top left first, or else between two. If nowhere is free, it interrupts the line, as a line's own label does.
-- Windows go below a system that is wider than it is tall, and otherwise beside it.
+- Windows go below a system that is wider than it is tall, and otherwise beside it. With several below, those that mostly show something
+  in the upper half **go above it instead** **(user)**, and one that has a side to itself goes near what it shows. So their lines pass
+  behind fewer components. A single window stays below, as before.
 
 ## Flowcharts
 

@@ -28,6 +28,7 @@ const (
 type window struct {
 	inspector int
 	at        point // the top left
+	above     bool  // whether it is above the system, not below or beside it
 	w, h      float64
 	keyW      float64 // the width of its longest property name
 }
@@ -72,9 +73,9 @@ func (s *Scene) titleOf(a int) string {
 
 // placeWindows finds room for every inspector that is used, next to a system
 // that fills the space from low to high. Pages scroll down, so windows go below
-// a system that is wide, and otherwise beside it.
+// a system that is wide, and otherwise beside it. If there are several, those that mostly show
+// something in the upper half go above it instead, so that their lines cross less of it.
 func (l *layout) placeWindows(low, high point) {
-	total := point{-windowApart, -windowApart}
 	for i := range l.s.Inspectors {
 		shows := l.s.shows(i)
 		if len(shows) == 0 {
@@ -95,28 +96,85 @@ func (l *layout) placeWindows(low, high point) {
 			}
 		}
 		w.w = max(w.w, w.keyW+keyGap+valueW+2*windowPad)
-		total = total.plus(point{w.w + windowApart, w.h + windowApart})
 		l.windows = append(l.windows, w)
 	}
 	l.windowsBelow = high.x-low.x > high.y-low.y
-	at := point{high.x + windowGap, (low.y + high.y - total.y) / 2}
-	if l.windowsBelow {
-		at = point{(low.x + high.x - total.x) / 2, high.y + windowGap}
+	if !l.windowsBelow {
+		total := -windowApart
+		for _, w := range l.windows {
+			total += w.h + windowApart
+		}
+		at := point{high.x + windowGap, (low.y + high.y - total) / 2}
+		for i := range l.windows {
+			l.windows[i].at = at
+			at.y += l.windows[i].h + windowApart
+		}
+		return
 	}
+	middles := make([]point, len(l.windows)) // of what each one shows
 	for i := range l.windows {
 		w := &l.windows[i]
-		w.at = at
-		if l.windowsBelow {
-			at.x += w.w + windowApart
-		} else {
-			at.y += w.h + windowApart
+		middles[i] = l.middleOf(w.inspector, point{(low.x + high.x) / 2, high.y})
+		w.above = len(l.windows) > 1 && middles[i].y < (low.y+high.y)/2
+	}
+	for _, above := range []bool{true, false} {
+		var row []int
+		total := -windowApart
+		for i, w := range l.windows {
+			if w.above == above {
+				row = append(row, i)
+				total += w.w + windowApart
+			}
+		}
+		x := (low.x + high.x - total) / 2
+		if len(row) == 1 && len(l.windows) > 1 { // it has the whole side, so it can be close to what it shows
+			x = max(low.x, min(middles[row[0]].x-total/2, high.x-total))
+		}
+		for _, i := range row {
+			w := &l.windows[i]
+			w.at = point{x, high.y + windowGap}
+			if above {
+				w.at.y = low.y - windowGap - w.h
+			}
+			x += w.w + windowApart
 		}
 	}
+}
+
+// middleOf is the mean place of the things that an inspector ever has a line to, or otherwise
+// if there are none.
+func (l *layout) middleOf(inspector int, otherwise point) point {
+	var sum point
+	n := 0.0
+	add := func(p point) { sum, n = sum.plus(p), n+1 }
+	for _, a := range l.s.shows(inspector) {
+		name := l.s.Structures[a].Name
+		if i := slices.Index(l.s.Structures[0].Nodes, name); i != none {
+			add(l.pos[0][0][i].plus(point{l.widths[i] / 2, cellH / 2}))
+			continue
+		}
+		for k, f := range l.s.Frames {
+			for i, m := range f.Sends {
+				if f.Inspects[inspector] == a && l.s.Messages[m.Message].Name == name {
+					add(l.routes[k][i].to)
+				}
+			}
+		}
+	}
+	if n == 0 {
+		return otherwise
+	}
+	return point{sum.x / n, sum.y / n}
 }
 
 // tether is the line from a window to something of the given size around c. Like
 // any other line it is a single curve, so that it can follow a message.
 func (l *layout) tether(w window, c point, width, height float64) curve {
+	if w.above {
+		from, to := point{w.at.x + w.w/2, w.at.y + w.h}, point{c.x, c.y - height/2 - tetherEnd}
+		bend := (to.y - from.y) / 2
+		return curve{from, {from.x, from.y + bend}, {to.x, to.y - bend}, to}
+	}
 	if l.windowsBelow {
 		from, to := point{w.at.x + w.w/2, w.at.y}, point{c.x, c.y + height/2 + tetherEnd}
 		bend := (from.y - to.y) / 2

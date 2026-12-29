@@ -198,3 +198,52 @@ func TestInspectorEscapesText(t *testing.T) {
 		t.Error("text is not escaped")
 	}
 }
+
+// Several windows go above or below a wide system, whichever is nearer to what they show, and their
+// lines then pass behind nothing.
+func TestWindowsNearWhatTheyShow(t *testing.T) {
+	const system = `system
+		A: service
+		B: service { x: 1 }
+		C: service
+		D: service
+		E: service { x: 1 }
+		F: service
+		M "hi": message { x: 1 }
+		High: inspector
+		Low: inspector
+		A <-> B
+		B <-> C
+		B <-> E
+		layout map {
+			A B C
+			D E F
+		}
+		`
+	s := mustParse(t, system+`step "x" { send M from A to B; inspect M via High; inspect E via Low }
+		step "y" { inspect B via High }`)
+	checkSVG(t, Render(s))
+	l := newLayout(s)
+	high, low := l.windows[0], l.windows[1]
+	if !high.above || low.above {
+		t.Fatalf("above: %v and %v, want the first only", high.above, low.above)
+	}
+	cells := l.pos[0][0]
+	if high.at.y < margin || high.at.y+high.h > cells[1].y || low.at.y < cells[4].y+cellH || low.at.y+low.h > l.height {
+		t.Error("a window is cut off, or covers the system")
+	}
+	for _, c := range []struct {
+		w    window
+		node int
+	}{{high, 1}, {low, 4}} {
+		line := l.tether(c.w, cells[c.node].plus(point{l.widths[c.node] / 2, cellH / 2}), l.widths[c.node], cellH)
+		for i := range cells {
+			if l.under(line, 0, Cell{0, i}) {
+				t.Errorf("the line to %s passes behind %s", s.Structures[0].Nodes[c.node], s.Structures[0].Nodes[i])
+			}
+		}
+	}
+	if one := newLayout(mustParse(t, system+`step "x" { inspect B via High }`)); one.windows[0].above {
+		t.Error("a single window should stay below")
+	}
+}

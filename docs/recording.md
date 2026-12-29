@@ -129,3 +129,4 @@ It reports the first step where you and the algorithm differ.
 - It compares swaps, writes, pushes, pops, inserts, removals, links, new nodes and pointer moves.
 - It ignores captions, highlights, marks, `tidy`, layouts, steps that change nothing, and any pointers or structures you left out.
 - Changes must be grouped into steps the same way.
+- The Go API has no [scenarios](guide/cheat-sheet.md#scenarios) yet, so steps that use them cannot be checked.

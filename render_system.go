@@ -44,7 +44,7 @@ func (l *layout) stacked(e Edge) bool {
 // as wide as what they hold, with room between them, and between rows, for the
 // messages that will pass.
 func newSystemLayout(s *Scene) *layout {
-	l := &layout{s: s, cellW: componentW, left: margin}
+	l := &layout{s: s, whole: s, cellW: componentW, left: margin}
 	st, places := s.Structures[0], s.Frames[0].Places[0]
 	for i, shape := range st.Shapes {
 		text := textWidth(s.Values[s.Frames[0].Order[0][i]], labelRune)
@@ -164,10 +164,7 @@ func newSystemLayout(s *Scene) *layout {
 	for _, w := range l.windows {
 		include(w.at.plus(point{w.w / 2, w.h / 2}), w.w, w.h)
 	}
-	top := margin
-	if s.Title != "" {
-		top += titleH
-	}
+	top := margin + s.headH()
 	// A drawing narrower than its captions sits in the middle.
 	l.width = max(high.x-low.x+2*margin, s.textW())
 	by := point{(l.width - high.x - low.x) / 2, top - low.y}

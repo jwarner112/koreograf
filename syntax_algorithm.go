@@ -211,7 +211,7 @@ func (r *reader) readAlgorithmStatement(t token) (any, error) {
 		}
 		if r.declares() {
 			if r.began {
-				return nil, t.errorf("declare every structure and pointer before the first step")
+				return nil, t.errorf("declare every structure and pointer before %s", r.first())
 			}
 			return r.readStructure(t)
 		}
@@ -224,6 +224,8 @@ func (r *reader) readAlgorithmStatement(t token) (any, error) {
 				return r.readLayout()
 			}
 			return r.readMark(mark)
+		case "scenario":
+			return r.readScenario(t)
 		case "step":
 			return r.readStep(r.readAlgorithmAction)
 		}
@@ -236,7 +238,7 @@ func (r *reader) readAlgorithmStatement(t token) (any, error) {
 			}
 		}
 	}
-	return nil, t.errorf("expected a structure such as a: array = [1, 2], a pointer, layout, mark or step; found %s", t)
+	return nil, t.errorf("expected a structure such as a: array = [1, 2], a pointer, layout, mark, scenario or step; found %s", t)
 }
 
 // readStructure reads what follows the name of a structure or pointer.

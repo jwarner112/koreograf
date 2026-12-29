@@ -40,6 +40,7 @@ const cases = [
   [system, step("send from API to DB Order; inspect Order via Lens"), 'step:keyword "x":string send:keyword from:keyword API:name to:keyword DB:name Order:name inspect:keyword Order:name via:keyword Lens:name'],
   [system, step('set Order.status = "ok"\nmark red, Order.blue purple'), 'step:keyword "x":string set:keyword Order:name status:property "ok":string mark:keyword red:name Order:name blue:property purple:atom'],
   [flowchart, 'Check "Ok?": decision\nCheck -> Done: "no"', 'Check:new "Ok?":string decision:type Check:name Done:name "no":string'],
+  [flowchart, 'scenario "One"\nstep "x" { visit A }\nscenario: process', 'scenario:keyword "One":string step:keyword "x":string visit:keyword A:name scenario:new process:type'],
   [flowchart, "A: service", "A:new"], // a system's shape
   [flowchart, step("visit Done: \"no\"; mark from Check to Done"), 'step:keyword "x":string visit:keyword Done:name "no":string mark:keyword from:keyword Check:name to:keyword Done:name'],
   [algorithm, 'a: array = [5, -2,\n  _, "x"] # c\ni: pointer at a[0]\nj: pointer at s[top]', 'a:new array:type 5:number -2:number _:atom "x":string # c:comment i:new pointer:type at:keyword a:name 0:number j:new pointer:type at:keyword s:name top:atom'],

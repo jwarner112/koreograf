@@ -116,9 +116,10 @@ func (st Structure) inSection(section string) (out []int) {
 	return out
 }
 
-// sent reports whether a message has been sent by the newest frame.
+// sent reports whether a message has been sent by the newest frame, in the same scenario.
 func (s *Scene) sent(message int) bool {
-	return slices.ContainsFunc(s.Frames, func(f Frame) bool {
+	runs := s.runs()
+	return slices.ContainsFunc(s.Frames[runs[len(runs)-1].from:], func(f Frame) bool {
 		return slices.ContainsFunc(f.Sends, func(m Send) bool { return m.Message == message })
 	})
 }
@@ -143,6 +144,9 @@ func (s *Scene) holdOf(k int) float64 {
 	const perRune, longest = 0.05, 4.0
 	f := s.Frames[k]
 	n := utf8.RuneCountInString(f.Caption)
+	if i := s.starts(k); i != none {
+		n += utf8.RuneCountInString(s.Scenarios[i].Name)
+	}
 	for _, m := range f.Sends {
 		n += utf8.RuneCountInString(s.Messages[m.Message].Text)
 	}

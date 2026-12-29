@@ -22,6 +22,9 @@ func Check(hand, recorded *Scene) error {
 	if hand.Mode != ModeAlgorithm {
 		return fmt.Errorf("only an algorithm can be checked: a %s has no recorded run", hand.Mode)
 	}
+	if len(hand.Scenarios) > 0 || len(recorded.Scenarios) > 0 {
+		return fmt.Errorf("a drawing with scenarios cannot be checked yet: a recording is one run")
+	}
 	// The structures and pointers to compare, as IDs in each scene.
 	var hs, rs, hp, rp []int
 	for a, st := range hand.Structures {

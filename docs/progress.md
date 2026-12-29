@@ -204,12 +204,23 @@ that say how to fix them.
    - [x] `browsercheck` on those two
    - [x] A look at those two
    - [ ] A Go constructor such as `NewFlowchart`
-   - [ ] Left out on purpose: variables shown beside the chart, a second run in one drawing, marking one answer of a shared line
+   - [ ] Left out on purpose: variables shown beside the chart, marking one answer of a shared line
 4. Later
    - [ ] Curved edges that leave and enter at chosen sides, and lines that avoid the components between their ends
    - [x] Groups, such as a box around several services, in `system`
    - [x] `browsercheck` on those
    - [ ] Groups in `flowchart`
+
+## Scenarios and documents
+
+Asked for by a user of koreograf, and agreed on 2026-12-28.
+
+- [x] `scenario "Name"`, in every mode, with its name under the title and lines in the progress bar. See [design.md](design.md#scenarios)
+- [x] `browsercheck` on those
+- [ ] Several documents in one file and one SVG, separated by `---`. Each is what a whole file is now, with its own mode, title and names, and
+  they play in order. The SVG is as large as the largest. A taller line, which goes past the progress bar, marks where each starts, and shows its title.
+  `Parse` and `Render` then need several scenes, and the player a transition for each, since modes move at different speeds
+- [ ] Scenarios in the Go API, and in `-check`
 
 ## TODO: possible, from the notation review
 

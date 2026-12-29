@@ -12,6 +12,7 @@ func (p point) plus(q point) point { return point{p.x + q.x, p.y + q.y} }
 // layout holds the top-left corner of every cell in every frame.
 type layout struct {
 	s             *Scene
+	whole         *Scene // with the frames of every scenario, while s has those of the one being drawn
 	cellW         float64
 	weights       [][]point      // of the graph being drawn, by frame and edge
 	widths        []float64      // of each component in a system or box in a flowchart, which differ; else nil
@@ -35,7 +36,7 @@ func newLayout(s *Scene) *layout {
 	if s.Mode != ModeAlgorithm {
 		return newSystemLayout(s)
 	}
-	l := &layout{s: s, cellW: 64, text: texts(s), sides: make([][][]float64, len(s.Structures)), spread: make([]float64, len(s.Structures))}
+	l := &layout{s: s, whole: s, cellW: 64, text: texts(s), sides: make([][][]float64, len(s.Structures)), spread: make([]float64, len(s.Structures))}
 	inEntry := l.placeEntries()
 	for id, v := range l.text {
 		if !inEntry[id] {
@@ -65,10 +66,7 @@ func newLayout(s *Scene) *layout {
 	l.left = margin + max(nameW+16+before, overhang)
 	l.pos = nil
 
-	y := margin
-	if s.Title != "" {
-		y += titleH
-	}
+	y := margin + s.headH()
 	right := l.left + l.cellW
 	for a, st := range s.Structures {
 		stack := 0
@@ -139,7 +137,7 @@ func newLayout(s *Scene) *layout {
 						above = max(above, l.arc(a, k, i, to)+8-p.y)
 					}
 				}
-				if k == 0 || !f.alive(a, i) || st.Kind.ends() {
+				if k == 0 || s.starts(k) != none || !f.alive(a, i) || st.Kind.ends() {
 					continue
 				}
 				if from := slices.Index(s.Frames[k-1].Order[a], f.Order[a][i]); from >= 0 && from != i {
@@ -212,7 +210,7 @@ func (l *layout) step(a int) float64 {
 
 // targeted reports whether any pointer is ever at this index.
 func (l *layout) targeted(a, index int) bool {
-	return slices.ContainsFunc(l.s.Frames, func(f Frame) bool {
+	return slices.ContainsFunc(l.whole.Frames, func(f Frame) bool {
 		return slices.Contains(f.Targets, Cell{a, index})
 	})
 }

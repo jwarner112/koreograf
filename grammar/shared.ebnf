@@ -41,6 +41,10 @@ Color = "teal" | "red" | "blue" | "purple" | "black" .
 Breaks = { newline } .
 Comma  = Breaks "," Breaks .
 
+// A path through the drawing, from how it was declared. It is a heading: the steps up to the next
+// one belong to it. A drawing without any is one path, and one with some has no steps outside them.
+Scenario = "scenario" string .
+
 // How a line is drawn: solid, thick, dashed or dotted. A second ">" makes it move, which a
 // solid line could not show. Arrows only draw lines. Steps name one with a Route.
 OneWay   = "->" | "=>" | "-->" | "..>" | "-->>" | "..>>" .

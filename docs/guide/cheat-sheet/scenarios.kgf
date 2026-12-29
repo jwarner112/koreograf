@@ -1,0 +1,18 @@
+system "Loading a profile"
+
+API: service
+Cache: database
+DB: database
+
+API <-> Cache
+API <-> DB
+
+scenario "It is in the cache"
+step "The API asks the cache" { send "GET 42" from API to Cache }
+step "The cache has it" { send "Ann" from Cache to API }
+
+scenario "It is not in the cache"
+step "The API asks the cache" { send "GET 42" from API to Cache }
+step "The cache has nothing" { send "nothing" from Cache to API }
+step "So it asks the database" { send "SELECT" from API to DB }
+step "The database always knows" { send "Ann" from DB to API }

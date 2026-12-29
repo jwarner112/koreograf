@@ -6,6 +6,7 @@ ROOT { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell:
 ROOT text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
 ROOT .bg { fill: var(--bg); }
 ROOT .title { font-size: 18px; font-weight: 600; }
+ROOT .subtitle { font-size: 15px; font-weight: 500; fill: var(--muted); }
 ROOT .caption { font-size: 15px; }
 ROOT .name, ROOT .index, ROOT .value, ROOT .weight, ROOT .node-name, ROOT .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
 ROOT .name { font-size: 16px; dominant-baseline: central; }
@@ -66,10 +67,19 @@ ROOT .pointer path { fill: var(--accent); }
 ROOT .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
 ROOT .track { fill: var(--line); }
 ROOT .fill { fill: var(--accent); }
+ROOT .marker { fill: var(--ink); stroke: var(--bg); stroke-width: 2; paint-order: stroke; }
 ROOT .button { cursor: pointer; }
 ROOT .button rect { fill: var(--ink); fill-opacity: 0; }
 ROOT .button:hover rect { fill-opacity: 0.1; }
 ROOT .button path { fill: var(--ink); }
 ROOT .scrub { fill: transparent; cursor: pointer; touch-action: none; }
-ROOT .button:focus, ROOT .scrub:focus { outline: none; }
+ROOT .jump { cursor: pointer; }
+ROOT .hit { fill: transparent; }
+ROOT .tip { opacity: 0; pointer-events: none; }
+ROOT .tip rect { fill: var(--ink); }
+ROOT .tip text { font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+@media (hover: hover) { ROOT .jump:hover .tip { opacity: 1; } }
+ROOT .jump:focus-visible .tip { opacity: 1; }
+ROOT .button:focus, ROOT .scrub:focus, ROOT .jump:focus { outline: none; }
+ROOT .jump:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
 ROOT .button:focus-visible rect, ROOT .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }

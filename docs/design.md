@@ -156,6 +156,21 @@ The agreed direction, from before a second mode exists. **(user)**
   in the upper half **go above it instead** **(user)**, and one that has a side to itself goes near what it shows. So their lines pass
   behind fewer components. A single window stays below, as before.
 
+## Scenarios
+
+- A drawing can show several paths, as `scenario "Name"` headings. **(user)** Each starts from what was declared. This replaced the idea of
+  a `rewind`, which would need names for earlier moments, and viewers to remember them.
+- Everything is declared before the first scenario, including what only one uses. **(user)** So there is one layout, and nothing shifts between them.
+- It is a heading and not a block, like the mode line, so that adding one to a drawing indents nothing. In a drawing with scenarios
+  no step is outside them, since it would be unclear whether the others repeat it.
+- They still make one playthrough that loops, so that it works as an image.
+- **All frames are in one list**, and a scenario's first frame is a copy of `Frames[0]`. Each scenario's part is drawn by itself, by a renderer that sees only
+  its frames. Values that appear once and trails that last to the end then need no special cases. The price is a larger file.
+- A scenario fades in over the one before, which goes only once it is covered. If both faded at once, what they share would flicker.
+- A line in the progress bar marks each start **(user)**, and the script makes it a button with a tooltip. The bar is thicker in these drawings, so that the
+  lines show.
+- The Go API has no scenarios. Recorded structures hold real Go values, which would have to go back too. So `-check` refuses them.
+
 ## Flowcharts
 
 - A flowchart is **one graph whose nodes have shapes**, as a system is, and shares its layout and most of its reader and parser.

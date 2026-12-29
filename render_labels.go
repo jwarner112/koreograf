@@ -176,7 +176,7 @@ func (l *layout) chooseSides(a int) {
 	sides := make([][]float64, len(l.s.Frames))
 	for k, f := range l.s.Frames {
 		sides[k] = make([]float64, len(st.Nodes))
-		if k > 0 {
+		if k > 0 && l.s.starts(k) == none {
 			copy(sides[k], sides[k-1])
 		}
 		if st.Kind == KindGraph {

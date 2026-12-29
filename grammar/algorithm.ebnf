@@ -7,7 +7,8 @@ Algorithm = "algorithm" [ string ] AlgorithmDeclarations AlgorithmSteps .
 
 // Separate, so that a drawing inside another could have the first without the second.
 AlgorithmDeclarations = { End [ AlgorithmDeclaration ] } .
-AlgorithmSteps        = { End [ AlgorithmStep ] } .
+AlgorithmSteps        = { End [ AlgorithmStep ] } | { End } End AlgorithmScenarios .
+AlgorithmScenarios = Scenario { End [ Scenario | AlgorithmStep ] } .
 
 // ---------------------------------------------------------------- Declarations
 

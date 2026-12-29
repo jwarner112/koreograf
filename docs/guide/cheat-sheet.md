@@ -23,6 +23,7 @@
   [arrange a system](#arrange-a-system)
 - **[Flowcharts](#flowcharts)**: [boxes and lines](#boxes-and-lines) · [visit a box](#visit-a-box) · [go round a
   loop](#go-round-a-loop) · [share a line](#share-a-line)
+- **[Scenarios](#scenarios)**: [show more than one path](#show-more-than-one-path)
 - **[Naming parts](#naming-parts)**
 
 ## How to read this page
@@ -1083,6 +1084,48 @@ step "It is done" { visit Ship }
 
 Lines from one box to the same other box are drawn as one, with all their labels. `visit Fix: "maybe"` says which to take, and
 that part of the label stands out. You need the label only where there is a choice. A line can also lead from a box to itself.
+
+## Scenarios
+
+Every kind of drawing can have them.
+
+### Show more than one path
+
+A `scenario` is a heading for the steps after it, up to the next one. Each starts from what was declared, as if the others had never
+happened, and shows its name under the title. They play one after another. Lines in the progress bar show where each starts: on a web page,
+point at one to see its name, or press it to go there.
+
+<div class="pair" markdown="1">
+
+```kgf
+system "Loading a profile"
+
+API: service
+Cache: database
+DB: database
+
+API <-> Cache
+API <-> DB
+
+scenario "It is in the cache"
+step "The API asks the cache" { send "GET 42" from API to Cache }
+step "The cache has it" { send "Ann" from Cache to API }
+
+scenario "It is not in the cache"
+step "The API asks the cache" { send "GET 42" from API to Cache }
+step "The cache has nothing" { send "nothing" from Cache to API }
+step "So it asks the database" { send "SELECT" from API to DB }
+step "The database always knows" { send "Ann" from DB to API }
+```
+
+![The API finds the profile in the cache. Then everything starts again, and this time the cache is empty, so it asks the database.](cheat-sheet/scenarios.svg)
+
+</div>
+
+- Declare everything before the first scenario, even what only one of them uses. All of it shows in each.
+- If there are any scenarios, every step belongs to one.
+- Two scenarios can each make a new node with the same name.
+- In a flowchart, a scenario can start at any box, so it need not repeat the way there.
 
 ## Naming parts
 

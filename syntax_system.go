@@ -87,17 +87,17 @@ func (r *reader) readSystemStatement(t token) (any, error) {
 		switch {
 		case r.declares():
 			if r.began {
-				return nil, t.errorf("declare every component, message, inspector and group before the first step")
+				return nil, t.errorf("declare every component, message, inspector and group before %s", r.first())
 			}
 			return r.readDeclaration(t)
 		case r.peek().isJoint():
 			if r.began {
-				return nil, t.errorf("declare every line before the first step")
+				return nil, t.errorf("declare every line before %s", r.first())
 			}
 			return r.readLine(t)
 		case t.text == "layout":
 			if r.began {
-				return nil, t.errorf("a system keeps its layout: put it before the first step")
+				return nil, t.errorf("a system keeps its layout: put it before %s", r.first())
 			}
 			l, err := r.readArrangement()
 			return &l, err
@@ -106,6 +106,8 @@ func (r *reader) readSystemStatement(t token) (any, error) {
 				return nil, t.errorf("put a later mark inside a step")
 			}
 			return r.readEmphasis(mark)
+		case t.text == "scenario":
+			return r.readScenario(t)
 		case t.text == "step":
 			return r.readStep(r.readSystemAction)
 		}
@@ -113,7 +115,7 @@ func (r *reader) readSystemStatement(t token) (any, error) {
 			return nil, r.toks[r.pos+1].noType(t, label, "service")
 		}
 	}
-	return nil, t.errorf("expected a component such as API: service, a message, an inspector, a group, a line such as API -> DB, layout, mark or step; found %s", t)
+	return nil, t.errorf("expected a component such as API: service, a message, an inspector, a group, a line such as API -> DB, layout, mark, scenario or step; found %s", t)
 }
 
 // systemTypes are the types that a declaration in a system can have.

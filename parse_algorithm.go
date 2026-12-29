@@ -25,6 +25,8 @@ func (p *parser) algorithmStatement(s statement) error {
 		return p.layout(b, s)
 	case *markSyntax:
 		return p.emphasize(mark, b, p.scene.current())
+	case *scenarioSyntax:
+		return p.scenario(b)
 	case *stepSyntax:
 		return p.step(b, p.action)
 	}

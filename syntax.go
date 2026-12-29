@@ -12,7 +12,19 @@ type reader struct {
 	toks  []token
 	pos   int
 	mode  Mode
-	began bool // whether there has been a step, after which nothing can be declared
+	began bool // whether there has been a step or a scenario, after which nothing can be declared
+
+	scenarios bool // whether there has been a scenario
+	loose     bool // whether there has been a step before any scenario
+	braced    bool // whether the last scenario had a "{", which was reported
+}
+
+// first is what a declaration has to come before.
+func (r *reader) first() string {
+	if r.scenarios {
+		return "the first scenario: scenarios share everything that is declared"
+	}
+	return "the first step"
 }
 
 // found reports whether the reader got as far as this token. The zero token
@@ -384,6 +396,9 @@ type statement struct {
 	toks  []token // all of it, but for a step only what is wrong after it
 }
 
+// scenarioSyntax is scenario "It works". The steps after it belong to it.
+type scenarioSyntax struct{ name token }
+
 type stepSyntax struct {
 	caption token
 	actions []statement
@@ -405,14 +420,17 @@ func (r *reader) readStatements(read func(token) (any, error)) []statement {
 		s := statement{first: t}
 		s.body, s.bad = read(t)
 		body, step := s.body.(*stepSyntax)
-		if broken && s.bad != nil && r.strayed(start) {
+		_, scenario := s.body.(*scenarioSyntax)
+		if s.bad != nil && (broken && r.strayed(start) || r.braced && t.is("}")) {
 			r.recover(start, s.bad)
 			s.bad, s.toks = errFollows, r.toks[start:r.pos]
 			all = append(all, s)
 			continue
 		}
 		broken = step && slices.ContainsFunc(body.actions, func(a statement) bool { return a.bad != nil })
-		r.began = r.began || step
+		r.began = r.began || step || scenario
+		r.loose = r.loose || step && !r.scenarios
+		r.scenarios = r.scenarios || scenario
 		if s.bad == nil && (!step || body.closed) {
 			s.bad = r.endOfLine()
 		}
@@ -434,10 +452,30 @@ func (r *reader) readStatements(read func(token) (any, error)) []statement {
 	}
 }
 
-// atStep reports whether a new step is next, which cannot be inside another. A string and then a
-// colon would label something that is called step.
+// readScenario reads "It works". It is a heading, so there is nothing more to it.
+func (r *reader) readScenario(keyword token) (any, error) {
+	s := &scenarioSyntax{}
+	r.braced = false
+	name, err := r.expect(str, "a quoted name for the scenario")
+	if err != nil {
+		return s, err
+	}
+	s.name = name
+	if t := r.peek(); t.is("{") {
+		r.braced = true
+		return s, t.errorf("a scenario is a heading, without braces: the steps after it belong to it, up to the next scenario")
+	}
+	if r.loose {
+		r.loose = false // once is enough
+		return s, keyword.errorf("if there are scenarios, every step belongs to one: put a scenario before the first step too")
+	}
+	return s, nil
+}
+
+// atStep reports whether a new step or scenario is next, which cannot be inside another. A string and
+// then a colon would label something that is called step.
 func (r *reader) atStep() bool {
-	if !r.isWord("step") {
+	if !r.isWord("step") && !r.isWord("scenario") {
 		return false
 	}
 	caption := r.toks[r.pos+1]

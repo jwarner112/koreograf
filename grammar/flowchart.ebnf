@@ -6,7 +6,8 @@
 Flowchart = "flowchart" [ string ] FlowchartDeclarations FlowchartSteps .
 
 FlowchartDeclarations = { End [ FlowchartDeclaration ] } .
-FlowchartSteps        = { End [ FlowchartStep ] } .
+FlowchartSteps        = { End [ FlowchartStep ] } | { End } End FlowchartScenarios .
+FlowchartScenarios = Scenario { End [ Scenario | FlowchartStep ] } .
 
 // ---------------------------------------------------------------- Declarations
 

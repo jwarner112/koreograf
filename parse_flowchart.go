@@ -8,6 +8,8 @@ import (
 
 func (p *parser) flowchartStatement(s statement) error {
 	switch b := s.body.(type) {
+	case *scenarioSyntax:
+		return p.scenario(b)
 	case *stepSyntax:
 		return p.step(b, p.flowchartAction)
 	case *lineSyntax:

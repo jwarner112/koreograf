@@ -246,7 +246,7 @@ func TestSkill(t *testing.T) {
 	}
 	words := append(slices.Clone(actions), "array", "matrix", "stack", "queue", "heap", "list", "tree", "hash", "graph", "pointer",
 		"service", "database", "person", "message", "inspector", "terminal", "process", "decision", "input", "output",
-		"circle", "map", "at", "layers", "force")
+		"circle", "map", "at", "layers", "force", "scenario")
 	for _, c := range colors {
 		words = append(words, string(c))
 	}

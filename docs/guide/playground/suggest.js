@@ -4,17 +4,17 @@
 // The words that start a statement in each mode, outside a step and inside one.
 export const words = {
   algorithm: {
-    declare: "layout mark step",
+    declare: "layout mark scenario step",
     act: "highlight mark unmark swap set point push pop insert new remove tidy layout",
     shapes: "array list tree stack queue heap graph hash matrix pointer",
   },
   system: {
-    declare: "layout mark step",
+    declare: "layout mark scenario step",
     act: "send set inspect close highlight mark unmark",
     shapes: "service database queue person message inspector group",
   },
   flowchart: {
-    declare: "layout mark step",
+    declare: "layout mark scenario step",
     act: "visit highlight mark unmark",
     shapes: "terminal process decision input output",
   },
@@ -39,7 +39,7 @@ const isName = /^[\p{L}_][\p{L}\p{N}_]*$/u;
 
 // A list without brackets goes on in the next line after a comma, unless that starts a new action or step.
 const actions = [...new Set(Object.values(words).flatMap(({ act }) => act.split(" ")))].join("|");
-const anew = new RegExp(`^\\s*(?:(?:${actions})\\s+(?!(?:${colors.replaceAll(" ", "|")})(?![\\p{L}\\p{N}_]))(?:[\\p{L}_]|$)|(?:send|step)\\s*"|\\})`, "u");
+const anew = new RegExp(`^\\s*(?:(?:${actions})\\s+(?!(?:${colors.replaceAll(" ", "|")})(?![\\p{L}\\p{N}_]))(?:[\\p{L}_]|$)|(?:send|step|scenario)\\s*"|\\})`, "u");
 export const goesOn = (first, last, rest) => last === "," && ["highlight", "mark", "unmark", "swap"].includes(first) && !anew.test(rest);
 
 // scan splits text into statements, each a list of tokens. The last statement is the unfinished one.
@@ -47,10 +47,12 @@ export const goesOn = (first, last, rest) => last === "," && ["highlight", "mark
 function scan(text) {
   const token = /#.*|"(?:[^"\\\n]|\\.)*"?|-?\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*|<(?:-{1,2}|\.\.|=)>|(?:--|\.\.)>{0,2}|->|=>|==|\n|[^\s]/gu;
   const statements = [];
-  let depth, current, inStep = false, afterStep = false;
+  let depth, current, inStep = false, afterStep = false, scenarios = false;
   const next = () => {
+    const [first, name, more] = current?.tokens ?? [];
+    if (!current?.inStep && first === "scenario" && name?.[0] === '"' && more !== ":") afterStep = scenarios = true;
     depth = 0;
-    current = { tokens: [], inStep, afterStep };
+    current = { tokens: [], inStep, afterStep, scenarios };
     statements.push(current);
   };
   next();
@@ -127,7 +129,7 @@ export function suggest(text, pos, asked = false) {
 }
 
 function expected(before, text, pos, asked) {
-  const { tokens, inStep, afterStep } = before.at(-1);
+  const { tokens, inStep, afterStep, scenarios } = before.at(-1);
   const t = unlabeled(tokens);
   const [first] = t;
   const last = t.at(-1);
@@ -144,9 +146,14 @@ function expected(before, text, pos, asked) {
 
   if (!t.length) {
     if (inStep) return keywords(act);
-    const options = keywords(afterStep ? "step" : declare);
-    // A whole step, unless something already follows on this line.
-    if (!/^[^\n]*\S/.test(text.slice(pos))) options.at(-1).snippet = 'step "${caption}" {\n  ${}\n}';
+    // Once there are steps, only a drawing that began with a scenario can have more of them.
+    const options = keywords(afterStep ? (scenarios ? "scenario step" : "step") : declare);
+    // A whole step or scenario, unless something already follows on this line.
+    if (!/^[^\n]*\S/.test(text.slice(pos))) {
+      options.at(-1).snippet = 'step "${caption}" {\n  ${}\n}';
+      const scenario = options.find(({ label }) => label === "scenario");
+      if (scenario) scenario.snippet = 'scenario "${name}"\n';
+    }
     return afterStep || mode === "algorithm" ? options : [...options, ...named(parts)]; // a part may start a line
   }
   if (!inStep && t[1] === ":") {

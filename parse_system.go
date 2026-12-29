@@ -18,6 +18,8 @@ func (p *parser) systemStatement(s statement) error {
 		return p.arrange(0, s.first, *b, s.bad)
 	case *emphasisSyntax:
 		return p.systemEmphasis(mark, b, p.scene.current())
+	case *scenarioSyntax:
+		return p.scenario(b)
 	case *stepSyntax:
 		return p.step(b, p.systemAction)
 	}

@@ -82,6 +82,9 @@ func (t timing) settleOf(frame int) float64 { return t.settle[frame] }
 // textW is the width that the title and captions need.
 func (s *Scene) textW() float64 {
 	width := max(320, textWidth(s.Title, 11)+2*margin)
+	for _, c := range s.Scenarios {
+		width = max(width, textWidth(c.Name, 9)+2*margin)
+	}
 	for _, f := range s.Frames {
 		width = max(width, textWidth(f.Caption, 9)+2*margin+buttonsW)
 	}
@@ -128,18 +131,23 @@ func Render(s *Scene) []byte {
 			name = "Flowchart animation"
 		}
 	}
-	var captions []string
-	for _, f := range s.Frames[1:] {
-		captions = append(captions, f.Caption)
-	}
-	fmt.Fprintf(r, "<title>%s</title>\n<desc>%s</desc>\n", esc(name), esc(strings.Join(captions, "; ")))
+	fmt.Fprintf(r, "<title>%s</title>\n<desc>%s</desc>\n", esc(name), esc(s.describe()))
 	// Every rule is scoped, because inline SVG styles apply to the whole page.
 	fmt.Fprintf(r, "<style>%s</style>\n", strings.ReplaceAll(styleCSS, "ROOT", "."+class))
 	fmt.Fprintf(r, `<rect class="bg" width="%s" height="%s" rx="12"/>`+"\n", num(width), num(height))
 	if s.Title != "" {
 		fmt.Fprintf(r, `<text class="title" x="%s" y="%s">%s</text>`+"\n", num(margin), num(margin+14), esc(s.Title))
 	}
-	switch s.Mode {
+	r.subtitles()
+	r.scenarios()
+	r.footer(width, footer)
+	fmt.Fprintf(r, "<script><![CDATA[\n%s]]></script>\n</svg>\n", playerJS)
+	return r.Bytes()
+}
+
+// body draws everything between the title and the caption.
+func (r *renderer) body() {
+	switch r.s.Mode {
 	case ModeSystem:
 		r.system()
 	case ModeFlowchart:
@@ -150,9 +158,6 @@ func Render(s *Scene) []byte {
 		r.elements()
 		r.pointers()
 	}
-	r.footer(width, footer)
-	fmt.Fprintf(r, "<script><![CDATA[\n%s]]></script>\n</svg>\n", playerJS)
-	return r.Bytes()
 }
 
 // structures draws the parts that never move.
@@ -602,11 +607,15 @@ func (r *renderer) footer(width, y float64) {
 		r.WriteString("</text>\n")
 	}
 
-	trackY, trackW := y+44, width-2*margin
-	fmt.Fprintf(r, `<rect class="track" x="%s" y="%s" width="%s" height="4" rx="2"/>`, num(margin), num(trackY), num(trackW))
-	fmt.Fprintf(r, `<rect class="fill" x="%s" y="%s" width="0" height="4" rx="2">`, num(margin), num(trackY))
+	middle, trackW, trackH := y+46, width-2*margin, 4.0
+	if len(r.s.Scenarios) > 0 {
+		trackH = markerH // so that the markers show
+	}
+	fmt.Fprintf(r, `<rect class="track" x="%s" y="%s" width="%s" height="%s" rx="2"/>`, num(margin), num(middle-trackH/2), num(trackW), num(trackH))
+	fmt.Fprintf(r, `<rect class="fill" x="%s" y="%s" width="0" height="%s" rx="2">`, num(margin), num(middle-trackH/2), num(trackH))
 	r.animate("width", []key[float64]{{0, 0}, {r.duration, trackW}}, "0 0 1 1")
 	r.WriteString("</rect>\n")
+	r.markers(middle, trackW)
 
 	// Hidden until the script runs, so image embeds never show dead buttons.
 	r.WriteString(`<g class="controls" display="none">` + "\n")
@@ -618,8 +627,10 @@ func (r *renderer) footer(width, y float64) {
 		fmt.Fprintf(r, `<g class="button" data-action="%s" role="button" tabindex="0" aria-label="%s" transform="translate(%s %s)"><rect width="32" height="32" rx="6"/>%s</g>`+"\n",
 			b.action, b.label, num(width-margin-104+float64(i)*36), num(y-5), b.icon)
 	}
-	fmt.Fprintf(r, `<rect class="scrub" role="slider" tabindex="0" aria-label="Step" aria-valuemin="0" aria-valuemax="%d" aria-valuenow="0" x="%s" y="%s" width="%s" height="20" rx="4"/>`+"\n</g>\n",
-		len(r.s.Frames)-1, num(margin), num(trackY-8), num(trackW))
+	fmt.Fprintf(r, `<rect class="scrub" role="slider" tabindex="0" aria-label="Step" aria-valuemin="0" aria-valuemax="%d" aria-valuenow="0" x="%s" y="%s" width="%s" height="20" rx="4"/>`+"\n",
+		len(r.s.Frames)-1, num(margin), num(middle-10), num(trackW))
+	r.jumps(middle, width)
+	r.WriteString("</g>\n")
 }
 
 // key is a value at a time in seconds.

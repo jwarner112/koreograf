@@ -1,100 +1,110 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-55eb491f" role="img" width="640" height="490" viewBox="0 0 640 490" data-settle="0 2.3 7.5 9.95 14 16.5 21.7 26.9 29.7 33.35" data-transition="1.2" data-duration="36.15">
+<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-f15f20c2" role="img" width="640" height="490" viewBox="0 0 640 490" data-settle="0 2.3 7.5 9.95 14 16.5 21.7 26.9 29.7 33.35" data-transition="1.2" data-duration="36.15">
 <title>Loading a profile</title>
 <desc>Someone opens their profile; The API looks it up; The database finds the record; The API counts the visit; The API saves a copy, and replies; They open it again; The API tries the cache first; This time it is there; The database had nothing to do</desc>
 <style>
-.koreograf-55eb491f { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; color-scheme: light dark; max-width: 100%; height: auto; }
+.koreograf-f15f20c2 { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; color-scheme: light dark; max-width: 100%; height: auto; }
 @media (prefers-color-scheme: dark) {
-  .koreograf-55eb491f { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
+  .koreograf-f15f20c2 { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
 }
-.koreograf-55eb491f text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
-.koreograf-55eb491f .bg { fill: var(--bg); }
-.koreograf-55eb491f .title { font-size: 18px; font-weight: 600; }
-.koreograf-55eb491f .caption { font-size: 15px; }
-.koreograf-55eb491f .name, .koreograf-55eb491f .index, .koreograf-55eb491f .value, .koreograf-55eb491f .weight, .koreograf-55eb491f .node-name, .koreograf-55eb491f .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
-.koreograf-55eb491f .name { font-size: 16px; dominant-baseline: central; }
-.koreograf-55eb491f .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
-.koreograf-55eb491f .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
-.koreograf-55eb491f .entry-key { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; fill-opacity: 0.75; dominant-baseline: central; }
-.koreograf-55eb491f .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
-.koreograf-55eb491f .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
-.koreograf-55eb491f .link { fill: none; stroke: var(--muted); stroke-width: 2; }
-.koreograf-55eb491f .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
-.koreograf-55eb491f .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
-.koreograf-55eb491f .heads { fill: none; stroke: none; stroke-width: 2; }
-.koreograf-55eb491f .thick { stroke-width: 4; }
-.koreograf-55eb491f .link-mark.thick, .koreograf-55eb491f .link-glow.thick { stroke-width: 8; }
-.koreograf-55eb491f .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }
-.koreograf-55eb491f .dotted { stroke-dasharray: 0 6; stroke-linecap: round; }
-.koreograf-55eb491f .link-mark.dotted, .koreograf-55eb491f .link-glow.dotted { stroke-width: 4; }
-.koreograf-55eb491f .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
-.koreograf-55eb491f .taking { fill: var(--accent); font-weight: 700; stroke: none; }
-.koreograf-55eb491f .taken { fill: var(--accent); stroke: none; }
-.koreograf-55eb491f .unseen { fill: none; }
-.koreograf-55eb491f .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-anchor: middle; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
-.koreograf-55eb491f .arrowhead { fill: var(--muted); }
-.koreograf-55eb491f .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
-.koreograf-55eb491f .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
-.koreograf-55eb491f .red { --mark: var(--red); }
-.koreograf-55eb491f .blue { --mark: var(--blue); }
-.koreograf-55eb491f .purple { --mark: var(--purple); }
-.koreograf-55eb491f .black { --mark: var(--black-edge); }
-.koreograf-55eb491f .mark.black { fill: var(--black); }
-@media (prefers-color-scheme: dark) { .koreograf-55eb491f .mark.black { fill-opacity: 0.75; } }
-.koreograf-55eb491f .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
-.koreograf-55eb491f .group rect { fill: var(--muted); fill-opacity: 0.08; stroke: var(--line); stroke-width: 1.5; }
-.koreograf-55eb491f .group text { font-size: 14px; font-weight: 600; fill: var(--muted); dominant-baseline: central; }
-.koreograf-55eb491f .busy text { stroke: var(--bg); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
-.koreograf-55eb491f .component text { font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
-.koreograf-55eb491f .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
-.koreograf-55eb491f .figure { fill: var(--edge); }
-.koreograf-55eb491f .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
-.koreograf-55eb491f .trail.thick { stroke-width: 4; }
-.koreograf-55eb491f .walked { fill: none; stroke: var(--accent); stroke-width: 2; stroke-opacity: 0.7; }
-.koreograf-55eb491f .walked.thick { stroke-width: 4; }
-.koreograf-55eb491f .visited { fill: var(--accent); fill-opacity: 0.15; stroke: var(--accent); stroke-width: 1.5; }
-.koreograf-55eb491f .current { fill: var(--accent); stroke: var(--accent); stroke-width: 3; }
-.koreograf-55eb491f .component .here { fill: var(--bg); }
-.koreograf-55eb491f .message rect { fill: var(--accent); }
-.koreograf-55eb491f .message text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
-.koreograf-55eb491f .tether { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.koreograf-55eb491f .tether-end { fill: var(--muted); }
-.koreograf-55eb491f .window { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
-.koreograf-55eb491f .rule { fill: none; stroke: var(--line); }
-.koreograf-55eb491f .inspector text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; dominant-baseline: central; }
-.koreograf-55eb491f .inspector .heading { font-size: 14px; font-weight: 600; }
-.koreograf-55eb491f .inspector .section { font-weight: 600; }
-.koreograf-55eb491f .inspector .key { fill: var(--muted); }
-.koreograf-55eb491f .inspector .mark, .koreograf-55eb491f .inspector .glow { stroke-width: 1.5; }
-.koreograf-55eb491f .pointer path { fill: var(--accent); }
-.koreograf-55eb491f .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
-.koreograf-55eb491f .track { fill: var(--line); }
-.koreograf-55eb491f .fill { fill: var(--accent); }
-.koreograf-55eb491f .button { cursor: pointer; }
-.koreograf-55eb491f .button rect { fill: var(--ink); fill-opacity: 0; }
-.koreograf-55eb491f .button:hover rect { fill-opacity: 0.1; }
-.koreograf-55eb491f .button path { fill: var(--ink); }
-.koreograf-55eb491f .scrub { fill: transparent; cursor: pointer; touch-action: none; }
-.koreograf-55eb491f .button:focus, .koreograf-55eb491f .scrub:focus { outline: none; }
-.koreograf-55eb491f .button:focus-visible rect, .koreograf-55eb491f .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }
+.koreograf-f15f20c2 text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
+.koreograf-f15f20c2 .bg { fill: var(--bg); }
+.koreograf-f15f20c2 .title { font-size: 18px; font-weight: 600; }
+.koreograf-f15f20c2 .subtitle { font-size: 15px; font-weight: 500; fill: var(--muted); }
+.koreograf-f15f20c2 .caption { font-size: 15px; }
+.koreograf-f15f20c2 .name, .koreograf-f15f20c2 .index, .koreograf-f15f20c2 .value, .koreograf-f15f20c2 .weight, .koreograf-f15f20c2 .node-name, .koreograf-f15f20c2 .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.koreograf-f15f20c2 .name { font-size: 16px; dominant-baseline: central; }
+.koreograf-f15f20c2 .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+.koreograf-f15f20c2 .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+.koreograf-f15f20c2 .entry-key { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; fill-opacity: 0.75; dominant-baseline: central; }
+.koreograf-f15f20c2 .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
+.koreograf-f15f20c2 .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
+.koreograf-f15f20c2 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
+.koreograf-f15f20c2 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
+.koreograf-f15f20c2 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-f15f20c2 .heads { fill: none; stroke: none; stroke-width: 2; }
+.koreograf-f15f20c2 .thick { stroke-width: 4; }
+.koreograf-f15f20c2 .link-mark.thick, .koreograf-f15f20c2 .link-glow.thick { stroke-width: 8; }
+.koreograf-f15f20c2 .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }
+.koreograf-f15f20c2 .dotted { stroke-dasharray: 0 6; stroke-linecap: round; }
+.koreograf-f15f20c2 .link-mark.dotted, .koreograf-f15f20c2 .link-glow.dotted { stroke-width: 4; }
+.koreograf-f15f20c2 .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-f15f20c2 .taking { fill: var(--accent); font-weight: 700; stroke: none; }
+.koreograf-f15f20c2 .taken { fill: var(--accent); stroke: none; }
+.koreograf-f15f20c2 .unseen { fill: none; }
+.koreograf-f15f20c2 .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-anchor: middle; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-f15f20c2 .arrowhead { fill: var(--muted); }
+.koreograf-f15f20c2 .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-f15f20c2 .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
+.koreograf-f15f20c2 .red { --mark: var(--red); }
+.koreograf-f15f20c2 .blue { --mark: var(--blue); }
+.koreograf-f15f20c2 .purple { --mark: var(--purple); }
+.koreograf-f15f20c2 .black { --mark: var(--black-edge); }
+.koreograf-f15f20c2 .mark.black { fill: var(--black); }
+@media (prefers-color-scheme: dark) { .koreograf-f15f20c2 .mark.black { fill-opacity: 0.75; } }
+.koreograf-f15f20c2 .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
+.koreograf-f15f20c2 .group rect { fill: var(--muted); fill-opacity: 0.08; stroke: var(--line); stroke-width: 1.5; }
+.koreograf-f15f20c2 .group text { font-size: 14px; font-weight: 600; fill: var(--muted); dominant-baseline: central; }
+.koreograf-f15f20c2 .busy text { stroke: var(--bg); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-f15f20c2 .component text { font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.koreograf-f15f20c2 .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-f15f20c2 .figure { fill: var(--edge); }
+.koreograf-f15f20c2 .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
+.koreograf-f15f20c2 .trail.thick { stroke-width: 4; }
+.koreograf-f15f20c2 .walked { fill: none; stroke: var(--accent); stroke-width: 2; stroke-opacity: 0.7; }
+.koreograf-f15f20c2 .walked.thick { stroke-width: 4; }
+.koreograf-f15f20c2 .visited { fill: var(--accent); fill-opacity: 0.15; stroke: var(--accent); stroke-width: 1.5; }
+.koreograf-f15f20c2 .current { fill: var(--accent); stroke: var(--accent); stroke-width: 3; }
+.koreograf-f15f20c2 .component .here { fill: var(--bg); }
+.koreograf-f15f20c2 .message rect { fill: var(--accent); }
+.koreograf-f15f20c2 .message text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+.koreograf-f15f20c2 .tether { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.koreograf-f15f20c2 .tether-end { fill: var(--muted); }
+.koreograf-f15f20c2 .window { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+.koreograf-f15f20c2 .rule { fill: none; stroke: var(--line); }
+.koreograf-f15f20c2 .inspector text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; dominant-baseline: central; }
+.koreograf-f15f20c2 .inspector .heading { font-size: 14px; font-weight: 600; }
+.koreograf-f15f20c2 .inspector .section { font-weight: 600; }
+.koreograf-f15f20c2 .inspector .key { fill: var(--muted); }
+.koreograf-f15f20c2 .inspector .mark, .koreograf-f15f20c2 .inspector .glow { stroke-width: 1.5; }
+.koreograf-f15f20c2 .pointer path { fill: var(--accent); }
+.koreograf-f15f20c2 .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
+.koreograf-f15f20c2 .track { fill: var(--line); }
+.koreograf-f15f20c2 .fill { fill: var(--accent); }
+.koreograf-f15f20c2 .marker { fill: var(--ink); stroke: var(--bg); stroke-width: 2; paint-order: stroke; }
+.koreograf-f15f20c2 .button { cursor: pointer; }
+.koreograf-f15f20c2 .button rect { fill: var(--ink); fill-opacity: 0; }
+.koreograf-f15f20c2 .button:hover rect { fill-opacity: 0.1; }
+.koreograf-f15f20c2 .button path { fill: var(--ink); }
+.koreograf-f15f20c2 .scrub { fill: transparent; cursor: pointer; touch-action: none; }
+.koreograf-f15f20c2 .jump { cursor: pointer; }
+.koreograf-f15f20c2 .hit { fill: transparent; }
+.koreograf-f15f20c2 .tip { opacity: 0; pointer-events: none; }
+.koreograf-f15f20c2 .tip rect { fill: var(--ink); }
+.koreograf-f15f20c2 .tip text { font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+@media (hover: hover) { .koreograf-f15f20c2 .jump:hover .tip { opacity: 1; } }
+.koreograf-f15f20c2 .jump:focus-visible .tip { opacity: 1; }
+.koreograf-f15f20c2 .button:focus, .koreograf-f15f20c2 .scrub:focus, .koreograf-f15f20c2 .jump:focus { outline: none; }
+.koreograf-f15f20c2 .jump:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+.koreograf-f15f20c2 .button:focus-visible rect, .koreograf-f15f20c2 .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }
 </style>
 <rect class="bg" width="640" height="490" rx="12"/>
 <text class="title" x="24" y="38">Loading a profile</text>
-<defs><marker id="koreograf-55eb491f-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker><marker id="koreograf-55eb491f-arrow-back" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 0l-8 4 8 4z"/></marker></defs>
-<defs><marker id="koreograf-55eb491f-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle class="tether-end" cx="4" cy="4" r="4"/></marker></defs>
-<path class="tether" marker-end="url(#koreograf-55eb491f-dot)" d="M312 232C259.6 232 259.6 128.04 207.2 128.04" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.034578;0.038728;0.174274;0.178423;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.034578;0.063624;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M312 232C259.6 232 259.6 128.04 207.2 128.04;M312 232C259.6 232 259.6 128.04 207.2 128.04;M312 232C259.6 232 259.6 175.77 207.2 175.77;M312 232C259.6 232 259.6 175.77 207.2 175.77"/></path>
-<path class="tether" marker-end="url(#koreograf-55eb491f-dot)" d="M312 232C259.6 232 259.6 128.04 207.2 128.04" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.571231;0.575380;0.710927;0.715076;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.571231;0.600277;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M312 232C259.6 232 259.6 128.04 207.2 128.04;M312 232C259.6 232 259.6 128.04 207.2 128.04;M312 232C259.6 232 259.6 175.77 207.2 175.77;M312 232C259.6 232 259.6 175.77 207.2 175.77"/></path>
-<path class="tether" marker-end="url(#koreograf-55eb491f-dot)" d="M312 232C218.262 232 218.262 335.69 124.524 335.69" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.246196;0.250346;0.354080;0.358230;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.246196;0.275242;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M312 232C218.262 232 218.262 335.69 124.524 335.69;M312 232C218.262 232 218.262 335.69 124.524 335.69;M312 232C230.638 232 230.638 288.142 149.275 288.142;M312 232C230.638 232 230.638 288.142 149.275 288.142"/></path>
-<path class="tether" marker-end="url(#koreograf-55eb491f-dot)" d="M312 232C272.238 232 272.238 335.69 232.476 335.69" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.792531;0.796680;0.889350;0.893499;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.792531;0.821577;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M312 232C272.238 232 272.238 335.69 232.476 335.69;M312 232C272.238 232 272.238 335.69 232.476 335.69;M312 232C259.862 232 259.862 288.142 207.725 288.142;M312 232C259.862 232 259.862 288.142 207.725 288.142"/></path>
-<path class="tether" marker-end="url(#koreograf-55eb491f-dot)" d="M312 232C247.3 232 247.3 189.96 182.6 189.96" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.427386;0.431535;0.567082;0.571231;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.427386;0.456432;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M312 232C247.3 232 247.3 189.96 182.6 189.96;M312 232C247.3 232 247.3 189.96 182.6 189.96;M312 232C247.3 232 247.3 142.23 182.6 142.23;M312 232C247.3 232 247.3 142.23 182.6 142.23"/></path>
-<path class="link" marker-start="url(#koreograf-55eb491f-arrow-back)" marker-end="url(#koreograf-55eb491f-arrow)" d="M144 116C144 144.667 144 173.333 144 202" opacity="1"></path>
+<defs><marker id="koreograf-f15f20c2-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker><marker id="koreograf-f15f20c2-arrow-back" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 0l-8 4 8 4z"/></marker></defs>
+<defs><marker id="koreograf-f15f20c2-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle class="tether-end" cx="4" cy="4" r="4"/></marker></defs>
+<path class="tether" marker-end="url(#koreograf-f15f20c2-dot)" d="M312 232C259.6 232 259.6 128.04 207.2 128.04" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.034578;0.038728;0.174274;0.178423;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.034578;0.063624;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M312 232C259.6 232 259.6 128.04 207.2 128.04;M312 232C259.6 232 259.6 128.04 207.2 128.04;M312 232C259.6 232 259.6 175.77 207.2 175.77;M312 232C259.6 232 259.6 175.77 207.2 175.77"/></path>
+<path class="tether" marker-end="url(#koreograf-f15f20c2-dot)" d="M312 232C259.6 232 259.6 128.04 207.2 128.04" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.571231;0.575380;0.710927;0.715076;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.571231;0.600277;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M312 232C259.6 232 259.6 128.04 207.2 128.04;M312 232C259.6 232 259.6 128.04 207.2 128.04;M312 232C259.6 232 259.6 175.77 207.2 175.77;M312 232C259.6 232 259.6 175.77 207.2 175.77"/></path>
+<path class="tether" marker-end="url(#koreograf-f15f20c2-dot)" d="M312 232C218.262 232 218.262 335.69 124.524 335.69" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.246196;0.250346;0.354080;0.358230;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.246196;0.275242;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M312 232C218.262 232 218.262 335.69 124.524 335.69;M312 232C218.262 232 218.262 335.69 124.524 335.69;M312 232C230.638 232 230.638 288.142 149.275 288.142;M312 232C230.638 232 230.638 288.142 149.275 288.142"/></path>
+<path class="tether" marker-end="url(#koreograf-f15f20c2-dot)" d="M312 232C272.238 232 272.238 335.69 232.476 335.69" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.792531;0.796680;0.889350;0.893499;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.792531;0.821577;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M312 232C272.238 232 272.238 335.69 232.476 335.69;M312 232C272.238 232 272.238 335.69 232.476 335.69;M312 232C259.862 232 259.862 288.142 207.725 288.142;M312 232C259.862 232 259.862 288.142 207.725 288.142"/></path>
+<path class="tether" marker-end="url(#koreograf-f15f20c2-dot)" d="M312 232C247.3 232 247.3 189.96 182.6 189.96" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.427386;0.431535;0.567082;0.571231;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.427386;0.456432;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M312 232C247.3 232 247.3 189.96 182.6 189.96;M312 232C247.3 232 247.3 189.96 182.6 189.96;M312 232C247.3 232 247.3 142.23 182.6 142.23;M312 232C247.3 232 247.3 142.23 182.6 142.23"/></path>
+<path class="link" marker-start="url(#koreograf-f15f20c2-arrow-back)" marker-end="url(#koreograf-f15f20c2-arrow)" d="M144 116C144 144.667 144 173.333 144 202" opacity="1"></path>
 <path class="trail" d="M144 126.5C144 127.013 144 127.527 144 128.04" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.034578;0.038728;0.174274;0.178423;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.034578;0.063624;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M144 126.5C144 127.013 144 127.527 144 128.04;M144 126.5C144 127.013 144 127.527 144 128.04;M144 126.5C144 142.923 144 159.347 144 175.77;M144 126.5C144 142.923 144 159.347 144 175.77"/></path>
 <path class="trail" d="M144 191.5C144 190.987 144 190.473 144 189.96" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.427386;0.431535;0.567082;0.571231;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.427386;0.456432;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M144 191.5C144 190.987 144 190.473 144 189.96;M144 191.5C144 190.987 144 190.473 144 189.96;M144 191.5C144 175.077 144 158.653 144 142.23;M144 191.5C144 175.077 144 158.653 144 142.23"/></path>
 <path class="trail" d="M144 126.5C144 127.013 144 127.527 144 128.04" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.571231;0.575380;0.710927;0.715076;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.571231;0.600277;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M144 126.5C144 127.013 144 127.527 144 128.04;M144 126.5C144 127.013 144 127.527 144 128.04;M144 126.5C144 142.923 144 159.347 144 175.77;M144 126.5C144 142.923 144 159.347 144 175.77"/></path>
 <path class="trail" d="M144 191.5C144 190.987 144 190.473 144 189.96" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.893499;0.897649;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.893499;0.922545;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M144 191.5C144 190.987 144 190.473 144 189.96;M144 191.5C144 190.987 144 190.473 144 189.96;M144 191.5C144 175.077 144 158.653 144 142.23;M144 191.5C144 175.077 144 158.653 144 142.23"/></path>
-<path class="link" marker-start="url(#koreograf-55eb491f-arrow-back)" marker-end="url(#koreograf-55eb491f-arrow)" d="M128.501 261.774C113.5 290.591 98.5 319.409 83.499 348.226" opacity="1"></path>
+<path class="link" marker-start="url(#koreograf-f15f20c2-arrow-back)" marker-end="url(#koreograf-f15f20c2-arrow)" d="M128.501 261.774C113.5 290.591 98.5 319.409 83.499 348.226" opacity="1"></path>
 <path class="trail" d="M123.653 271.088C123.094 272.162 122.535 273.236 121.976 274.31" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.178423;0.182573;0.242047;0.246196;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.178423;0.207469;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M123.653 271.088C123.094 272.162 122.535 273.236 121.976 274.31;M123.653 271.088C123.094 272.162 122.535 273.236 121.976 274.31;M123.653 271.088C114.843 288.011 106.034 304.935 97.225 321.858;M123.653 271.088C114.843 288.011 106.034 304.935 97.225 321.858"/></path>
 <path class="trail" d="M88.347 338.912C88.906 337.838 89.465 336.764 90.024 335.69" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.246196;0.250346;0.354080;0.358230;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.246196;0.275242;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M88.347 338.912C88.906 337.838 89.465 336.764 90.024 335.69;M88.347 338.912C88.906 337.838 89.465 336.764 90.024 335.69;M88.347 338.912C97.157 321.989 105.966 305.065 114.775 288.142;M88.347 338.912C97.157 321.989 105.966 305.065 114.775 288.142"/></path>
-<path class="link" marker-start="url(#koreograf-55eb491f-arrow-back)" marker-end="url(#koreograf-55eb491f-arrow)" d="M159.499 261.774C174.5 290.591 189.5 319.409 204.501 348.226" opacity="1"></path>
+<path class="link" marker-start="url(#koreograf-f15f20c2-arrow-back)" marker-end="url(#koreograf-f15f20c2-arrow)" d="M159.499 261.774C174.5 290.591 189.5 319.409 204.501 348.226" opacity="1"></path>
 <path class="trail" d="M164.347 271.088C164.906 272.162 165.465 273.236 166.024 274.31" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.427386;0.431535;0.567082;0.571231;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.427386;0.456432;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M164.347 271.088C164.906 272.162 165.465 273.236 166.024 274.31;M164.347 271.088C164.906 272.162 165.465 273.236 166.024 274.31;M164.347 271.088C173.157 288.011 181.966 304.935 190.775 321.858;M164.347 271.088C173.157 288.011 181.966 304.935 190.775 321.858"/></path>
 <path class="trail" d="M164.347 271.088C164.906 272.162 165.465 273.236 166.024 274.31" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.715076;0.719225;0.788382;0.792531;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.715076;0.744122;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M164.347 271.088C164.906 272.162 165.465 273.236 166.024 274.31;M164.347 271.088C164.906 272.162 165.465 273.236 166.024 274.31;M164.347 271.088C173.157 288.011 181.966 304.935 190.775 321.858;M164.347 271.088C173.157 288.011 181.966 304.935 190.775 321.858"/></path>
 <path class="trail" d="M199.653 338.912C199.094 337.838 198.535 336.764 197.976 335.69" opacity="0"><animate attributeName="opacity" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.792531;0.796680;0.889350;0.893499;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="36.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.792531;0.821577;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M199.653 338.912C199.094 337.838 198.535 336.764 197.976 335.69;M199.653 338.912C199.094 337.838 198.535 336.764 197.976 335.69;M199.653 338.912C190.843 321.989 182.034 305.065 173.225 288.142;M199.653 338.912C190.843 321.989 182.034 305.065 173.225 288.142"/></path>
@@ -162,6 +172,8 @@
   const $ = (s) => root.querySelector(s);
   const captions = [...root.querySelectorAll(".caption")].map((c) => c.firstChild?.data ?? "");
   const scrub = $(".scrub");
+  const jumps = [...root.querySelectorAll(".jump")]; // to the start of each scenario
+  const names = Object.fromEntries(jumps.map((j) => [j.dataset.step, j.getAttribute("aria-label")]));
   let playing = true;
   let target = null; // { time, step } while playing a single step
 
@@ -180,7 +192,7 @@
     $("[data-action=play]").setAttribute("aria-label", playing ? "Pause" : "Play");
     const k = step();
     scrub.setAttribute("aria-valuenow", k);
-    scrub.setAttribute("aria-valuetext", captions[k] || `Step ${k}`);
+    scrub.setAttribute("aria-valuetext", captions[k] || names[k] || `Step ${k}`);
   }
   function pause() {
     playing = false;
@@ -206,17 +218,23 @@
     root.unpauseAnimations();
   }
   const back = () => show(Math.max(0, step() - 1));
+  function jump(k) {
+    if (playing) root.setCurrentTime(settle[k]);
+    else show(k);
+  }
   const actions = { back, next, play: () => (playing ? pause() : play()) };
 
-  for (const b of root.querySelectorAll(".button")) {
-    const act = () => { actions[b.dataset.action](); refresh(); };
-    b.addEventListener("click", act);
+  function press(b, act) {
+    const go = () => { act(); refresh(); };
+    b.addEventListener("click", go);
     b.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" && e.key !== " ") return;
       e.preventDefault();
-      act();
+      go();
     });
   }
+  for (const b of root.querySelectorAll(".button")) press(b, actions[b.dataset.action]);
+  for (const j of jumps) press(j, () => jump(Number(j.dataset.step)));
 
   let resume = null; // while dragging: whether to play again afterwards
   function drag(e) {

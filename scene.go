@@ -22,6 +22,7 @@ type Scene struct {
 	Messages      []Message    // by message ID; only in a system
 	Inspectors    []string     // names; only in a system
 	Groups        []Group      // only in a system
+	Scenarios     []Scenario   // or none, if the drawing is one path; see scenario.go
 	Frames        []Frame      // Frames[0] is the initial state
 }
 
@@ -356,8 +357,15 @@ func (s *Scene) size(a int) int {
 
 // addFrame appends a copy of the last frame, without its highlights.
 func (s *Scene) addFrame(caption string) *Frame {
-	last := s.current()
-	f := Frame{Caption: caption, Targets: slices.Clone(last.Targets), Highlight: map[int]bool{}, Marked: maps.Clone(last.Marked),
+	f := s.current().next()
+	f.Caption = caption
+	s.Frames = append(s.Frames, f)
+	return s.current()
+}
+
+// next is a copy of a frame without what lasts for one step only.
+func (last *Frame) next() Frame {
+	f := Frame{Targets: slices.Clone(last.Targets), Highlight: map[int]bool{}, Marked: maps.Clone(last.Marked),
 		Inspects: slices.Clone(last.Inspects), At: last.At, Via: none, Answer: none}
 	for a := range last.Order {
 		f.Order = append(f.Order, slices.Clone(last.Order[a]))
@@ -369,8 +377,7 @@ func (s *Scene) addFrame(caption string) *Frame {
 			f.Edges[a][i].Highlight = false
 		}
 	}
-	s.Frames = append(s.Frames, f)
-	return s.current()
+	return f
 }
 
 // emphasis is what the notation's highlight, mark and unmark do.

@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -250,6 +251,8 @@ type parser struct {
 	early    []token // messages inspected in this step before being sent
 	written  []int   // elements that this step has put somewhere, which it cannot also copy
 
+	declared *start // how things were before the first scenario
+
 	errs   Errors
 	doubts map[string]bool // see unless
 }
@@ -444,10 +447,12 @@ func (p *parser) unlessPart(err error, name string) error {
 // that leaves in doubt.
 func (p *parser) finish(s statement, err error) {
 	p.report(s.outcome(err))
-	if _, step := s.body.(*stepSyntax); step || err == nil && s.bad == nil {
+	if err == nil && s.bad == nil {
 		return
 	}
 	switch s.body.(type) {
+	case *stepSyntax, *scenarioSyntax:
+		return
 	case *layoutSyntax, *arrangement:
 		p.doubt(layouts)
 		return
@@ -499,6 +504,31 @@ func (p *parser) finishAction(s statement, err error) {
 			p.doubt(membersOf + t.text)
 		}
 	}
+}
+
+// start is what each scenario starts from, besides the first frame.
+type start struct {
+	layouts  map[int]Layout
+	placedAt token
+	doubts   map[string]bool
+}
+
+// scenario goes back to how everything was declared. That also settles any doubts since then.
+func (p *parser) scenario(s *scenarioSyntax) error {
+	if p.declared == nil {
+		if len(p.scene.Frames) == 1 {
+			p.report(p.settle())
+		}
+		p.declared = &start{maps.Clone(p.placer.layouts), p.placedAt, maps.Clone(p.doubts)}
+	} else {
+		p.placer = placer{layouts: maps.Clone(p.declared.layouts), pending: map[int]bool{}}
+		p.placedAt, p.doubts = p.declared.placedAt, maps.Clone(p.declared.doubts)
+	}
+	p.scene.addScenario(s.name.text)
+	if s.name.found() && strings.TrimSpace(s.name.text) == "" {
+		return s.name.errorf("a scenario needs a name, which is shown under the title")
+	}
+	return nil
 }
 
 // step adds a step. act does what one of its actions says.

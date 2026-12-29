@@ -14,7 +14,7 @@ export const highlighter = {
     const { open } = state;
     if (stream.sol()) {
       // Only a layout spans lines within a step, and a new step ends whatever someone has left open.
-      if (stream.match(/^\s*step\s*"/, false)) open.length = 0;
+      if (stream.match(/^\s*(?:step|scenario)\s*"/, false)) open.length = 0;
       else if (open.includes("step") && state.first !== "layout") open.length = open.indexOf("step") + 1;
       if (separate(open) && !goesOn(state.first, state.last, stream.string)) begin(state);
     }
@@ -105,7 +105,7 @@ function wordKind(word, stream, state) {
     if (has(inStep ? act : declare, word)) return "keyword";
     return algorithm || inStep ? null : "variableName";
   }
-  if (first === "}" || (first === "step" && !inStep)) return null;
+  if (first === "}" || (["step", "scenario"].includes(first) && !inStep)) return null;
   if (declares) {
     if (!state.type) {
       state.type = word;

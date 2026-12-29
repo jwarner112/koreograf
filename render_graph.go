@@ -32,7 +32,7 @@ func (l *layout) named(a int) bool {
 func (l *layout) differ(a int) bool {
 	st := l.s.Structures[a]
 	names := st.Nodes
-	return slices.ContainsFunc(l.s.Frames, func(f Frame) bool {
+	return slices.ContainsFunc(l.whole.Frames, func(f Frame) bool {
 		for i, id := range f.Order[a] {
 			if id == none || l.s.isBucket(Cell{a, i}) {
 				continue
@@ -218,7 +218,7 @@ func (r *renderer) flow(e Edge) {
 func (l *layout) placeWeights(a int) [][]point {
 	edges, frames := l.s.Structures[a].Edges, l.s.Frames
 	widths := make([]float64, len(edges)) // 0 if it never has a weight
-	for _, f := range frames {
+	for _, f := range l.whole.Frames {
 		for i, e := range f.Edges[a] {
 			if e.Label != "" {
 				widths[i] = max(widths[i], textWidth(e.Label, 8.5))

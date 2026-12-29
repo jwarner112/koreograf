@@ -48,6 +48,7 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 ```
 
 - `scene.go`: the shared model, with a full snapshot (`Frame`) per step. All state changes belong here.
+- `scenario.go`, `render_scenarios.go`: scenarios, which are several runs of frames in one `Scene`, each drawn by itself in a shared layout.
 - `record_labels.go`: `SetLabel` for everything recorded.
 - `hash.go`, `matrix.go`: recorded hash tables and matrices. `graph.go`: graph edges and the five layouts.
 - `player.js`, `style.css`: embedded in every SVG. `main.go`: the `-o` and `-check` flags for recorded programs.

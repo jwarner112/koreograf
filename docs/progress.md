@@ -7,8 +7,7 @@ Last updated 2026-12-28.
 **Documents are next**: several in one file and one SVG, separated by `---`. Nothing is built yet. The notation, a map of the code
 and the open questions are under [Scenarios and documents](#scenarios-and-documents).
 
-**Scenarios are built**, on the branch `scenarios`, which is neither merged nor pushed. Start documents on a branch from there, or from `main` once the user
-has had it merged. `browsercheck` passed in Firefox and Safari on 2026-12-28, with `examples/ways-to-log-in`. It has not seen
+**Scenarios are built**, and merged into `main` on 2026-12-28. Start documents on a branch of their own. `browsercheck` passed in Firefox and Safari on 2026-12-28, with `examples/ways-to-log-in`. It has not seen
 `docs/guide/cheat-sheet/scenarios.svg`, and does not try the lines in the progress bar. Those were tried in Claude's built-in browser: hover, click
 while playing and while paused, Enter, and stepping from one scenario into the next.
 

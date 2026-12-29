@@ -55,7 +55,7 @@ const (
 	nothing // _ on its own
 	number
 	str
-	punct // one of = [ ] { } , : . and the symbols of lines
+	punct // one of = [ ] { } , : . --- and the symbols of lines
 )
 
 type token struct {
@@ -77,6 +77,9 @@ func (t token) errorf(format string, args ...any) error {
 func (t token) String() string {
 	switch t.kind {
 	case eof:
+		if t.text != "" { // another document follows
+			return strconv.Quote(t.text)
+		}
 		return "end of file"
 	case newline:
 		return "end of line"
@@ -154,6 +157,9 @@ func scan(src string) []token {
 				break
 			}
 			tok.kind, tok.text = str, s
+		case strings.HasPrefix(string(rs[i:min(i+3, len(rs))]), separator):
+			i += len(separator)
+			tok.kind, tok.text = punct, separator
 		case jointAt(rs[i:]) != "":
 			tok.kind, tok.text = punct, jointAt(rs[i:])
 			i += len(tok.text)
@@ -209,11 +215,11 @@ func jointAt(rs []rune) string {
 	return ""
 }
 
-// isJoint reports whether a token draws a line. One with a ">" too many is still
+// isJoint reports whether a token draws a line. One with a ">" or "-" too many is still
 // taken for a line, so that its own error is what gets reported.
 func (t token) isJoint() bool {
 	if t.kind == invalid {
-		return slices.Contains(joints, strings.TrimSuffix(t.text, ">"))
+		return t.text == separator || slices.Contains(joints, strings.TrimSuffix(t.text, ">"))
 	}
 	return t.is("-") || t.kind == punct && slices.Contains(joints, t.text)
 }
@@ -262,10 +268,60 @@ type named struct {
 	name      token
 }
 
-// Parse compiles notation source into a Scene. If it cannot, the error is an
-// Errors, with the first problem in each statement or action.
-func Parse(src string) (*Scene, error) {
-	p, tree, err := read(src)
+// Parse compiles notation source into a Drawing. If it cannot, the error is an
+// Errors, with the first problem in each statement or action of every document.
+func Parse(src string) (*Drawing, error) {
+	documents, errs := split(scan(src))
+	d := &Drawing{}
+	for _, toks := range documents {
+		s, bad := parseDocument(toks)
+		d.Documents = append(d.Documents, s)
+		errs = append(errs, bad...)
+	}
+	if len(errs) > 0 {
+		slices.SortStableFunc(errs, func(a, b *Error) int { return cmp.Or(a.Line-b.Line, a.Col-b.Col) })
+		return nil, errs
+	}
+	return d, nil
+}
+
+// separator goes between two documents, on a line of its own.
+const separator = "---"
+
+// split gives each document its own tokens, the last of which is eof. So nothing in one, such as a
+// missing bracket, can affect how the next is read.
+func split(toks []token) (documents [][]token, errs Errors) {
+	start := 0
+	for i, t := range toks {
+		if !t.is(separator) {
+			continue
+		}
+		if i > 0 && !toks[i-1].endsLine() {
+			toks[i].fail(t.text, "%q separates documents, so it goes on a line of its own; a dashed line is -- or -->", t.text)
+			continue
+		}
+		documents = append(documents, append(slices.Clone(toks[start:i]), token{kind: eof, text: t.text, line: t.line, col: t.col}))
+		start = i + 1
+		if after := toks[start]; !after.endsLine() {
+			errs = append(errs, after.errorf("%q goes on a line of its own, found %q", t.text, after.text).(*Error))
+			for !after.startsDocument() && !toks[start].endsLine() {
+				start++
+			}
+		}
+	}
+	return append(documents, toks[start:]), errs
+}
+
+// endsLine reports whether a token is a real line break, and not a ";", or the end of the file.
+func (t token) endsLine() bool { return t.kind == eof || t.kind == newline && t.text != ";" }
+
+func (t token) startsDocument() bool {
+	return t.kind == ident && slices.Contains(modes, Mode(t.text))
+}
+
+// parseDocument builds the scene of one document, or lists what is wrong with it.
+func parseDocument(toks []token) (*Scene, Errors) {
+	p, tree, err := read(toks)
 	if err != nil {
 		return nil, Errors{err.(*Error)}
 	}
@@ -307,19 +363,18 @@ func Parse(src string) (*Scene, error) {
 			}
 		}
 	}
-	slices.SortStableFunc(p.errs, func(a, b *Error) int { return cmp.Or(a.Line-b.Line, a.Col-b.Col) })
 	return nil, p.errs
 }
 
-// read makes the syntax tree of a source. The error is for one whose type of
+// read makes the syntax tree of a document. The error is for one whose type of
 // drawing is not known, so that nothing else can be. Any others are in the tree,
 // except for one on the first line, which is reported.
-func read(src string) (*parser, []statement, error) {
-	p := &parser{reader: reader{toks: scan(src)}}
+func read(toks []token) (*parser, []statement, error) {
+	p := &parser{reader: reader{toks: toks}}
 	p.skipNewlines()
 	start := p.pos
 	t := p.next()
-	if t.kind != ident || !slices.Contains(modes, Mode(t.text)) {
+	if !t.startsDocument() {
 		return nil, nil, t.errorf("start with the type of drawing, as in: algorithm \"My title\", system \"My title\" or flowchart \"My title\"; found %s", t)
 	}
 	title := ""

@@ -35,7 +35,7 @@ func TestGraphParse(t *testing.T) {
 	if got := contents(s, 0, 0); got != "start n2 n3 D" {
 		t.Errorf("values %q", got)
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 func TestMinusSigns(t *testing.T) {
@@ -149,7 +149,7 @@ func TestNodesStayPutUnlessLaidOutAgain(t *testing.T) {
 	if reflect.DeepEqual(at(2), at(3)) || len(s.Frames[2].Places[0]) != 4 {
 		t.Error("the new layout or new node was not placed")
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 func TestOutlineMeetsThePill(t *testing.T) {
@@ -242,7 +242,7 @@ func TestCheckGraphs(t *testing.T) {
 }
 
 func TestReadmeGraphExample(t *testing.T) {
-	checkSVG(t, Render(mustParse(t, `algorithm
+	checkSVG(t, render(mustParse(t, `algorithm
 		g: graph = {A-B: 4, B->C, D, A: 0}   # comment
 		layout g map {
 		  A . C
@@ -275,7 +275,7 @@ func TestMarksLast(t *testing.T) {
 			t.Errorf("frame %d: edge marked is %v", k, edge)
 		}
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 func TestRecordedMarksMatchNotation(t *testing.T) {
@@ -343,7 +343,7 @@ func TestWeightsKeepClearOfOtherEdges(t *testing.T) {
 	if !slices.Equal(at[0], at[1]) {
 		t.Error("weights moved though the nodes did not")
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 // A node may be called from, and have a label.

@@ -1,6 +1,6 @@
 // Colors koreograf's notation in the playground's editor, for CodeMirror's StreamLanguage. Like suggest.js, it reads the
 // text only roughly, since it is usually half written. It returns CodeMirror's own names for kinds of token.
-import { colors, goesOn, layouts, words } from "./suggest.js";
+import { colors, goesOn, layouts, separates, words } from "./suggest.js";
 
 const has = (list, word) => list.split(" ").includes(word);
 const positions = "top front back last"; // in an index, as in s[top]
@@ -13,6 +13,11 @@ export const highlighter = {
   token(stream, state) {
     const { open } = state;
     if (stream.sol()) {
+      if (stream.match(separates, false)) { // another document follows, which shares nothing with this one
+        Object.assign(state, highlighter.startState());
+        stream.match(/^\s*---/);
+        return "punctuation";
+      }
       // Only a layout spans lines within a step, and a new step ends whatever someone has left open.
       if (stream.match(/^\s*(?:step|scenario)\s*"/, false)) open.length = 0;
       else if (open.includes("step") && state.first !== "layout") open.length = open.indexOf("step") + 1;

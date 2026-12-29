@@ -51,29 +51,23 @@ const (
 	farLift  = cellH + 8.0 // longer swaps clear the cells in between
 )
 
-// timing says when each step happens. Steps can be held for different times, but
-// every step of a drawing moves for equally long, which the player relies on.
+// timing says when each step of a document happens. Steps can be held for different
+// times, but those of one document all move for equally long.
 type timing struct {
 	transition float64
 	settle     []float64 // by frame: when its movement has finished
-	duration   float64
+	duration   float64   // of the whole drawing
 }
 
-func newTiming(s *Scene) timing {
-	t := timing{transition: transition}
+// pace is how long a step moves for.
+func (s *Scene) pace() float64 {
 	switch s.Mode {
 	case ModeSystem:
-		t.transition = travel
+		return travel
 	case ModeFlowchart:
-		t.transition = stride
+		return stride
 	}
-	at := 0.0
-	for k := range s.Frames {
-		t.settle = append(t.settle, at)
-		at += s.holdOf(k) + t.transition
-	}
-	t.duration = at - t.transition + endHold
-	return t
+	return transition
 }
 
 func (t timing) startOf(frame int) float64  { return t.settle[frame] - t.transition }
@@ -101,48 +95,65 @@ type renderer struct {
 	class string
 }
 
-// Render draws the scene as a standalone SVG. Playback is declarative (SMIL),
+// Render draws the drawing as a standalone SVG. Playback is declarative (SMIL),
 // so it runs where scripts are blocked; the embedded script only adds controls.
-func Render(s *Scene) []byte {
-	r := &renderer{layout: newLayout(s), timing: newTiming(s)}
-
-	width := max(r.width, s.textW())
-	footer := r.layout.height
-	height := footer + footerH
-
+func (d *Drawing) Render() []byte {
+	times := d.timings()
+	landmarks := d.landmarks(times)
+	r := &renderer{timing: times[0]} // of what all documents share, which has no layout
 	h := fnv.New32a()
-	fmt.Fprintf(h, "%+v", *s)
-	class := fmt.Sprintf("koreograf-%08x", h.Sum32())
-	r.class = class
-
-	settles := make([]string, len(s.Frames))
-	for k := range settles {
-		settles[k] = num(r.settleOf(k))
+	for _, s := range d.Documents {
+		fmt.Fprintf(h, "%+v", *s)
 	}
-	fmt.Fprintf(r, `<svg xmlns="http://www.w3.org/2000/svg" class="%s" role="img" width="%s" height="%s" viewBox="0 0 %[2]s %[3]s" data-settle="%s" data-transition="%s" data-duration="%s">`+"\n",
-		class, num(width), num(height), strings.Join(settles, " "), num(r.transition), num(r.duration))
-	name := s.Title
-	if name == "" {
-		name = "Data structure animation"
-		switch s.Mode {
-		case ModeSystem:
-			name = "System animation"
-		case ModeFlowchart:
-			name = "Flowchart animation"
+	r.class = fmt.Sprintf("koreograf-%08x", h.Sum32())
+
+	// The SVG is as large as the largest document.
+	var documents []*renderer
+	var starts, settles []string
+	width, footer := 0.0, 0.0
+	for i, s := range d.Documents {
+		one := &renderer{layout: newLayout(s), timing: times[i], class: r.class}
+		if len(d.Documents) > 1 {
+			one.class = fmt.Sprintf("%s-%d", r.class, i+1) // for IDs
+		}
+		documents = append(documents, one)
+		width, footer = max(width, one.width, s.textW()), max(footer, one.height)
+		for k := range s.Frames {
+			starts, settles = append(starts, num(max(0, one.startOf(k)))), append(settles, num(one.settleOf(k)))
 		}
 	}
-	fmt.Fprintf(r, "<title>%s</title>\n<desc>%s</desc>\n", esc(name), esc(s.describe()))
-	// Every rule is scoped, because inline SVG styles apply to the whole page.
-	fmt.Fprintf(r, "<style>%s</style>\n", strings.ReplaceAll(styleCSS, "ROOT", "."+class))
-	fmt.Fprintf(r, `<rect class="bg" width="%s" height="%s" rx="12"/>`+"\n", num(width), num(height))
-	if s.Title != "" {
-		fmt.Fprintf(r, `<text class="title" x="%s" y="%s">%s</text>`+"\n", num(margin), num(margin+14), esc(s.Title))
+	for _, l := range landmarks {
+		width = max(width, l.tipW()+8)
 	}
-	r.subtitles()
-	r.scenarios()
-	r.footer(width, footer)
+	height := footer + footerH
+
+	fmt.Fprintf(r, `<svg xmlns="http://www.w3.org/2000/svg" class="%s" role="img" width="%s" height="%s" viewBox="0 0 %[2]s %[3]s" data-start="%s" data-settle="%s" data-duration="%s">`+"\n",
+		r.class, num(width), num(height), strings.Join(starts, " "), strings.Join(settles, " "), num(r.duration))
+	fmt.Fprintf(r, "<title>%s</title>\n<desc>%s</desc>\n", esc(d.title()), esc(d.describe()))
+	// Every rule is scoped, because inline SVG styles apply to the whole page.
+	fmt.Fprintf(r, "<style>%s</style>\n", strings.ReplaceAll(styleCSS, "ROOT", "."+r.class))
+	fmt.Fprintf(r, `<rect class="bg" width="%s" height="%s" rx="12"/>`+"\n", num(width), num(height))
+	r.documents(documents, width, footer)
+	r.footer(landmarks, len(settles), width, footer)
 	fmt.Fprintf(r, "<script><![CDATA[\n%s]]></script>\n</svg>\n", playerJS)
 	return r.Bytes()
+}
+
+// document draws everything that belongs to one document. Its captions go in the footer. By is how
+// far to move it from the corner, though not its title.
+func (r *renderer) document(footer float64, by point) {
+	if r.s.Title != "" {
+		fmt.Fprintf(r, `<text class="title" x="%s" y="%s">%s</text>`+"\n", num(margin), num(margin+14), esc(r.s.Title))
+	}
+	r.subtitles()
+	if by != (point{}) {
+		fmt.Fprintf(r, `<g transform="translate(%s %s)">`+"\n", num(by.x), num(by.y))
+	}
+	r.scenarios()
+	if by != (point{}) {
+		r.WriteString("</g>\n")
+	}
+	r.captions(footer)
 }
 
 // body draws everything between the title and the caption.
@@ -598,7 +609,7 @@ func (r *renderer) pointers() {
 	}
 }
 
-func (r *renderer) footer(width, y float64) {
+func (r *renderer) captions(y float64) {
 	for k, f := range r.s.Frames {
 		visible := make([]float64, len(r.s.Frames))
 		visible[k] = 1
@@ -606,16 +617,19 @@ func (r *renderer) footer(width, y float64) {
 		r.animate("opacity", changes(r.timing, visible, 0.12), "0 0 1 1")
 		r.WriteString("</text>\n")
 	}
+}
 
+// footer draws the progress bar and the controls.
+func (r *renderer) footer(landmarks []landmark, frames int, width, y float64) {
 	middle, trackW, trackH := y+46, width-2*margin, 4.0
-	if len(r.s.Scenarios) > 0 {
+	if len(landmarks) > 0 {
 		trackH = markerH // so that the markers show
 	}
 	fmt.Fprintf(r, `<rect class="track" x="%s" y="%s" width="%s" height="%s" rx="2"/>`, num(margin), num(middle-trackH/2), num(trackW), num(trackH))
 	fmt.Fprintf(r, `<rect class="fill" x="%s" y="%s" width="0" height="%s" rx="2">`, num(margin), num(middle-trackH/2), num(trackH))
 	r.animate("width", []key[float64]{{0, 0}, {r.duration, trackW}}, "0 0 1 1")
 	r.WriteString("</rect>\n")
-	r.markers(middle, trackW)
+	r.markers(landmarks, middle, trackW)
 
 	// Hidden until the script runs, so image embeds never show dead buttons.
 	r.WriteString(`<g class="controls" display="none">` + "\n")
@@ -628,8 +642,8 @@ func (r *renderer) footer(width, y float64) {
 			b.action, b.label, num(width-margin-104+float64(i)*36), num(y-5), b.icon)
 	}
 	fmt.Fprintf(r, `<rect class="scrub" role="slider" tabindex="0" aria-label="Step" aria-valuemin="0" aria-valuemax="%d" aria-valuenow="0" x="%s" y="%s" width="%s" height="20" rx="4"/>`+"\n",
-		len(r.s.Frames)-1, num(margin), num(middle-10), num(trackW))
-	r.jumps(middle, width)
+		frames-1, num(margin), num(middle-10), num(trackW))
+	r.jumps(landmarks, middle, width)
 	r.WriteString("</g>\n")
 }
 

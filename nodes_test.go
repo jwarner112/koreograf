@@ -11,7 +11,7 @@ func TestPointersMayStepJustOutsideArrays(t *testing.T) {
 		a: array = [1, 2]
 		i: pointer at a[-1]
 		step "s" { point i at a[2] }`)
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 	l := newLayout(s)
 	if x := l.target(0, Cell{0, -1}).x; x < margin {
 		t.Errorf("pointer before the array is off the canvas: x = %v", x)
@@ -53,7 +53,7 @@ func TestListsAndTreesParse(t *testing.T) {
 	if f1.alive(0, 0) || !f1.alive(0, 2) || f1.Links[1][0] != (Links{2, 1}) {
 		t.Errorf("unexpected state %+v", f1)
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 func TestNodeErrors(t *testing.T) {
@@ -94,7 +94,7 @@ func TestCyclesAndSharedNodesRender(t *testing.T) {
 		step "cycle" { set l{n3}.next = l{n1}; set t{n2}.left = t{n1} }
 		step "self" { set l{n2}.next = l{n2}; set t{n3}.right = t{n3} }
 		step "shared" { set l{n1}.next = l{n3}; set t{n2}.left = t{n3} }`)
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 	for k := range s.Frames {
 		for a := range s.Structures {
 			n := 0
@@ -206,7 +206,7 @@ func TestCheckNodes(t *testing.T) {
 }
 
 func TestReadmeNodeExample(t *testing.T) {
-	checkSVG(t, Render(mustParse(t, `algorithm
+	checkSVG(t, render(mustParse(t, `algorithm
 		l: list = {n3: 3, n7: 7, n9: 9}
 		m: list = {a: 1, b: 1}
 		t: tree = {n8: 8, n3: 3, n10: 10, _, n6: 6}

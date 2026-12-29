@@ -66,7 +66,8 @@ step "Swap them" {
 
 To learn the rest, follow a tutorial, for [an algorithm](docs/guide/draw-an-algorithm.md),
 [a system diagram](docs/guide/draw-a-system-diagram.md) or [a flowchart](docs/guide/draw-a-flowchart.md). To look something up, use
-[the cheat sheet](docs/guide/cheat-sheet.md), which has every action.
+[the cheat sheet](docs/guide/cheat-sheet.md), which has every action. One file can also hold
+[several drawings](docs/guide/cheat-sheet.md#documents), which play one after another.
 
 ## Run it yourself
 

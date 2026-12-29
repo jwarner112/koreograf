@@ -36,8 +36,8 @@ func TestPushAndPop(t *testing.T) {
 			t.Errorf("frame %d, structure %d: got %q, want %q", c.k, c.a, got, c.want)
 		}
 	}
-	checkSVG(t, Render(s))
-	checkSVG(t, Render(mustParse(t, "algorithm\ns: stack = []\nq: queue = []\nh: heap = []")))
+	checkSVG(t, render(s))
+	checkSVG(t, render(mustParse(t, "algorithm\ns: stack = []\nq: queue = []\nh: heap = []")))
 }
 
 func TestRowErrors(t *testing.T) {
@@ -170,7 +170,7 @@ func TestPointersFollowQueueElements(t *testing.T) {
 	if s.Frames[5].Targets[0].Structure != 1 {
 		t.Error("the pointer should have moved to the stack")
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 func TestRecordedQueueEditsMatchNotation(t *testing.T) {

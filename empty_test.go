@@ -34,7 +34,7 @@ func TestEmptyCells(t *testing.T) {
 	if !f.Highlight[f.Order[0][3]] || f.Marked[f.Order[0][2]] != Teal {
 		t.Error("emphasis should stay on a filled cell, and follow an empty one through a swap")
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 func TestEmptyCellErrors(t *testing.T) {
@@ -76,7 +76,7 @@ func TestEmptyCellErrors(t *testing.T) {
 // An empty cell is the slot that is always there, unless something picks it out.
 func TestEmptyCellsAreNotDrawn(t *testing.T) {
 	count := func(actions, class string) int {
-		svg := Render(mustParse(t, "algorithm\nt: array = [_, 6]\nstep \"s\" { "+actions+" }"))
+		svg := render(mustParse(t, "algorithm\nt: array = [_, 6]\nstep \"s\" { "+actions+" }"))
 		checkSVG(t, svg)
 		return strings.Count(string(svg), `<rect class="`+class+`"`)
 	}
@@ -91,7 +91,7 @@ func TestEmptyCellsAreNotDrawn(t *testing.T) {
 // Nothing covers a value when its cell is emptied, so it has to fade out itself.
 func TestClearedValuesFadeOut(t *testing.T) {
 	opacity := func(action string) string {
-		svg := string(Render(mustParse(t, "algorithm\nt: array = [6]\nstep \"s\" { "+action+" }")))
+		svg := string(render(mustParse(t, "algorithm\nt: array = [6]\nstep \"s\" { "+action+" }")))
 		_, after, _ := strings.Cut(svg, `attributeName="opacity"`)
 		_, after, _ = strings.Cut(after, `keyTimes="`)
 		times, _, _ := strings.Cut(after, `"`)
@@ -179,7 +179,7 @@ func TestNothingIsAnUnderscore(t *testing.T) {
 	if got := contents(s, 1, 0); got != "nil" {
 		t.Errorf("nil is still an ordinary word for a value: got %q", got)
 	}
-	if n := strings.Count(string(Render(s)), ">null</text>"); n != 1 {
+	if n := strings.Count(string(render(s)), ">null</text>"); n != 1 {
 		t.Errorf("got %d places labelled null, want one, for the list whose pointer uses it", n)
 	}
 	for _, body := range []string{"set l{x}.next = nil", "set h[0] = nil", "point p at nil"} {

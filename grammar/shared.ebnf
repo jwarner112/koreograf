@@ -27,8 +27,12 @@
 
 // ---------------------------------------------------------------- A file
 
-// A file has one mode, which decides what the rest may say.
-File = { End } ( Algorithm | System | Flowchart ) .
+// A file is one document, or several with "---" between them, on a line of its own. They share
+// nothing, and play one after another.
+File = Document { newline "---" newline Document } .
+
+// A document has one mode, which decides what the rest of it may say.
+Document = { End } ( Algorithm | System | Flowchart ) .
 
 // ---------------------------------------------------------------- Shared by all modes
 
@@ -74,7 +78,7 @@ digit     = "0" … "9" .
 // A "-" belongs to a number only if a digit follows it at once, and no letter,
 // digit, "_" or quote comes just before it. So A-1 joins two nodes, and -1 is a
 // number. A number stops before "..", so 0..3 is a range. The symbols of lines are
-// read as far as they go, so A--1 is a dashed line from A to 1.
+// read as far as they go, so A--1 is a dashed line from A to 1. So is "---", which is no line.
 number = [ "-" ] digits [ "." [ digits ] ] [ ( "e" | "E" ) digits ] .
 digits = digit { [ "_" ] digit } .
 whole  = [ "-" ] digit { digit } .                              // also a number

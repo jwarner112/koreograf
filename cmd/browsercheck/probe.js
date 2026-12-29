@@ -2,7 +2,7 @@
 // file, at each step and halfway through each movement. Returns the differences.
 const root = document.documentElement;
 const settle = root.dataset.settle.split(" ").map(Number);
-const half = Number(root.dataset.transition) / 2;
+const start = root.dataset.start.split(" ").map(Number);
 const numbers = (s) => (s.match(/-?\d*\.?\d+(?:e-?\d+)?/g) ?? []).map(Number);
 const list = (a, name) => a.getAttribute(name).split(";").map((s) => s.trim());
 
@@ -59,7 +59,7 @@ function compare(a, time) {
 const problems = [];
 let checked = 0;
 root.pauseAnimations();
-for (const time of settle.flatMap((s, k) => (k ? [s - half, s] : [s]))) {
+for (const time of settle.flatMap((s, k) => (k ? [(start[k] + s) / 2, s] : [s]))) {
   root.setCurrentTime(time);
   for (const a of root.querySelectorAll("animate, animateTransform")) {
     const [shown, wanted] = compare(a, time);

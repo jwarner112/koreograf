@@ -48,6 +48,7 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 ```
 
 - `scene.go`: the shared model, with a full snapshot (`Frame`) per step. All state changes belong here.
+- `drawing.go`, `render_documents.go`: a `Drawing` is a file's documents, each a `Scene` of its own, on one timeline, and the lines in the progress bar.
 - `scenario.go`, `render_scenarios.go`: scenarios, which are several runs of frames in one `Scene`, each drawn by itself in a shared layout.
 - `record_labels.go`: `SetLabel` for everything recorded.
 - `hash.go`, `matrix.go`: recorded hash tables and matrices. `graph.go`: graph edges and the five layouts.
@@ -61,7 +62,7 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 - `flowchart.go`, `parse_flowchart.go`, `render_flowchart.go`: the `flowchart` mode, which shares most of `system`. `goRound` takes
   lines round what is in their way.
 
-Every file starts with a mode. `algorithm` holds every structure; in Go it is `NewAlgorithm`. `system` and `flowchart` have no Go API yet.
+A file holds one or more documents, separated by `---`. Every document starts with a mode. `algorithm` holds every structure; in Go it is `NewAlgorithm`. `system` and `flowchart` have no Go API yet.
 
 ## Adding a structure or action
 

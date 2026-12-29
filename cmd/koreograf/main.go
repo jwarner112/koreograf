@@ -61,11 +61,11 @@ func run(in, out string) error {
 	if err != nil {
 		return err
 	}
-	scene, err := koreograf.Parse(string(src))
+	drawing, err := koreograf.Parse(string(src))
 	if err != nil {
 		return err.(koreograf.Errors).In(in)
 	}
-	svg := koreograf.Render(scene)
+	svg := drawing.Render()
 	if out == "" {
 		_, err = os.Stdout.Write(svg)
 		return err

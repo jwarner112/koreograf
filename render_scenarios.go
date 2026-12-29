@@ -5,14 +5,7 @@ import (
 	"strings"
 )
 
-const (
-	subtitleH = 24.0
-	markerH   = 8.0  // of the progress bar and the lines in it, if there are scenarios
-	markerW   = 2.0  // of a line in the progress bar
-	jumpW     = 16.0 // the most of the bar that one of them responds to
-	tipRune   = 7.8  // estimated width of a letter in a tooltip
-	tipH      = 24.0
-)
+const subtitleH = 24.0
 
 // headH is the height of the title and of the scenarios' names under it.
 func (s *Scene) headH() float64 {
@@ -108,40 +101,4 @@ func (r *renderer) only(run run) *renderer {
 	t := r.timing
 	t.settle = t.settle[run.from:run.to]
 	return &renderer{layout: &l, timing: t, class: r.class}
-}
-
-// startsAt is where the line for a scenario goes in the progress bar.
-func (r *renderer) startsAt(c Scenario, trackW float64) float64 {
-	return margin + trackW*max(0, r.startOf(c.First))/r.duration
-}
-
-// markers draws a line in the progress bar where each scenario starts.
-func (r *renderer) markers(middle, trackW float64) {
-	for _, c := range r.s.Scenarios {
-		fmt.Fprintf(r, `<rect class="marker" x="%s" y="%s" width="%s" height="%s"/>`+"\n",
-			num(r.startsAt(c, trackW)), num(middle-markerH/2), num(markerW), num(markerH))
-	}
-}
-
-// jumps makes each of those lines a button, wider than the line, with the scenario's name in a tooltip.
-func (r *renderer) jumps(middle, width float64) {
-	var at []float64
-	for _, c := range r.s.Scenarios {
-		at = append(at, r.startsAt(c, width-2*margin)+markerW/2)
-	}
-	for i, c := range r.s.Scenarios {
-		w := jumpW
-		if i > 0 {
-			w = min(w, at[i]-at[i-1])
-		}
-		if i+1 < len(at) {
-			w = min(w, at[i+1]-at[i])
-		}
-		tipW := textWidth(c.Name, tipRune) + 20
-		x := max(4+tipW/2, min(at[i], width-4-tipW/2))
-		fmt.Fprintf(r, `<g class="jump" data-step="%d" role="button" tabindex="0" aria-label="%s"><rect class="hit" x="%s" y="%s" width="%s" height="20" rx="4"/>`,
-			c.First, esc(c.Name), num(at[i]-w/2), num(middle-10), num(w))
-		fmt.Fprintf(r, `<g class="tip"><rect x="%s" y="%s" width="%s" height="%s" rx="6"/><text x="%s" y="%s">%s</text></g></g>`+"\n",
-			num(x-tipW/2), num(middle-14-tipH), num(tipW), num(tipH), num(x), num(middle-14-tipH/2), esc(c.Name))
-	}
 }

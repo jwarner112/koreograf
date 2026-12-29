@@ -26,7 +26,7 @@ func TestRecorderMatchesNotation(t *testing.T) {
 	if a.At(0) != 2 || a.At(2) != 3 {
 		t.Error("Swap should change the real values")
 	}
-	checkSVG(t, Render(r.Scene()))
+	checkSVG(t, render(r.Scene()))
 }
 
 func TestOnlyStepfFormats(t *testing.T) {

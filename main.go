@@ -21,8 +21,9 @@ func Main(r *Recorder) {
 }
 
 func runMain(s *Scene, out, check string) error {
+	drawing := &Drawing{Documents: []*Scene{s}}
 	if out != "" {
-		if err := os.WriteFile(out, Render(s), 0o644); err != nil {
+		if err := os.WriteFile(out, drawing.Render(), 0o644); err != nil {
 			return err
 		}
 	}
@@ -35,12 +36,15 @@ func runMain(s *Scene, out, check string) error {
 		if err != nil {
 			return err.(Errors).In(check)
 		}
-		if err := Check(hand, s); err != nil {
+		if n := len(hand.Documents); n > 1 {
+			return fmt.Errorf("%s: has %d documents, but only a file with one can be checked", check, n)
+		}
+		if err := Check(hand.Documents[0], s); err != nil {
 			return fmt.Errorf("%s: %w", check, err)
 		}
 		fmt.Printf("%s: matches the algorithm\n", check)
 	} else if out == "" {
-		_, err := os.Stdout.Write(Render(s))
+		_, err := os.Stdout.Write(drawing.Render())
 		return err
 	}
 	return nil

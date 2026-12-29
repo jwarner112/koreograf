@@ -88,12 +88,12 @@ func TestBlankValues(t *testing.T) {
 		if _, err := Parse(write("_")); err == nil || !strings.HasSuffix(err.Error(), want) {
 			t.Errorf("%s: got %v", action, err)
 		}
-		s, err := Parse(write(`""`))
+		d, err := Parse(write(`""`))
 		if err != nil {
 			t.Errorf("%s: %v", action, err)
 			continue
 		}
-		checkSVG(t, Render(s))
+		checkSVG(t, d.Render())
 	}
 }
 

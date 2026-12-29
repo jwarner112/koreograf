@@ -42,6 +42,20 @@ const actions = [...new Set(Object.values(words).flatMap(({ act }) => act.split(
 const anew = new RegExp(`^\\s*(?:(?:${actions})\\s+(?!(?:${colors.replaceAll(" ", "|")})(?![\\p{L}\\p{N}_]))(?:[\\p{L}_]|$)|(?:send|step|scenario)\\s*"|\\})`, "u");
 export const goesOn = (first, last, rest) => last === "," && ["highlight", "mark", "unmark", "swap"].includes(first) && !anew.test(rest);
 
+// Documents share nothing, so only the one around the cursor matters. A "---" goes between two.
+export const separates = /^[^\S\n]*---[^\S\n]*(?:#.*)?$/u;
+
+// documentAt returns where the document around a position starts and ends, or null on a line between two.
+function documentAt(text, pos) {
+  let start = 0;
+  for (const { 0: line, index } of text.matchAll(new RegExp(separates, "gmu"))) {
+    if (pos < index) return [start, index];
+    if (pos <= index + line.length) return null;
+    start = index + line.length;
+  }
+  return [start, text.length];
+}
+
 // scan splits text into statements, each a list of tokens. The last statement is the unfinished one.
 // It is null if the text stops inside a string or comment.
 function scan(text) {
@@ -117,6 +131,14 @@ function declared(statements, mode) {
 // suggest returns what could be written at a position: where the word there starts, and the options.
 // It returns null for nothing. Asked means that someone pressed the key for suggestions, and is not only typing.
 export function suggest(text, pos, asked = false) {
+  const document = documentAt(text, pos);
+  if (!document) return null;
+  const [start, end] = document;
+  const found = suggestIn(text.slice(start, end), pos - start, asked);
+  return found && { ...found, from: found.from + start };
+}
+
+function suggestIn(text, pos, asked) {
   const typed = text.slice(0, pos).match(/(?<![\p{L}\p{N}_])[\p{L}_][\p{L}\p{N}_]*$/u)?.[0] ?? "";
   if (!typed && !asked) return null;
   const from = pos - typed.length;

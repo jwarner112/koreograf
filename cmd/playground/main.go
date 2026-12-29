@@ -38,9 +38,9 @@ func draw(src string) (svg string, err error) {
 			err = fmt.Errorf("koreograf failed on this file: %v", r)
 		}
 	}()
-	scene, err := koreograf.Parse(src)
+	drawing, err := koreograf.Parse(src)
 	if err != nil {
 		return "", err
 	}
-	return string(koreograf.Render(scene)), nil
+	return string(drawing.Render()), nil
 }

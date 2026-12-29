@@ -61,7 +61,7 @@ func TestAlgorithmSyntaxTree(t *testing.T) {
 
 func mustRead(t *testing.T, src string) []statement {
 	t.Helper()
-	_, tree, err := read(src)
+	_, tree, err := read(scan(src))
 	if err != nil {
 		t.Fatal(err)
 	}

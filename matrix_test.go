@@ -26,7 +26,7 @@ func TestMatrixParse(t *testing.T) {
 	if s.Frames[0].Targets[0] != (Cell{0, 2}) || s.Frames[1].Targets[0] != (Cell{1, 4}) {
 		t.Errorf("pointer: %v, then %v", s.Frames[0].Targets, s.Frames[1].Targets)
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 func TestMatrixErrors(t *testing.T) {
@@ -94,7 +94,7 @@ func TestSwapsWithinAColumn(t *testing.T) {
 	if 2*l.aside() < l.cellW {
 		t.Error("the elements would touch")
 	}
-	svg := string(Render(s))
+	svg := string(render(s))
 	checkSVG(t, []byte(svg))
 	x := l.pos[0][0][0].x
 	for _, middle := range []float64{x + l.aside(), x - l.aside()} {

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-f97ec1fd" role="img" width="376" height="310" viewBox="0 0 376 310" data-settle="0 2.3 5.7 8 10.7" data-transition="1.2" data-duration="12.8">
+<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-f97ec1fd" role="img" width="376" height="310" viewBox="0 0 376 310" data-start="0 1.1 4.5 6.8 9.5" data-settle="0 2.3 5.7 8 10.7" data-duration="12.8">
 <title>System animation</title>
 <desc>Look inside a message; Change it; Look inside the database; Done</desc>
 <style>
@@ -90,27 +90,27 @@
 <rect class="bg" width="376" height="310" rx="12"/>
 <defs><marker id="koreograf-f97ec1fd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>
 <defs><marker id="koreograf-f97ec1fd-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle class="tether-end" cx="4" cy="4" r="4"/></marker></defs>
-<path class="tether" marker-end="url(#koreograf-f97ec1fd-dot)" d="M176 125C149.3 125 149.3 94.08 122.6 94.08" opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.109375;0.351562;0.363281;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.179687;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M176 125C149.3 125 149.3 94.08 122.6 94.08;M176 125C149.3 125 149.3 94.08 122.6 94.08;M176 125C149.3 125 149.3 141.6 122.6 141.6;M176 125C149.3 125 149.3 141.6 122.6 141.6"/></path>
+<path class="tether" marker-end="url(#koreograf-f97ec1fd-dot)" d="M176 125C149.3 125 149.3 94.08 122.6 94.08" opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.109375;0.351563;0.363281;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.179688;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M176 125C149.3 125 149.3 94.08 122.6 94.08;M176 125C149.3 125 149.3 94.08 122.6 94.08;M176 125C149.3 125 149.3 141.6 122.6 141.6;M176 125C149.3 125 149.3 141.6 122.6 141.6"/></path>
 <path class="tether" marker-end="url(#koreograf-f97ec1fd-dot)" d="M176 125C154 125 154 198 132 198" opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.542969;0.554688;0.742188;0.753906;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></path>
 <path class="link" marker-end="url(#koreograf-f97ec1fd-arrow)" d="M84 80C84 109.333 84 138.667 84 168" opacity="1"></path>
-<path class="trail" d="M84 80C84 84.693 84 89.387 84 94.08" opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.109375;0.351562;0.363281;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.179687;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M84 80C84 84.693 84 89.387 84 94.08;M84 80C84 84.693 84 89.387 84 94.08;M84 80C84 100.533 84 121.067 84 141.6;M84 80C84 100.533 84 121.067 84 141.6"/></path>
-<g class="message" transform="translate(84 0)" opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.109375;0.351562;0.363281;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><g transform="translate(0 94.08)"><animateTransform attributeName="transform" type="translate" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.179687;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 94.08;0 94.08;0 141.6;0 141.6"/><rect x="-34.6" y="-14" width="69.2" height="28" rx="14"/><text>INSERT</text></g></g>
+<path class="trail" d="M84 80C84 84.693 84 89.387 84 94.08" opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.109375;0.351563;0.363281;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.179688;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M84 80C84 84.693 84 89.387 84 94.08;M84 80C84 84.693 84 89.387 84 94.08;M84 80C84 100.533 84 121.067 84 141.6;M84 80C84 100.533 84 121.067 84 141.6"/></path>
+<g class="message" transform="translate(84 0)" opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.109375;0.351563;0.363281;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><g transform="translate(0 94.08)"><animateTransform attributeName="transform" type="translate" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.179688;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 94.08;0 94.08;0 141.6;0 141.6"/><rect x="-34.6" y="-14" width="69.2" height="28" rx="14"/><text>INSERT</text></g></g>
 <g class="component" transform="translate(40 24)"><path class="cell" d="M8 0H80A8 8 0 0 1 88 8V48A8 8 0 0 1 80 56H8A8 8 0 0 1 0 48V8A8 8 0 0 1 8 0Z"/><text x="44" y="28">API</text></g>
 <g class="component" transform="translate(40 170)"><path class="cell" d="M0 7A44 7 0 0 1 88 7V49A44 7 0 0 1 0 49Z"/><path class="detail" d="M0 7A44 7 0 0 0 88 7"/><text x="44" y="33">DB</text></g>
 <g class="inspector" transform="translate(176 77.5)" opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.109375;0.742188;0.753906;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><rect class="window" width="160" height="95" rx="8"/><path class="rule" d="M0 32H160"/>
 <g opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.097656;0.109375;0.531250;0.542969;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><text class="heading" x="14" y="16">INSERT</text>
 <text class="key" x="14" y="49">item</text><text x="78" y="49" opacity="1">Lamp</text>
-<rect class="glow" x="6" y="63" width="148" height="24" rx="4" opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.351562;0.379688;0.531250;0.559375;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></rect><text class="key" x="14" y="75">status</text><text x="78" y="75" opacity="1">new<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.351562;0.363281;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></text><text x="78" y="75" opacity="0">saved<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.363281;0.375000;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></text>
+<rect class="glow" x="6" y="63" width="148" height="24" rx="4" opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.351563;0.379688;0.531250;0.559375;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></rect><text class="key" x="14" y="75">status</text><text x="78" y="75" opacity="1">new<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.351563;0.363281;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></text><text x="78" y="75" opacity="0">saved<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.363281;0.375000;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></text>
 </g>
 <g opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.542969;0.554688;0.742188;0.753906;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><text class="heading" x="14" y="16">DB</text>
 <text class="key" x="14" y="49">rows</text><text x="78" y="49" opacity="1">41<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.531250;0.542969;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></text><text x="78" y="49" opacity="0">42<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.542969;0.554688;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></text>
 </g>
 </g>
-<text class="caption" x="24" y="262" opacity="1"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085937;0.095312;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></text>
-<text class="caption" x="24" y="262" opacity="0">Look inside a message<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085937;0.095312;0.351562;0.360937;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
-<text class="caption" x="24" y="262" opacity="0">Change it<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.351562;0.360937;0.531250;0.540625;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
-<text class="caption" x="24" y="262" opacity="0">Look inside the database<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.531250;0.540625;0.742188;0.751562;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
-<text class="caption" x="24" y="262" opacity="0">Done<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.742188;0.751562;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></text>
+<text class="caption" x="24" y="262" opacity="1"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085938;0.095312;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></text>
+<text class="caption" x="24" y="262" opacity="0">Look inside a message<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.085938;0.095312;0.351563;0.360938;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="262" opacity="0">Change it<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.351563;0.360938;0.531250;0.540625;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="262" opacity="0">Look inside the database<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.531250;0.540625;0.742188;0.751563;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="262" opacity="0">Done<animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.742188;0.751563;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></text>
 <rect class="track" x="24" y="290" width="328" height="4" rx="2"/><rect class="fill" x="24" y="290" width="0" height="4" rx="2"><animate attributeName="width" dur="12.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;1.000000" keySplines="0 0 1 1" values="0;328"/></rect>
 <g class="controls" display="none">
 <g class="button" data-action="back" role="button" tabindex="0" aria-label="Previous step" transform="translate(248 241)"><rect width="32" height="32" rx="6"/><path d="M20 9v14l-9-7zM9 9h2v14H9z"/></g>
@@ -123,24 +123,23 @@
 (() => {
   const root = document.currentScript?.closest("svg");
   if (!root?.pauseAnimations) return;
+  const starts = root.dataset.start.split(" ").map(Number);
   const settle = root.dataset.settle.split(" ").map(Number);
-  const transition = Number(root.dataset.transition);
   const duration = Number(root.dataset.duration);
   const last = settle.length - 1;
   const $ = (s) => root.querySelector(s);
   const captions = [...root.querySelectorAll(".caption")].map((c) => c.firstChild?.data ?? "");
   const scrub = $(".scrub");
-  const jumps = [...root.querySelectorAll(".jump")]; // to the start of each scenario
+  const jumps = [...root.querySelectorAll(".jump")]; // to the start of each document and scenario
   const names = Object.fromEntries(jumps.map((j) => [j.dataset.step, j.getAttribute("aria-label")]));
   let playing = true;
   let target = null; // { time, step } while playing a single step
 
   const now = () => root.getCurrentTime() % duration;
-  const start = (k) => settle[k] - transition;
   const step = () => {
     const t = now();
     let k = last;
-    while (k > 0 && t < start(k)) k--;
+    while (k > 0 && t < starts[k]) k--;
     return k;
   };
 
@@ -170,7 +169,7 @@
     const k = step();
     if (k === last) return show(0);
     playing = false;
-    if (now() < start(k + 1)) root.setCurrentTime(start(k + 1));
+    if (now() < starts[k + 1]) root.setCurrentTime(starts[k + 1]);
     // An absolute time, so a throttled tab cannot loop past it unnoticed.
     target = { time: root.getCurrentTime() - now() + settle[k + 1], step: k + 1 };
     root.unpauseAnimations();

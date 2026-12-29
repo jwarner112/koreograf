@@ -40,7 +40,7 @@ rest were implementation choices and can be revisited.
 
 ## Model
 
-- Every file declares a **mode** first, as Mermaid does, so that each type of drawing can have its own words.
+- Every document declares a **mode** first, as Mermaid does, so that each type of drawing can have its own words.
   `algorithm` holds all the data structures. There is no default mode. **(user)**
 - A `Scene` is a list of full snapshots. The renderer animates the differences between
   neighbouring ones, so any new action animates without new timing code.
@@ -170,6 +170,21 @@ The agreed direction, from before a second mode exists. **(user)**
 - A line in the progress bar marks each start **(user)**, and the script makes it a button with a tooltip. The bar is thicker in these drawings, so that the
   lines show.
 - The Go API has no scenarios. Recorded structures hold real Go values, which would have to go back too. So `-check` refuses them.
+
+## Documents
+
+- A file can hold several documents, separated by `---` as in YAML. **(user)** They share an SVG, but no names, layout or mode **(user)**, so a system can
+  lead into a flowchart.
+- `Parse` returns a `Drawing`, which holds a `Scene` for each document and has the `Render` method. **(user)** `Check` still compares two scenes.
+- **The tokens are split at each `---` before anything is read**, and each document gets a reader and parser of its own. So a missing
+  bracket cannot hide the errors in the next one, and nothing has to be reset.
+- `---` must be alone on its line, since `A --- B` is more likely a mistyped line, and says so.
+- Every step is on one timeline. Each document moves at the pace of its mode, so the SVG has the start of every step as well as its end, for the player.
+- One document fades out before the next fades in. Their layouts differ, so fading in over the last, as scenarios do, would show a jumble.
+- The SVG is as large as the largest **(user)**. The others are in the middle of it, as a small one in a corner looked lost. Titles and captions keep their places.
+- A document's line in the progress bar is taller and goes past the bar, while a scenario's stays inside. **(user)** Where a document
+  opens with a scenario, one line stands for both, and its tooltip has both names.
+- The first document has a line too, to go back to. A document without a title is called "Part 2", for its place.
 
 ## Flowcharts
 

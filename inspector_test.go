@@ -53,7 +53,7 @@ func TestInspectorSteps(t *testing.T) {
 	if p := s.Messages[s.Frames[4].Sends[0].Message]; p.Text != "P" {
 		t.Errorf("a message without a label shows %q, want its name", p.Text)
 	}
-	svg := Render(s)
+	svg := render(s)
 	checkSVG(t, svg)
 	// One line for each trip of M that is watched, and one for B.
 	if n := bytes.Count(svg, []byte(`class="tether"`)); n != 3 {
@@ -95,7 +95,7 @@ func TestSections(t *testing.T) {
 			t.Errorf("property %d is in row %d, want %d", i, got, want)
 		}
 	}
-	svg := Render(s)
+	svg := render(s)
 	checkSVG(t, svg)
 	if n := bytes.Count(svg, []byte(`class="section"`)); n != 2 {
 		t.Errorf("%d names of sections, want 2", n)
@@ -189,7 +189,7 @@ func TestInspectorErrors(t *testing.T) {
 }
 
 func TestInspectorEscapesText(t *testing.T) {
-	svg := Render(mustParse(t, `system
+	svg := render(mustParse(t, `system
 		A "<i>": service { "<b>": "</text>" }
 		L: inspector
 		step "x" { inspect A via L }`))
@@ -222,7 +222,7 @@ func TestWindowsNearWhatTheyShow(t *testing.T) {
 		`
 	s := mustParse(t, system+`step "x" { send M from A to B; inspect M via High; inspect E via Low }
 		step "y" { inspect B via High }`)
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 	l := newLayout(s)
 	high, low := l.windows[0], l.windows[1]
 	if !high.above || low.above {

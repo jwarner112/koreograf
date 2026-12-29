@@ -43,7 +43,7 @@ func TestScenariosStartAfresh(t *testing.T) {
 	if got, want := s.Frames[4].Places[1], alone.Frames[1].Places[1]; got[0] != want[0] || got[1] != want[1] || got[3] != want[2] {
 		t.Errorf("the second scenario places nodes at %v, but alone at %v", got, want)
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 func TestScenarioErrors(t *testing.T) {
@@ -69,15 +69,15 @@ func TestScenarioErrors(t *testing.T) {
 func TestScenariosAreDrawnApart(t *testing.T) {
 	const chart = "flowchart \"T\"\nA: process\nB: process\nA -> B\n"
 	const steps = "step \"a\" { visit A }\nstep \"b\" { visit B }\n"
-	plain := string(Render(mustParse(t, chart+steps)))
+	plain := string(render(mustParse(t, chart+steps)))
 	if strings.Contains(plain, `class="marker"`) || strings.Contains(plain, `class="subtitle"`) || strings.Contains(plain, `<g class="jump"`) {
 		t.Error("a drawing without scenarios has their marks")
 	}
-	one := string(Render(mustParse(t, chart+"scenario \"X\"\n"+steps)))
+	one := string(render(mustParse(t, chart+"scenario \"X\"\n"+steps)))
 	if strings.Contains(one, `<g class="scenario"`) || strings.Count(one, `class="marker"`) != 1 {
 		t.Error("a single scenario needs only its name and one line in the progress bar")
 	}
-	svg := Render(mustParse(t, chart+"scenario \"X\"\n"+steps+"scenario \"Y & Z\"\n"+steps))
+	svg := render(mustParse(t, chart+"scenario \"X\"\n"+steps+"scenario \"Y & Z\"\n"+steps))
 	checkSVG(t, svg)
 	two := string(svg)
 	for what, want := range map[string]int{`<g class="scenario"`: 2, `class="subtitle"`: 2, `class="marker"`: 2, `<g class="jump"`: 2,
@@ -86,14 +86,20 @@ func TestScenariosAreDrawnApart(t *testing.T) {
 			t.Errorf("found %s %d times, want %d", what, n, want)
 		}
 	}
+	checkIDs(t, two)
+}
+
+// checkIDs verifies that every ID is unique, and that whatever refers to one finds it.
+func checkIDs(t *testing.T, svg string) {
+	t.Helper()
 	ids := map[string]bool{}
-	for _, m := range regexp.MustCompile(` id="([^"]+)"`).FindAllStringSubmatch(two, -1) {
+	for _, m := range regexp.MustCompile(` id="([^"]+)"`).FindAllStringSubmatch(svg, -1) {
 		if ids[m[1]] {
-			t.Errorf("two elements have the ID %s", m[1])
+			t.Errorf("svg elements have the ID %s", m[1])
 		}
 		ids[m[1]] = true
 	}
-	for _, m := range regexp.MustCompile(`url\(#([^)]+)\)`).FindAllStringSubmatch(two, -1) {
+	for _, m := range regexp.MustCompile(`url\(#([^)]+)\)`).FindAllStringSubmatch(svg, -1) {
 		if !ids[m[1]] {
 			t.Errorf("nothing has the ID %s", m[1])
 		}

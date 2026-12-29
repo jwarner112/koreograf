@@ -27,7 +27,7 @@ func TestMarkColors(t *testing.T) {
 			t.Errorf("frame %d: edge mark is %q", k, edge)
 		}
 	}
-	svg := Render(s)
+	svg := render(s)
 	checkSVG(t, svg)
 	for _, class := range []string{`class="mark"`, `class="mark red"`, `class="mark black"`, `class="link-mark red"`} {
 		if !strings.Contains(string(svg), class) {

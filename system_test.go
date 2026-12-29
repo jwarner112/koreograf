@@ -36,7 +36,7 @@ func TestSystemSteps(t *testing.T) {
 	if !one.Edges[0][0].Highlight || two.Edges[0][0].Highlight || two.Marked[0] != Red {
 		t.Error("highlights should last one step, and marks longer")
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 func TestTwoWayLines(t *testing.T) {
@@ -54,7 +54,7 @@ func TestTwoWayLines(t *testing.T) {
 	if want := []Send{{0, 0, false}, {1, 0, true}}; !reflect.DeepEqual(f.Sends, want) || f.Edges[0][0].Marked != Teal || !f.Edges[0][0].Highlight {
 		t.Errorf("sends %v, line %v", f.Sends, f.Edges[0][0])
 	}
-	svg := Render(s)
+	svg := render(s)
 	checkSVG(t, svg)
 	if starts, ends := bytes.Count(svg, []byte("marker-start=")), bytes.Count(svg, []byte("marker-end=")); starts != 1 || ends != 2 {
 		t.Errorf("%d lines start with an arrowhead and %d end with one, want 1 and 2", starts, ends)
@@ -200,7 +200,7 @@ func TestMessagesRestInTheOpen(t *testing.T) {
 				}
 			}
 		}
-		checkSVG(t, Render(s))
+		checkSVG(t, render(s))
 	}
 }
 
@@ -220,7 +220,7 @@ func TestSystemsHaveNoCheck(t *testing.T) {
 }
 
 func TestSystemEscapesText(t *testing.T) {
-	svg := Render(mustParse(t, `system
+	svg := render(mustParse(t, `system
 		A "<b>": service
 		B: service
 		A -> B: "</text>"

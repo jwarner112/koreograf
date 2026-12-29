@@ -24,6 +24,7 @@
 - **[Flowcharts](#flowcharts)**: [boxes and lines](#boxes-and-lines) · [visit a box](#visit-a-box) · [go round a
   loop](#go-round-a-loop) · [share a line](#share-a-line)
 - **[Scenarios](#scenarios)**: [show more than one path](#show-more-than-one-path)
+- **[Documents](#documents)**: [show several drawings in a row](#show-several-drawings-in-a-row)
 - **[Naming parts](#naming-parts)**
 
 ## How to read this page
@@ -1126,6 +1127,49 @@ step "The database always knows" { send "Ann" from DB to API }
 - If there are any scenarios, every step belongs to one.
 - Two scenarios can each make a new node with the same name.
 - In a flowchart, a scenario can start at any box, so it need not repeat the way there.
+
+## Documents
+
+One file can hold several drawings, of any kind, which become one SVG.
+
+### Show several drawings in a row
+
+A `---` on a line of its own ends one document and starts the next. Each is written like a file of its own, with a mode, a title and
+its own names, so a system can lead into a flowchart of what happens inside one of its parts. They play one after another. Taller lines in the progress
+bar show where each starts: on a web page, point at one to see its title, or press it to go there.
+
+<div class="pair" markdown="1">
+
+```kgf
+system "Logging in"
+
+Browser: person
+API: service
+
+Browser -> API
+
+step "They send a password" { send "password" from Browser to API }
+
+---
+
+flowchart "Inside the API"
+
+Check "Correct?": decision
+In "Logged in": terminal
+
+Check -> In: "yes"
+
+step "The API checks the password" { visit Check }
+step "It is right, so they are in" { visit In }
+```
+
+![A browser sends a password to an API. That drawing fades, and a flowchart takes its place, in which the check lights up, and then the box for being logged in.](cheat-sheet/documents.svg)
+
+</div>
+
+- Nothing is shared: declare a part again in each document that needs it.
+- The SVG is as large as the largest document needs.
+- Use [scenarios](#scenarios) instead for several paths through the same drawing. Each document can have its own.
 
 ## Naming parts
 

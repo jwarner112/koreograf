@@ -83,13 +83,15 @@ If you have this repository and Go, you can also draw without a browser: `go run
 
 ## Rules for every mode
 
-- The first line is the mode, with an optional title: `system "Saving an order"`. A file has only one mode.
+- The first line is the mode, with an optional title: `system "Saving an order"`.
 - Declare everything first, one thing on each line. Steps come after, and nothing can be declared after the first step.
 - A step is `step "Caption" { ... }`. Put `;` or a new line between actions. The actions of one step animate together, so if one thing
   must wait for another, put it in a later step.
 - To show more than one path, such as a success and a failure, put `scenario "Name"` on a line of its own before the steps of each. It is
   a heading, without braces. Each scenario starts again from what was declared, so undo nothing. Declare everything before the first
   scenario, and then have no steps outside one.
+- To show several drawings one after another, such as a system and then a flowchart of what one part does, put `---` on a line of its own
+  between them. Each is a whole document, with its own mode, title and declarations, and shares nothing with the others.
 - Everything is declared as `name: type`. Names are single words that start with a letter, such as `API` or `order_api`, without hyphens. For more words, add a label before
   the colon: `API "Order API": service`.
 - In an algorithm, structures, pointers and nodes can have a label too, as in `l "Orders": list = {a "oldest": 3}`. Steps always use the name.

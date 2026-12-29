@@ -16,7 +16,7 @@ func TestMapDrawsKeysAndValues(t *testing.T) {
 		step "t" { set a[0] = h{ann}; set h{x} = a[1]; swap h{ann}, h{bob} }
 		step "u" { mark h{bob} red; set h[1] = _; point p at _ }
 		step "v" { remove h{bob}; new h{cat} = "a long value" }`)
-	svg := string(Render(s))
+	svg := string(render(s))
 	checkSVG(t, []byte(svg))
 	for _, key := range []string{"ann:", "x:", "bob:", "cat:"} {
 		if n := strings.Count(svg, ">"+key+"</text>"); n != 1 {
@@ -30,7 +30,7 @@ func TestMapDrawsKeysAndValues(t *testing.T) {
 
 func TestSetShowsOnlyKeys(t *testing.T) {
 	s := mustParse(t, "algorithm\nh: hash[2] = [0: {ann, bob}]\nstep \"x\" { new h{cat} }")
-	if svg := string(Render(s)); strings.Contains(svg, `class="entry-key"`) || !strings.Contains(svg, ">ann</text>") {
+	if svg := string(render(s)); strings.Contains(svg, `class="entry-key"`) || !strings.Contains(svg, ">ann</text>") {
 		t.Error("a set should show each key once, as a value")
 	}
 }

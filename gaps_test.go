@@ -24,7 +24,7 @@ func TestLinesBreakUnderBoxes(t *testing.T) {
 		{"a tidy list", "algorithm\nl: list = {n1: 1, n2: 2, n3: 3}", 0},
 		{"a tree", "algorithm\nt: tree = {n4: 4, n2: 2, n6: 6, n1: 1, n3: 3, n5: 5, n7: 7}", 0},
 	} {
-		svg := Render(mustParse(t, c.src))
+		svg := render(mustParse(t, c.src))
 		checkSVG(t, svg)
 		masks, uses := bytes.Count(svg, []byte("<mask ")), bytes.Count(svg, []byte("mask=\"url("))
 		if masks != c.masks || uses != c.masks {
@@ -32,7 +32,7 @@ func TestLinesBreakUnderBoxes(t *testing.T) {
 		}
 	}
 	// B gets the only gap, the size of its box plus a margin.
-	svg := string(Render(mustParse(t, row)))
+	svg := string(render(mustParse(t, row)))
 	if n := strings.Count(svg, `fill="#000"`); n != 1 {
 		t.Errorf("got %d gaps, want 1", n)
 	}

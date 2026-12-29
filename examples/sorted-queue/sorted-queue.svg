@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-52c8e2a2" role="img" width="466" height="272" viewBox="0 0 466 272" data-settle="0 1.8 3.6 5.4 7.2" data-transition="0.7" data-duration="9.3">
+<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-52c8e2a2" role="img" width="466" height="272" viewBox="0 0 466 272" data-start="0 1.1 2.9 4.7 6.5" data-settle="0 1.8 3.6 5.4 7.2" data-duration="9.3">
 <title>Priority queue as a sorted queue</title>
 <desc>5 goes after 1; 5 goes after 3; 7 is less urgent, so insert 5 here; Serve the most urgent: 1</desc>
 <style>
@@ -118,24 +118,23 @@
 (() => {
   const root = document.currentScript?.closest("svg");
   if (!root?.pauseAnimations) return;
+  const starts = root.dataset.start.split(" ").map(Number);
   const settle = root.dataset.settle.split(" ").map(Number);
-  const transition = Number(root.dataset.transition);
   const duration = Number(root.dataset.duration);
   const last = settle.length - 1;
   const $ = (s) => root.querySelector(s);
   const captions = [...root.querySelectorAll(".caption")].map((c) => c.firstChild?.data ?? "");
   const scrub = $(".scrub");
-  const jumps = [...root.querySelectorAll(".jump")]; // to the start of each scenario
+  const jumps = [...root.querySelectorAll(".jump")]; // to the start of each document and scenario
   const names = Object.fromEntries(jumps.map((j) => [j.dataset.step, j.getAttribute("aria-label")]));
   let playing = true;
   let target = null; // { time, step } while playing a single step
 
   const now = () => root.getCurrentTime() % duration;
-  const start = (k) => settle[k] - transition;
   const step = () => {
     const t = now();
     let k = last;
-    while (k > 0 && t < start(k)) k--;
+    while (k > 0 && t < starts[k]) k--;
     return k;
   };
 
@@ -165,7 +164,7 @@
     const k = step();
     if (k === last) return show(0);
     playing = false;
-    if (now() < start(k + 1)) root.setCurrentTime(start(k + 1));
+    if (now() < starts[k + 1]) root.setCurrentTime(starts[k + 1]);
     // An absolute time, so a throttled tab cannot loop past it unnoticed.
     target = { time: root.getCurrentTime() - now() + settle[k + 1], step: k + 1 };
     root.unpauseAnimations();

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-a53c5869" role="img" width="601" height="490" viewBox="0 0 601 490" data-settle="0 2.3 7.5 10.55 14.7 17.95 20.25" data-transition="1.2" data-duration="24">
+<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-a53c5869" role="img" width="601" height="490" viewBox="0 0 601 490" data-start="0 1.1 6.3 9.35 13.5 16.75 19.05" data-settle="0 2.3 7.5 10.55 14.7 17.95 20.25" data-duration="24">
 <title>Checking a request</title>
 <desc>A customer places an order; The gateway looks only at the headers; It swaps the token for the customer it belongs to; Then it passes the request on; The API reads the body; The customer hears that it worked</desc>
 <style>
@@ -137,24 +137,23 @@
 (() => {
   const root = document.currentScript?.closest("svg");
   if (!root?.pauseAnimations) return;
+  const starts = root.dataset.start.split(" ").map(Number);
   const settle = root.dataset.settle.split(" ").map(Number);
-  const transition = Number(root.dataset.transition);
   const duration = Number(root.dataset.duration);
   const last = settle.length - 1;
   const $ = (s) => root.querySelector(s);
   const captions = [...root.querySelectorAll(".caption")].map((c) => c.firstChild?.data ?? "");
   const scrub = $(".scrub");
-  const jumps = [...root.querySelectorAll(".jump")]; // to the start of each scenario
+  const jumps = [...root.querySelectorAll(".jump")]; // to the start of each document and scenario
   const names = Object.fromEntries(jumps.map((j) => [j.dataset.step, j.getAttribute("aria-label")]));
   let playing = true;
   let target = null; // { time, step } while playing a single step
 
   const now = () => root.getCurrentTime() % duration;
-  const start = (k) => settle[k] - transition;
   const step = () => {
     const t = now();
     let k = last;
-    while (k > 0 && t < start(k)) k--;
+    while (k > 0 && t < starts[k]) k--;
     return k;
   };
 
@@ -184,7 +183,7 @@
     const k = step();
     if (k === last) return show(0);
     playing = false;
-    if (now() < start(k + 1)) root.setCurrentTime(start(k + 1));
+    if (now() < starts[k + 1]) root.setCurrentTime(starts[k + 1]);
     // An absolute time, so a throttled tab cannot loop past it unnoticed.
     target = { time: root.getCurrentTime() - now() + settle[k + 1], step: k + 1 };
     root.unpauseAnimations();

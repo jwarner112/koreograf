@@ -30,7 +30,7 @@ func TestLineStyles(t *testing.T) {
 			if got := s.Structures[0].Edges; !reflect.DeepEqual(got, []Edge{want}) {
 				t.Errorf("%s, %s: got %+v, want %+v", mode, symbol, got, want)
 			}
-			svg := Render(s)
+			svg := render(s)
 			checkSVG(t, svg)
 			if styled := bytes.Contains(svg, []byte(`class="link `+string(want.Style)+`"`)); styled != (want.Style != "") {
 				t.Errorf("%s, %s: the line's style is drawn: %v", mode, symbol, styled)
@@ -45,7 +45,7 @@ func TestLineStyles(t *testing.T) {
 // Dashes move forwards, and by a whole number of them, or the loop would jump.
 func TestMovingLinesLoop(t *testing.T) {
 	for symbol, period := range map[string]float64{"-->>": 14, "..>>": 6} {
-		svg := string(Render(mustParse(t, "system\nA: service\nB: service\nA "+symbol+" B")))
+		svg := string(render(mustParse(t, "system\nA: service\nB: service\nA "+symbol+" B")))
 		m := regexp.MustCompile(`attributeName="stroke-dashoffset".*? values="0;(.*?)"`).FindStringSubmatch(svg)
 		if m == nil {
 			t.Fatalf("%s does not move", symbol)
@@ -124,7 +124,7 @@ func TestRecordedLineStyles(t *testing.T) {
 // A thick line has an arrowhead of its own, which other drawings do without.
 func TestThickLines(t *testing.T) {
 	const src = "system\nA: service\nB: service\nC: service\nA => B\nB -> C\nstep \"s\" { mark from A to B; send \"m\" from A to B; send \"m\" from B to C }"
-	thick, thin := string(Render(mustParse(t, src))), string(Render(mustParse(t, strings.Replace(src, "=>", "->", 1))))
+	thick, thin := string(render(mustParse(t, src))), string(render(mustParse(t, strings.Replace(src, "=>", "->", 1))))
 	for _, part := range []string{`<path class="link-mark thick"`, `<path class="trail thick"`, `<path class="trail"`} {
 		if strings.Count(thick, part) != 1 {
 			t.Errorf("%d of %s, want 1", strings.Count(thick, part), part)
@@ -159,13 +159,13 @@ func TestLinesFromFrom(t *testing.T) {
 // Only a system has thick lines with an arrowhead at each end, which need one of their own.
 func TestThickBothWays(t *testing.T) {
 	const src = "system\nA: service\nB: service\nA <=> B\nstep \"s\" { send \"m\" from B to A }"
-	svg := string(Render(mustParse(t, src)))
+	svg := string(render(mustParse(t, src)))
 	for _, part := range []string{`marker-start="url(#`, `-arrow-back-thick" viewBox`, `-arrow-back-thick)"`, `-arrow-thick)"`} {
 		if strings.Count(svg, part) != 1 {
 			t.Errorf("%d of %s, want 1", strings.Count(svg, part), part)
 		}
 	}
-	if plain := string(Render(mustParse(t, strings.Replace(src, "<=>", "==", 1)))); strings.Contains(plain, "marker-") || !strings.Contains(plain, `class="link thick"`) {
+	if plain := string(render(mustParse(t, strings.Replace(src, "<=>", "==", 1)))); strings.Contains(plain, "marker-") || !strings.Contains(plain, `class="link thick"`) {
 		t.Error("== should be thick, without arrowheads")
 	}
 }
@@ -199,7 +199,7 @@ func TestArrowheadsOverEmphasis(t *testing.T) {
 		{"flowchart\nA: process\nB: process\nA %s B\n", "->", "highlight from A to B", 0, 1},
 	} {
 		s := mustParse(t, strings.Replace(c.head, "%s", c.joint, 1)+`step "x" { `+c.action+" }")
-		svg := string(Render(s))
+		svg := string(render(s))
 		checkSVG(t, []byte(svg))
 		if a, b := strings.Count(svg, "marker-start="), strings.Count(svg, "marker-end="); a != c.starts || b != c.ends {
 			t.Errorf("%s: %d arrowheads at the start and %d at the end, want %d and %d", c.joint, a, b, c.starts, c.ends)
@@ -215,7 +215,7 @@ func TestArrowheadsOverEmphasis(t *testing.T) {
 		t.Errorf("the color goes from %v to %v, want %v short of each end", got[0].x, got[3].x, want)
 	}
 	// Without emphasis, a line keeps its own arrowheads.
-	if svg := string(Render(mustParse(t, "algorithm\ng: graph = {A->B}"))); strings.Contains(svg, `class="heads"`) {
+	if svg := string(render(mustParse(t, "algorithm\ng: graph = {A->B}"))); strings.Contains(svg, `class="heads"`) {
 		t.Error("an unlit line needs no second path")
 	}
 }

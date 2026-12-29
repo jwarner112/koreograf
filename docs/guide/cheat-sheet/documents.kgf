@@ -1,0 +1,20 @@
+system "Logging in"
+
+Browser: person
+API: service
+
+Browser -> API
+
+step "They send a password" { send "password" from Browser to API }
+
+---
+
+flowchart "Inside the API"
+
+Check "Correct?": decision
+In "Logged in": terminal
+
+Check -> In: "yes"
+
+step "The API checks the password" { visit Check }
+step "It is right, so they are in" { visit In }

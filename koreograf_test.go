@@ -13,14 +13,26 @@ import (
 	"testing"
 )
 
+// mustParse returns the only document in a source.
 func mustParse(t *testing.T, src string) *Scene {
 	t.Helper()
-	s, err := Parse(src)
+	d := mustParseAll(t, src)
+	if len(d.Documents) != 1 {
+		t.Fatalf("got %d documents, want 1", len(d.Documents))
+	}
+	return d.Documents[0]
+}
+
+func mustParseAll(t *testing.T, src string) *Drawing {
+	t.Helper()
+	d, err := Parse(src)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return s
+	return d
 }
+
+func render(s *Scene) []byte { return (&Drawing{Documents: []*Scene{s}}).Render() }
 
 func TestStepsBuildSnapshots(t *testing.T) {
 	s := mustParse(t, `algorithm
@@ -138,7 +150,7 @@ func checkSVG(t *testing.T, svg []byte) (animations int) {
 }
 
 func TestRenderEscapesText(t *testing.T) {
-	svg := Render(mustParse(t, `algorithm "a < b && c"
+	svg := render(mustParse(t, `algorithm "a < b && c"
 		a: array = ["<b>", "]]>"]
 		step "</text><script>" { swap a[0], a[1] }`))
 	checkSVG(t, svg)
@@ -149,18 +161,15 @@ func TestRenderEscapesText(t *testing.T) {
 
 // Without this, browsers put white behind the round corners of an embedded drawing in dark mode.
 func TestRenderDeclaresColorScheme(t *testing.T) {
-	s, err := Parse("algorithm\na: array = [1]")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(Render(s)), "color-scheme: light dark;") {
+	s := mustParse(t, "algorithm\na: array = [1]")
+	if !strings.Contains(string(render(s)), "color-scheme: light dark;") {
 		t.Error("the SVG does not declare that it has light and dark colors")
 	}
 }
 
 func TestRenderWithoutSteps(t *testing.T) {
 	// Only the progress bar moves.
-	if n := checkSVG(t, Render(mustParse(t, "algorithm\na: array = [1]"))); n != 1 {
+	if n := checkSVG(t, render(mustParse(t, "algorithm\na: array = [1]"))); n != 1 {
 		t.Errorf("got %d animations, want 1", n)
 	}
 }
@@ -175,6 +184,6 @@ func TestExamples(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		checkSVG(t, Render(mustParse(t, string(src))))
+		checkSVG(t, mustParseAll(t, string(src)).Render())
 	}
 }

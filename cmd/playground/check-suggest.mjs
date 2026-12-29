@@ -122,6 +122,13 @@ const cases = [
   [flowchart, step("visit z|"), "Start Check"],
   [flowchart, step("highlight from Start to z|"), "Start Check"],
   ["", "oops\nz|", ""],
+  // Each document starts afresh, whatever is unfinished in the others.
+  [`${system}---\n`, "al|", "algorithm system flowchart"],
+  [`${system}step "x" {\n---\n${flowchart}`, "z|", "layout mark scenario step Start Check"],
+  [`${system + step("send Order from API to DB")}--- # next\n${flowchart}`, step("visit z|"), "Start Check"],
+  [flowchart, `${step("visit z|")}---\n${system}`, "Start Check"],
+  [system, "---|", ""],
+  [system, "?---|\nsystem", ""],
 ];
 for (const [before, at, want] of cases) {
   const asked = at.includes("?");
@@ -135,4 +142,6 @@ for (const [before, at, want] of cases) {
 const snippet = (text) => suggest(text.replace("|", ""), text.indexOf("|")).options.find(({ label }) => label === "step").snippet;
 assert.match(snippet(algorithm + "st|\n"), /^step "/);
 assert.equal(snippet(algorithm + 'st| "x" {\n}'), undefined);
+const twoDocuments = `${system}---\nsys`;
+assert.equal(suggest(twoDocuments, twoDocuments.length).from, twoDocuments.length - 3);
 console.log(`playground: suggests the right words in ${cases.length} places`);

@@ -31,7 +31,7 @@ func TestFlowchartVisits(t *testing.T) {
 			t.Errorf("step %d: at %d by way of %d, want %v", k, f.At, f.Via, want)
 		}
 	}
-	svg := Render(s)
+	svg := render(s)
 	checkSVG(t, svg)
 	for class, want := range map[string]int{"current": 2, "visited": 2, "walked": 2, "trail": 2} {
 		if n := bytes.Count(svg, []byte(`class="`+class+`"`)); n != want {
@@ -163,7 +163,7 @@ func TestFlowchartLinesAreClear(t *testing.T) {
 				}
 			}
 		}
-		checkSVG(t, Render(s))
+		checkSVG(t, render(s))
 	}
 }
 
@@ -211,7 +211,7 @@ func TestFlowchartAnswers(t *testing.T) {
 			t.Errorf("step %d: at %d by way of %d, answer %d, want %v", k, f.At, f.Via, f.Answer, want)
 		}
 	}
-	svg := Render(s)
+	svg := render(s)
 	checkSVG(t, svg)
 	for text, want := range map[string]int{
 		`<text class="weight">no | maybe</text>`:                                          1,

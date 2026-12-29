@@ -23,9 +23,9 @@ func TestHashParse(t *testing.T) {
 	if two.Links[0][2][next] != none || two.Targets[0] != (Cell{0, 4}) || two.Marked[two.Order[0][0]] != Teal {
 		t.Errorf("after t: %+v", two)
 	}
-	checkSVG(t, Render(s))
-	checkSVG(t, Render(mustParse(t, "algorithm\nh: hash[1]")))
-	checkSVG(t, Render(mustParse(t, "algorithm\nh: hash[2] = []")))
+	checkSVG(t, render(s))
+	checkSVG(t, render(mustParse(t, "algorithm\nh: hash[1]")))
+	checkSVG(t, render(mustParse(t, "algorithm\nh: hash[2] = []")))
 }
 
 func TestHashErrors(t *testing.T) {
@@ -106,12 +106,12 @@ func TestHashLayout(t *testing.T) {
 			}
 		}
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 // Chains pass through broken shapes while relinking; drawing must cope.
 func TestBrokenChainsRender(t *testing.T) {
-	checkSVG(t, Render(mustParse(t, `algorithm
+	checkSVG(t, render(mustParse(t, `algorithm
 		h: hash[2] = [0: {a, b}, 1: {c}]
 		step "shared" { set h{c}.next = h{b} }
 		step "one node, two buckets" { set h[1] = h{a} }

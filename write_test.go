@@ -31,7 +31,7 @@ func TestWrites(t *testing.T) {
 			t.Errorf("a[%d] comes from element %d, want %d", i, s.Origins[id], src)
 		}
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 // What an earlier action in the step put somewhere cannot be copied from there, since the
@@ -79,11 +79,11 @@ func TestRecordedChainOfCopies(t *testing.T) {
 			t.Errorf("a[%d] is %s from element %d, want the 1 that was in a[0]", i, s.Values[id], s.Origins[id])
 		}
 	}
-	checkSVG(t, Render(s))
+	checkSVG(t, render(s))
 }
 
 func TestOverwrittenWithinAStepIsNotDrawn(t *testing.T) {
-	svg := Render(mustParse(t, `algorithm
+	svg := render(mustParse(t, `algorithm
 		a: array = [1]
 		step "x" { set a[0] = "hidden"; set a[0] = "shown" }`))
 	checkSVG(t, svg)

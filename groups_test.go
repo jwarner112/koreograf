@@ -28,7 +28,7 @@ func TestGroups(t *testing.T) {
 	if want := []Group{{"Pods", "The pods", []int{0, 1, 2}}}; !reflect.DeepEqual(s.Groups, want) {
 		t.Errorf("groups %v, want %v", s.Groups, want)
 	}
-	svg := Render(s)
+	svg := render(s)
 	checkSVG(t, svg)
 	if !bytes.Contains(svg, []byte(">The pods</text>")) || bytes.Contains(svg, []byte(">Pods<")) {
 		t.Error("the label should show instead of the name")
@@ -71,7 +71,7 @@ func TestGroupBoxes(t *testing.T) {
 	} {
 		s := mustParse(t, src+"\nstep \"x\" { }")
 		l := newSystemLayout(s)
-		checkSVG(t, Render(s))
+		checkSVG(t, render(s))
 		for g, b := range l.groups {
 			if b.at.x < margin-0.01 || b.at.y < margin-0.01 || b.at.x+b.w > l.width-margin+0.01 || b.at.y+b.h > l.height {
 				t.Errorf("%s: box %d is cut off", name, g)

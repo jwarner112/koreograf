@@ -31,7 +31,7 @@ func TestLabels(t *testing.T) {
 	if want := []string{"up next", "front"}; !reflect.DeepEqual(s.PointerLabels, want) {
 		t.Errorf("pointers: got %q, want %q", s.PointerLabels, want)
 	}
-	svg := Render(s)
+	svg := render(s)
 	checkSVG(t, svg)
 	for text, want := range map[string]int{
 		"Orders": 1, "Services": 1, "Waiting": 1, "Costs": 1, "up next": 1, "just added": 1, "alone": 1,
@@ -56,7 +56,7 @@ func TestLabelsHaveRoom(t *testing.T) {
 		"algorithm\ng: graph = {a \"A long label on the left\": 1, b \"Another long one\": 2, c \"C\", a-b, b-c}\nlayout g map { a b c }\nstep \"\" { set g{c} = 3 }",
 	} {
 		s := mustParse(t, src)
-		checkSVG(t, Render(s))
+		checkSVG(t, render(s))
 		l := newLayout(s)
 		for a := range s.Structures {
 			for k, f := range s.Frames {
@@ -204,11 +204,11 @@ func TestCopiedNodesShowTheirLabel(t *testing.T) {
 	g.Node("api").Show(3)
 	r.Step("x")
 	q.Push(g.Node("api"))
-	if n := strings.Count(string(Render(r.Scene())), ">Order API<"); n != 2 {
+	if n := strings.Count(string(render(r.Scene())), ">Order API<"); n != 2 {
 		t.Errorf("drawn %d times, want above the node and in the queue", n)
 	}
 	s := mustParse(t, "algorithm\ng: graph = {api \"Order API\"}\nq: queue = []\nstep \"x\" { push q g{api} }")
-	if n := strings.Count(string(Render(s)), ">Order API<"); n != 2 {
+	if n := strings.Count(string(render(s)), ">Order API<"); n != 2 {
 		t.Errorf("copied in the notation: drawn %d times, want 2", n)
 	}
 }

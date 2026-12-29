@@ -44,7 +44,7 @@ func TestGuides(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			checkSVG(t, Render(mustParse(t, string(src))))
+			checkSVG(t, mustParseAll(t, string(src)).Render())
 			for _, b := range blocks {
 				// The tutorials build their files up in parts, but the cheat sheet's can be copied as they are.
 				whole := strings.HasPrefix(b, "algorithm") || strings.HasPrefix(b, "system") || strings.HasPrefix(b, "flowchart") || filepath.Base(f) == "cheat-sheet.md"
@@ -237,18 +237,21 @@ func TestSkill(t *testing.T) {
 		t.Fatal("no notation in the script")
 	}
 	for _, m := range append(blocks, script) {
-		s, err := Parse(m[1])
+		d, err := Parse(m[1])
 		if err != nil {
 			t.Errorf("%v, in:\n%s", err, m[1])
 			continue
 		}
-		checkSVG(t, Render(s))
+		checkSVG(t, d.Render())
 	}
 	words := append(slices.Clone(actions), "array", "matrix", "stack", "queue", "heap", "list", "tree", "hash", "graph", "pointer",
 		"service", "database", "person", "message", "inspector", "terminal", "process", "decision", "input", "output",
 		"circle", "map", "at", "layers", "force", "scenario")
 	for _, c := range colors {
 		words = append(words, string(c))
+	}
+	if !strings.Contains(string(text), "`"+separator+"`") {
+		t.Error("the skill does not mention documents")
 	}
 	for _, w := range words {
 		if !regexp.MustCompile(`\b` + w + `\b`).Match(text) {

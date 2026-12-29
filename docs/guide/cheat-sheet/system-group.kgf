@@ -1,0 +1,27 @@
+system
+
+Web: service
+Api1 "API 1": service
+Api2 "API 2": service
+Main "Primary": database
+Copy "Replica": database
+Api "APIs": group { Api1, Api2 }
+Data: group { Main, Copy }
+
+Web -> Api1
+Web -> Api2
+Api1 -> Main
+Api2 -> Main
+Main --> Copy
+layout map {
+  .    Web  .
+  Api1 .    Api2
+  .    Main Copy
+}
+
+step "Either server can answer" {
+  send "GET" from Web to Api2
+}
+step "Both use one database" {
+  send "SELECT" from Api2 to Main
+}

@@ -10,6 +10,8 @@ func (p *parser) systemStatement(s statement) error {
 	switch b := s.body.(type) {
 	case *declarationSyntax:
 		return p.declaration(b)
+	case *groupSyntax:
+		return p.group(b)
 	case *lineSyntax:
 		return p.line(b)
 	case *arrangement:
@@ -52,7 +54,7 @@ func (p *parser) declaration(d *declarationSyntax) error {
 }
 
 // whatIs says what a name in a system stands for, or "" if nothing has it.
-// Components, messages and inspectors share their names, so that Order.status
+// Components, messages, inspectors and groups share their names, so that Order.status
 // can mean only one thing.
 func (p *parser) whatIs(name string) string {
 	switch {
@@ -62,8 +64,68 @@ func (p *parser) whatIs(name string) string {
 		return "a message"
 	case slices.Contains(p.scene.Inspectors, name):
 		return "an inspector"
+	case slices.ContainsFunc(p.scene.Groups, func(g Group) bool { return g.Name == name }):
+		return "a group"
 	}
 	return ""
+}
+
+func (p *parser) group(g *groupSyntax) error {
+	name := g.name.text
+	if p.whatIs(name) != "" {
+		return g.name.errorf("%q is already declared", name)
+	}
+	if err := g.label.blankLabel(); err != nil {
+		return err
+	}
+	label := name
+	if g.label.found() {
+		label = g.label.text
+	}
+	var members []int
+	for _, m := range g.members {
+		if p.whatIs(m.text) == "a group" {
+			return p.unlessName(m.errorf("%s is a group, and a group cannot be inside another", m.text), m.text)
+		}
+		i, err := p.known(m)
+		if err != nil {
+			return err
+		}
+		if slices.Contains(members, i) {
+			return m.errorf("%s is already in this group", m.text)
+		}
+		if other := p.scene.groupOf(i); other != none {
+			return m.errorf("%s is already in the group %s, and can only be in one", m.text, p.scene.Groups[other].Name)
+		}
+		members = append(members, i)
+	}
+	if !g.closed {
+		return errCut
+	}
+	p.scene.Groups = append(p.scene.Groups, Group{name, label, members})
+	p.grouped = append(p.grouped, g.name)
+	return nil
+}
+
+// apart checks that each group's box has only its own components in it, since it would
+// otherwise say something untrue. That depends on how wide everything is.
+func (p *parser) apart() error {
+	if len(p.scene.Groups) == 0 {
+		return nil
+	}
+	l := newSystemLayout(p.scene)
+	for g, group := range p.scene.Groups {
+		if i := l.stranger(g); i != none {
+			name := p.scene.Structures[0].Nodes[i]
+			return p.grouped[g].errorf("%s would be inside the box of %s, but is not in that group: move it with layout map, or add it to the group", name, group.Name)
+		}
+		for other := range g {
+			if l.groups[g].overlaps(l.groups[other]) {
+				return p.grouped[g].errorf("the boxes of %s and %s would overlap: keep them apart with layout map", p.scene.Groups[other].Name, group.Name)
+			}
+		}
+	}
+	return nil
 }
 
 func (p *parser) properties(owner string, ps *propertiesSyntax) error {
@@ -217,6 +279,8 @@ func (p *parser) contents(owner token) (int, error) {
 		return none, p.unlessName(noContents(owner), owner.text)
 	case "an inspector":
 		return none, p.unlessName(owner.errorf("%s is an inspector, which has nothing inside it", owner.text), owner.text)
+	case "a group":
+		return none, p.unlessName(owner.onlyABox(), owner.text)
 	}
 	a := p.scene.structure(owner.text)
 	if a == none {
@@ -266,7 +330,15 @@ func (p *parser) known(name token) (int, error) {
 	return i, nil
 }
 
+// onlyABox explains why nothing can be done with a group.
+func (t token) onlyABox() error {
+	return t.errorf("%s is a group, which is only a box round its components: name one of those instead", t.text)
+}
+
 func (p *parser) unknown(name token) error {
+	if p.whatIs(name.text) == "a group" {
+		return p.unlessName(name.onlyABox(), name.text)
+	}
 	if what := p.whatIs(name.text); what != "" {
 		return p.unlessName(name.errorf("%s is %s, not a %s", name.text, what, p.mode.part()), name.text)
 	}

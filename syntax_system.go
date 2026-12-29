@@ -38,6 +38,13 @@ type lineSyntax struct {
 	colon, label token // may be left out
 }
 
+// groupSyntax is Pods "Order pods": group { A, B }.
+type groupSyntax struct {
+	name, label token // the label may be left out
+	members     []token
+	closed      bool
+}
+
 // emphasisSyntax is what follows highlight, mark or unmark.
 type emphasisSyntax struct {
 	parts []partSyntax // none for an unmark of everything
@@ -80,7 +87,7 @@ func (r *reader) readSystemStatement(t token) (any, error) {
 		switch {
 		case r.declares():
 			if r.began {
-				return nil, t.errorf("declare every component, message and inspector before the first step")
+				return nil, t.errorf("declare every component, message, inspector and group before the first step")
 			}
 			return r.readDeclaration(t)
 		case r.peek().isJoint():
@@ -106,11 +113,11 @@ func (r *reader) readSystemStatement(t token) (any, error) {
 			return nil, r.toks[r.pos+1].noType(t, label, "service")
 		}
 	}
-	return nil, t.errorf("expected a component such as API: service, a message, an inspector, a line such as API -> DB, layout, mark or step; found %s", t)
+	return nil, t.errorf("expected a component such as API: service, a message, an inspector, a group, a line such as API -> DB, layout, mark or step; found %s", t)
 }
 
 // systemTypes are the types that a declaration in a system can have.
-var systemTypes = append(shapeWords(componentShapes), "message", "inspector")
+var systemTypes = append(shapeWords(componentShapes), "message", "inspector", "group")
 
 func shapeWords(shapes []ComponentShape) (words []string) {
 	for _, s := range shapes {
@@ -119,11 +126,14 @@ func shapeWords(shapes []ComponentShape) (words []string) {
 	return words
 }
 
-func (r *reader) readDeclaration(name token) (*declarationSyntax, error) {
+func (r *reader) readDeclaration(name token) (any, error) {
 	d := &declarationSyntax{name: name, label: r.label()}
 	shape := r.next()
+	if shape.isWord("group") {
+		return r.readGroup(name, d.label, shape)
+	}
 	if shape.kind != ident || !slices.Contains(systemTypes, shape.text) {
-		return d, shape.errorf("expected service, database, queue, person, message or inspector, found %s", shape)
+		return d, shape.errorf("expected service, database, queue, person, message, inspector or group, found %s", shape)
 	}
 	d.shape = shape
 	if shape.text == "inspector" {
@@ -140,6 +150,42 @@ func (r *reader) readDeclaration(name token) (*declarationSyntax, error) {
 		d.properties, err = r.readProperties(name.text, false)
 	}
 	return d, err
+}
+
+// readGroup reads { A, B }, whose "group" has been taken already.
+func (r *reader) readGroup(name, label, group token) (*groupSyntax, error) {
+	g := &groupSyntax{name: name, label: label}
+	open := r.next()
+	if open.kind == str {
+		return g, open.labelFirst(name, group)
+	}
+	if !open.is("{") {
+		return g, open.errorf("a group lists its components in braces, as in %s: group { A, B }; found %s", name.text, open)
+	}
+	for {
+		if err := r.skipBreaks(); err != nil {
+			return g, err
+		}
+		t := r.next()
+		if t.is("}") && len(g.members) == 0 {
+			return g, open.errorf("%s has nothing in it: name its components, as in { A, B }", name.text)
+		}
+		member, err := r.component(t)
+		if err != nil {
+			return g, err
+		}
+		g.members = append(g.members, member)
+		if err := r.skipBreaks(); err != nil {
+			return g, err
+		}
+		switch end := r.next(); {
+		case end.is("}"):
+			g.closed = true
+			return g, nil
+		case !end.is(","):
+			return g, end.errorf("separate the components of a group with \",\", and end them with \"}\"; found %s", end)
+		}
+	}
 }
 
 // label reads what may be between a new name and its type: a label, and the colon.

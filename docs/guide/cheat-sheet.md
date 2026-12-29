@@ -19,7 +19,8 @@
 - **[Systems](#systems)**: [parts and lines](#parts-and-lines) · [style a
   line](#style-a-line) · [send a message](#send-a-message) · [send several at
   once](#send-several-at-once) · [mark a part or a line](#mark-a-part-or-a-line) · [look
-  inside](#look-inside) · [group properties into sections](#group-properties-into-sections) · [arrange a system](#arrange-a-system)
+  inside](#look-inside) · [group properties into sections](#group-properties-into-sections) · [group parts](#group-parts) ·
+  [arrange a system](#arrange-a-system)
 - **[Flowcharts](#flowcharts)**: [boxes and lines](#boxes-and-lines) · [visit a box](#visit-a-box) · [go round a
   loop](#go-round-a-loop) · [share a line](#share-a-line)
 - **[Naming parts](#naming-parts)**
@@ -841,7 +842,7 @@ something else. Its line to a message is there only while the message travels. D
 Each keeps its place free while it is closed. Send a message before you inspect it, or in the same step.
 
 A message with a name can be sent more than once. Write one property as `Order.status`, or `Order."Content-Type"` if its name
-needs quotes. A name and its value can have 40 letters together. Parts, messages and inspectors share one set of names. `highlight`, `mark` and `unmark` work on properties too.
+needs quotes. A name and its value can have 40 letters together. Parts, messages, inspectors and groups share one set of names. `highlight`, `mark` and `unmark` work on properties too.
 
 ### Group properties into sections
 
@@ -885,6 +886,50 @@ A section is a group with a name you choose, and has no colon. It can hold prope
 sections come before them.
 
 Write one property as `Request.headers.Accept`. `highlight`, `mark` and `unmark` also take a whole section, as in `Request.headers`.
+
+### Group parts
+
+<div class="pair" markdown="1">
+
+```kgf
+system
+
+Web: service
+Api1 "API 1": service
+Api2 "API 2": service
+Main "Primary": database
+Copy "Replica": database
+Api "APIs": group { Api1, Api2 }
+Data: group { Main, Copy }
+
+Web -> Api1
+Web -> Api2
+Api1 -> Main
+Api2 -> Main
+Main --> Copy
+layout map {
+  .    Web  .
+  Api1 .    Api2
+  .    Main Copy
+}
+
+step "Either server can answer" {
+  send "GET" from Web to Api2
+}
+step "Both use one database" {
+  send "SELECT" from Api2 to Main
+}
+```
+
+![Two API servers stand close together in a box labelled APIs, and a primary database and its replica in another labelled Data. A request goes to the second server, which asks the primary.](cheat-sheet/system-group.svg)
+
+</div>
+
+A group draws a box round some parts, to show that they belong together, and moves them closer to each other. It is only for
+looks: lines, messages and marks go to the parts in it. Declare the parts first.
+
+A part can be in one group, and a group cannot be in another. If the box would go round a part that is not in the group, it is
+an error, and a `layout map` can move that part away.
 
 ### Arrange a system
 

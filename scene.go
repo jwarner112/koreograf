@@ -21,6 +21,7 @@ type Scene struct {
 	Empty         map[int]bool // by element ID: it stands for an array's empty cell
 	Messages      []Message    // by message ID; only in a system
 	Inspectors    []string     // names; only in a system
+	Groups        []Group      // only in a system
 	Frames        []Frame      // Frames[0] is the initial state
 }
 

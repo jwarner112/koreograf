@@ -180,6 +180,9 @@ step "The queue is stuck" { mark Jobs, from API to Jobs red }
   A declared one is sent by its name, without quotes.
 - An `inspector` is a window. `inspect X via Lens` shows the properties of a part or message until `close Lens`. A message can only be
   inspected once it has been sent, or in the same step.
+- A `group` draws a box round parts that belong together: `Pods "Order pods": group { Pod1, Pod2 }`, after the parts themselves. It is only
+  for looks, so lines, `send`, `highlight` and `mark` take the parts and never the group. A part can be in one group, and groups cannot be
+  nested. If an error says that another part would be inside the box, use `layout map` to keep the group's parts beside each other.
 - Properties are numbers or text in quotes. Change one with `set Order.status = "saved"`.
 - Properties can be grouped into sections, which suits an HTTP request: `message { status: "new"; headers { Accept: "text/html" }; body { item: "Lamp" } }`.
   A section has a name of your choice and no colon, cannot hold another section, and comes after any properties outside sections.

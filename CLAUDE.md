@@ -56,7 +56,7 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
 - `syntax.go`, and `syntax_algorithm.go` or `syntax_system.go` or `syntax_flowchart.go` for each mode: read tokens into a syntax tree, without checking
   what it means. `parse.go`, and `parse_algorithm.go`, `parse_graph.go`, `parse_system.go` or `parse_flowchart.go`, build the `Scene` from the tree.
 - `system.go`, `parse_system.go`, `render_system.go`: the `system` mode, which is a graph with shapes and messages.
-  `render_labels.go` places the labels of an algorithm's nodes. `render_inspector.go` draws the windows that show properties.
+  `render_labels.go` places the labels of an algorithm's nodes. `render_inspector.go` draws the windows that show properties. `render_groups.go` places and draws the boxes of groups.
 - `flowchart.go`, `parse_flowchart.go`, `render_flowchart.go`: the `flowchart` mode, which shares most of `system`. `goRound` takes
   lines round what is in their way.
 

@@ -86,6 +86,8 @@ type Point struct{ X, Y float64 }
 type Shape struct {
 	Nodes []string
 	Edges []Edge // From and To are indexes into Nodes
+
+	groups []int // of a system: the group that each node is in, or none; nil if there are no groups
 }
 
 // Layout chooses a position for each node of a graph, in the order of
@@ -121,6 +123,9 @@ func (p *placer) settle(s *Scene) error {
 				index[i] = len(nodes)
 				nodes = append(nodes, i)
 				shape.Nodes = append(shape.Nodes, node)
+				if s.Groups != nil {
+					shape.groups = append(shape.groups, s.groupOf(i))
+				}
 			}
 		}
 		for i, e := range st.Edges {

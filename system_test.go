@@ -74,7 +74,7 @@ func TestSystemErrors(t *testing.T) {
 		line, col int
 	}{
 		{"system", "nothing to draw", 1, 7},
-		{"system\nA: servce", "expected service, database, queue, person, message or inspector", 2, 4},
+		{"system\nA: servce", "expected service, database, queue, person, message, inspector or group", 2, 4},
 		{"system\nA: service\nA: queue", "already declared", 3, 1},
 		{"system\narray a = [1]", "expected a component", 2, 1},
 		{"system\nA: service\nA -> B", "no component called B", 3, 6},

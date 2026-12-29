@@ -70,7 +70,7 @@ function read(stream, state, before) {
   } else if (c === "{" && state.first === "step" && last === '"' && !open.length) {
     open.push("step");
     begin(state);
-  } else if (c === "{" && (inside === "props" || (state.declares && mode !== "algorithm"))) {
+  } else if (c === "{" && (inside === "props" || (state.declares && mode !== "algorithm" && state.type !== "group"))) {
     open.push("props");
     begin(state);
   } else if (c === "}" && separate(open)) {
@@ -111,7 +111,7 @@ function wordKind(word, stream, state) {
       state.type = word;
       return has(shapes, word) ? "typeName" : null;
     }
-    if (!algorithm) return null;
+    if (!algorithm) return state.type === "group" && inside === "{" ? "variableName" : null;
     if (state.type === "pointer") {
       if (last === "pointer") return word === "at" ? "keyword" : null;
       return inside !== "[" ? "variableName" : has(positions, word) ? "atom" : null;

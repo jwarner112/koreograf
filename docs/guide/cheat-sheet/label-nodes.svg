@@ -1,84 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-f53f2d8e" role="img" width="422.5" height="236" viewBox="0 0 422.5 236" data-settle="0 1.8 3.6 5.4" data-transition="0.7" data-duration="7.5">
+<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-56e650e8" role="img" width="422.5" height="236" viewBox="0 0 422.5 236" data-settle="0 1.8 3.6 5.4" data-transition="0.7" data-duration="7.5">
 <title>Data structure animation</title>
 <desc>Add; Link it in; Serve 3</desc>
 <style>
-.koreograf-f53f2d8e { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; color-scheme: light dark; max-width: 100%; height: auto; }
+.koreograf-56e650e8 { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; color-scheme: light dark; max-width: 100%; height: auto; }
 @media (prefers-color-scheme: dark) {
-  .koreograf-f53f2d8e { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
+  .koreograf-56e650e8 { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
 }
-.koreograf-f53f2d8e text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
-.koreograf-f53f2d8e .bg { fill: var(--bg); }
-.koreograf-f53f2d8e .title { font-size: 18px; font-weight: 600; }
-.koreograf-f53f2d8e .caption { font-size: 15px; }
-.koreograf-f53f2d8e .name, .koreograf-f53f2d8e .index, .koreograf-f53f2d8e .value, .koreograf-f53f2d8e .weight, .koreograf-f53f2d8e .node-name, .koreograf-f53f2d8e .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
-.koreograf-f53f2d8e .name { font-size: 16px; dominant-baseline: central; }
-.koreograf-f53f2d8e .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
-.koreograf-f53f2d8e .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
-.koreograf-f53f2d8e .entry-key { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; fill-opacity: 0.75; dominant-baseline: central; }
-.koreograf-f53f2d8e .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
-.koreograf-f53f2d8e .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
-.koreograf-f53f2d8e .link { fill: none; stroke: var(--muted); stroke-width: 2; }
-.koreograf-f53f2d8e .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
-.koreograf-f53f2d8e .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
-.koreograf-f53f2d8e .heads { fill: none; stroke: none; stroke-width: 2; }
-.koreograf-f53f2d8e .thick { stroke-width: 4; }
-.koreograf-f53f2d8e .link-mark.thick, .koreograf-f53f2d8e .link-glow.thick { stroke-width: 8; }
-.koreograf-f53f2d8e .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }
-.koreograf-f53f2d8e .dotted { stroke-dasharray: 0 6; stroke-linecap: round; }
-.koreograf-f53f2d8e .link-mark.dotted, .koreograf-f53f2d8e .link-glow.dotted { stroke-width: 4; }
-.koreograf-f53f2d8e .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
-.koreograf-f53f2d8e .taking { fill: var(--accent); font-weight: 700; stroke: none; }
-.koreograf-f53f2d8e .taken { fill: var(--accent); stroke: none; }
-.koreograf-f53f2d8e .unseen { fill: none; }
-.koreograf-f53f2d8e .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-anchor: middle; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
-.koreograf-f53f2d8e .arrowhead { fill: var(--muted); }
-.koreograf-f53f2d8e .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
-.koreograf-f53f2d8e .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
-.koreograf-f53f2d8e .red { --mark: var(--red); }
-.koreograf-f53f2d8e .blue { --mark: var(--blue); }
-.koreograf-f53f2d8e .purple { --mark: var(--purple); }
-.koreograf-f53f2d8e .black { --mark: var(--black-edge); }
-.koreograf-f53f2d8e .mark.black { fill: var(--black); }
-@media (prefers-color-scheme: dark) { .koreograf-f53f2d8e .mark.black { fill-opacity: 0.75; } }
-.koreograf-f53f2d8e .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
-.koreograf-f53f2d8e .component text { font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
-.koreograf-f53f2d8e .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
-.koreograf-f53f2d8e .figure { fill: var(--edge); }
-.koreograf-f53f2d8e .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
-.koreograf-f53f2d8e .trail.thick { stroke-width: 4; }
-.koreograf-f53f2d8e .walked { fill: none; stroke: var(--accent); stroke-width: 2; stroke-opacity: 0.7; }
-.koreograf-f53f2d8e .walked.thick { stroke-width: 4; }
-.koreograf-f53f2d8e .visited { fill: var(--accent); fill-opacity: 0.15; stroke: var(--accent); stroke-width: 1.5; }
-.koreograf-f53f2d8e .current { fill: var(--accent); stroke: var(--accent); stroke-width: 3; }
-.koreograf-f53f2d8e .component .here { fill: var(--bg); }
-.koreograf-f53f2d8e .message rect { fill: var(--accent); }
-.koreograf-f53f2d8e .message text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
-.koreograf-f53f2d8e .tether { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.koreograf-f53f2d8e .tether-end { fill: var(--muted); }
-.koreograf-f53f2d8e .window { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
-.koreograf-f53f2d8e .rule { fill: none; stroke: var(--line); }
-.koreograf-f53f2d8e .inspector text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; dominant-baseline: central; }
-.koreograf-f53f2d8e .inspector .heading { font-size: 14px; font-weight: 600; }
-.koreograf-f53f2d8e .inspector .section { font-weight: 600; }
-.koreograf-f53f2d8e .inspector .key { fill: var(--muted); }
-.koreograf-f53f2d8e .inspector .mark, .koreograf-f53f2d8e .inspector .glow { stroke-width: 1.5; }
-.koreograf-f53f2d8e .pointer path { fill: var(--accent); }
-.koreograf-f53f2d8e .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
-.koreograf-f53f2d8e .track { fill: var(--line); }
-.koreograf-f53f2d8e .fill { fill: var(--accent); }
-.koreograf-f53f2d8e .button { cursor: pointer; }
-.koreograf-f53f2d8e .button rect { fill: var(--ink); fill-opacity: 0; }
-.koreograf-f53f2d8e .button:hover rect { fill-opacity: 0.1; }
-.koreograf-f53f2d8e .button path { fill: var(--ink); }
-.koreograf-f53f2d8e .scrub { fill: transparent; cursor: pointer; touch-action: none; }
-.koreograf-f53f2d8e .button:focus, .koreograf-f53f2d8e .scrub:focus { outline: none; }
-.koreograf-f53f2d8e .button:focus-visible rect, .koreograf-f53f2d8e .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }
+.koreograf-56e650e8 text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
+.koreograf-56e650e8 .bg { fill: var(--bg); }
+.koreograf-56e650e8 .title { font-size: 18px; font-weight: 600; }
+.koreograf-56e650e8 .caption { font-size: 15px; }
+.koreograf-56e650e8 .name, .koreograf-56e650e8 .index, .koreograf-56e650e8 .value, .koreograf-56e650e8 .weight, .koreograf-56e650e8 .node-name, .koreograf-56e650e8 .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.koreograf-56e650e8 .name { font-size: 16px; dominant-baseline: central; }
+.koreograf-56e650e8 .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+.koreograf-56e650e8 .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+.koreograf-56e650e8 .entry-key { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; fill-opacity: 0.75; dominant-baseline: central; }
+.koreograf-56e650e8 .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
+.koreograf-56e650e8 .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
+.koreograf-56e650e8 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
+.koreograf-56e650e8 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
+.koreograf-56e650e8 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-56e650e8 .heads { fill: none; stroke: none; stroke-width: 2; }
+.koreograf-56e650e8 .thick { stroke-width: 4; }
+.koreograf-56e650e8 .link-mark.thick, .koreograf-56e650e8 .link-glow.thick { stroke-width: 8; }
+.koreograf-56e650e8 .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }
+.koreograf-56e650e8 .dotted { stroke-dasharray: 0 6; stroke-linecap: round; }
+.koreograf-56e650e8 .link-mark.dotted, .koreograf-56e650e8 .link-glow.dotted { stroke-width: 4; }
+.koreograf-56e650e8 .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-56e650e8 .taking { fill: var(--accent); font-weight: 700; stroke: none; }
+.koreograf-56e650e8 .taken { fill: var(--accent); stroke: none; }
+.koreograf-56e650e8 .unseen { fill: none; }
+.koreograf-56e650e8 .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-anchor: middle; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-56e650e8 .arrowhead { fill: var(--muted); }
+.koreograf-56e650e8 .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-56e650e8 .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
+.koreograf-56e650e8 .red { --mark: var(--red); }
+.koreograf-56e650e8 .blue { --mark: var(--blue); }
+.koreograf-56e650e8 .purple { --mark: var(--purple); }
+.koreograf-56e650e8 .black { --mark: var(--black-edge); }
+.koreograf-56e650e8 .mark.black { fill: var(--black); }
+@media (prefers-color-scheme: dark) { .koreograf-56e650e8 .mark.black { fill-opacity: 0.75; } }
+.koreograf-56e650e8 .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
+.koreograf-56e650e8 .group rect { fill: var(--muted); fill-opacity: 0.08; stroke: var(--line); stroke-width: 1.5; }
+.koreograf-56e650e8 .group text { font-size: 14px; font-weight: 600; fill: var(--muted); dominant-baseline: central; }
+.koreograf-56e650e8 .busy text { stroke: var(--bg); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-56e650e8 .component text { font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.koreograf-56e650e8 .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-56e650e8 .figure { fill: var(--edge); }
+.koreograf-56e650e8 .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
+.koreograf-56e650e8 .trail.thick { stroke-width: 4; }
+.koreograf-56e650e8 .walked { fill: none; stroke: var(--accent); stroke-width: 2; stroke-opacity: 0.7; }
+.koreograf-56e650e8 .walked.thick { stroke-width: 4; }
+.koreograf-56e650e8 .visited { fill: var(--accent); fill-opacity: 0.15; stroke: var(--accent); stroke-width: 1.5; }
+.koreograf-56e650e8 .current { fill: var(--accent); stroke: var(--accent); stroke-width: 3; }
+.koreograf-56e650e8 .component .here { fill: var(--bg); }
+.koreograf-56e650e8 .message rect { fill: var(--accent); }
+.koreograf-56e650e8 .message text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+.koreograf-56e650e8 .tether { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.koreograf-56e650e8 .tether-end { fill: var(--muted); }
+.koreograf-56e650e8 .window { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+.koreograf-56e650e8 .rule { fill: none; stroke: var(--line); }
+.koreograf-56e650e8 .inspector text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; dominant-baseline: central; }
+.koreograf-56e650e8 .inspector .heading { font-size: 14px; font-weight: 600; }
+.koreograf-56e650e8 .inspector .section { font-weight: 600; }
+.koreograf-56e650e8 .inspector .key { fill: var(--muted); }
+.koreograf-56e650e8 .inspector .mark, .koreograf-56e650e8 .inspector .glow { stroke-width: 1.5; }
+.koreograf-56e650e8 .pointer path { fill: var(--accent); }
+.koreograf-56e650e8 .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
+.koreograf-56e650e8 .track { fill: var(--line); }
+.koreograf-56e650e8 .fill { fill: var(--accent); }
+.koreograf-56e650e8 .button { cursor: pointer; }
+.koreograf-56e650e8 .button rect { fill: var(--ink); fill-opacity: 0; }
+.koreograf-56e650e8 .button:hover rect { fill-opacity: 0.1; }
+.koreograf-56e650e8 .button path { fill: var(--ink); }
+.koreograf-56e650e8 .scrub { fill: transparent; cursor: pointer; touch-action: none; }
+.koreograf-56e650e8 .button:focus, .koreograf-56e650e8 .scrub:focus { outline: none; }
+.koreograf-56e650e8 .button:focus-visible rect, .koreograf-56e650e8 .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }
 </style>
 <rect class="bg" width="422.5" height="236" rx="12"/>
 <text class="name" x="24" y="86">Orders</text>
-<defs><marker id="koreograf-f53f2d8e-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>
-<path class="link" marker-end="url(#koreograf-f53f2d8e-arrow)" d="M175.5 86C186.833 86 198.167 86 209.5 86" opacity="1"></path>
-<path class="link" marker-end="url(#koreograf-f53f2d8e-arrow)" d="M287 86C298.333 86 309.667 86 321 86" opacity="0"><animate attributeName="opacity" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.386667;0.480000;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path>
+<defs><marker id="koreograf-56e650e8-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker></defs>
+<path class="link" marker-end="url(#koreograf-56e650e8-arrow)" d="M175.5 86C186.833 86 198.167 86 209.5 86" opacity="1"></path>
+<path class="link" marker-end="url(#koreograf-56e650e8-arrow)" d="M287 86C298.333 86 309.667 86 321 86" opacity="0"><animate attributeName="opacity" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.386667;0.480000;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path>
 <g transform="translate(137.75 0)" opacity="1"><g transform="translate(0 53)"><text class="node-name">oldest</text></g></g>
 <g transform="translate(360.75 0)" opacity="0"><animate attributeName="opacity" dur="7.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.146667;0.240000;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/><g transform="translate(0 53)"><text class="node-name">newest</text></g></g>
 <g transform="translate(100 0)" opacity="1"><g transform="translate(0 58)"><rect class="cell" width="75.5" height="56" rx="8"/><rect class="glow" width="75.5" height="56" rx="8" opacity="0"></rect><text class="value" x="37.75" y="28">3</text></g></g>

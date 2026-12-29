@@ -38,6 +38,9 @@ ROOT .black { --mark: var(--black-edge); }
 ROOT .mark.black { fill: var(--black); }
 @media (prefers-color-scheme: dark) { ROOT .mark.black { fill-opacity: 0.75; } }
 ROOT .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
+ROOT .group rect { fill: var(--muted); fill-opacity: 0.08; stroke: var(--line); stroke-width: 1.5; }
+ROOT .group text { font-size: 14px; font-weight: 600; fill: var(--muted); dominant-baseline: central; }
+ROOT .busy text { stroke: var(--bg); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
 ROOT .component text { font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
 ROOT .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
 ROOT .figure { fill: var(--edge); }

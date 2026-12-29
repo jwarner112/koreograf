@@ -246,6 +246,7 @@ type parser struct {
 	placer   placer
 	placedAt token   // what to blame if a layout fails
 	mapped   []named // nodes named by layouts, which may be created later
+	grouped  []token // the names of groups, to blame if something else ends up in one
 	early    []token // messages inspected in this step before being sent
 	written  []int   // elements that this step has put somewhere, which it cannot also copy
 
@@ -298,7 +299,9 @@ func Parse(src string) (*Scene, error) {
 		case len(p.scene.Structures) == 0:
 			p.report(p.peek().errorf("nothing to draw: declare a structure first, as in a: array = [1, 2]"))
 		default:
-			return p.scene, nil
+			if p.report(p.apart()); len(p.errs) == 0 {
+				return p.scene, nil
+			}
 		}
 	}
 	slices.SortStableFunc(p.errs, func(a, b *Error) int { return cmp.Or(a.Line-b.Line, a.Col-b.Col) })

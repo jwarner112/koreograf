@@ -46,7 +46,6 @@ func (l *layout) stacked(e Edge) bool {
 func newSystemLayout(s *Scene) *layout {
 	l := &layout{s: s, cellW: componentW, left: margin}
 	st, places := s.Structures[0], s.Frames[0].Places[0]
-	columns := 1
 	for i, shape := range st.Shapes {
 		text := textWidth(s.Values[s.Frames[0].Order[0][i]], labelRune)
 		w := boxWidth(shape, text)
@@ -57,7 +56,6 @@ func newSystemLayout(s *Scene) *layout {
 			w += 12
 		}
 		l.widths = append(l.widths, max(componentW, w))
-		columns = max(columns, int(math.Ceil(places[i].X))+1)
 	}
 
 	// The space that lines need between columns, and between rows.
@@ -100,17 +98,134 @@ func newSystemLayout(s *Scene) *layout {
 		}
 	}
 
+	all := make([]int, len(places))
+	for i := range all {
+		all[i] = i
+	}
+	centre := l.columnsOf(all, systemGap, across)
+	rowRoom := systemGap
+	if s.Groups != nil {
+		rowRoom += groupRowRoom
+	}
+
+	cells := make([]point, len(places))
+	for i, p := range places {
+		cells[i] = point{centre(p.X) - l.widths[i]/2, p.Y * (cellH + max(rowRoom, down))}
+	}
+	l.pullTogether(cells, across)
+	l.pos = [][][]point{make([][]point, len(s.Frames))}
+	for k := range l.pos[0] {
+		l.pos[0][k] = cells // nothing moves but the messages
+	}
+	if s.Mode == ModeFlowchart {
+		l.goRound()
+		l.weights = l.placeWeights(0)
+	}
+	for _, f := range s.Frames {
+		l.routes = append(l.routes, l.route(f))
+	}
+
+	l.placeGroups()
+
+	// Move everything so that nothing, labels and messages included, is cut off.
+	low, high := point{math.Inf(1), math.Inf(1)}, point{math.Inf(-1), math.Inf(-1)}
+	include := func(c point, w, h float64) {
+		low = point{min(low.x, c.x-w/2), min(low.y, c.y-h/2)}
+		high = point{max(high.x, c.x+w/2), max(high.y, c.y+h/2)}
+	}
+	for i, p := range cells {
+		include(point{p.x + l.widths[i]/2, p.y + cellH/2}, l.widths[i], cellH)
+	}
+	for k, f := range s.Frames {
+		for i, m := range f.Sends {
+			for _, at := range []point{l.routes[k][i].from, l.routes[k][i].to} {
+				include(at, messageW(s.Messages[m.Message].Text), messageH)
+			}
+		}
+	}
+	for i, e := range st.Edges {
+		line, middle := l.edgeLine(0, 0, i)
+		if s.Mode == ModeFlowchart {
+			middle = l.weights[0][i]
+			for t := range 21 {
+				include(line.at(float64(t)/20), 0, 0)
+			}
+		} else {
+			middle = l.beside(e, line, middle)
+		}
+		if label := s.Frames[0].Edges[0][i].Label; label != "" {
+			include(middle, textWidth(label, labelRune), labelLine)
+		}
+	}
+	for _, g := range l.groups {
+		include(g.at.plus(point{g.w / 2, g.h / 2}), g.w, g.h)
+	}
+	l.placeWindows(low, high)
+	for _, w := range l.windows {
+		include(w.at.plus(point{w.w / 2, w.h / 2}), w.w, w.h)
+	}
+	top := margin
+	if s.Title != "" {
+		top += titleH
+	}
+	// A drawing narrower than its captions sits in the middle.
+	l.width = max(high.x-low.x+2*margin, s.textW())
+	by := point{(l.width - high.x - low.x) / 2, top - low.y}
+	for i := range cells {
+		cells[i] = cells[i].plus(by)
+	}
+	for _, routes := range l.routes {
+		for i, r := range routes {
+			routes[i] = route{r.from.plus(by), r.to.plus(by), r.before.plus(by), r.after.plus(by)}
+		}
+	}
+	for i, d := range l.detours {
+		l.detours[i] = detour{d.line.plus(by), d.middle.plus(by)}
+	}
+	if s.Mode == ModeFlowchart {
+		for i := range l.weights[0] { // which every frame shares
+			l.weights[0][i] = l.weights[0][i].plus(by)
+		}
+	}
+	for i, g := range l.groups {
+		l.groups[i].at, l.groups[i].label = g.at.plus(by), g.label.plus(by)
+	}
+	for i := range l.windows {
+		l.windows[i].at = l.windows[i].at.plus(by)
+	}
+	l.top, l.tree = []float64{top}, [][]point{nil}
+	l.height = high.y + by.y + rowGap
+	return l
+}
+
+// columnsOf finds where the columns of some components go, given the least space between them and
+// how much each line needs. It returns the centre of any place across, counted in columns.
+func (l *layout) columnsOf(nodes []int, least float64, across []float64) func(x float64) float64 {
+	s, st, places := l.s, l.s.Structures[0], l.s.Frames[0].Places[0]
+	origin, last := math.Inf(1), 0.0
+	for _, i := range nodes {
+		origin, last = min(origin, math.Floor(places[i].X)), max(last, math.Ceil(places[i].X))
+	}
+	if len(nodes) == 0 {
+		origin = 0
+	}
+	columns := int(last-origin) + 1
+
 	// A component between two columns counts towards both.
 	width, gap := make([]float64, columns), make([]float64, columns)
 	for c := range columns {
-		gap[c] = systemGap
-		for i, p := range places {
-			if math.Abs(p.X-float64(c)) < 1 {
+		gap[c] = least
+		for _, i := range nodes {
+			if math.Abs(places[i].X-origin-float64(c)) < 1 {
 				width[c] = max(width[c], l.widths[i])
 			}
 		}
 	}
+	if len(nodes) == len(places) {
+		l.labelColumns(width)
+	}
 	centre := func(x float64) float64 {
+		x -= origin
 		c := int(x)
 		at := 0.0
 		for i := range c {
@@ -152,95 +267,16 @@ func newSystemLayout(s *Scene) *layout {
 	}
 	slices.SortStableFunc(byLength, func(a, b int) int { return cmp.Compare(length(a), length(b)) })
 	for _, i := range byLength {
-		if l.stacked(st.Edges[i]) {
+		if e := st.Edges[i]; l.stacked(e) || !slices.Contains(nodes, e.From) || !slices.Contains(nodes, e.To) {
 			continue
 		}
 		left, right := span(i)
 		room := centre(places[right].X) - l.widths[right]/2 - centre(places[left].X) - l.widths[left]/2
 		if room < across[i] {
-			gap[int(places[left].X)] += (across[i] - room) / min(1, length(i))
+			gap[int(places[left].X-origin)] += (across[i] - room) / min(1, length(i))
 		}
 	}
-
-	cells := make([]point, len(places))
-	for i, p := range places {
-		cells[i] = point{centre(p.X) - l.widths[i]/2, p.Y * (cellH + max(systemGap, down))}
-	}
-	l.pos = [][][]point{make([][]point, len(s.Frames))}
-	for k := range l.pos[0] {
-		l.pos[0][k] = cells // nothing moves but the messages
-	}
-	if s.Mode == ModeFlowchart {
-		l.goRound()
-		l.weights = l.placeWeights(0)
-	}
-	for _, f := range s.Frames {
-		l.routes = append(l.routes, l.route(f))
-	}
-
-	// Move everything so that nothing, labels and messages included, is cut off.
-	low, high := point{math.Inf(1), math.Inf(1)}, point{math.Inf(-1), math.Inf(-1)}
-	include := func(c point, w, h float64) {
-		low = point{min(low.x, c.x-w/2), min(low.y, c.y-h/2)}
-		high = point{max(high.x, c.x+w/2), max(high.y, c.y+h/2)}
-	}
-	for i, p := range cells {
-		include(point{p.x + l.widths[i]/2, p.y + cellH/2}, l.widths[i], cellH)
-	}
-	for k, f := range s.Frames {
-		for i, m := range f.Sends {
-			for _, at := range []point{l.routes[k][i].from, l.routes[k][i].to} {
-				include(at, messageW(s.Messages[m.Message].Text), messageH)
-			}
-		}
-	}
-	for i, e := range st.Edges {
-		line, middle := l.edgeLine(0, 0, i)
-		if s.Mode == ModeFlowchart {
-			middle = l.weights[0][i]
-			for t := range 21 {
-				include(line.at(float64(t)/20), 0, 0)
-			}
-		} else {
-			middle = l.beside(e, line, middle)
-		}
-		if label := s.Frames[0].Edges[0][i].Label; label != "" {
-			include(middle, textWidth(label, labelRune), labelLine)
-		}
-	}
-	l.placeWindows(low, high)
-	for _, w := range l.windows {
-		include(w.at.plus(point{w.w / 2, w.h / 2}), w.w, w.h)
-	}
-	top := margin
-	if s.Title != "" {
-		top += titleH
-	}
-	// A drawing narrower than its captions sits in the middle.
-	l.width = max(high.x-low.x+2*margin, s.textW())
-	by := point{(l.width - high.x - low.x) / 2, top - low.y}
-	for i := range cells {
-		cells[i] = cells[i].plus(by)
-	}
-	for _, routes := range l.routes {
-		for i, r := range routes {
-			routes[i] = route{r.from.plus(by), r.to.plus(by), r.before.plus(by), r.after.plus(by)}
-		}
-	}
-	for i, d := range l.detours {
-		l.detours[i] = detour{d.line.plus(by), d.middle.plus(by)}
-	}
-	if s.Mode == ModeFlowchart {
-		for i := range l.weights[0] { // which every frame shares
-			l.weights[0][i] = l.weights[0][i].plus(by)
-		}
-	}
-	for i := range l.windows {
-		l.windows[i].at = l.windows[i].at.plus(by)
-	}
-	l.top, l.tree = []float64{top}, [][]point{nil}
-	l.height = high.y + by.y + rowGap
-	return l
+	return centre
 }
 
 // route finds where a frame's messages travel. Each rests on its line, as near
@@ -306,13 +342,15 @@ func (l *layout) beside(e Edge, line curve, middle point) point {
 	return point{middle.x, middle.y - besideLine}
 }
 
-// system draws lines and trails, then messages, components and inspectors.
+// system draws groups, then lines and trails, then messages, components and inspectors.
 func (r *renderer) system() {
 	fmt.Fprintf(r, "<defs>%s</defs>\n", r.arrowheads())
+	r.groupBoxes()
 	r.tethers()
 	for i := range r.s.Structures[0].Edges {
 		r.edge(0, i)
 	}
+	r.groupLabels()
 	for k, f := range r.s.Frames {
 		for i, m := range f.Sends {
 			r.message(k, r.routes[k][i], r.s.Messages[m.Message].Text)

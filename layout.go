@@ -21,6 +21,7 @@ type layout struct {
 	sides         [][][]float64  // sides[structure][frame][node]: where the text above it goes
 	spread        []float64      // by structure: how much further apart than usual its columns are, for labels
 	detours       map[int]detour // by edge: a flowchart's lines that go round something
+	groups        []groupBox     // by group: a system's boxes round its components
 	windows       []window       // a system's inspectors, if they are ever open
 	windowsBelow  bool           // or else beside it
 	left          float64        // x of the first column

@@ -144,7 +144,14 @@ The agreed direction, from before a second mode exists. **(user)**
   one marks its properties. Properties outside sections come first, or they would look like a part of the section above them.
 - **A property's name with a hyphen goes in quotes**, as in `"Idempotency-Key"`. Allowing hyphens only there was considered on 2026-12-28,
   but one rule for all names is more consistent. **(user)**
-- Components, messages and inspectors **share one set of names**, so `Order.status` means one thing.
+- Components, messages, inspectors and groups **share one set of names**, so `Order.status` means one thing.
+- **A group is only a box round some components.** **(user)** Nothing can be sent to one, and it cannot be highlighted, marked or inspected.
+  Groups are one level deep, as sections are. In the `Scene` they are `Groups`, apart from the graph, so no layout has to know of them.
+- **A group's components move closer together than the drawing's columns would allow**, since a long message in another row would
+  otherwise push them apart. **(user)** They get columns of their own (`columnsOf`), around the middle of the space they had.
+- **A box never goes round a component that is not in its group**, because that would say something untrue. It is an error, which `apart` finds
+  from the finished layout, since it depends on widths. `topToBottom` keeps members in one row side by side, but cannot always avoid it.
+- A group's label goes where the fewest lines and messages run over it: a corner if one is free, top left first, or else between two. If nowhere is free, it interrupts the line, as a line's own label does.
 - Windows go below a system that is wider than it is tall, and otherwise beside it.
 
 ## Flowcharts

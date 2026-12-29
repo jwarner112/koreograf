@@ -34,6 +34,7 @@ const cases = [
   [system, step("mark M.headers.a red"), 'step:keyword "x":string mark:keyword M:name headers:property a:property red:atom'],
   [system, "step \"Q\": queue { mark: 1 }\nstep -> API: \"yes\"", 'step:new "Q":string queue:type mark:property 1:number step:name API:name "yes":string'],
   [system, "User <-> API\nA-B", "User:name API:name A:name B:name"],
+  [system, 'G "All": group {\n  API, step,\n  mark }\nA: service', 'G:new "All":string group:type API:name step:name mark:name A:new service:type'],
   [system, "layout layers from User", "layout:keyword layers:keyword from:keyword User:name"],
   [system, "layout map { User API\n . DB }\nmark DB red", "layout:keyword map:keyword User:name API:name DB:name mark:keyword DB:name red:atom"],
   [system, step("send from API to DB Order; inspect Order via Lens"), 'step:keyword "x":string send:keyword from:keyword API:name to:keyword DB:name Order:name inspect:keyword Order:name via:keyword Lens:name'],

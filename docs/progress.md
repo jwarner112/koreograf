@@ -39,7 +39,7 @@ crossings by themselves **(user)**. Nothing is half finished.
 **`message` and `inspect` are built**: flat properties on components and messages, and inspectors
 that hold until `close`. The user agreed to the notation on 2026-12-26.
 
-Next, in no agreed order: Go constructors for `system` and `flowchart`, groups, and lines that avoid the components between their ends.
+Next, in no agreed order: Go constructors for `system` and `flowchart`, and lines that avoid the components between their ends.
 
 **Trying out `system`** began on 2026-12-25: the user names kinds of systems, and Claude draws them. A payment's lifecycle and
 Twitter are done, and [experiments.md](experiments.md) has the results and their notation. Nothing has been changed because of
@@ -207,7 +207,9 @@ that say how to fix them.
    - [ ] Left out on purpose: variables shown beside the chart, a second run in one drawing, marking one answer of a shared line
 4. Later
    - [ ] Curved edges that leave and enter at chosen sides, and lines that avoid the components between their ends
-   - [ ] Groups, such as a box around several services
+   - [x] Groups, such as a box around several services, in `system`
+   - [x] `browsercheck` on those
+   - [ ] Groups in `flowchart`
 
 ## TODO: possible, from the notation review
 
@@ -386,6 +388,7 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
 ## Known limits
 
 - A system with many parts at one stage is still wide, since a row never wraps. `map` can arrange it by hand.
+- The automatic layout does not move components out of the way of a group's box. It is an error, and `map` can arrange them by hand.
 - Lists are singly linked and trees are binary.
 - Stacks are drawn sideways. Text widths are estimates, so very wide characters may not fit.
 - In a system, two messages that cross on one line cover each other halfway.

@@ -32,7 +32,7 @@ func TestEveryError(t *testing.T) {
 		{"a push that failed", start + "step \"x\" { push q a[7]; mark q[1]; mark a[7] }",
 			"5:21: index 7 is out of range: a has cells 0 to 1\n5:43: index 7 is out of range: a has cells 0 to 1"},
 		{"a system", "system\nA: service\nB: servce\nC: queue\nA -> B\nA -> D\nstep \"x\" { send \"m\" from A to B; send \"m\" from A to E }",
-			`3:4: expected service, database, queue, person, message or inspector, found "servce"
+			`3:4: expected service, database, queue, person, message, inspector or group, found "servce"
 6:6: there is no component called D: declare it first, as in D: service
 7:53: there is no component called E: declare it first, as in E: service`},
 		{"no type of drawing", "array a = [1 2]\nlist l = [",

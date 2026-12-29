@@ -1,6 +1,7 @@
 package koreograf
 
 import (
+	"cmp"
 	"slices"
 	"unicode/utf8"
 )
@@ -43,6 +44,17 @@ func (m Send) arrives(e Edge) int {
 
 // Message is what a message says. Only one that was declared has a name.
 type Message struct{ Name, Text string }
+
+// Group is a box round some components, which only says that they belong together.
+type Group struct {
+	Name, Label string
+	Members     []int // nodes, each in one group at most
+}
+
+// groupOf finds the group that a component is in, or none.
+func (s *Scene) groupOf(node int) int {
+	return slices.IndexFunc(s.Groups, func(g Group) bool { return slices.Contains(g.Members, node) })
+}
 
 // addSystem adds the one graph that a system or flowchart is drawn from.
 func (s *Scene) addSystem() int {
@@ -154,6 +166,26 @@ func (s *Scene) holdOf(k int) float64 {
 	return min(max(hold, float64(n)*perRune), longest)
 }
 
+// gather makes the members of a group in one row want the same place, the mean of what
+// they wanted, so that nothing else comes between them.
+func (s Shape) gather(row []int, at []Point) {
+	if s.groups == nil {
+		return
+	}
+	sum, count := map[int]float64{}, map[int]float64{}
+	for _, i := range row {
+		sum[s.groups[i]] += at[i].X
+		count[s.groups[i]]++
+	}
+	// Put members next to each other, since those that want one place keep their order.
+	slices.SortStableFunc(row, func(a, b int) int { return cmp.Or(s.groups[a]-s.groups[b], cmp.Compare(at[a].X, at[b].X)) })
+	for _, i := range row {
+		if g := s.groups[i]; g != none {
+			at[i].X = sum[g] / count[g]
+		}
+	}
+}
+
 // topToBottom puts each component one row below the last of those that lead to
 // it, ignoring edges that close a loop, and straight under them if there is room.
 // Pages scroll down, so a long system should grow that way. Components in the same
@@ -205,6 +237,7 @@ func topToBottom(s Shape) ([]Point, error) {
 				out[i].Y = float64(c)
 			}
 		}
+		s.gather(nodes, out)
 		slices.SortStableFunc(nodes, func(a, b int) int {
 			switch {
 			case out[a].X < out[b].X:

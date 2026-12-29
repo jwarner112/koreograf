@@ -11,7 +11,7 @@ export const words = {
   system: {
     declare: "layout mark step",
     act: "send set inspect close highlight mark unmark",
-    shapes: "service database queue person message inspector",
+    shapes: "service database queue person message inspector group",
   },
   flowchart: {
     declare: "layout mark step",
@@ -140,7 +140,7 @@ function expected(before, text, pos, asked) {
     [...names].filter(([, { kind }]) => kinds.split(" ").includes(kind)).map(([label, { kind }]) => ({ label, detail: kind, type: "variable" }));
   const nodes = (name) => [...(names.get(name)?.nodes ?? [])].map((label) => ({ label, detail: "node", type: "variable" }));
   const { declare, act, shapes = "" } = words[mode];
-  const parts = shapes.replace(/ message inspector$/, "");
+  const parts = shapes.replace(/ message inspector group$/, "");
 
   if (!t.length) {
     if (inStep) return keywords(act);
@@ -151,6 +151,7 @@ function expected(before, text, pos, asked) {
   }
   if (!inStep && t[1] === ":") {
     if (t.length === 2) return keywords(shapes);
+    if (mode === "system" && t[2] === "group") return "{,".includes(last) ? named(parts) : [];
     if (mode !== "algorithm" || t[2] !== "pointer") return [];
     return [keywords("at"), named(structures), [], nodes(t[4])][last === "{" || t.length < 5 ? t.length - 3 : 2] ?? [];
   }

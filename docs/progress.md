@@ -4,6 +4,14 @@ Last updated 2026-12-28.
 
 ## Pick up here
 
+**Documents are next**: several in one file and one SVG, separated by `---`. Nothing is built yet. The notation, a map of the code
+and the open questions are under [Scenarios and documents](#scenarios-and-documents).
+
+**Scenarios are built**, on the branch `scenarios`, which is neither merged nor pushed. Start documents on a branch from there, or from `main` once the user
+has had it merged. `browsercheck` passed in Firefox and Safari on 2026-12-28, with `examples/ways-to-log-in`. It has not seen
+`docs/guide/cheat-sheet/scenarios.svg`, and does not try the lines in the progress bar. Those were tried in Claude's built-in browser: hover, click
+while playing and while paused, Enter, and stepping from one scenario into the next.
+
 **The notation review is finished** ([#1](https://github.com/jwarner112/koreograf/issues/1)). The nine issues that came out of it, #2 to #10, are
 solved, merged into `main` and published on 2026-12-28, together with arrowheads that stay on top of a highlight **(user)**. All passed `build.sh` and
 `browsercheck`. What the review leaves open is under [possible TODOs](#todo-possible-from-the-notation-review). A comment on #1 says why each other point was not taken up.
@@ -217,10 +225,61 @@ Asked for by a user of koreograf, and agreed on 2026-12-28.
 
 - [x] `scenario "Name"`, in every mode, with its name under the title and lines in the progress bar. See [design.md](design.md#scenarios)
 - [x] `browsercheck` on those
-- [ ] Several documents in one file and one SVG, separated by `---`. Each is what a whole file is now, with its own mode, title and names, and
-  they play in order. The SVG is as large as the largest. A taller line, which goes past the progress bar, marks where each starts, and shows its title.
-  `Parse` and `Render` then need several scenes, and the player a transition for each, since modes move at different speeds
+- [ ] Several documents in one file and one SVG, as below
 - [ ] Scenarios in the Go API, and in `-check`
+
+### Documents, for whoever builds them
+
+**What the user asked for:** documents share an SVG but not a starting state, separated by `---` as in YAML. In the progress bar, where a scenario has a small line
+inside, a document has a larger one that sits just outside the bar. Without the script these are only to look at. With it, hovering over one
+shows a small tooltip with its label, and clicking goes there.
+
+**What Claude then proposed.** The user saw this and said to start with scenarios, without commenting on it, so confirm the sketch before building:
+
+```text
+system "Logging in"
+Browser: person
+API: service
+Browser -> API
+scenario "It works"
+step "They send a password" { send "password" from Browser to API }
+
+---
+
+flowchart "Inside the API"
+Check "Correct?": decision
+In "Logged in": terminal
+Check -> In: "yes"
+step "The password is checked" { visit Check }
+step "They are in" { visit In }
+```
+
+- A document is what a whole file is now: a mode, a title, declarations, then steps or scenarios. The only new syntax is `---` on its own line.
+- Nothing is shared: each has its own names, layout and mode, so a system can lead into a flowchart.
+- They play in order, with a fade between them, and then loop. The SVG is as large as the largest.
+- The tooltip shows the title, or "Part 2" without one. The beginning gets a line too, to go back to. Where a document opens with a scenario, one
+  tall line stands for both, and shows both names.
+- `-check` and the Go API stay with one document.
+
+**What it touches:**
+
+- **Grammar first.** `File` in `grammar/shared.ebnf` becomes one or more documents. "A file has one mode" is also said in its comments, in `CLAUDE.md`, the cheat sheet
+  and the skill.
+- **Tokens.** `scan` in `parse.go` reads `---` as `--` and then `-`. No statement starts with the symbol of a line, so it is free there.
+- **Reader.** `read` finds the mode, and `readStatements` goes on to the end of the file. `began`, `scenarios`, `loose` and `braced` in `reader` belong to one
+  document. `recover` must not skip past a `---`, or a missing bracket in one document would hide the next.
+- **`Parse` returns one `*Scene`, and `Render` takes one.** Their callers are `main.go`, `cmd/koreograf`, `cmd/playground` and most tests. Errors should still be
+  collected from every document, in order. What the new API looks like is open: ask, since the user cares about names.
+- **Drawing.** `scenarios` in `render_scenarios.go` already draws parts one after another, each by a renderer with its own times and its own class
+  for IDs, and fades between them. A document needs the same, with its own `Scene` and `layout` too. `Render` also draws the title, background and footer once,
+  for one scene. A scenario can fade in over the last, because they share a layout. Documents do not, so the old one should fade out first.
+- **Times.** `newTiming` gives one `transition` for the whole drawing, and `animateText` divides by one `duration`. Each mode has its own transition, so it has to
+  go with the frame. `player.js` (`start`) and `cmd/browsercheck/probe.js` (`half`) both read a single `data-transition`.
+- **Progress bar.** `markers` and `jumps` in `render_scenarios.go`. Give the taller line its own class, and room above the bar.
+- **The playground's editor.** `suggest.js` and `highlight.js` take the mode from the first word of the file, and have to start again at each `---`.
+  Declared names must not carry over.
+- **Tests that help:** `TestReaderFollowsGrammar` compares the reader with the grammar on damaged files, and `TestScenariosAreDrawnApart` checks that IDs are
+  unique and used. A file with one document should draw as it does now.
 
 ## TODO: possible, from the notation review
 

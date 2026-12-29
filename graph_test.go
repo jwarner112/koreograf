@@ -345,3 +345,11 @@ func TestWeightsKeepClearOfOtherEdges(t *testing.T) {
 	}
 	checkSVG(t, Render(s))
 }
+
+// A node may be called from, and have a label.
+func TestNewNodeCalledFrom(t *testing.T) {
+	s := mustParse(t, "algorithm\ng: graph = {A}\nstep \"x\" { new g{from \"The start\"} }")
+	if st := s.Structures[0]; st.Nodes[1] != "from" || len(st.Edges) != 0 {
+		t.Errorf("nodes %v, edges %v", st.Nodes, st.Edges)
+	}
+}

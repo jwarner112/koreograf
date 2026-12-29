@@ -632,7 +632,8 @@ func (r *reader) edgeAhead(drawn bool) bool {
 	if t[0].kind != ident || !t[1].is("{") || !t[2].isKey() {
 		return false
 	}
-	return t[3].isJoint() && (drawn || !t[3].is("..")) || t[3].isWord("to") || t[2].isWord("from") && t[3].isKey()
+	return t[3].isJoint() && (drawn || !t[3].is("..")) || t[3].isWord("to") ||
+		t[2].isWord("from") && t[3].isKey() && !(drawn && t[3].kind == str) // new g{from "label"} is a node
 }
 
 // readEdge reads g{from A to B}, or g{A-B} for a new one, once edgeAhead has seen it.

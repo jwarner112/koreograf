@@ -26,12 +26,20 @@ Finish every change with `build.sh`: the SVGs are generated, and committed with 
 | Workflow | When | What |
 |---|---|---|
 | [Guides](../.github/workflows/pages.yml) | each push to `main` | runs `build.sh`, then publishes `docs/guide` at <https://jwarner112.github.io/koreograf/> |
-| [Binaries](../.github/workflows/binaries.yml) | each push to `main` or of a version tag, and pull requests | runs the tests, then compiles the command for Linux, macOS, Windows and WebAssembly. For a tag, also publishes a release |
+| [Binaries](../.github/workflows/binaries.yml) | each push to `main` or of a version tag, and pull requests | runs the tests, then compiles the command for Linux, macOS, Windows and WebAssembly. Except for pull requests, also publishes a release |
 
 The binaries are kept with their run for a limited time, under "Artifacts".
 
-To publish [a release](https://github.com/jwarner112/koreograf/releases) with the binaries attached, push a tag that starts with `v`. One with
-a hyphen, such as `v0.0.1-alpha.2`, is a pre-release. Never move a tag that was pushed: Go keeps the first copy it sees of each version.
+Each push to `main` becomes [a release](https://github.com/jwarner112/koreograf/releases) with the binaries attached, once the tests pass. The
+workflow tags it with the version after the highest one so far, which `.github/next-version.sh` works out: `v0.0.1-alpha.3` follows
+`v0.0.1-alpha.2`, and `v0.0.2` follows `v0.0.1`. To choose a version yourself, push a tag such as `v0.0.1`, and the next ones go on from
+there. If its commit is new to `main`, push both together, or the commit also gets an automatic version:
+
+```sh
+git tag v0.0.1 && git push --atomic origin main v0.0.1
+```
+
+A version with a hyphen is a pre-release. Never move a tag that was pushed: Go keeps the first copy it sees of each version.
 
 The WebAssembly binary is the same command for WASI runtimes, such as wasmtime. The playground has its own, made by
 `cmd/playground/build.sh` for browsers.

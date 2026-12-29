@@ -1,5 +1,6 @@
 # Tests the project, then compiles the koreograf command for each system and as WebAssembly. The binaries are kept with the
-# run, under "Artifacts". Pushing a tag such as v1.2.3 also publishes them as a release.
+# run, under "Artifacts". Each push to main also publishes them as a release, with the next version as its tag. Pushing a tag
+# such as v1.2.3 publishes that version instead, and the versions after it go on from there.
 name: Binaries
 
 on:
@@ -59,22 +60,58 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: github.event_name == 'push' # to main, or of a tag
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # with all tags
+      # A tag that a workflow pushes starts no other workflow, so this run has to publish the release too.
+      - id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            exit
+          fi
+          git fetch --quiet --tags origin
+          tag=$(git tag --points-at HEAD --list 'v*' | tail -n 1)
+          if [ -n "$tag" ]; then
+            # Someone tagged this commit by hand, and that has a run of its own. Or this is another try, after the tag
+            # was pushed but the release failed.
+            if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ] && ! gh release view "$tag" > /dev/null; then
+              echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            else
+              echo "This commit is already $tag."
+            fi
+            exit
+          fi
+          # Another run may take the same version first. Then pushing it fails, so take the one after it.
+          for try in 1 2 3 4 5; do
+            tag=$(sh .github/next-version.sh)
+            if git push origin "HEAD:refs/tags/$tag"; then
+              echo "tag=$tag" >> "$GITHUB_OUTPUT"
+              exit
+            fi
+            sleep "$try"
+            git fetch --quiet --tags origin
+          done
+          exit 1
+      - if: steps.version.outputs.tag
+        uses: actions/download-artifact@v8
         with:
           path: binaries
           merge-multiple: true
       # A tag with a hyphen, such as v1.2.3-alpha.1, is a pre-release.
-      - run: |
+      - if: steps.version.outputs.tag
+        run: |
           test "$(ls binaries | wc -l)" -eq 7
           case "$TAG" in *-*) set -- --prerelease ;; esac
           gh release create "$TAG" binaries/* --verify-tag --title "$TAG" --generate-notes "$@"
         env:
-          TAG: ${{ github.ref_name }}
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}

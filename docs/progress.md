@@ -373,9 +373,10 @@ Notes from before the decision that still apply:
 Asked for by the user, for later. Nothing is designed yet.
 
 - [ ] Refine the command line with [`urfave/cli/v3`](https://github.com/urfave/cli)
-- [ ] A language server, perhaps with MCP
+- [ ] A language server, built into the `koreograf` binary **(user)**, perhaps with MCP
 - [ ] Syntax highlighting for the notation
-- [ ] A VS Code extension that installs the language server and the syntax highlighting, and previews in real time
+- [ ] Then a VS Code extension with the language server, the syntax highlighting, and a preview in real time. If possible, it runs the WebAssembly
+  build, so that nobody has to install a binary **(user)**
 
 Notes for whoever builds them, none discussed with the user:
 
@@ -383,6 +384,9 @@ Notes for whoever builds them, none discussed with the user:
 - `koreograf.Main` in `main.go` adds `-o` and `-check` to recorded programs, and is part of the package itself. Using
   the library there would pass it on to everyone who records an algorithm, so perhaps only `cmd/` should use it.
 - The language server needs the syntax tree above, to report every error and to know where each name was declared.
+- WebAssembly in the extension looks possible: VS Code runs extensions in Node.js, which can run it, and the playground already draws and
+  reports mistakes that way. One file would then do for every system, and perhaps for VS Code in a browser. Still to try: a language server
+  in it, through the WASI build in each release or one like the playground's, and how fast it starts at about 4 MB.
 - The extension needs the language server first. Simple syntax highlighting needs neither, but should follow the grammar.
 
 ## Binaries

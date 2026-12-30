@@ -7,3 +7,7 @@
 # Built by go build ./cmd/koreograf
 /koreograf
 /koreograf.exe
+
+# Built by cmd/siteexamples
+/docs/guide/examples/
+/docs/guide/_data/diagrams.json

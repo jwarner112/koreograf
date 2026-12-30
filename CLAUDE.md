@@ -71,6 +71,7 @@ A file holds one or more documents, separated by `---`. Every document starts wi
 3. Draw it, and teach `check.go` to compare it and describe it in the notation's own words.
 4. Test that the recorder and the notation build an identical `Scene` (`reflect.DeepEqual`), as the existing `TestRecorded...` tests do.
 5. Add an example in its own folder, `examples/name/name.kgf`, with any Go version in `main.go` beside it.
+   To show it on the website, add `docs/guide/_examples/name.md`, with the same notation in a code fence.
    Add any new words to `docs/guide/playground/suggest.js`, update the cheat sheet and `docs/recording.md`, run `build.sh`, and look at the result in a browser.
 
 ## Things that are easy to break

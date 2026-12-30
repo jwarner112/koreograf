@@ -33,7 +33,7 @@ The name means "choreographer" in several languages, from the Greek for "dance-w
 
 ![Logging in: a wrong password leads back to try again, and the right one leads in.](examples/logging-in/logging-in.svg)
 
-There are more in [examples](examples), each with its notation beside it.
+There are more on [the website](https://jwarner112.github.io/koreograf/examples.html), and in [examples](examples), each with its notation beside it.
 
 ## Try it
 

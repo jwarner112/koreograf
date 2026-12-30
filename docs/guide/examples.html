@@ -1,0 +1,66 @@
+---
+layout: default
+title: Examples
+---
+{% comment %}
+Each example is a file in _examples: its title, section and place in the front matter, then a paragraph about it, then its
+notation. cmd/siteexamples draws them into examples/ and writes the playground links into _data/diagrams.json.
+{% endcomment %}
+{% assign sections = "Algorithms,Systems,Flowcharts" | split: "," %}
+<style>
+h3 { margin: 0; line-height: 1.25; scroll-margin-top: 1.5rem; }
+.example { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1.5rem; align-items: start; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+.example p { margin: 0.5rem 0; }
+.thumb object { width: 100%; pointer-events: none; } /* its controls are too small to use here */
+@media (max-width: 40rem) { .example { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .thumb { max-width: 16rem; } }
+</style>
+
+<h1>Examples</h1>
+<p>Point at a drawing, or tap it, to play it. Open it in the playground to see its notation, and to change it.</p>
+
+<h2 id="contents">Contents</h2>
+<ul>
+{% for section in sections %}{% assign examples = site.examples | where: "section", section | sort: "order" %}
+<li><strong><a href="#{{ section | slugify }}">{{ section }}</a></strong>: {% for example in examples %}<a href="#{{ example.slug }}">{{ example.title }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</li>
+{% endfor %}
+</ul>
+
+{% for section in sections %}{% assign examples = site.examples | where: "section", section | sort: "order" %}
+<h2 id="{{ section | slugify }}">{{ section }}</h2>
+{% for example in examples %}
+<section class="example">
+<div class="thumb" role="img" aria-label="Drawing: {{ example.title | escape }}"><object type="image/svg+xml" data="{{ '/examples/' | append: example.slug | append: '.svg' | relative_url }}" inert></object></div>
+<div>
+<h3 id="{{ example.slug }}">{{ example.title }}</h3>
+{{ example.excerpt }}
+<p><a href="{{ '/playground.html' | relative_url }}#diagram={{ site.data.diagrams[example.slug] }}" aria-label="Open in the playground: {{ example.title | escape }}">Open in the playground</a></p>
+</div>
+</section>
+{% endfor %}
+{% endfor %}
+
+<script>
+// Many drawings that move at once are hard to look at, so each waits at its middle step, and plays while someone points at it.
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+for (const thumb of document.querySelectorAll(".thumb")) {
+  const object = thumb.querySelector("object");
+  const drawing = () => object.contentDocument?.querySelector("svg[data-settle]");
+  const press = (svg, label) => svg.querySelector(`[data-action=play][aria-label="${label}"]`)?.dispatchEvent(new MouseEvent("click"));
+  const rest = () => {
+    const svg = drawing();
+    if (!svg) return;
+    press(svg, "Pause");
+    const settle = svg.dataset.settle.split(" ");
+    svg.setCurrentTime(Number(settle[Math.floor(settle.length / 2)]));
+  };
+  object.addEventListener("load", rest);
+  if (object.contentDocument?.readyState === "complete") rest(); // it loaded before this ran
+  thumb.addEventListener("pointerenter", () => {
+    const svg = drawing();
+    if (!svg || calm.matches) return;
+    svg.setCurrentTime(0);
+    press(svg, "Play");
+  });
+  thumb.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") rest(); }); // a finger leaves as soon as it taps
+}
+</script>

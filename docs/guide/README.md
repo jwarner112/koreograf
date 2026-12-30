@@ -22,4 +22,6 @@ then describe what you want to show. If you are an AI, read the skill before you
 - [I want to draw a system diagram](draw-a-system-diagram.md)
 - [I want to draw a flowchart](draw-a-flowchart.md)
 
+To see what others look like, browse [the examples](https://jwarner112.github.io/koreograf/examples.html).
+
 To look something up, [the cheat sheet](cheat-sheet.md) shows every action beside what it draws.

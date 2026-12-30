@@ -207,6 +207,38 @@ func TestCheatSheetContents(t *testing.T) {
 	}
 }
 
+// Each example on the website has what the page needs, and the same notation as in examples, where the recorded
+// algorithms check it. Only layouts is left out: it shows a feature, and not how something works.
+func TestSiteExamples(t *testing.T) {
+	shape := regexp.MustCompile("(?s)^---\ntitle: ([^\n:]+)\nsection: (Algorithms|Systems|Flowcharts)\norder: \\d+\n---\n[^\n]+\n\n```kgf\n(.*)```\n$")
+	want, _ := filepath.Glob("examples/*/*.kgf")
+	files, _ := filepath.Glob("docs/guide/_examples/*.md")
+	if len(files) != len(want)-1 {
+		t.Errorf("the website has %d examples, want %d", len(files), len(want)-1)
+	}
+	for _, f := range files {
+		text, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := shape.FindStringSubmatch(string(text))
+		if m == nil {
+			t.Errorf("%s: want a title, section and order, then one paragraph on one line, then the notation", f)
+			continue
+		}
+		if strings.Contains(string(text), "{{") || strings.Contains(string(text), "{%") {
+			t.Errorf("%s: Jekyll would replace what is in {{ or {%%", f)
+		}
+		name := strings.TrimSuffix(filepath.Base(f), ".md")
+		src, err := os.ReadFile(filepath.Join("examples", name, name+".kgf"))
+		if err != nil {
+			t.Error(err)
+		} else if string(src) != m[3] {
+			t.Errorf("%s: the notation differs from examples/%s/%s.kgf", f, name, name)
+		}
+	}
+}
+
 // An AI that finds the site should find the skill too, without running any scripts.
 func TestSiteLinksToSkill(t *testing.T) {
 	const link = "https://raw.githubusercontent.com/jwarner112/koreograf/main/.claude/skills/koreograf/SKILL.md"

@@ -4,6 +4,10 @@ Last updated 2026-12-28.
 
 ## Pick up here
 
+**The website has an Examples page**, merged into `main` on 2026-12-29: a markdown file per example in `docs/guide/_examples`, with its notation in a code fence **(user)**. See
+[development.md](development.md#the-examples-page). `layouts` is left out, since it shows a feature and not how something works.
+It was built with the Jekyll image that GitHub uses, and tried in Claude's built-in browser. `browsercheck` passed in Firefox and Safari on 2026-12-29, on every example.
+
 **Documents are built**, and merged into `main` on 2026-12-28: several in one file and one SVG, separated by `---`. See
 [design.md](design.md#documents) and `examples/zooming-in`. They were tried in Claude's built-in browser: the fades, the tooltips, jumping
 while playing and while paused, and stepping from one document into the next. `browsercheck` passed in Firefox and Safari on
@@ -85,7 +89,7 @@ chaining; breaks in lines that pass under shapes; matrices; `Step` split into `S
 | Go recorder | covers all of the above |
 | Checker | covers everything except emphasis and layout, which it ignores on purpose |
 
-All tests pass, and all 12 recorded examples match their hand-written steps.
+All tests pass, and all 13 recorded examples match their hand-written steps.
 
 Each has a folder in `examples` with its notation and SVG. Those with a Go program also have `main.go` and a recorded SVG.
 

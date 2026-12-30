@@ -1,7 +1,8 @@
 #!/bin/sh
 # Rebuilds every example SVG and checks each recorded algorithm against its
 # hand-written steps. An example's folder and .kgf file have the same name, and
-# main.go beside them records it in Go. Also rebuilds the drawings in the guides.
+# main.go beside them records it in Go. Also rebuilds the drawings in the guides, and
+# what the website's Examples page needs.
 set -e
 cd "$(dirname "$0")/.."
 for dir in examples/*/; do
@@ -15,3 +16,4 @@ done
 for steps in docs/guide/*/*.kgf; do
 	go run ./cmd/koreograf -o "${steps%.kgf}.svg" "$steps"
 done
+go run ./cmd/siteexamples

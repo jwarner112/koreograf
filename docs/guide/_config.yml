@@ -1,2 +1,6 @@
 # Built by .github/workflows/pages.yml. README.md becomes the home page.
 title: koreograf
+# examples.html lists these. Each is a markdown file with its notation in a code fence.
+collections:
+  examples:
+    output: false

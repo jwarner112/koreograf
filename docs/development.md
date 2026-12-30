@@ -6,6 +6,7 @@ koreograf is written in Go, and uses only its standard library. [design.md](desi
 ## Contents
 
 - [Building and testing](#building-and-testing)
+- [The Examples page](#the-examples-page)
 - [What GitHub builds](#what-github-builds)
 - [Checking browsers](#checking-browsers)
 - [How the code fits together](#how-the-code-fits-together)
@@ -20,6 +21,13 @@ go vet ./... && go test ./...    # quicker, while working
 ```
 
 Finish every change with `build.sh`: the SVGs are generated, and committed with what they are drawn from.
+
+## The Examples page
+
+Each example on the website is one file in `docs/guide/_examples`: its title, section and place in the front matter, a paragraph about
+it, then its notation in a `kgf` code fence. `examples.html` lists them. `cmd/siteexamples`, which `build.sh` runs, draws the thumbnails and
+makes the playground links from the same fence, because Jekyll can do neither. Those are not committed. A test checks that the
+notation is the same as in `examples`.
 
 ## What GitHub builds
 

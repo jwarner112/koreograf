@@ -1,6 +1,6 @@
 algorithm "Reverse in place"
 
-word: array = ["s", "t", "r", "e", "s", "s!"]
+word: array = ["s", "t", "r", "e", "s", "s"]
 left: pointer at word[0]
 right: pointer at word[5]
 

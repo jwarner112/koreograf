@@ -142,3 +142,4 @@ To write short actions on one line, put `;` between them, as in the last step.
 - **Keep it.** Press **Download SVG** to save the drawing. The playground forgets your steps when you
   close it, so press **Share** too, and keep the link: it opens with your steps.
 - **Draw another kind of thing:** [an algorithm](draw-an-algorithm.md) or [a system diagram](draw-a-system-diagram.md).
+- **See more:** browse [the flowchart examples](https://jwarner112.github.io/koreograf/examples.html#flowcharts), and open any of them in the playground.

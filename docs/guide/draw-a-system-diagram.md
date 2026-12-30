@@ -237,3 +237,4 @@ step "The database had nothing to do" {
 - **Keep it.** Press **Download SVG** to save the drawing. The playground forgets your steps when you
   close it, so press **Share** too, and keep the link: it opens with your steps.
 - **Draw another kind of thing:** [an algorithm](draw-an-algorithm.md) or [a flowchart](draw-a-flowchart.md).
+- **See more:** browse [the system examples](https://jwarner112.github.io/koreograf/examples.html#systems), and open any of them in the playground.

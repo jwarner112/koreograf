@@ -5,6 +5,9 @@ own steps. Recorded runs can also [check steps that you wrote yourself](#checkin
 
 The recorder covers everything in the `algorithm` mode. `system` and `flowchart` have no Go API yet.
 
+koreograf is under the GPL, but a program that records its own algorithms with it can have any license. See
+[the exception](../README.md#exception-for-programs-that-record-algorithms) for the exact terms.
+
 ## Contents
 
 - [A first recording](#a-first-recording)

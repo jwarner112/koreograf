@@ -35,12 +35,16 @@ notation is the same as in `examples`.
 | Workflow | When | What |
 |---|---|---|
 | [Guides](../.github/workflows/pages.yml) | each push to `main` | runs `build.sh`, then publishes `docs/guide` at <https://jwarner112.github.io/koreograf/> |
-| [Binaries](../.github/workflows/binaries.yml) | each push to `main` or of a version tag, and pull requests | runs the tests, then compiles the command for Linux, macOS, Windows and WebAssembly. Except for pull requests, also publishes a release |
+| [Binaries](../.github/workflows/binaries.yml) | each push to `main` or of a version tag, and pull requests | runs the tests. If the command has changed since the last version, compiles it for Linux, macOS, Windows and WebAssembly and, except for pull requests, publishes a release |
 
 The binaries are kept with their run for a limited time, under "Artifacts".
 
-Each push to `main` becomes [a release](https://github.com/jwarner112/koreograf/releases) with the binaries attached, once the tests pass. The
-workflow tags it with the version after the highest one so far, which `.github/next-version.sh` works out: `v0.0.1-alpha.3` follows
+A push to `main` that changes the command becomes [a release](https://github.com/jwarner112/koreograf/releases) with the binaries attached, once the
+tests pass. `.github/tool-changed.sh` decides: it asks Go what the command is compiled from, and compares those files, `go.mod` and
+`go.sum` with the last version. Changes to only the guides, examples, tests, playground or workflows release nothing. After a change to
+how the workflow compiles, run it by hand to try it, and push a version tag to release it: both always compile.
+
+The workflow tags it with the version after the highest one so far, which `.github/next-version.sh` works out: `v0.0.1-alpha.3` follows
 `v0.0.1-alpha.2`, and `v0.0.2` follows `v0.0.1`. To choose a version yourself, push a tag such as `v0.0.1`, and the next ones go on from
 there. If its commit is new to `main`, push both together, or the commit also gets an automatic version:
 

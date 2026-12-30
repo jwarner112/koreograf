@@ -391,8 +391,8 @@ Notes for whoever builds them, none discussed with the user:
 
 ## Binaries
 
-`.github/workflows/binaries.yml` compiles the command for Linux, macOS, Windows and WebAssembly (WASI) on each push to `main` and each pull request, with
-the commit as its version **(user)**. Each push to `main` publishes them as a public release, tagged with
+`.github/workflows/binaries.yml` compiles the command for Linux, macOS, Windows and WebAssembly (WASI) on each push to `main` and each pull request that changes it **(user)**, with
+the commit as its version **(user)**. Each such push to `main` publishes them as a public release, tagged with
 the next version, and pushing a version tag by hand moves the count on from there **(user)**. The first is `v0.0.1-alpha.2`.
 
 ## TODO: Go API

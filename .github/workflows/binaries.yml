@@ -1,6 +1,7 @@
-# Tests the project, then compiles the koreograf command for each system and as WebAssembly. The binaries are kept with the
-# run, under "Artifacts". Each push to main also publishes them as a release, with the next version as its tag. Pushing a tag
-# such as v1.2.3 publishes that version instead, and the versions after it go on from there.
+# Tests the project. If the koreograf command has changed since the last version, compiles it for each system and as WebAssembly.
+# The binaries are kept with the run, under "Artifacts". A push to main also publishes them as a release, with the next version as
+# its tag. Pushing a tag such as v1.2.3 always publishes that version, and the versions after it go on from there. Running
+# this by hand always compiles, and publishes nothing.
 name: Binaries
 
 on:
@@ -16,16 +17,28 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      compile: ${{ steps.changes.outputs.compile }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # with all tags
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: go vet ./...
       - run: go test ./...
+      - id: changes
+        run: |
+          compile=true
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ "$GITHUB_REF_TYPE" != tag ]; then
+            compile=$(sh .github/tool-changed.sh)
+          fi
+          echo "compile=$compile" >> "$GITHUB_OUTPUT"
 
   build:
     needs: test
+    if: needs.test.outputs.compile == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -60,7 +73,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'push' # to main, or of a tag
+    if: github.event_name == 'push' # to main, or of a tag. Without a build, this is skipped too
     needs: build
     runs-on: ubuntu-latest
     permissions:

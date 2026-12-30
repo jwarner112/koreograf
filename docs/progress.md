@@ -13,7 +13,11 @@ It was built with the Jekyll image that GitHub uses, and tried in Claude's built
 while playing and while paused, and stepping from one document into the next. `browsercheck` passed in Firefox and Safari on
 2026-12-28, on every example and on the cheat sheet's `scenarios.svg` and `documents.svg`. It does not try the lines in the progress bar.
 
-**Scenarios are built**, and merged into `main` on 2026-12-28. `browsercheck` passed in Firefox and Safari on 2026-12-28, with `examples/ways-to-log-in`. The lines in the progress bar were tried in Claude's built-in browser: hover, click
+**Each example on the website explains something real** **(user)**, and uses a feature only where it helps. Five that mostly showed off a feature were
+rewritten on 2026-12-29: `ordering-once` (was `inspecting-an-order`), `checking-a-request`, `live-prices`, `zooming-in` and `retrying-a-request` (was
+`ways-to-log-in`). `browsercheck` passed in Firefox and Safari that day, on every example.
+
+**Scenarios are built**, and merged into `main` on 2026-12-28. `browsercheck` passed in Firefox and Safari on 2026-12-28, with an example that is now `examples/retrying-a-request`. The lines in the progress bar were tried in Claude's built-in browser: hover, click
 while playing and while paused, Enter, and stepping from one scenario into the next.
 
 **The notation review is finished** ([#1](https://github.com/jwarner112/koreograf/issues/1)). The nine issues that came out of it, #2 to #10, are

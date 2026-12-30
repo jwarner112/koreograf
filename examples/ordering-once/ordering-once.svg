@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="koreograf-8c829213" role="img" width="754" height="490" viewBox="0 0 754 490" data-start="0 1.1 5.7 9.75 13.45 18.65 22.15 26.6" data-settle="0 2.3 6.9 10.95 14.65 19.85 23.35 27.8" data-duration="31.9">
+<title>Ordering only once</title>
+<desc>The app gives each order a key of its own; The API saves the order under that key; The connection drops before the API can reply; The app cannot tell if it worked, so it sends the same order again; The API tries to save it, as before; The key is taken, so there is no second lamp; The customer hears that it worked, and pays for one</desc>
+<style>
+.koreograf-8c829213 { --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --cell: #eef2ff; --edge: #8098f9; --glow: #f79009; --mark: #0e9384; --red: #d92d20; --blue: #1570ef; --purple: #a11db8; --black: #1f2430; --black-edge: #1f2430; --accent: #444ce7; color-scheme: light dark; max-width: 100%; height: auto; }
+@media (prefers-color-scheme: dark) {
+  .koreograf-8c829213 { --bg: #161b26; --ink: #f0f2f5; --muted: #98a2b3; --line: #3b4454; --cell: #29315a; --edge: #6172f3; --glow: #fdb022; --mark: #2ed3b7; --red: #f97066; --blue: #53b1fd; --purple: #e478fa; --black: #000000; --black-edge: #d0d5dd; --accent: #a4bcfd; }
+}
+.koreograf-8c829213 text { font-family: ui-sans-serif, system-ui, sans-serif; fill: var(--ink); }
+.koreograf-8c829213 .bg { fill: var(--bg); }
+.koreograf-8c829213 .title { font-size: 18px; font-weight: 600; }
+.koreograf-8c829213 .subtitle { font-size: 15px; font-weight: 500; fill: var(--muted); }
+.koreograf-8c829213 .caption { font-size: 15px; }
+.koreograf-8c829213 .name, .koreograf-8c829213 .index, .koreograf-8c829213 .value, .koreograf-8c829213 .weight, .koreograf-8c829213 .node-name, .koreograf-8c829213 .pointer text { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.koreograf-8c829213 .name { font-size: 16px; dominant-baseline: central; }
+.koreograf-8c829213 .index { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+.koreograf-8c829213 .value { font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+.koreograf-8c829213 .entry-key { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; fill-opacity: 0.75; dominant-baseline: central; }
+.koreograf-8c829213 .slot { fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
+.koreograf-8c829213 .null { font-size: 14px; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
+.koreograf-8c829213 .link { fill: none; stroke: var(--muted); stroke-width: 2; }
+.koreograf-8c829213 .link-mark { fill: none; stroke: var(--mark); stroke-width: 5; stroke-linecap: round; }
+.koreograf-8c829213 .link-glow { fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; }
+.koreograf-8c829213 .heads { fill: none; stroke: none; stroke-width: 2; }
+.koreograf-8c829213 .thick { stroke-width: 4; }
+.koreograf-8c829213 .link-mark.thick, .koreograf-8c829213 .link-glow.thick { stroke-width: 8; }
+.koreograf-8c829213 .dashed { stroke-dasharray: 8 6; stroke-linecap: butt; }
+.koreograf-8c829213 .dotted { stroke-dasharray: 0 6; stroke-linecap: round; }
+.koreograf-8c829213 .link-mark.dotted, .koreograf-8c829213 .link-glow.dotted { stroke-width: 4; }
+.koreograf-8c829213 .weight { font-size: 14px; text-anchor: middle; dominant-baseline: central; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-8c829213 .taking { fill: var(--accent); font-weight: 700; stroke: none; }
+.koreograf-8c829213 .taken { fill: var(--accent); stroke: none; }
+.koreograf-8c829213 .unseen { fill: none; }
+.koreograf-8c829213 .node-name { font-size: 13px; font-weight: 600; fill: var(--accent); text-anchor: middle; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-8c829213 .arrowhead { fill: var(--muted); }
+.koreograf-8c829213 .cell { fill: var(--cell); stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-8c829213 .mark { fill: var(--mark); fill-opacity: 0.25; stroke: var(--mark); stroke-width: 3; }
+.koreograf-8c829213 .red { --mark: var(--red); }
+.koreograf-8c829213 .blue { --mark: var(--blue); }
+.koreograf-8c829213 .purple { --mark: var(--purple); }
+.koreograf-8c829213 .black { --mark: var(--black-edge); }
+.koreograf-8c829213 .mark.black { fill: var(--black); }
+@media (prefers-color-scheme: dark) { .koreograf-8c829213 .mark.black { fill-opacity: 0.75; } }
+.koreograf-8c829213 .glow { fill: var(--glow); fill-opacity: 0.3; stroke: var(--glow); stroke-width: 3; }
+.koreograf-8c829213 .group rect { fill: var(--muted); fill-opacity: 0.08; stroke: var(--line); stroke-width: 1.5; }
+.koreograf-8c829213 .group text { font-size: 14px; font-weight: 600; fill: var(--muted); dominant-baseline: central; }
+.koreograf-8c829213 .busy text { stroke: var(--bg); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+.koreograf-8c829213 .component text { font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.koreograf-8c829213 .detail { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.koreograf-8c829213 .figure { fill: var(--edge); }
+.koreograf-8c829213 .trail { fill: none; stroke: var(--accent); stroke-width: 2; }
+.koreograf-8c829213 .trail.thick { stroke-width: 4; }
+.koreograf-8c829213 .walked { fill: none; stroke: var(--accent); stroke-width: 2; stroke-opacity: 0.7; }
+.koreograf-8c829213 .walked.thick { stroke-width: 4; }
+.koreograf-8c829213 .visited { fill: var(--accent); fill-opacity: 0.15; stroke: var(--accent); stroke-width: 1.5; }
+.koreograf-8c829213 .current { fill: var(--accent); stroke: var(--accent); stroke-width: 3; }
+.koreograf-8c829213 .component .here { fill: var(--bg); }
+.koreograf-8c829213 .message rect { fill: var(--accent); }
+.koreograf-8c829213 .message text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+.koreograf-8c829213 .tether { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.koreograf-8c829213 .tether-end { fill: var(--muted); }
+.koreograf-8c829213 .window { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+.koreograf-8c829213 .rule { fill: none; stroke: var(--line); }
+.koreograf-8c829213 .inspector text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; dominant-baseline: central; }
+.koreograf-8c829213 .inspector .heading { font-size: 14px; font-weight: 600; }
+.koreograf-8c829213 .inspector .section { font-weight: 600; }
+.koreograf-8c829213 .inspector .key { fill: var(--muted); }
+.koreograf-8c829213 .inspector .mark, .koreograf-8c829213 .inspector .glow { stroke-width: 1.5; }
+.koreograf-8c829213 .pointer path { fill: var(--accent); }
+.koreograf-8c829213 .pointer text { font-size: 14px; fill: var(--accent); text-anchor: middle; dominant-baseline: central; }
+.koreograf-8c829213 .track { fill: var(--line); }
+.koreograf-8c829213 .fill { fill: var(--accent); }
+.koreograf-8c829213 .marker { fill: var(--ink); stroke: var(--bg); stroke-width: 2; paint-order: stroke; }
+.koreograf-8c829213 .button { cursor: pointer; }
+.koreograf-8c829213 .button rect { fill: var(--ink); fill-opacity: 0; }
+.koreograf-8c829213 .button:hover rect { fill-opacity: 0.1; }
+.koreograf-8c829213 .button path { fill: var(--ink); }
+.koreograf-8c829213 .scrub { fill: transparent; cursor: pointer; touch-action: none; }
+.koreograf-8c829213 .jump { cursor: pointer; }
+.koreograf-8c829213 .hit { fill: transparent; }
+.koreograf-8c829213 .tip { opacity: 0; pointer-events: none; }
+.koreograf-8c829213 .tip rect { fill: var(--ink); }
+.koreograf-8c829213 .tip text { font-size: 13px; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+@media (hover: hover) { .koreograf-8c829213 .jump:hover .tip { opacity: 1; } }
+.koreograf-8c829213 .jump:focus-visible .tip { opacity: 1; }
+.koreograf-8c829213 .button:focus, .koreograf-8c829213 .scrub:focus, .koreograf-8c829213 .jump:focus { outline: none; }
+.koreograf-8c829213 .jump:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+.koreograf-8c829213 .button:focus-visible rect, .koreograf-8c829213 .scrub:focus-visible { stroke: var(--accent); stroke-width: 2; }
+</style>
+<rect class="bg" width="754" height="490" rx="12"/>
+<text class="title" x="24" y="38">Ordering only once</text>
+<defs><marker id="koreograf-8c829213-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M0 0l8 4-8 4z"/></marker><marker id="koreograf-8c829213-arrow-back" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="arrowhead" d="M8 0l-8 4 8 4z"/></marker></defs>
+<defs><marker id="koreograf-8c829213-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle class="tether-end" cx="4" cy="4" r="4"/></marker></defs>
+<path class="tether" marker-end="url(#koreograf-8c829213-dot)" d="M387 232C361.6 232 361.6 128.04 336.2 128.04" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.039185;0.043887;0.178683;0.183386;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.039185;0.072100;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M387 232C361.6 232 361.6 128.04 336.2 128.04;M387 232C361.6 232 361.6 128.04 336.2 128.04;M387 232C361.6 232 361.6 175.77 336.2 175.77;M387 232C361.6 232 361.6 175.77 336.2 175.77"/></path>
+<path class="tether" marker-end="url(#koreograf-8c829213-dot)" d="M387 232C361.6 232 361.6 128.04 336.2 128.04" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.426332;0.431034;0.584639;0.589342;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.426332;0.459248;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M387 232C361.6 232 361.6 128.04 336.2 128.04;M387 232C361.6 232 361.6 128.04 336.2 128.04;M387 232C361.6 232 361.6 175.77 336.2 175.77;M387 232C361.6 232 361.6 175.77 336.2 175.77"/></path>
+<path class="tether" marker-end="url(#koreograf-8c829213-dot)" d="M387 232C354 232 354 378 321 378" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.183386;0.188088;0.421630;0.426332;0.699060;0.703762;0.833856;0.838558;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0;1;1;0;0"/></path>
+<path class="link" d="M273 116C273 144.667 273 173.333 273 202" opacity="1"></path>
+<path class="link-mark red" d="M273 121.25C273 146.417 273 171.583 273 196.75" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.305643;0.316928;0.421630;0.432915;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></path>
+<path class="trail" d="M273 126.5C273 127.013 273 127.527 273 128.04" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.039185;0.043887;0.178683;0.183386;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.039185;0.072100;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M273 126.5C273 127.013 273 127.527 273 128.04;M273 126.5C273 127.013 273 127.527 273 128.04;M273 126.5C273 142.923 273 159.347 273 175.77;M273 126.5C273 142.923 273 159.347 273 175.77"/></path>
+<path class="trail" d="M273 126.5C273 127.013 273 127.527 273 128.04" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.426332;0.431034;0.584639;0.589342;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.426332;0.459248;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M273 126.5C273 127.013 273 127.527 273 128.04;M273 126.5C273 127.013 273 127.527 273 128.04;M273 126.5C273 142.923 273 159.347 273 175.77;M273 126.5C273 142.923 273 159.347 273 175.77"/></path>
+<path class="trail" d="M273 191.5C273 190.987 273 190.473 273 189.96" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.838558;0.843260;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/><animate attributeName="d" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.838558;0.871473;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M273 191.5C273 190.987 273 190.473 273 189.96;M273 191.5C273 190.987 273 190.473 273 189.96;M273 191.5C273 175.077 273 158.653 273 142.23;M273 191.5C273 175.077 273 158.653 273 142.23"/></path>
+<path class="heads" marker-start="url(#koreograf-8c829213-arrow-back)" marker-end="url(#koreograf-8c829213-arrow)" d="M273 116C273 144.667 273 173.333 273 202" opacity="1"></path>
+<path class="link" marker-start="url(#koreograf-8c829213-arrow-back)" marker-end="url(#koreograf-8c829213-arrow)" d="M273 262C273 290.667 273 319.333 273 348" opacity="1"></path>
+<path class="trail" d="M273 272.5C273 273.013 273 273.527 273 274.04" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.183386;0.188088;0.305643;0.310345;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.183386;0.216301;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M273 272.5C273 273.013 273 273.527 273 274.04;M273 272.5C273 273.013 273 273.527 273 274.04;M273 272.5C273 288.923 273 305.347 273 321.77;M273 272.5C273 288.923 273 305.347 273 321.77"/></path>
+<path class="trail" d="M273 337.5C273 336.987 273 336.473 273 335.96" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.310345;0.315047;0.421630;0.426332;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.310345;0.343260;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M273 337.5C273 336.987 273 336.473 273 335.96;M273 337.5C273 336.987 273 336.473 273 335.96;M273 337.5C273 321.077 273 304.653 273 288.23;M273 337.5C273 321.077 273 304.653 273 288.23"/></path>
+<path class="trail" d="M273 272.5C273 273.013 273 273.527 273 274.04" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.589342;0.594044;0.694357;0.699060;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.589342;0.622257;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M273 272.5C273 273.013 273 273.527 273 274.04;M273 272.5C273 273.013 273 273.527 273 274.04;M273 272.5C273 288.923 273 305.347 273 321.77;M273 272.5C273 288.923 273 305.347 273 321.77"/></path>
+<path class="trail" d="M273 337.5C273 336.987 273 336.473 273 335.96" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.699060;0.703762;0.833856;0.838558;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><animate attributeName="d" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.699060;0.731975;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M273 337.5C273 336.987 273 336.473 273 335.96;M273 337.5C273 336.987 273 336.473 273 335.96;M273 337.5C273 321.077 273 304.653 273 288.23;M273 337.5C273 321.077 273 304.653 273 288.23"/></path>
+<g class="message" transform="translate(273 0)" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.039185;0.043887;0.178683;0.183386;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><g transform="translate(0 128.04)"><animateTransform attributeName="transform" type="translate" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.039185;0.072100;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 128.04;0 128.04;0 175.77;0 175.77"/><rect x="-59.2" y="-14" width="118.4" height="28" rx="14"/><text>POST /orders</text></g></g>
+<g class="message" transform="translate(273 0)" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.183386;0.188088;0.305643;0.310345;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><g transform="translate(0 274.04)"><animateTransform attributeName="transform" type="translate" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.183386;0.216301;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 274.04;0 274.04;0 321.77;0 321.77"/><rect x="-55.1" y="-14" width="110.2" height="28" rx="14"/><text>INSERT 7f3a</text></g></g>
+<g class="message" transform="translate(273 0)" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.310345;0.315047;0.421630;0.426332;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><g transform="translate(0 335.96)"><animateTransform attributeName="transform" type="translate" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.310345;0.343260;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 335.96;0 335.96;0 288.23;0 288.23"/><rect x="-30.5" y="-14" width="61" height="28" rx="14"/><text>saved</text></g></g>
+<g class="message" transform="translate(273 0)" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.426332;0.431034;0.584639;0.589342;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><g transform="translate(0 128.04)"><animateTransform attributeName="transform" type="translate" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.426332;0.459248;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 128.04;0 128.04;0 175.77;0 175.77"/><rect x="-59.2" y="-14" width="118.4" height="28" rx="14"/><text>POST /orders</text></g></g>
+<g class="message" transform="translate(273 0)" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.589342;0.594044;0.694357;0.699060;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><g transform="translate(0 274.04)"><animateTransform attributeName="transform" type="translate" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.589342;0.622257;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 274.04;0 274.04;0 321.77;0 321.77"/><rect x="-55.1" y="-14" width="110.2" height="28" rx="14"/><text>INSERT 7f3a</text></g></g>
+<g class="message" transform="translate(273 0)" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.699060;0.703762;0.833856;0.838558;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><g transform="translate(0 335.96)"><animateTransform attributeName="transform" type="translate" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.699060;0.731975;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 335.96;0 335.96;0 288.23;0 288.23"/><rect x="-63.3" y="-14" width="126.6" height="28" rx="14"/><text>already saved</text></g></g>
+<g class="message" transform="translate(273 0)" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.838558;0.843260;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/><g transform="translate(0 189.96)"><animateTransform attributeName="transform" type="translate" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.838558;0.871473;1.000000" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="0 189.96;0 189.96;0 142.23;0 142.23"/><rect x="-55.1" y="-14" width="110.2" height="28" rx="14"/><text>201 Created</text></g></g>
+<g class="component" transform="translate(207 58)"><path class="cell" d="M28 0H104A28 28 0 0 1 132 28V28A28 28 0 0 1 104 56H28A28 28 0 0 1 0 28V28A28 28 0 0 1 28 0Z"/><path class="figure" d="M18 21a7 7 0 1 1 14 0a7 7 0 1 1 -14 0ZM13 42a12 11 0 0 1 24 0Z"/><text x="80" y="28">Customer</text></g>
+<g class="component" transform="translate(216.5 204)"><path class="cell" d="M8 0H105A8 8 0 0 1 113 8V48A8 8 0 0 1 105 56H8A8 8 0 0 1 0 48V8A8 8 0 0 1 8 0Z"/><text x="56.5" y="28">Order API</text></g>
+<g class="component" transform="translate(229 350)"><path class="cell" d="M0 7A44 7 0 0 1 88 7V49A44 7 0 0 1 0 49Z"/><path class="mark" d="M0 7A44 7 0 0 1 88 7V49A44 7 0 0 1 0 49Z" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.833856;0.845141;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></path><path class="detail" d="M0 7A44 7 0 0 0 88 7"/><text x="44" y="33">Orders</text></g>
+<g class="inspector" transform="translate(387 184.5)" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.039185;0.043887;0.833856;0.838558;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/><rect class="window" width="160" height="95" rx="8"/><path class="rule" d="M0 32H160"/>
+<g opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.039185;0.043887;0.178683;0.183386;0.426332;0.431034;0.694357;0.699060;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0;1;1;0;0"/><text class="heading" x="14" y="16">POST /orders</text>
+<text class="key" x="14" y="49">item</text><text x="78" y="49" opacity="1">Lamp</text>
+<rect class="glow" x="6" y="63" width="148" height="24" rx="4" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.034483;0.045768;0.178683;0.189969;0.421630;0.432915;0.584639;0.595925;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0;1;1;0;0"/></rect><text class="key" x="14" y="75">key</text><text x="78" y="75" opacity="1">7f3a</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.183386;0.188088;0.421630;0.426332;0.699060;0.703762;0.833856;0.838558;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0;1;1;0;0"/><text class="heading" x="14" y="16">Orders</text>
+<rect class="glow" x="6" y="37" width="148" height="24" rx="4" opacity="0"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.178683;0.189969;0.305643;0.316928;0.694357;0.705643;0.833856;0.845141;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0;1;1;0;0"/></rect><text class="key" x="14" y="49">orders</text><text x="78" y="49" opacity="1">41<animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.178683;0.183386;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></text><text x="78" y="49" opacity="0">42<animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.183386;0.188088;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></text>
+</g>
+</g>
+<text class="caption" x="24" y="442" opacity="1"><animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.034483;0.038245;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="1;1;0;0"/></text>
+<text class="caption" x="24" y="442" opacity="0">The app gives each order a key of its own<animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.034483;0.038245;0.178683;0.182445;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="442" opacity="0">The API saves the order under that key<animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.178683;0.182445;0.305643;0.309404;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="442" opacity="0">The connection drops before the API can reply<animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.305643;0.309404;0.421630;0.425392;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="442" opacity="0">The app cannot tell if it worked, so it sends the same order again<animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.421630;0.425392;0.584639;0.588401;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="442" opacity="0">The API tries to save it, as before<animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.584639;0.588401;0.694357;0.698119;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="442" opacity="0">The key is taken, so there is no second lamp<animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.694357;0.698119;0.833856;0.837618;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1;0;0"/></text>
+<text class="caption" x="24" y="442" opacity="0">The customer hears that it worked, and pays for one<animate attributeName="opacity" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;0.833856;0.837618;1.000000" keySplines="0 0 1 1;0 0 1 1;0 0 1 1" values="0;0;1;1"/></text>
+<rect class="track" x="24" y="470" width="706" height="4" rx="2"/><rect class="fill" x="24" y="470" width="0" height="4" rx="2"><animate attributeName="width" dur="31.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0.000000;1.000000" keySplines="0 0 1 1" values="0;706"/></rect>
+<g class="controls" display="none">
+<g class="button" data-action="back" role="button" tabindex="0" aria-label="Previous step" transform="translate(626 421)"><rect width="32" height="32" rx="6"/><path d="M20 9v14l-9-7zM9 9h2v14H9z"/></g>
+<g class="button" data-action="play" role="button" tabindex="0" aria-label="Pause" transform="translate(662 421)"><rect width="32" height="32" rx="6"/><path class="icon-play" display="none" d="M11 8v16l13-8z"/><path class="icon-pause" d="M10 9h4v14h-4zM18 9h4v14h-4z"/></g>
+<g class="button" data-action="next" role="button" tabindex="0" aria-label="Next step" transform="translate(698 421)"><rect width="32" height="32" rx="6"/><path d="M12 9v14l9-7zM21 9h2v14h-2z"/></g>
+<rect class="scrub" role="slider" tabindex="0" aria-label="Step" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" x="24" y="462" width="706" height="20" rx="4"/>
+</g>
+<script><![CDATA[
+// Playback controls. The animation itself is SMIL and does not need this.
+(() => {
+  const root = document.currentScript?.closest("svg");
+  if (!root?.pauseAnimations) return;
+  const starts = root.dataset.start.split(" ").map(Number);
+  const settle = root.dataset.settle.split(" ").map(Number);
+  const duration = Number(root.dataset.duration);
+  const last = settle.length - 1;
+  const $ = (s) => root.querySelector(s);
+  const captions = [...root.querySelectorAll(".caption")].map((c) => c.firstChild?.data ?? "");
+  const scrub = $(".scrub");
+  const jumps = [...root.querySelectorAll(".jump")]; // to the start of each document and scenario
+  const names = Object.fromEntries(jumps.map((j) => [j.dataset.step, j.getAttribute("aria-label")]));
+  let playing = true;
+  let target = null; // { time, step } while playing a single step
+
+  const now = () => root.getCurrentTime() % duration;
+  const step = () => {
+    const t = now();
+    let k = last;
+    while (k > 0 && t < starts[k]) k--;
+    return k;
+  };
+
+  function refresh() {
+    $(".icon-play").setAttribute("display", playing ? "none" : "inline");
+    $(".icon-pause").setAttribute("display", playing ? "inline" : "none");
+    $("[data-action=play]").setAttribute("aria-label", playing ? "Pause" : "Play");
+    const k = step();
+    scrub.setAttribute("aria-valuenow", k);
+    scrub.setAttribute("aria-valuetext", captions[k] || names[k] || `Step ${k}`);
+  }
+  function pause() {
+    playing = false;
+    target = null;
+    root.pauseAnimations();
+  }
+  function play() {
+    playing = true;
+    target = null;
+    root.unpauseAnimations();
+  }
+  function show(k) {
+    pause();
+    root.setCurrentTime(settle[k]);
+  }
+  function next() {
+    const k = step();
+    if (k === last) return show(0);
+    playing = false;
+    if (now() < starts[k + 1]) root.setCurrentTime(starts[k + 1]);
+    // An absolute time, so a throttled tab cannot loop past it unnoticed.
+    target = { time: root.getCurrentTime() - now() + settle[k + 1], step: k + 1 };
+    root.unpauseAnimations();
+  }
+  const back = () => show(Math.max(0, step() - 1));
+  function jump(k) {
+    if (playing) root.setCurrentTime(settle[k]);
+    else show(k);
+  }
+  const actions = { back, next, play: () => (playing ? pause() : play()) };
+
+  function press(b, act) {
+    const go = () => { act(); refresh(); };
+    b.addEventListener("click", go);
+    b.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      go();
+    });
+  }
+  for (const b of root.querySelectorAll(".button")) press(b, actions[b.dataset.action]);
+  for (const j of jumps) press(j, () => jump(Number(j.dataset.step)));
+
+  let resume = null; // while dragging: whether to play again afterwards
+  function drag(e) {
+    const box = scrub.getBoundingClientRect();
+    const f = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 0.9999);
+    root.setCurrentTime(f * duration);
+    refresh();
+  }
+  scrub.addEventListener("pointerdown", (e) => {
+    resume = playing;
+    pause();
+    scrub.setPointerCapture(e.pointerId);
+    drag(e);
+  });
+  scrub.addEventListener("pointermove", (e) => { if (resume !== null) drag(e); });
+  scrub.addEventListener("lostpointercapture", () => {
+    if (resume) play();
+    resume = null;
+    refresh();
+  });
+  scrub.addEventListener("keydown", (e) => {
+    const k = { ArrowLeft: step() - 1, ArrowRight: step() + 1, Home: 0, End: last }[e.key];
+    if (k === undefined) return;
+    e.preventDefault();
+    show(Math.min(Math.max(k, 0), last));
+    refresh();
+  });
+
+  (function tick() {
+    if (target && root.getCurrentTime() >= target.time) show(target.step);
+    if (playing || target) refresh();
+    requestAnimationFrame(tick);
+  })();
+
+  root.setAttribute("role", "group"); // role=img would hide the buttons
+  $(".controls").removeAttribute("display");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) pause();
+  refresh();
+})();
+]]></script>
+</svg>

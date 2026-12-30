@@ -26,7 +26,8 @@ Finish every change with `build.sh`: the SVGs are generated, and committed with 
 
 Each example on the website is one file in `docs/guide/_examples`: its title, section and place in the front matter, a paragraph about
 it, then its notation in a `kgf` code fence. `examples.html` lists them. `cmd/siteexamples`, which `build.sh` runs, draws the thumbnails and
-makes the playground links from the same fence, because Jekyll can do neither. Those are not committed. A test checks that the
+makes the playground links from the same fence, because Jekyll can do neither. Those are not committed. An example
+explains something real, and the cheat sheet is the place to show what a feature does. A test checks that the
 notation is the same as in `examples`.
 
 ## What GitHub builds

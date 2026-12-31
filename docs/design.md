@@ -15,7 +15,8 @@ rest were implementation choices and can be revisited.
   separate web player that includes the compiler. The guides' playground is that: the SVGs themselves still compute nothing.
 - The playground compiles in a worker, and gives up after 5 seconds or 2 MB, because one extra digit in a size can ask
   for a drawing that would freeze the page.
-- **A binary's version is its commit**, for now. **(user)** The workflow sets it with `-ldflags`, in releases too. Otherwise `-version` prints what Go records.
+- **`-version` prints the release and the commit**, as in `v0.0.1 (7e0e340)`. **(user)** The workflow chooses the version before compiling, so that
+  the binaries can contain it, and sets it with `-ldflags`. It pushes the tag only once everything compiles, because a tag cannot be taken back. Go records the commit.
 - **Building the playground is part of the build**, not a step of its own. **(user)** `build.sh` draws every example again,
   builds the playground, and fails unless the playground draws them all the same way. The published site is built by it too.
 - Its editor is **CodeMirror**. **(user)** The site serves it, rather than another company's server, because the page says that

@@ -7,12 +7,13 @@ import (
 	"io"
 	"os"
 	"runtime/debug"
+	"strings"
 
 	"github.com/jwarner112/koreograf"
 )
 
-// version is the commit that this was built from. .github/workflows/binaries.yml sets it with
-// -ldflags "-X main.version=...".
+// version is the release that this is, or the commit if it is not one. .github/workflows/binaries.yml sets it
+// with -ldflags "-X main.version=...".
 var version string
 
 func main() {
@@ -37,16 +38,27 @@ func main() {
 	}
 }
 
-// currentVersion falls back to what Go itself records, which includes the commit for "go install" and for
-// "go build" in a checkout, but not for "go run".
+// currentVersion is the version and the commit, as in "v0.0.1 (7e0e340)". Without a version it falls back to what Go
+// itself records, which "go run" lacks.
 func currentVersion() string {
-	if version != "" {
-		return version
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		info = &debug.BuildInfo{}
 	}
-	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
-		return info.Main.Version
+	v := version
+	if v == "" {
+		v = info.Main.Version
 	}
-	return "unknown"
+	if v == "" {
+		v = "unknown"
+	}
+	for _, s := range info.Settings {
+		// The versions that Go makes up for untagged commits already contain the commit.
+		if s.Key == "vcs.revision" && len(s.Value) >= 7 && !strings.Contains(v, s.Value[:7]) {
+			v += " (" + s.Value[:7] + ")"
+		}
+	}
+	return v
 }
 
 func run(in, out string) error {

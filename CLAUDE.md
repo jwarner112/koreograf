@@ -10,7 +10,7 @@ Read next: [README.md](README.md) for an overview, [docs/guide/cheat-sheet.md](d
 [docs/design.md](docs/design.md) before changing how anything works. The guides for users are in `docs/guide`, which
 `.github/workflows/pages.yml` publishes to GitHub Pages. `TestGuides` checks that their `kgf` blocks, and those of the
 README, match their drawings. The README stays short: details of the notation go in the cheat sheet, and of the Go API in `docs/recording.md`.
-`.github/workflows/binaries.yml` compiles the command, with the commit as its version.
+`.github/workflows/binaries.yml` compiles the command, with the release and the commit as its version.
 
 ## Rules from the user
 

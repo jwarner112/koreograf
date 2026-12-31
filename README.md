@@ -86,7 +86,7 @@ Then save your steps in a file, and draw them:
 koreograf -o out.svg steps.kgf
 ```
 
-It reads standard input if you name no file, and `koreograf -version` says which commit it was built from.
+It reads standard input if you name no file, and `koreograf -version` says which release and commit it is.
 
 **As WebAssembly**, the `.wasm` file in a release runs in any WASI runtime, such as [wasmtime](https://wasmtime.dev):
 

@@ -52,18 +52,23 @@ there. If its commit is new to `main`, push both together, or the commit also ge
 git tag v0.0.1 && git push --atomic origin main v0.0.1
 ```
 
+The version is chosen before compiling, and its tag is pushed once every binary has compiled. If you push the same tag by hand
+meanwhile, the run fails and publishes nothing: choose "Re-run all jobs" to get the next version.
+
 A version with a hyphen is a pre-release. Never move a tag that was pushed: Go keeps the first copy it sees of each version.
 
 The WebAssembly binary is the same command for WASI runtimes, such as wasmtime. The playground has its own, made by
 `cmd/playground/build.sh` for browsers.
 
-`koreograf -version` prints the commit that a binary was built from. The workflow sets it, as you can:
+`koreograf -version` prints the release and the commit that a binary was built from, as in `koreograf v0.0.1 (7e0e340)`. The workflow
+sets the version, as you can, and Go records the commit:
 
 ```sh
-go build -ldflags "-X main.version=$(git rev-parse HEAD)" ./cmd/koreograf
+go build -ldflags "-X main.version=v0.0.1" ./cmd/koreograf
 ```
 
-Without that, it prints the version that Go records by itself, which also contains the commit, or `(devel)` with `go run`.
+Binaries from pull requests and from running the workflow by hand have only the commit. Without `-ldflags`, it prints the version that Go
+records by itself, which is the tag or contains the commit, or `(devel)` with `go run`.
 
 ## Checking browsers
 

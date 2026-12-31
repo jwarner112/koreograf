@@ -2,6 +2,8 @@
 # The binaries are kept with the run, under "Artifacts". A push to main also publishes them as a release, with the next version as
 # its tag. Pushing a tag such as v1.2.3 always publishes that version, and the versions after it go on from there. Running
 # this by hand always compiles, and publishes nothing.
+#
+# The version is chosen before compiling, so that the binaries contain it, but its tag is only pushed once they all compile.
 name: Binaries
 
 on:
@@ -13,6 +15,12 @@ on:
 
 permissions:
   contents: read
+
+# One run at a time on each branch, so that two pushes to main do not choose the same version. GitHub may skip a run that waits
+# when a newer one comes, which is fine: the newer one compares with the last version, so it includes those changes.
+concurrency:
+  group: binaries-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -36,9 +44,40 @@ jobs:
           fi
           echo "compile=$compile" >> "$GITHUB_OUTPUT"
 
-  build:
+  # Chooses the tag of the release, or none if this run should not publish one.
+  version:
     needs: test
     if: needs.test.outputs.compile == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # with all tags
+      - id: version
+        if: github.event_name == 'push' # to main, or of a tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            exit
+          fi
+          tag=$(git tag --points-at HEAD --list 'v*' | tail -n 1)
+          if [ -z "$tag" ]; then
+            tag=$(sh .github/next-version.sh)
+          elif [ "$GITHUB_RUN_ATTEMPT" -eq 1 ] || gh release view "$tag" > /dev/null; then
+            # Someone tagged this commit by hand, and that has a run of its own. Otherwise this is another try, after the
+            # tag was pushed but the release failed.
+            echo "This commit is already $tag."
+            exit
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -51,21 +90,27 @@ jobs:
           - { goos: windows, goarch: arm64, suffix: .exe }
           - { goos: wasip1, goarch: wasm, suffix: .wasm } # for WASI runtimes, such as wasmtime
     env:
+      VERSION: ${{ needs.version.outputs.tag || github.sha }}
       BINARY: koreograf-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.suffix }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      # The version is the commit, in releases too.
-      - run: go build -trimpath -ldflags "-s -w -X main.version=$(git rev-parse HEAD)" -o "$BINARY" ./cmd/koreograf
+      # Go adds the commit by itself.
+      - run: go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$BINARY" ./cmd/koreograf
         env:
           CGO_ENABLED: "0"
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
       # This runner can only run its own kind.
       - if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
-        run: test "$("./$BINARY" -version)" = "koreograf $(git rev-parse HEAD)"
+        run: |
+          want="koreograf $VERSION"
+          [ "$VERSION" = "$GITHUB_SHA" ] || want="$want ($(git rev-parse HEAD | cut -c 1-7))"
+          got=$("./$BINARY" -version)
+          echo "$got"
+          test "$got" = "$want"
       - uses: actions/upload-artifact@v7
         with:
           path: ${{ env.BINARY }}
@@ -73,58 +118,32 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'push' # to main, or of a tag. Without a build, this is skipped too
-    needs: build
+    needs: [version, build]
+    if: needs.version.outputs.tag
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # with all tags
-      # A tag that a workflow pushes starts no other workflow, so this run has to publish the release too.
-      - id: version
-        run: |
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
-            exit
-          fi
-          git fetch --quiet --tags origin
-          tag=$(git tag --points-at HEAD --list 'v*' | tail -n 1)
-          if [ -n "$tag" ]; then
-            # Someone tagged this commit by hand, and that has a run of its own. Or this is another try, after the tag
-            # was pushed but the release failed.
-            if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ] && ! gh release view "$tag" > /dev/null; then
-              echo "tag=$tag" >> "$GITHUB_OUTPUT"
-            else
-              echo "This commit is already $tag."
-            fi
-            exit
-          fi
-          # Another run may take the same version first. Then pushing it fails, so take the one after it.
-          for try in 1 2 3 4 5; do
-            tag=$(sh .github/next-version.sh)
-            if git push origin "HEAD:refs/tags/$tag"; then
-              echo "tag=$tag" >> "$GITHUB_OUTPUT"
-              exit
-            fi
-            sleep "$try"
-            git fetch --quiet --tags origin
-          done
-          exit 1
-      - if: steps.version.outputs.tag
-        uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8
         with:
           path: binaries
           merge-multiple: true
+      - run: test "$(ls binaries | wc -l)" -eq 7
+      # Never another version if this fails, because the binaries contain this one: run all the jobs again instead. The tag
+      # is already there if someone pushed it by hand, or if this is another try. A tag that a workflow pushes starts no
+      # other workflow, so this run has to publish the release too.
+      - run: |
+          if [ "$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            git push origin "HEAD:refs/tags/$TAG"
+          fi
       # A tag with a hyphen, such as v1.2.3-alpha.1, is a pre-release.
-      - if: steps.version.outputs.tag
-        run: |
-          test "$(ls binaries | wc -l)" -eq 7
+      - run: |
           case "$TAG" in *-*) set -- --prerelease ;; esac
           gh release create "$TAG" binaries/* --verify-tag --title "$TAG" --generate-notes "$@"
-        env:
-          TAG: ${{ steps.version.outputs.tag }}

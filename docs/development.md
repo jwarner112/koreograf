@@ -1,6 +1,7 @@
 # Developing koreograf
 
-koreograf is written in Go, and uses only its standard library. [design.md](design.md) says why things are the way they are, and
+koreograf is written in Go. Its only library is [`urfave/cli/v3`](https://github.com/urfave/cli), which reads the command line in
+`cmd/koreograf`; the package itself uses only the standard library. [design.md](design.md) says why things are the way they are, and
 [progress.md](progress.md) what is done and what is left.
 
 ## Contents

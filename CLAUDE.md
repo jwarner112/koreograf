@@ -14,7 +14,7 @@ README, match their drawings. The README stays short: details of the notation go
 
 ## Rules from the user
 
-- Go, with libraries imported "deliberately and sparingly". There are none so far; ask before adding one.
+- Go, with libraries imported "deliberately and sparingly". The only one is `urfave/cli/v3`, for the command line, and only `cmd/koreograf` imports it; ask before adding another.
 - **The grammar in `grammar/` is the source of truth for the notation's syntax.** The parser obeys it. To change the syntax, agree on
   it with the user, change the grammar, and then the parser. Never change the grammar only to match the parser.
 - The notation is only for creating SVGs. Do not turn it into a programming language: no loops, conditions or variables.

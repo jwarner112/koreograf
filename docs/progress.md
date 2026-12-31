@@ -372,7 +372,8 @@ Notes from before the decision that still apply:
 
 Asked for by the user, for later. Nothing is designed yet.
 
-- [ ] Refine the command line with [`urfave/cli/v3`](https://github.com/urfave/cli)
+- [x] Move the command line to [`urfave/cli/v3`](https://github.com/urfave/cli), without new features **(user)**
+- [ ] Refine the command line
 - [ ] A language server, built into the `koreograf` binary **(user)**, perhaps with MCP
 - [ ] Syntax highlighting for the notation
 - [ ] Then a VS Code extension with the language server, the syntax highlighting, and a preview in real time. If possible, it runs the WebAssembly
@@ -380,9 +381,8 @@ Asked for by the user, for later. Nothing is designed yet.
 
 Notes for whoever builds them, none discussed with the user:
 
-- `urfave/cli` would be the first library. `CLAUDE.md` and `docs/development.md` both say that there are none, so update them.
-- `koreograf.Main` in `main.go` adds `-o` and `-check` to recorded programs, and is part of the package itself. Using
-  the library there would pass it on to everyone who records an algorithm, so perhaps only `cmd/` should use it.
+- `urfave/cli` is the first library, and only `cmd/koreograf` imports it. `koreograf.Main` in `main.go`, which adds `-o` and `-check` to
+  recorded programs, still uses the standard `flag`, because it is part of the package and would pass the library on to everyone who records an algorithm.
 - The language server needs the syntax tree above, to report every error and to know where each name was declared.
 - WebAssembly in the extension looks possible: VS Code runs extensions in Node.js, which can run it, and the playground already draws and
   reports mistakes that way. One file would then do for every system, and perhaps for VS Code in a browser. Still to try: a language server

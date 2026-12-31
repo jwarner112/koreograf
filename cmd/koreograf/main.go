@@ -2,7 +2,8 @@
 package main
 
 import (
-	"flag"
+	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/jwarner112/koreograf"
+	"github.com/urfave/cli/v3"
 )
 
 // version is the release that this is, or the commit if it is not one. .github/workflows/binaries.yml sets it
@@ -17,25 +19,47 @@ import (
 var version string
 
 func main() {
-	out := flag.String("o", "", "output file (default stdout)")
-	showVersion := flag.Bool("version", false, "print the version and exit")
-	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "usage: koreograf [-o out.svg] [file.kgf]\nReads standard input when no file is given.")
-		flag.PrintDefaults()
+	cli.VersionPrinter = func(cmd *cli.Command) {
+		fmt.Fprintln(cmd.Root().Writer, "koreograf", cmd.Root().Version)
 	}
-	flag.Parse()
-	if *showVersion {
-		fmt.Println("koreograf", currentVersion())
-		return
-	}
-	if flag.NArg() > 1 {
-		flag.Usage()
-		os.Exit(2)
-	}
-	if err := run(flag.Arg(0), *out); err != nil {
+	if err := command().Run(context.Background(), os.Args); err != nil {
 		fmt.Fprintln(os.Stderr, err)
+		var usage usageError
+		if errors.As(err, &usage) {
+			os.Exit(2)
+		}
 		os.Exit(1)
 	}
+}
+
+// usageError is a mistake in the command line itself, rather than in a file.
+type usageError struct{ error }
+
+func command() *cli.Command {
+	return &cli.Command{
+		Name:            "koreograf",
+		Usage:           "compile step notation to an animated SVG",
+		UsageText:       "koreograf [-o out.svg] [file.kgf]",
+		Description:     "Reads standard input when no file is given.",
+		Version:         currentVersion(),
+		HideHelpCommand: true, // or a file could not be called "help"
+		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "o", Usage: "write the SVG to `FILE` (default stdout)", TakesFile: true},
+		},
+		OnUsageError: func(_ context.Context, cmd *cli.Command, err error, _ bool) error {
+			return badUsage(cmd, err)
+		},
+		Action: func(_ context.Context, cmd *cli.Command) error {
+			if n := cmd.Args().Len(); n > 1 {
+				return badUsage(cmd, fmt.Errorf("expected one file, found %d", n))
+			}
+			return run(cmd.Args().First(), cmd.String("o"))
+		},
+	}
+}
+
+func badUsage(cmd *cli.Command, err error) error {
+	return usageError{fmt.Errorf("%w\nusage: %s\nRun koreograf -h for help.", err, cmd.UsageText)}
 }
 
 // currentVersion is the version and the commit, as in "v0.0.1 (7e0e340)". Without a version it falls back to what Go

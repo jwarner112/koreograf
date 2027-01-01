@@ -87,6 +87,7 @@ koreograf -o out.svg steps.kgf
 ```
 
 It reads standard input if you name no file, and `koreograf -version` says which release and commit it is.
+`koreograf licenses` lists the licenses of everything in it, and `koreograf licenses -show golang` prints one in full.
 
 **As WebAssembly**, the `.wasm` file in a release runs in any WASI runtime, such as [wasmtime](https://wasmtime.dev):
 
@@ -147,6 +148,21 @@ License, or (at your option) any later version.
 It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for
 the full text.
+
+### In short
+
+If your program contains koreograf, such as by importing the Go package, ask whose algorithms it draws. If they are its own, it can have
+any license. If they come from its users, it is under the GPL. A program that only runs the `koreograf` command does not contain it.
+
+| What you do | The license |
+|---|---|
+| Share or sell drawings that you made | your choice |
+| Run the `koreograf` command, by hand or from a script | no effect on your own code |
+| Share a Go program that records its own algorithms | your choice for your program; koreograf inside it stays under the GPL, so still provide koreograf's source |
+| Share a program that contains koreograf and draws what its users write or describe in KGF notation | the GPL, for the whole program |
+| Share a changed koreograf, or any other program that contains it | the GPL |
+
+This is only a summary. The terms are the GPL and the two exceptions below.
 
 ### Exception for generated SVGs
 

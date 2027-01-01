@@ -1,5 +1,9 @@
 // Package koreograf compiles a small step notation for data structures into a
-// self-contained animated SVG.
+// self-contained animated SVG. It can also record a real algorithm: start with [NewAlgorithm].
+//
+// A program that records its own algorithms with this package can have any license. koreograf itself is under the GPL,
+// version 3 or later, and so is any program that contains it and draws what its users write or describe. For a summary
+// and the exact terms, see https://github.com/jwarner112/koreograf#license.
 package koreograf
 
 import (

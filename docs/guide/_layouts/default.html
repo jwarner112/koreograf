@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if page.title and page.title != site.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+{% assign description = page.description | default: site.description %}
+<meta name="description" content="{{ description | escape }}">
+<!-- What chat apps and social sites show for a link. They need whole addresses, and cannot show an SVG. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.title | escape }}">
+<meta property="og:title" content="{{ page.title | default: site.title | escape }}">
+<meta property="og:description" content="{{ description | escape }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
+<meta property="og:image" content="{{ '/preview.png' | absolute_url }}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A koreograf drawing of a request going through a web service, with a window showing what is in the reply.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root { color-scheme: light dark; --bg: #ffffff; --ink: #1f2430; --muted: #667085; --line: #d0d5dd; --code: #f2f4f7; --accent: #444ce7; }
 @media (prefers-color-scheme: dark) {

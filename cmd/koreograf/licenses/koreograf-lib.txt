@@ -1,0 +1,52 @@
+All terms for koreograf-bin apply to koreograf-lib, which is the Go package
+github.com/jwarner112/koreograf. That means the GNU General Public License,
+version 3 or later, with two exceptions. To read them:
+
+    koreograf licenses -show koreograf-bin
+
+This page explains the exceptions with examples. It is a guide, and adds no
+terms of its own: if it seems to disagree with them, they decide.
+
+
+THE QUESTION TO ASK
+
+Does the program that you share contain koreograf, such as by importing the
+package? If so, whose algorithms does it draw?
+
+  - Its own: the program can have any license, even a closed one.
+  - Its users': the whole program is under the GPL.
+
+
+ALLOWED IN A CLOSED-SOURCE PROGRAM
+
+  - A paid course with Go programs that record the sorting algorithms it
+    teaches.
+  - A product that records its own scheduling algorithm, to show customers how
+    it works.
+  - A command-line tool that records its own algorithm and calls
+    koreograf.Main, which adds the -o and -check flags.
+
+The koreograf inside such a program stays under the GPL. So when you share the
+program, include koreograf's license, and provide koreograf's source with any
+changes that you made to it. Your own source can stay closed.
+
+
+NOT ALLOWED IN A CLOSED-SOURCE PROGRAM
+
+  - An editor that imports the package, and draws the KGF notation that its
+    users type.
+  - An app that imports the package, and draws systems that its users describe
+    in plain words.
+  - A changed or renamed koreograf.
+  - An animation generator that reuses the script or styles from a generated
+    SVG.
+
+You can still make and sell all of these, but under the GPL.
+
+
+NOT AFFECTED
+
+  - Generated SVGs. Share, change or sell them under any terms you like.
+  - A program that only runs the koreograf command, and uses the SVG that it
+    writes. If you ship the command with it, the command stays under the GPL.
+  - A program that you never share with anyone else.

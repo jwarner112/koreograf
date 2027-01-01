@@ -1,6 +1,20 @@
 # Built by .github/workflows/pages.yml. README.md becomes the home page.
 title: koreograf
+description: Turn a short list of steps into an animated drawing that explains how something works.
+# Link previews need whole addresses.
+url: https://jwarner112.github.io
+baseurl: /koreograf
 # examples.html lists these. Each is a markdown file with its notation in a code fence.
 collections:
   examples:
     output: false
+# Descriptions for link previews. The guides have no front matter, because GitHub would show it as a table.
+defaults:
+  - scope: { path: draw-an-algorithm.md }
+    values: { description: "Animate insertion sort in the playground, in about 10 minutes. There is nothing to install." }
+  - scope: { path: draw-a-system-diagram.md }
+    values: { description: "Follow a request through a web service, look inside its messages, and show what a cache does for it." }
+  - scope: { path: draw-a-flowchart.md }
+    values: { description: "Draw how to fix a lamp, and follow one way through it. It takes about 10 minutes." }
+  - scope: { path: cheat-sheet.md }
+    values: { description: "Every action in koreograf's notation, beside what it draws." }

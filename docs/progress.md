@@ -373,6 +373,7 @@ Notes from before the decision that still apply:
 Asked for by the user, for later. Nothing is designed yet.
 
 - [x] Move the command line to [`urfave/cli/v3`](https://github.com/urfave/cli), without new features **(user)**
+- [x] `koreograf licenses`, which lists and prints the licenses of everything in the command **(user)**
 - [ ] Refine the command line
 - [ ] A language server, built into the `koreograf` binary **(user)**, perhaps with MCP
 - [ ] Syntax highlighting for the notation

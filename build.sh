@@ -6,6 +6,8 @@
 set -e
 cd "$(dirname "$0")"
 
+sh cmd/koreograf/licenses.sh # first, because the command contains them
+
 # These two do not depend on each other. Wait for both, then fail if either did.
 sh cmd/playground/build.sh &
 playground=$!

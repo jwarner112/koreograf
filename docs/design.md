@@ -17,6 +17,12 @@ rest were implementation choices and can be revisited.
   for a drawing that would freeze the page.
 - **`-version` prints the release and the commit**, as in `v0.0.1 (7e0e340)`. **(user)** The workflow chooses the version before compiling, so that
   the binaries can contain it, and sets it with `-ldflags`. It pushes the tag only once everything compiles, because a tag cannot be taken back. Go records the commit.
+- **The command contains its licenses**, and `koreograf licenses` lists or prints them, in an order that stays the same. **(user)** The binaries are
+  released without any other files, so this is what puts the notices in every copy.
+  The command, the Go package and the generated SVGs have an entry each. **(user)** The command and the SVGs take theirs from
+  the README's license section, so they agree. The package's is a guide to the exceptions, with examples for people who are not lawyers. **(user)**
+- **The license boundary, for a program that contains koreograf, is whose algorithms it draws**: its own, and it can have any license; its users', and it is under the GPL. The recorder
+  stays in the one package, because a package of its own would still contain the rest of koreograf, and so change nothing. **(user)**
 - **Building the playground is part of the build**, not a step of its own. **(user)** `build.sh` draws every example again,
   builds the playground, and fails unless the playground draws them all the same way. The published site is built by it too.
 - Its editor is **CodeMirror**. **(user)** The site serves it, rather than another company's server, because the page says that

@@ -8,6 +8,7 @@ koreograf is written in Go. Its only library is [`urfave/cli/v3`](https://github
 
 - [Building and testing](#building-and-testing)
 - [The Examples page](#the-examples-page)
+- [Link previews](#link-previews)
 - [What GitHub builds](#what-github-builds)
 - [Checking browsers](#checking-browsers)
 - [How the code fits together](#how-the-code-fits-together)
@@ -30,6 +31,13 @@ it, then its notation in a `kgf` code fence. `examples.html` lists them. `cmd/si
 makes the playground links from the same fence, because Jekyll can do neither. Those are not committed. An example
 explains something real, and the cheat sheet is the place to show what a feature does. A test checks that the
 notation is the same as in `examples`.
+
+## Link previews
+
+Chat apps and social sites show a title, description and picture for links to the website, from the `og:` tags in
+`docs/guide/_layouts/default.html`. A guide's description is in `docs/guide/_config.yml`, and an `.html` page's in its front matter.
+A page without one gets the site's. Every page shares `docs/guide/preview.png`, a PNG because previews cannot show an SVG.
+It is a still of `draw-a-system-diagram/3-finished.svg`, made by hand at 1200 by 630 pixels, so `build.sh` does not draw it again.
 
 ## What GitHub builds
 
@@ -70,6 +78,11 @@ go build -ldflags "-X main.version=v0.0.1" ./cmd/koreograf
 
 Binaries from pull requests and from running the workflow by hand have only the commit. Without `-ldflags`, it prints the version that Go
 records by itself, which is the tag or contains the commit, or `(devel)` with `go run`.
+
+`koreograf licenses` prints the licenses of everything compiled into the command. They are inside it, so every copy has them, as they ask.
+`cmd/koreograf/licenses.sh`, which `build.sh` runs, collects the texts from the README, `LICENSE`, Go and each library. Only
+`licenses/koreograf-lib.txt` is written by hand: it explains the exceptions in the README, so change it with them. After adding a
+library, add it there and at the end of the list in `licenses.go`: a test fails until then. The names and their order never change.
 
 ## Checking browsers
 

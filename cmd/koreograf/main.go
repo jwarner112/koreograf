@@ -44,8 +44,9 @@ func command() *cli.Command {
 		Version:         currentVersion(),
 		HideHelpCommand: true, // or a file could not be called "help"
 		Flags: []cli.Flag{
-			&cli.StringFlag{Name: "o", Usage: "write the SVG to `FILE` (default stdout)", TakesFile: true},
+			&cli.StringFlag{Name: "o", Usage: "write the SVG to `FILE` (default stdout)", TakesFile: true, Local: true},
 		},
+		Commands: []*cli.Command{licensesCommand()},
 		OnUsageError: func(_ context.Context, cmd *cli.Command, err error, _ bool) error {
 			return badUsage(cmd, err)
 		},
@@ -59,7 +60,7 @@ func command() *cli.Command {
 }
 
 func badUsage(cmd *cli.Command, err error) error {
-	return usageError{fmt.Errorf("%w\nusage: %s\nRun koreograf -h for help.", err, cmd.UsageText)}
+	return usageError{fmt.Errorf("%w\nusage: %s\nRun %s -h for help.", err, cmd.UsageText, cmd.FullName())}
 }
 
 // currentVersion is the version and the commit, as in "v0.0.1 (7e0e340)". Without a version it falls back to what Go

@@ -1134,7 +1134,7 @@ One file can hold several drawings, of any kind, which become one SVG.
 
 ### Show several drawings in a row
 
-A `---` on a line of its own ends one document and starts the next. Each is written like a file of its own, with a mode, a title and
+A `---` on a line of its own, without even a comment, ends one document and starts the next. Each is written like a file of its own, with a mode, a title and
 its own names, so a system can lead into a flowchart of what happens inside one of its parts. They play one after another. Taller lines in the progress
 bar show where each starts: on a web page, point at one to see its title, or press it to go there.
 

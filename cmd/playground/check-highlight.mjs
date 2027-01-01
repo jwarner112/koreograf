@@ -66,7 +66,7 @@ const cases = [
   [algorithm, "a: array = [x]\nl: list = {b: y}", "a:new array:type l:new list:type b:name"], // text needs quotes
   ["", "oops service", ""],
   // Each document has its own mode, even after one that is unfinished.
-  [system, 'step "y" {\n  send\n--- # next\nflowchart "F"\nA: decision\nstep "z" { visit A }', 'step:keyword "y":string send:keyword # next:comment flowchart:keyword "F":string A:new decision:type step:keyword "z":string visit:keyword A:name'],
+  [system, 'step "y" {\n  send\n---\n# next\nflowchart "F"\nA: decision\nstep "z" { visit A }', 'step:keyword "y":string send:keyword # next:comment flowchart:keyword "F":string A:new decision:type step:keyword "z":string visit:keyword A:name'],
 ];
 for (const [before, text, want] of cases) {
   const got = colored(before + text).filter(({ from }) => from >= before.length);

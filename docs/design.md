@@ -189,7 +189,7 @@ The agreed direction, from before a second mode exists. **(user)**
 - `Parse` returns a `Drawing`, which holds a `Scene` for each document and has the `Render` method. **(user)** `Check` still compares two scenes.
 - **The tokens are split at each `---` before anything is read**, and each document gets a reader and parser of its own. So a missing
   bracket cannot hide the errors in the next one, and nothing has to be reset.
-- `---` must be alone on its line, since `A --- B` is more likely a mistyped line, and says so.
+- `---` must be alone on its line, without even a comment **(user)**. `A --- B` is more likely a mistyped line, and its error says so.
 - Every step is on one timeline. Each document moves at the pace of its mode, so the SVG has the start of every step as well as its end, for the player.
 - One document fades out before the next fades in. Their layouts differ, so fading in over the last, as scenarios do, would show a jumble.
 - The SVG is as large as the largest **(user)**. The others are in the middle of it, as a small one in a corner looked lost. Titles and captions keep their places.

@@ -314,6 +314,8 @@ func split(toks []token) (documents [][]token, errs Errors) {
 			for !after.startsDocument() && !toks[start].endsLine() {
 				start++
 			}
+		} else if after.comment != nil {
+			errs = append(errs, after.comment.errorf("%q goes on a line of its own: move the comment to another line", t.text).(*Error))
 		}
 	}
 	return append(documents, toks[start:]), errs

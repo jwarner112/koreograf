@@ -43,7 +43,7 @@ const anew = new RegExp(`^\\s*(?:(?:${actions})\\s+(?!(?:${colors.replaceAll(" "
 export const goesOn = (first, last, rest) => last === "," && ["highlight", "mark", "unmark", "swap"].includes(first) && !anew.test(rest);
 
 // Documents share nothing, so only the one around the cursor matters. A "---" goes between two.
-export const separates = /^[^\S\n]*---[^\S\n]*(?:#.*)?$/u;
+export const separates = /^[^\S\n]*---[^\S\n]*$/u;
 
 // documentAt returns where the document around a position starts and ends, or null on a line between two.
 function documentAt(text, pos) {

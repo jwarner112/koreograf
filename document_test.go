@@ -18,8 +18,8 @@ step "ask" { send "who?" from API to DB }
 scenario "It fails"
 step "ask again" { send "who?" from API to DB }
 
---- # its own names and mode
-
+---
+# its own names and mode
 flowchart
 API: process
 B: decision
@@ -32,7 +32,7 @@ API: array = [2, 1]
 step "swap" { swap API[0], API[1] }`
 
 func TestDocumentsShareNothing(t *testing.T) {
-	parts := strings.Split(strings.Replace(threeParts, " # its own names and mode", "", 1), "---\n")
+	parts := strings.Split(threeParts, "---\n")
 	d := mustParseAll(t, threeParts)
 	if len(d.Documents) != 3 {
 		t.Fatalf("got %d documents, want 3", len(d.Documents))
@@ -60,6 +60,10 @@ func TestDocumentErrors(t *testing.T) {
 		"system\nA: service\n--- system\nA: service":                   "3:5: \"---\" goes on a line of its own, found \"system\"",
 		"system\nA: service\n--- \"T\"\nsystem\nA: service":            "3:5: \"---\" goes on a line of its own, found \"T\"",
 		"system\nA: service\n----\nsystem\nA: service":                 "3:4: \"---\" goes on a line of its own, found \"-\"",
+		"system\nA: service\n--- # B\nsystem\nB: servise":              "3:5: \"---\" goes on a line of its own: move the comment to another line\n5:4: expected service, database, queue",
+		"system\nA: service\n---# B\nsystem\nB: service":               "3:4: \"---\" goes on a line of its own: move the comment to another line",
+		"system\nA: service\n--- # B":                                  "3:5: \"---\" goes on a line of its own: move the comment to another line\n3:8: " + start + "end of file",
+		"system\nA: service\n--- system # B\nA: service":               "3:5: \"---\" goes on a line of its own, found \"system\"",
 		"system\nA: service; ---\nB: service":                          "2:13: " + apart,
 		"system\nA: service\nB: service\nA --- B":                      "4:3: " + apart,
 		"system\nA: service\nB: service\nA ---> B":                     "4:3: " + apart,

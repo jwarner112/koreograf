@@ -125,7 +125,7 @@ const cases = [
   // Each document starts afresh, whatever is unfinished in the others.
   [`${system}---\n`, "al|", "algorithm system flowchart"],
   [`${system}step "x" {\n---\n${flowchart}`, "z|", "layout mark scenario step Start Check"],
-  [`${system + step("send Order from API to DB")}--- # next\n${flowchart}`, step("visit z|"), "Start Check"],
+  [`${system + step("send Order from API to DB")}---\n# next\n${flowchart}`, step("visit z|"), "Start Check"],
   [flowchart, `${step("visit z|")}---\n${system}`, "Start Check"],
   [system, "---|", ""],
   [system, "?---|\nsystem", ""],

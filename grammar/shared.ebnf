@@ -27,8 +27,8 @@
 
 // ---------------------------------------------------------------- A file
 
-// A file is one document, or several with "---" between them, on a line of its own. They share
-// nothing, and play one after another.
+// A file is one document, or several with "---" between them, on a line of its own, without
+// even a comment. They share nothing, and play one after another.
 File = Document { newline "---" newline Document } .
 
 // A document has one mode, which decides what the rest of it may say.
@@ -66,7 +66,7 @@ Place       = name ":" number number .                         // a column and a
 // ---------------------------------------------------------------- Tokens
 
 // Spaces, tabs and other blanks separate tokens. A comment runs from "#" to the
-// end of its line.
+// end of its line, which cannot be that of a "---".
 newline = "\n" .
 
 // "_" on its own is not a name, because it means that nothing is there.

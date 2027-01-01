@@ -13,8 +13,7 @@ The name means "choreographer" in several languages, from the Greek for "dance-w
 - [What it draws](#what-it-draws)
 - [Try it](#try-it)
 - [Write a drawing](#write-a-drawing)
-- [Run it yourself](#run-it-yourself)
-- [Record Go code](#record-go-code)
+- [Run it yourself](#run-it-yourself) <!-- - [Record Go code](#record-go-code) -->
 - [Share a drawing](#share-a-drawing)
 - [Documentation](#documentation)
 - [License](#license)
@@ -97,6 +96,8 @@ wasmtime koreograf-wasip1-wasm.wasm < steps.kgf > out.svg
 
 **In a copy of this repository**, `go run ./cmd/koreograf` does the same as `koreograf`.
 
+<!-- Hidden while the Go recorder is an early alpha that is not intended for use. Its line in the contents is hidden too.
+
 ## Record Go code
 
 You can also write the real algorithm in Go, and let each run produce its own steps:
@@ -113,6 +114,8 @@ koreograf.Main(rec) // adds the -o and -check flags
 
 A recorded run can check steps that you wrote by hand, to test your understanding of an algorithm: it reports the first step where you
 differ. [Recording Go code](docs/recording.md) explains both. Only the `algorithm` mode can be recorded so far.
+
+-->
 
 ## Share a drawing
 
@@ -131,7 +134,7 @@ The playground can also share a link that opens with your steps.
 |---|---|
 | [The website](https://jwarner112.github.io/koreograf/) | the tutorials, cheat sheet and playground, with controls on every drawing |
 | [Cheat sheet](docs/guide/cheat-sheet.md) | every action, beside what it draws |
-| [Recording Go code](docs/recording.md) | the Go API, and checking steps against an algorithm |
+| [Recording Go code](docs/recording.md) | the Go API, and checking steps against an algorithm. An early alpha, not intended for use |
 | [Grammar](grammar) | the exact syntax of the notation |
 | [Developing koreograf](docs/development.md) | building, testing, and how the code fits together |
 | [Design notes](docs/design.md) | why things are the way they are |

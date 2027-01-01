@@ -1,5 +1,8 @@
 # Recording Go code
 
+> [!WARNING]
+> The Go recorder is an early alpha, and is not intended for use.
+
 Instead of writing the steps by hand, you can write the real algorithm in Go against recorded structures. Each run then produces its
 own steps. Recorded runs can also [check steps that you wrote yourself](#checking-your-understanding).
 

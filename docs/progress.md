@@ -90,7 +90,7 @@ chaining; breaks in lines that pass under shapes; matrices; `Step` split into `S
 | Flowchart actions | `visit`, and `highlight`, `mark`, `unmark` |
 | Actions | `highlight`, `mark`, `unmark`, `swap`, `set`, `point`, `push`, `pop`, `insert`, `new`, `remove`, `tidy`, `layout` |
 | Graph layouts | `circle`, `map`, `at`, `layers`, `force`, or a Go function |
-| Go recorder | covers all of the above |
+| Go recorder | covers all of the above. An early alpha, not intended for use **(user)** |
 | Checker | covers everything except emphasis and layout, which it ignores on purpose |
 
 All tests pass, and all 13 recorded examples match their hand-written steps.

@@ -42,6 +42,46 @@ func (r *reader) next() token {
 	return t
 }
 
+// comments returns every comment in the document, in order, whatever is wrong with the rest of it.
+func (r *reader) comments() []token { return commentsIn(r.toks) }
+
+func commentsIn(toks []token) (all []token) {
+	for _, t := range toks {
+		if t.comment != nil {
+			all = append(all, *t.comment)
+		}
+	}
+	return all
+}
+
+// commentsAbove returns the comments on the lines right above the token at start, if it begins its line.
+// A blank line ends them.
+func (r *reader) commentsAbove(start int) []token {
+	first := start
+	for first > 1 && r.toks[first-1].comment != nil && r.toks[first-2].endsLine() {
+		first--
+	}
+	return commentsIn(r.toks[first:start])
+}
+
+// commentsOn returns the comments about a statement or action that began at start and has just been read: those
+// right above it, those between its lines, and the one after it. Those in a step are about its actions instead, except
+// beside its caption.
+func (r *reader) commentsOn(s statement, start int) []token {
+	all := r.commentsAbove(start)
+	if step, ok := s.body.(*stepSyntax); !ok {
+		all = append(all, commentsIn(r.toks[start:r.pos])...)
+	} else {
+		if step.comment != nil {
+			all = append(all, *step.comment)
+		}
+		if !step.closed {
+			return all // the next comment is not after it
+		}
+	}
+	return append(all, commentsIn(r.toks[r.pos:r.pos+1])...)
+}
+
 func (r *reader) skipNewlines() {
 	for r.peek().kind == newline {
 		r.pos++
@@ -394,6 +434,8 @@ type statement struct {
 	body  any     // a pointer to one of the mode's types, or nil
 	bad   error   // what stopped the reader here, or nil
 	toks  []token // all of it, but for a step only what is wrong after it
+
+	comments []token // those about it: see commentsOn. reader.comments has the others too
 }
 
 // scenarioSyntax is scenario "It works". The steps after it belong to it.
@@ -403,16 +445,22 @@ type stepSyntax struct {
 	caption token
 	actions []statement
 	closed  bool
+	comment *token // beside the caption
 }
 
 // readStatements reads everything after the mode line. read is for what follows
 // the first token of a statement.
 func (r *reader) readStatements(read func(token) (any, error)) []statement {
 	var all []statement
+	add := func(s statement, start int) {
+		s.comments = r.commentsOn(s, start)
+		all = append(all, s)
+	}
 	broken := false // whether something was wrong in the statement before
 	for {
 		r.skipNewlines()
 		start := r.pos
+		began := start
 		t := r.next()
 		if t.kind == eof {
 			return all
@@ -424,7 +472,7 @@ func (r *reader) readStatements(read func(token) (any, error)) []statement {
 		if s.bad != nil && (broken && r.strayed(start) || r.braced && t.is("}")) {
 			r.recover(start, s.bad)
 			s.bad, s.toks = errFollows, r.toks[start:r.pos]
-			all = append(all, s)
+			add(s, began)
 			continue
 		}
 		broken = step && slices.ContainsFunc(body.actions, func(a statement) bool { return a.bad != nil })
@@ -436,7 +484,7 @@ func (r *reader) readStatements(read func(token) (any, error)) []statement {
 		}
 		broken = broken || s.bad != nil
 		if step && r.atStep() { // read it, even if it should not be here
-			all = append(all, s)
+			add(s, began)
 			continue
 		}
 		if s.bad != nil {
@@ -448,7 +496,7 @@ func (r *reader) readStatements(read func(token) (any, error)) []statement {
 		if !step || s.bad != nil {
 			s.toks = r.toks[start:r.pos]
 		}
-		all = append(all, s)
+		add(s, began)
 	}
 }
 
@@ -573,6 +621,7 @@ func (r *reader) readStep(read func(token) (any, error)) (any, error) {
 	if bad != nil && !s.caption.found() && !r.toks[r.pos-1].is("{") {
 		return nil, bad
 	}
+	s.comment = r.peek().comment
 	for {
 		r.skipNewlines()
 		if r.isPunct("}") {
@@ -600,6 +649,7 @@ func (r *reader) readStep(read func(token) (any, error)) (any, error) {
 			r.recoverAction(start, a.bad)
 		}
 		a.toks = r.toks[start:r.pos]
+		a.comments = r.commentsOn(a, start)
 		if a.bad != nil && bad != nil && a.bad.(*Error).at(bad.(*Error)) {
 			continue // the step's own error says enough
 		}

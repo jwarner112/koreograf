@@ -89,6 +89,9 @@ The agreed direction, from before a second mode exists. **(user)**
   the same. Generators help least with what matters most here, errors that say how to fix them.
 - **Syntax and meaning are separate**: a reader makes a tree, and the parser builds the `Scene` from it. In each statement and action,
   the reader stops at its first error, but the tree keeps what came before, so whichever comes first in the source is reported.
+- **Comments are kept for the language server, and change nothing else.** **(user)** A comment always ends its line, so the line break or end of file after
+  it carries it, and nothing that reads tokens has to skip it. Each statement and action in the tree has the comments about it: right above it,
+  between its lines and after it. `reader.comments` has all of them, including those about nothing in particular, even in a file with errors.
 - **Every error is reported, but only the first in each statement or action.** **(user)** asked for every one. After a bad statement,
   the reader goes on where its brackets close, or on the next line if they never do.
 - **An error that may only follow from an earlier one is held back.** A bad statement leaves things in doubt, such as what a name

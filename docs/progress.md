@@ -67,7 +67,7 @@ The user picks each piece, and was last adding features to the wishlist, which i
 of these is wanted soon; the others are not chosen yet:
 
 1. **A formal grammar and a syntax tree** for the notation. Begun: the grammar is written, and both modes are parsed through a
-   tree. A test keeps the grammar and the reader the same. Every error is reported. Next is keeping comments in the tree.
+   tree. A test keeps the grammar and the reader the same. Every error is reported, and comments are in the tree.
 2. Doubly linked lists, trees with any number of children, and skip lists.
 3. A speed button in the player, asked for by the user "for later".
 4. Command line and editor tools, also asked for by the user "for later".
@@ -348,7 +348,7 @@ Agreed on 2026-12-26: **EBNF files and a parser written by hand, with no librari
 - [x] A test that keeps the grammar and the reader the same: `grammar_test.go`
 - [x] Every error in a file, not only the first. With one token damaged in a valid file, 98.6% of files that then fail give
       exactly one error
-- [ ] Comments in the tree, for the language server
+- [x] Comments in the tree, for the language server **(user)**
 
 The grammar is the source of truth **(user)**, so the parser no longer accepts what it had allowed by accident: `;` inside a list, as
 in `[1;, 2]`; `_` as a name; and hexadecimal numbers, as in `0x1p4`.

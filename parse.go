@@ -55,7 +55,8 @@ const (
 	nothing // _ on its own
 	number
 	str
-	punct // one of = [ ] { } , : . --- and the symbols of lines
+	punct   // one of = [ ] { } , : . --- and the symbols of lines
+	comment // never among the tokens, but kept by the one that ends its line
 )
 
 type token struct {
@@ -63,6 +64,8 @@ type token struct {
 	text      string
 	line, col int
 	err       error // if it is invalid
+
+	comment *token // the one that a line break or eof comes right after, with its "#"
 }
 
 // errorf explains what is wrong at a token. If it is not even a token, that is
@@ -112,6 +115,7 @@ func scan(src string) []token {
 	rs := []rune(src)
 	var toks []token
 	line, lineStart := 1, 0
+	var note *token // a comment whose line has not ended yet
 	for i := 0; i < len(rs); {
 		start := i
 		tok := token{line: line, col: i - lineStart + 1}
@@ -125,6 +129,7 @@ func scan(src string) []token {
 		case r == '\n':
 			i++
 			tok.kind, tok.text = newline, "\n"
+			tok.comment, note = note, nil
 			line, lineStart = line+1, i
 		case r == ';':
 			i++
@@ -136,6 +141,8 @@ func scan(src string) []token {
 			for i < len(rs) && rs[i] != '\n' {
 				i++
 			}
+			tok.kind, tok.text = comment, strings.TrimSuffix(string(rs[start:i]), "\r")
+			note = &tok
 			continue
 		case r == '"':
 			i++
@@ -197,7 +204,7 @@ func scan(src string) []token {
 		}
 		toks = append(toks, tok)
 	}
-	return append(toks, token{kind: eof, line: line, col: len(rs) - lineStart + 1})
+	return append(toks, token{kind: eof, line: line, col: len(rs) - lineStart + 1, comment: note})
 }
 
 // joints are the symbols of lines. One that begins another comes after it. A single
@@ -368,14 +375,14 @@ func parseDocument(toks []token) (*Scene, Errors) {
 
 // read makes the syntax tree of a document. The error is for one whose type of
 // drawing is not known, so that nothing else can be. Any others are in the tree,
-// except for one on the first line, which is reported.
+// except for one on the first line, which is reported. Even with an error, the parser has the comments.
 func read(toks []token) (*parser, []statement, error) {
 	p := &parser{reader: reader{toks: toks}}
 	p.skipNewlines()
 	start := p.pos
 	t := p.next()
 	if !t.startsDocument() {
-		return nil, nil, t.errorf("start with the type of drawing, as in: algorithm \"My title\", system \"My title\" or flowchart \"My title\"; found %s", t)
+		return p, nil, t.errorf("start with the type of drawing, as in: algorithm \"My title\", system \"My title\" or flowchart \"My title\"; found %s", t)
 	}
 	title := ""
 	if p.peek().kind == str {

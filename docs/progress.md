@@ -5,11 +5,11 @@ Last updated 2026-12-28.
 ## Pick up here
 
 **The website has an Examples page**, merged into `main` on 2026-12-29: a markdown file per example in `docs/guide/_examples`, with its notation in a code fence **(user)**. See
-[development.md](development.md#the-examples-page). `layouts` is left out, since it shows a feature and not how something works.
+[development.md][4cs]. `layouts` is left out, since it shows a feature and not how something works.
 It was built with the Jekyll image that GitHub uses, and tried in Claude's built-in browser. `browsercheck` passed in Firefox and Safari on 2026-12-29, on every example.
 
 **Documents are built**, and merged into `main` on 2026-12-28: several in one file and one SVG, separated by `---`. See
-[design.md](design.md#documents) and `examples/zooming-in`. They were tried in Claude's built-in browser: the fades, the tooltips, jumping
+[design.md][yR9] and `examples/zooming-in`. They were tried in Claude's built-in browser: the fades, the tooltips, jumping
 while playing and while paused, and stepping from one document into the next. `browsercheck` passed in Firefox and Safari on
 2026-12-28, on every example and on the cheat sheet's `scenarios.svg` and `documents.svg`. It does not try the lines in the progress bar.
 
@@ -20,9 +20,9 @@ rewritten on 2026-12-29: `ordering-once` (was `inspecting-an-order`), `checking-
 **Scenarios are built**, and merged into `main` on 2026-12-28. `browsercheck` passed in Firefox and Safari on 2026-12-28, with an example that is now `examples/retrying-a-request`. The lines in the progress bar were tried in Claude's built-in browser: hover, click
 while playing and while paused, Enter, and stepping from one scenario into the next.
 
-**The notation review is finished** ([#1](https://github.com/jwarner112/koreograf/issues/1)). The nine issues that came out of it, #2 to #10, are
+**The notation review is finished** ([#1][3tt]). The nine issues that came out of it, #2 to #10, are
 solved, merged into `main` and published on 2026-12-28, together with arrowheads that stay on top of a highlight **(user)**. All passed `build.sh` and
-`browsercheck`. What the review leaves open is under [possible TODOs](#todo-possible-from-the-notation-review). A comment on #1 says why each other point was not taken up.
+`browsercheck`. What the review leaves open is under [possible TODOs][3JU]. A comment on #1 says why each other point was not taken up.
 
 Each push to `main` publishes the site, and a commit that says "Closes" closes its issue there.
 
@@ -46,7 +46,7 @@ styled line, so it has not seen those: `docs/guide/cheat-sheet/system-lines.svg`
 
 **`flowchart` is built**, passes `browsercheck`, and looks good to the user, who watched it in Safari on 2026-12-27. That includes
 lines that share their ends, drawn as one (`no | maybe`), and lines from a box to itself. Ask the user before starting any browser
-test, because browsers take over the focus **(user)**. See [design.md](design.md#flowcharts).
+test, because browsers take over the focus **(user)**. See [design.md][1Lw].
 
 **`system` is published**, and drew correctly in the live playground on 2026-12-25. The cheat sheet has a Systems section, and
 every snippet there is a whole file, which tests check **(user)**. Weights in a graph now move off
@@ -58,7 +58,7 @@ that hold until `close`. The user agreed to the notation on 2026-12-26.
 Next, in no agreed order: Go constructors for `system` and `flowchart`, and lines that avoid the components between their ends.
 
 **Trying out `system`** began on 2026-12-25: the user names kinds of systems, and Claude draws them. A payment's lifecycle and
-Twitter are done, and [experiments.md](experiments.md) has the results and their notation. Nothing has been changed because of
+Twitter are done, and [experiments.md][QG1] has the results and their notation. Nothing has been changed because of
 them yet, and the user has not chosen whether to add either as an example.
 
 `main` was pushed in full.
@@ -78,7 +78,7 @@ of these is wanted soon; the others are not chosen yet:
 Done on 2026-12-23, in order: modes, with everything existing moved under `algorithm`; hash tables with
 chaining; breaks in lines that pass under shapes; matrices; `Step` split into `Step` and `Stepf`; empty array cells;
 `_` instead of `nil`, with a box labelled `null` for pointers to nothing. `git log` has the details, and
-[design.md](design.md) the reasons.
+[design.md][u7k] the reasons.
 
 ## Working
 
@@ -173,7 +173,7 @@ in this order:
       with the playground's editor and a Check button, comparing against a stored solution that a test keeps equal to the
       recorded run. `Check` only needs two `Scene`s, so the algorithm itself need not run there. The Go lesson cannot
 
-The site is live at <https://jwarner112.github.io/koreograf/>. Jekyll is not installed locally, so a push is what tries it.
+The site is live, as [the koreograf website][21w]. Jekyll is not installed locally, so a push is what tries it.
 
 ## TODO: still to check
 
@@ -201,7 +201,7 @@ that say how to fix them.
    - [x] Seeing it in a browser, and `browsercheck`
    - [x] The cheat sheet
    - [ ] A Go constructor such as `NewSystem`
-2. `message` and `inspect`, built on 2026-12-26. See [design.md](design.md#systems)
+2. `message` and `inspect`, built on 2026-12-26. See [design.md][x5n]
    - [x] Inspectors, declared ahead, with a line that follows a message
    - [x] Declared messages, which can travel several times and change on the way
    - [x] Properties on components and messages, one level deep
@@ -231,9 +231,9 @@ that say how to fix them.
 
 Asked for by a user of koreograf, and agreed on 2026-12-28.
 
-- [x] `scenario "Name"`, in every mode, with its name under the title and lines in the progress bar. See [design.md](design.md#scenarios)
+- [x] `scenario "Name"`, in every mode, with its name under the title and lines in the progress bar. See [design.md][34Q]
 - [x] `browsercheck` on those
-- [x] Several documents in one file and one SVG. See [design.md](design.md#documents)
+- [x] Several documents in one file and one SVG. See [design.md][yR9]
 - [x] `browsercheck` on those
 - [ ] Scenarios and documents in the Go API, and in `-check`
 
@@ -275,7 +275,7 @@ The list below is older. It was asked for as options in both the notation and th
 To settle first:
 
 - [ ] Whether marks name a color or a meaning, such as `visited`, which a theme would then color. Colors were chosen before, since meanings
-      would need defining somewhere: see [design.md](design.md)
+      would need defining somewhere: see [design.md][u7k]
 - [ ] Who picks the theme: the author, the page, or the viewer's own settings
 - [ ] What a style can apply to: the whole drawing, one structure, one element, or all of these
 - [ ] Whether a style can change during a step, and so animate
@@ -339,7 +339,7 @@ Notes for whoever builds it, none discussed with the user:
 
 ## TODO: formal grammar and syntax tree
 
-Agreed on 2026-12-26: **EBNF files and a parser written by hand, with no libraries (user)**. See [design.md](design.md#modes-and-their-syntax). The language server needs the tree.
+Agreed on 2026-12-26: **EBNF files and a parser written by hand, with no libraries (user)**. See [design.md][2UA]. The language server needs the tree.
 
 - [x] The grammar in `grammar/`, one file per mode **(user)**. It was compared with the parser on every example, every source in the
       tests, and hundreds of thousands of damaged ones
@@ -365,14 +365,14 @@ Notes from before the decision that still apply:
 - Some meaning depends on declarations: `x{a}` is a node in a list, but an error in an array. The grammar should accept
   both, and leave the difference to whatever builds the `Scene`.
 - Doing this before new modes or structures saves moving their parsing over later.
-- Make the mode a choice at the top of the grammar from the start, as [design.md](design.md#modes-and-their-syntax) says.
+- Make the mode a choice at the top of the grammar from the start, as [design.md][2UA] says.
 - It describes the notation as it is. It must not become a programming language (see `CLAUDE.md`).
 
 ## TODO: command line and editor tools
 
 Asked for by the user, for later. Nothing is designed yet.
 
-- [x] Move the command line to [`urfave/cli/v3`](https://github.com/urfave/cli), without new features **(user)**
+- [x] Move the command line to [`urfave/cli/v3`][ZP4], without new features **(user)**
 - [x] `koreograf licenses`, which lists and prints the licenses of everything in the command **(user)**
 - [ ] Refine the command line
 - [ ] A language server, built into the `koreograf` binary **(user)**, perhaps with MCP
@@ -456,3 +456,18 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
   `koreograf-` and the 8 hex digits after it: any change to the `Scene` type alters those.
 - Opened as a local file in the built-in browser, `examples/index.html` shows its `<object>`
   blank. That is the file preview's sandbox; it works over HTTP.
+
+<!-- Links -->
+
+[4cs]: development.md#the-examples-page
+[yR9]: design.md#documents
+[3tt]: https://github.com/jwarner112/koreograf/issues/1
+[3JU]: #todo-possible-from-the-notation-review
+[1Lw]: design.md#flowcharts
+[QG1]: experiments.md
+[u7k]: design.md
+[21w]: https://jwarner112.github.io/koreograf/
+[x5n]: design.md#systems
+[34Q]: design.md#scenarios
+[2UA]: design.md#modes-and-their-syntax
+[ZP4]: https://github.com/urfave/cli

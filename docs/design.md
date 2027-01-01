@@ -35,7 +35,7 @@ rest were implementation choices and can be revisited.
   the list, so that Enter starts a new line. Tab still leaves the editor, except while filling in a new step.
 
 - **The site leads with the playground, not the Go recorder.** **(user)** Its front page is brief, and its tutorials are use cases in
-  the first person, such as "I want to draw a flowchart", followed in the playground. The recorder is described in [recording.md](recording.md),
+  the first person, such as "I want to draw a flowchart", followed in the playground. The recorder is described in [recording.md][bF8],
   as an early alpha that is not intended for use. The README's section about it is commented out until that changes. **(user)**
 - Each tutorial begins with the playground's starter for its mode, and `playground.html#system` opens with that starter. A test
   keeps them the same.
@@ -293,3 +293,7 @@ The agreed direction, from before a second mode exists. **(user)**
 - **Merlin, D2 and others.** None was found that combines a concise notation, built-in data
   structures and one SVG that works in both modes.
 - **Graphviz layout.** Declined. **(user)**
+
+<!-- Links -->
+
+[bF8]: recording.md

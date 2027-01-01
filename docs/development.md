@@ -1,21 +1,22 @@
 # Developing koreograf
 
-koreograf is written in Go. Its only library is [`urfave/cli/v3`](https://github.com/urfave/cli), which reads the command line in
-`cmd/koreograf`; the package itself uses only the standard library. [design.md](design.md) says why things are the way they are, and
-[progress.md](progress.md) what is done and what is left.
+koreograf is written in Go. Its only library is [`urfave/cli/v3`][53r], which reads the command line in
+`cmd/koreograf`; the package itself uses only the standard library. [design.md][f8Z] says why things are the way they are, and
+[progress.md][1L1] what is done and what is left.
 
 ## Contents
 
-- [Building and testing](#building-and-testing)
-- [The Examples page](#the-examples-page)
-- [Link previews](#link-previews)
-- [What GitHub builds](#what-github-builds)
-- [Checking browsers](#checking-browsers)
-- [How the code fits together](#how-the-code-fits-together)
+- [Building and testing][Uf1]
+- [The Examples page][d1N]
+- [Link previews][3HP]
+- [What GitHub builds][1yK]
+- [Checking browsers][yp3]
+- [How the code fits together][Ly1]
+- [Writing Markdown][2dx]
 
 ## Building and testing
 
-You need the Go version in [go.mod](../go.mod), and npm for the playground.
+You need the Go version in [go.mod][4ca], and npm for the playground.
 
 ```sh
 sh build.sh                      # draws everything again, builds the playground, and runs every test
@@ -44,12 +45,12 @@ It is made by hand, at 1200 by 630 pixels. Some apps crop it to a square, so eve
 
 | Workflow | When | What |
 |---|---|---|
-| [Guides](../.github/workflows/pages.yml) | each push to `main` | runs `build.sh`, then publishes `docs/guide` at <https://jwarner112.github.io/koreograf/> |
-| [Binaries](../.github/workflows/binaries.yml) | each push to `main` or of a version tag, and pull requests | runs the tests. If the command has changed since the last version, compiles it for Linux, macOS, Windows and WebAssembly and, except for pull requests, publishes a release |
+| [Guides][d9Z] | each push to `main` | runs `build.sh`, then publishes `docs/guide` as [the website][hV7] |
+| [Binaries][bh4] | each push to `main` or of a version tag, and pull requests | runs the tests. If the command has changed since the last version, compiles it for Linux, macOS, Windows and WebAssembly and, except for pull requests, publishes a release |
 
 The binaries are kept with their run for a limited time, under "Artifacts".
 
-A push to `main` that changes the command becomes [a release](https://github.com/jwarner112/koreograf/releases) with the binaries attached, once the
+A push to `main` that changes the command becomes [a release][B6T] with the binaries attached, once the
 tests pass. `.github/tool-changed.sh` decides: it asks Go what the command is compiled from, and compares those files, `go.mod` and
 `go.sum` with the last version. Changes to only the guides, examples, tests, playground or workflows release nothing. After a change to
 how the workflow compiles, run it by hand to try it, and push a version tag to release it: both always compile.
@@ -107,10 +108,49 @@ controls with a simulated mouse and keyboard, and checks `<img>` and `<object>` 
 
 ## How the code fits together
 
-- `syntax*.go` reads the notation into a tree, as the [grammar](../grammar) describes. `parse*.go` turns the tree into a `Scene`
+- `syntax*.go` reads the notation into a tree, as the [grammar][2jz] describes. `parse*.go` turns the tree into a `Scene`
   (`scene.go`): a full snapshot per step.
 - `record*.go`, `rows.go`, `nodes.go`, `hash.go` and `matrix.go` build the same `Scene` from running Go code, and `check.go` compares
   two of them.
 - `graph.go` holds the graph layouts, and `layout.go` places every cell in every snapshot.
 - `render*.go` compares consecutive snapshots to produce SMIL animations.
 - `player.js` only controls playback.
+
+## Writing Markdown
+
+**Never put a link's address in the text.** This goes for every Markdown file here, and for links to a heading in the same file. Write
+the link's words, then an ID. The addresses go at the bottom of the file, like footnotes, in a section that starts with a comment because readers do not see it:
+
+```md
+Drawings move with [SMIL][4kT], and [the cheat sheet][m7Q] has every action.
+
+<!-- Links -->
+
+[4kT]: https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_animation_with_SMIL
+[m7Q]: guide/cheat-sheet.md
+```
+
+- An ID is three random base58 digits: numbers and letters, without `0`, `O`, `I` and `l`, which look alike.
+- Each address has one ID in a file, however often it is used. Markdown ignores case, so `4kT` and `4Kt` would be the same ID.
+- Images stay where they are, as `![description](file.svg)`, because they are part of the page and not links.
+
+`TestMarkdownLinks` checks all of this.
+
+<!-- Links -->
+
+[53r]: https://github.com/urfave/cli
+[f8Z]: design.md
+[1L1]: progress.md
+[Uf1]: #building-and-testing
+[d1N]: #the-examples-page
+[3HP]: #link-previews
+[1yK]: #what-github-builds
+[yp3]: #checking-browsers
+[Ly1]: #how-the-code-fits-together
+[2dx]: #writing-markdown
+[4ca]: ../go.mod
+[d9Z]: ../.github/workflows/pages.yml
+[hV7]: https://jwarner112.github.io/koreograf/
+[bh4]: ../.github/workflows/binaries.yml
+[B6T]: https://github.com/jwarner112/koreograf/releases
+[2jz]: ../grammar

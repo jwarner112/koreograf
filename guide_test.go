@@ -186,7 +186,7 @@ func TestImportMapMatchesPackages(t *testing.T) {
 	}
 }
 
-// The cheat sheet's contents list every heading below them, in order. Other links on the page lead to a heading.
+// The cheat sheet's contents list every heading below them, in order.
 func TestCheatSheetContents(t *testing.T) {
 	text, err := os.ReadFile("docs/guide/cheat-sheet.md")
 	if err != nil {
@@ -199,16 +199,11 @@ func TestCheatSheetContents(t *testing.T) {
 			headings = append(headings, strings.ReplaceAll(id, " ", "-"))
 		}
 	}
-	_, page, _ := strings.Cut(string(text), "## Contents\n")
-	contents, rest, _ := strings.Cut(page, "\n## ")
-	link := regexp.MustCompile(`\]\(#([^)]+)\)`)
-	for _, m := range link.FindAllStringSubmatch(contents, -1) {
-		links = append(links, m[1])
-	}
-	for _, m := range link.FindAllStringSubmatch(rest, -1) {
-		if !slices.Contains(headings, m[1]) {
-			t.Errorf("a link to #%s leads nowhere", m[1])
-		}
+	body, addresses := readLinks(t, "docs/guide/cheat-sheet.md")
+	_, page, _ := strings.Cut(body, "## Contents\n")
+	contents, _, _ := strings.Cut(page, "\n## ")
+	for _, m := range markdownLink.FindAllStringSubmatch(contents, -1) {
+		links = append(links, strings.TrimPrefix(addresses[m[1]], "#"))
 	}
 	if !slices.Equal(headings, links) {
 		t.Errorf("headings are %q\ncontents link to %q", headings, links)
@@ -305,11 +300,38 @@ func TestSkill(t *testing.T) {
 	}
 }
 
-// Links between the documents must lead to a file, and to a heading in it.
-func TestDocumentLinks(t *testing.T) {
-	files, _ := filepath.Glob("docs/*.md")
-	guides, _ := filepath.Glob("docs/guide/*.md")
-	files = append(append(files, guides...), "README.md", "CLAUDE.md")
+var (
+	markdownCode    = regexp.MustCompile("(?ms)^ *```.*?^ *```$|`[^`]+`")
+	markdownLink    = regexp.MustCompile(`\[[^\[\]]*\]\[([^\[\]]*)\]`)
+	markdownAddress = regexp.MustCompile(`(?m)^\[([^\]]+)\]: (\S+)$`)
+	base58ID        = regexp.MustCompile(`^[1-9A-HJ-NP-Za-km-z]{3}$`)
+)
+
+// readLinks gives the text of a Markdown file without its code or addresses, and the address of each ID.
+func readLinks(t *testing.T, file string) (text string, addresses map[string]string) {
+	t.Helper()
+	all, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text, bottom, _ := strings.Cut(markdownCode.ReplaceAllString(string(all), "code"), "\n<!-- Links -->\n")
+	addresses = map[string]string{}
+	for _, m := range markdownAddress.FindAllStringSubmatch(bottom, -1) {
+		addresses[m[1]] = m[2]
+	}
+	if n := len(strings.Fields(bottom)); n != 2*len(addresses) {
+		t.Errorf("%s: want only addresses under Links, each with an ID of its own", file)
+	}
+	return text, addresses
+}
+
+// Links follow "Writing Markdown" in docs/development.md, and lead to a file, and to a heading in it.
+func TestMarkdownLinks(t *testing.T) {
+	files := []string{"README.md", "CLAUDE.md", ".claude/skills/koreograf/SKILL.md"}
+	for _, pattern := range []string{"docs/*.md", "docs/guide/*.md", "docs/guide/_examples/*.md"} {
+		found, _ := filepath.Glob(pattern)
+		files = append(files, found...)
+	}
 	headings := func(file string) []string {
 		text, err := os.ReadFile(file)
 		if err != nil {
@@ -322,24 +344,45 @@ func TestDocumentLinks(t *testing.T) {
 		}
 		return ids
 	}
+	inline := regexp.MustCompile(`!?\[[^\[\]]*\]\([^)]*\)|<https?://[^>]*>`)
 	for _, f := range files {
-		text, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatal(err)
+		text, addresses := readLinks(t, f)
+		for _, m := range inline.FindAllString(text, -1) {
+			if !strings.HasPrefix(m, "!") { // an image
+				t.Errorf("%s: put the address of %s at the bottom", f, m)
+			}
 		}
-		for _, m := range regexp.MustCompile(`\]\(([^)\s]+)\)`).FindAllStringSubmatch(string(text), -1) {
-			if strings.Contains(m[1], "://") {
+		used := map[string]bool{}
+		for _, m := range markdownLink.FindAllStringSubmatch(text, -1) {
+			used[m[1]] = true
+			if addresses[m[1]] == "" {
+				t.Errorf("%s: %s has no address", f, m[0])
+			}
+		}
+		ids, seen := map[string]bool{}, map[string]bool{}
+		for id, address := range addresses {
+			if !base58ID.MatchString(id) {
+				t.Errorf("%s: the ID %s is not three base58 digits", f, id)
+			}
+			if !used[id] {
+				t.Errorf("%s: nothing links to %s", f, id)
+			}
+			if ids[strings.ToLower(id)] || seen[address] {
+				t.Errorf("%s: another link has the ID %s, ignoring case, or its address", f, id)
+			}
+			ids[strings.ToLower(id)], seen[address] = true, true
+			if strings.Contains(address, "://") {
 				continue
 			}
-			path, id, _ := strings.Cut(m[1], "#")
+			path, heading, _ := strings.Cut(address, "#")
 			target := f
 			if path != "" {
 				target = filepath.Join(filepath.Dir(f), path)
 			}
 			if _, err := os.Stat(target); err != nil {
 				t.Errorf("%s: %v", f, err)
-			} else if id != "" && !slices.Contains(headings(target), id) {
-				t.Errorf("%s: a link to %s leads nowhere", f, m[1])
+			} else if heading != "" && !slices.Contains(headings(target), heading) {
+				t.Errorf("%s: a link to %s leads nowhere", f, address)
 			}
 		}
 	}

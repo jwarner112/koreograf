@@ -11,17 +11,27 @@ and flowcharts. Each drawing is a single SVG file that plays in any modern brows
 The SVG contains a small script that adds playback controls, on pages that let it run, as on koreograf's site. Elsewhere, such
 as in a GitHub README, the same file is an image that plays by itself and loops.
 
-**[Open the playground](https://jwarner112.github.io/koreograf/playground.html)** to try it. There is nothing to install.
+**[Open the playground][W8r]** to try it. There is nothing to install.
 
-**Using an AI?** If it can use a browser, give it [the koreograf skill](https://raw.githubusercontent.com/jwarner112/koreograf/main/.claude/skills/koreograf/SKILL.md),
+**Using an AI?** If it can use a browser, give it [the koreograf skill][5KV],
 then describe what you want to show. If you are an AI, read the skill before you draw: it has the whole notation, and how to use the playground.
 
 ## Use cases
 
-- [I want to draw an algorithm](draw-an-algorithm.md)
-- [I want to draw a system diagram](draw-a-system-diagram.md)
-- [I want to draw a flowchart](draw-a-flowchart.md)
+- [I want to draw an algorithm][X3b]
+- [I want to draw a system diagram][W2z]
+- [I want to draw a flowchart][9nq]
 
-To see what others look like, browse [the examples](https://jwarner112.github.io/koreograf/examples.html).
+To see what others look like, browse [the examples][U4i].
 
-To look something up, [the cheat sheet](cheat-sheet.md) shows every action beside what it draws.
+To look something up, [the cheat sheet][59x] shows every action beside what it draws.
+
+<!-- Links -->
+
+[W8r]: https://jwarner112.github.io/koreograf/playground.html
+[5KV]: https://raw.githubusercontent.com/jwarner112/koreograf/main/.claude/skills/koreograf/SKILL.md
+[X3b]: draw-an-algorithm.md
+[W2z]: draw-a-system-diagram.md
+[9nq]: draw-a-flowchart.md
+[U4i]: https://jwarner112.github.io/koreograf/examples.html
+[59x]: cheat-sheet.md

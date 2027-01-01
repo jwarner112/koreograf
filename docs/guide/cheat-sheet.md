@@ -2,39 +2,39 @@
 
 ## Contents
 
-- **[How to read this page](#how-to-read-this-page)**
-- **[Basics](#basics)**
-- **[Any structure](#any-structure)**: [highlight](#highlight-for-one-step) · [mark](#mark-until-you-unmark) · [mark
-  in a color](#mark-in-a-color) · [mark everything](#a-whole-structure) · [swap](#swap) · [set a value](#set-a-value) · [copy a value](#copy-a-value) · [move
-  a pointer](#move-a-pointer)
-- **[Arrays and matrices](#arrays-and-matrices)**: [ranges](#highlight-or-mark-a-range) · [empty cells](#empty-cells)
-  · [matrix](#matrix) · [ranges in a matrix](#range-in-a-matrix)
-- **[Stacks, queues and heaps](#stacks-queues-and-heaps)**: [stack](#stack) · [queue](#queue) · [queue, in the
-  middle](#queue-in-the-middle) · [heap](#heap)
-- **[Lists and trees](#lists-and-trees)**: [add to a list](#add-to-a-list) · [remove from a list](#remove-from-a-list)
-  · [change a tree](#change-a-tree) · [label anything](#label-anything)
-- **[Hash tables](#hash-tables)**: [add to a bucket](#add-to-a-bucket) · [keys with values](#keys-with-values)
-- **[Graphs](#graphs)**: [nodes and weights](#nodes-and-weights) · [add and remove edges](#add-and-remove-edges) ·
-  [label a graph's nodes](#label-a-graphs-nodes) · [rearrange a graph](#rearrange-a-graph)
-- **[Systems](#systems)**: [parts and lines](#parts-and-lines) · [style a
-  line](#style-a-line) · [send a message](#send-a-message) · [send several at
-  once](#send-several-at-once) · [mark a part or a line](#mark-a-part-or-a-line) · [look
-  inside](#look-inside) · [group properties into sections](#group-properties-into-sections) · [group parts](#group-parts) ·
-  [arrange a system](#arrange-a-system)
-- **[Flowcharts](#flowcharts)**: [boxes and lines](#boxes-and-lines) · [visit a box](#visit-a-box) · [go round a
-  loop](#go-round-a-loop) · [share a line](#share-a-line)
-- **[Scenarios](#scenarios)**: [show more than one path](#show-more-than-one-path)
-- **[Documents](#documents)**: [show several drawings in a row](#show-several-drawings-in-a-row)
-- **[Naming parts](#naming-parts)**
+- **[How to read this page][ki4]**
+- **[Basics][N3z]**
+- **[Any structure][2ct]**: [highlight][4gV] · [mark][ZS5] · [mark
+  in a color][R3u] · [mark everything][5hu] · [swap][s4b] · [set a value][Uf1] · [copy a value][M7g] · [move
+  a pointer][4fg]
+- **[Arrays and matrices][C8J]**: [ranges][kb5] · [empty cells][H1T]
+  · [matrix][An6] · [ranges in a matrix][Me9]
+- **[Stacks, queues and heaps][1xM]**: [stack][37L] · [queue][1z2] · [queue, in the
+  middle][M3m] · [heap][Rw2]
+- **[Lists and trees][5T5]**: [add to a list][v3J] · [remove from a list][Y7m]
+  · [change a tree][Vb1] · [label anything][J59]
+- **[Hash tables][6oL]**: [add to a bucket][j39] · [keys with values][8rc]
+- **[Graphs][WP9]**: [nodes and weights][2Gj] · [add and remove edges][32X] ·
+  [label a graph's nodes][GM2] · [rearrange a graph][3Ln]
+- **[Systems][J8n]**: [parts and lines][Kx5] · [style a
+  line][3sd] · [send a message][Jb7] · [send several at
+  once][39Y] · [mark a part or a line][i8X] · [look
+  inside][7D8] · [group properties into sections][VH1] · [group parts][q1x] ·
+  [arrange a system][X5C]
+- **[Flowcharts][qw2]**: [boxes and lines][55R] · [visit a box][KE3] · [go round a
+  loop][X4G] · [share a line][j7J]
+- **[Scenarios][E5n]**: [show more than one path][S1L]
+- **[Documents][4fS]**: [show several drawings in a row][9Tg]
+- **[Naming parts][T4r]**
 
 ## How to read this page
 
 Every action, with the notation beside what it draws. If koreograf is new to you, start by
-drawing [an algorithm](draw-an-algorithm.md), [a system diagram](draw-a-system-diagram.md) or [a flowchart](draw-a-flowchart.md).
+drawing [an algorithm][Q3y], [a system diagram][a9h] or [a flowchart][1Fx].
 
 Each snippet is a whole file, so you can paste it into
-[the playground](https://jwarner112.github.io/koreograf/playground.html) or save it and run the command below.
-On [the website](https://jwarner112.github.io/koreograf/cheat-sheet.html), press play to start a drawing.
+[the playground][2xs] or save it and run the command below.
+On [the website][3ky], press play to start a drawing.
 
 ```sh
 go run ./cmd/koreograf -o out.svg steps.kgf
@@ -43,7 +43,7 @@ go run ./cmd/koreograf -o out.svg steps.kgf
 ## Basics
 
 - Save notation in a file that ends in `.kgf`.
-- The first line is `algorithm`, `system` for a [system](#systems), or `flowchart` for a [flowchart](#flowcharts). Add a title to show it, as in `algorithm "Sorting"`.
+- The first line is `algorithm`, `system` for a [system][J8n], or `flowchart` for a [flowchart][qw2]. Add a title to show it, as in `algorithm "Sorting"`.
 - Declare structures and pointers first, then write the steps.
 - A step is `step "Caption" { actions }`. Its actions apply in order, then animate together, so a step cannot
   copy from a cell that it has already changed.
@@ -488,7 +488,7 @@ A label in quotes after a name is for readers, and steps still use the name. Eve
 nodes of lists, trees, hash tables and graphs. A label stays with its node when values are swapped, and cannot change during steps.
 
 The label of a structure or pointer is shown instead of its name. Nodes have theirs above them in small text, except in
-[a graph](#label-a-graphs-nodes), where it is inside until the node shows a value.
+[a graph][GM2], where it is inside until the node shows a value.
 
 ## Hash tables
 
@@ -570,7 +570,7 @@ step "New weight" {
 </div>
 
 `A-B` goes both ways, and `B->C` goes one way. A node without edges is listed by itself, and `A: 0` starts one with a value. In steps, `from` and `to` name an edge, whichever it is. Edges can also be [thick, dashed,
-dotted or moving](#style-a-line), but only a system has lines that go both ways.
+dotted or moving][3sd], but only a system has lines that go both ways.
 
 ### Add and remove edges
 
@@ -798,7 +798,7 @@ step "Fixed" {
 
 </div>
 
-`highlight`, `mark` and `unmark` work as they do for [any structure](#any-structure). Name a line with `from` and `to`, in the direction it goes.
+`highlight`, `mark` and `unmark` work as they do for [any structure][2ct]. Name a line with `from` and `to`, in the direction it goes.
 
 ### Look inside
 
@@ -958,7 +958,7 @@ step "Side by side" {
 
 </div>
 
-Without a layout, a system goes from top to bottom along its lines. The [layouts of a graph](#rearrange-a-graph) work here
+Without a layout, a system goes from top to bottom along its lines. The [layouts of a graph][3Ln] work here
 too, without the `g`, but only before the first step.
 
 ## Flowcharts
@@ -995,7 +995,7 @@ step "Where the way divides" {
 </div>
 
 The shapes are `terminal` for a start or an end, `process`, `decision`, `input` and `output`. The text after one is optional,
-and is shown instead of the name. Lines only go one way, with `->` or a [thick, dashed, dotted or moving](#style-a-line) arrow, and a label is optional.
+and is shown instead of the name. Lines only go one way, with `->` or a [thick, dashed, dotted or moving][3sd] arrow, and a label is optional.
 
 ### Visit a box
 
@@ -1054,7 +1054,7 @@ step "Done" { visit Enter; mark Enter }
 </div>
 
 A line that leads back up, or that has a box in its way, goes round the side by itself. `highlight`, `mark` and `unmark` take
-boxes and lines, as in `mark from Open to Try red`. A [layout](#rearrange-a-graph) works as in a system.
+boxes and lines, as in `mark from Open to Try red`. A [layout][3Ln] works as in a system.
 
 ### Share a line
 
@@ -1169,7 +1169,7 @@ step "It is right, so they are in" { visit In }
 
 - Nothing is shared: declare a part again in each document that needs it.
 - The SVG is as large as the largest document needs.
-- Use [scenarios](#scenarios) instead for several paths through the same drawing. Each document can have its own.
+- Use [scenarios][E5n] instead for several paths through the same drawing. Each document can have its own.
 
 ## Naming parts
 
@@ -1193,3 +1193,65 @@ Square brackets hold a position, counting from 0. Braces hold a node's name, or 
 | `Order.status` | a property of a part or message in a system |
 | `Order.headers.Accept` | a property in a section |
 | `Order.headers` | everything in a section, to highlight, mark or unmark |
+
+<!-- Links -->
+
+[ki4]: #how-to-read-this-page
+[N3z]: #basics
+[2ct]: #any-structure
+[4gV]: #highlight-for-one-step
+[ZS5]: #mark-until-you-unmark
+[R3u]: #mark-in-a-color
+[5hu]: #a-whole-structure
+[s4b]: #swap
+[Uf1]: #set-a-value
+[M7g]: #copy-a-value
+[4fg]: #move-a-pointer
+[C8J]: #arrays-and-matrices
+[kb5]: #highlight-or-mark-a-range
+[H1T]: #empty-cells
+[An6]: #matrix
+[Me9]: #range-in-a-matrix
+[1xM]: #stacks-queues-and-heaps
+[37L]: #stack
+[1z2]: #queue
+[M3m]: #queue-in-the-middle
+[Rw2]: #heap
+[5T5]: #lists-and-trees
+[v3J]: #add-to-a-list
+[Y7m]: #remove-from-a-list
+[Vb1]: #change-a-tree
+[J59]: #label-anything
+[6oL]: #hash-tables
+[j39]: #add-to-a-bucket
+[8rc]: #keys-with-values
+[WP9]: #graphs
+[2Gj]: #nodes-and-weights
+[32X]: #add-and-remove-edges
+[GM2]: #label-a-graphs-nodes
+[3Ln]: #rearrange-a-graph
+[J8n]: #systems
+[Kx5]: #parts-and-lines
+[3sd]: #style-a-line
+[Jb7]: #send-a-message
+[39Y]: #send-several-at-once
+[i8X]: #mark-a-part-or-a-line
+[7D8]: #look-inside
+[VH1]: #group-properties-into-sections
+[q1x]: #group-parts
+[X5C]: #arrange-a-system
+[qw2]: #flowcharts
+[55R]: #boxes-and-lines
+[KE3]: #visit-a-box
+[X4G]: #go-round-a-loop
+[j7J]: #share-a-line
+[E5n]: #scenarios
+[S1L]: #show-more-than-one-path
+[4fS]: #documents
+[9Tg]: #show-several-drawings-in-a-row
+[T4r]: #naming-parts
+[Q3y]: draw-an-algorithm.md
+[a9h]: draw-a-system-diagram.md
+[1Fx]: draw-a-flowchart.md
+[2xs]: https://jwarner112.github.io/koreograf/playground.html
+[3ky]: https://jwarner112.github.io/koreograf/cheat-sheet.html

@@ -4,7 +4,7 @@ In this tutorial you animate insertion sort in the playground. It takes about 10
 
 ## 1. Start with the starter
 
-[Open the playground with the algorithm starter](https://jwarner112.github.io/koreograf/playground.html#algorithm), or press **Algorithm** beside "Get started" if
+[Open the playground with the algorithm starter][5iY], or press **Algorithm** beside "Get started" if
 you are already there. Then press **Draw**.
 
 ```kgf
@@ -141,9 +141,17 @@ To write short actions on one line, put `;` between them, as in "Next: insert 1"
 
 ## Where to go next
 
-- **Draw something else.** [The cheat sheet](cheat-sheet.md) also has lists, trees, stacks, queues, heaps, hash tables, matrices
+- **Draw something else.** [The cheat sheet][43x] also has lists, trees, stacks, queues, heaps, hash tables, matrices
   and graphs.
 - **Keep it.** Press **Download SVG** to save the drawing. The playground forgets your steps when you
   close it, so press **Share** too, and keep the link: it opens with your steps.
-- **Draw another kind of thing:** [a system diagram](draw-a-system-diagram.md) or [a flowchart](draw-a-flowchart.md).
-- **See more:** browse [the algorithm examples](https://jwarner112.github.io/koreograf/examples.html#algorithms), and open any of them in the playground.
+- **Draw another kind of thing:** [a system diagram][81c] or [a flowchart][3gq].
+- **See more:** browse [the algorithm examples][xg2], and open any of them in the playground.
+
+<!-- Links -->
+
+[5iY]: https://jwarner112.github.io/koreograf/playground.html#algorithm
+[43x]: cheat-sheet.md
+[81c]: draw-a-system-diagram.md
+[3gq]: draw-a-flowchart.md
+[xg2]: https://jwarner112.github.io/koreograf/examples.html#algorithms

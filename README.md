@@ -2,7 +2,7 @@
 
 ![koreograf: make your charts dance. Dashed arrows flow from a square to a cylinder to a lightbulb, and letters of the name wiggle.](docs/guide/intro.svg)
 
-koreograf turns a short list of steps into an animated drawing that explains how something works. You write what happens, and it does the arranging and animating. Each drawing is one self-contained SVG file.
+koreograf turns a short list of steps into an animated drawing that explains how something works. You write what happens, and it does the arranging and animating. Each drawing is one self-contained SVG file. Its animation uses only [SMIL][M9X], which is part of SVG, so it plays without any JavaScript. The one small script in it is only for interactivity, such as the playback controls.
 
 The name means "choreographer" in several languages, from the Greek for "dance-writing".
 
@@ -11,13 +11,13 @@ The name means "choreographer" in several languages, from the Greek for "dance-w
 
 ## Contents
 
-- [What it draws](#what-it-draws)
-- [Try it](#try-it)
-- [Write a drawing](#write-a-drawing)
-- [Run it yourself](#run-it-yourself) <!-- - [Record Go code](#record-go-code) -->
-- [Share a drawing](#share-a-drawing)
-- [Documentation](#documentation)
-- [License](#license)
+- [What it draws][7d9]
+- [Try it][t1h]
+- [Write a drawing][12o]
+- [Run it yourself][to4] <!-- - [Record Go code][7fs] -->
+- [Share a drawing][3YU]
+- [Documentation][4go]
+- [License][J1x]
 
 ## What it draws
 
@@ -33,13 +33,13 @@ The name means "choreographer" in several languages, from the Greek for "dance-w
 
 ![Logging in: a wrong password leads back to try again, and the right one leads in.](examples/logging-in/logging-in.svg)
 
-There are more on [the website](https://jwarner112.github.io/koreograf/examples.html), and in [examples](examples), each with its notation beside it.
+There are more on [the website][5my], and in [examples][k7a], each with its notation beside it.
 
 ## Try it
 
-**[Open the playground](https://jwarner112.github.io/koreograf/playground.html)**: type steps, and see them drawn. There is nothing to install, and nothing you type is sent anywhere.
+**[Open the playground][13m]**: type steps, and see them drawn. There is nothing to install, and nothing you type is sent anywhere.
 
-**With an AI**: if it can use a browser, give it [the koreograf skill](.claude/skills/koreograf/SKILL.md), then describe what you want to show. Claude Code finds the skill by itself in this repository.
+**With an AI**: if it can use a browser, give it [the koreograf skill][N57], then describe what you want to show. Claude Code finds the skill by itself in this repository.
 
 ## Write a drawing
 
@@ -62,13 +62,13 @@ step "Swap them" {
 
 ![The 5 and the 2 light up, then trade places, so the row reads 2, 5, 8, 1.](docs/guide/draw-an-algorithm/1-starter.svg)
 
-To learn the rest, follow a tutorial, for [an algorithm](docs/guide/draw-an-algorithm.md), [a system diagram](docs/guide/draw-a-system-diagram.md) or [a flowchart](docs/guide/draw-a-flowchart.md). To look something up, use [the cheat sheet](docs/guide/cheat-sheet.md), which has every action. One file can also hold [several drawings](docs/guide/cheat-sheet.md#documents), which play one after another.
+To learn the rest, follow a tutorial, for [an algorithm][gU5], [a system diagram][Rx5] or [a flowchart][4ei]. To look something up, use [the cheat sheet][31r], which has every action. One file can also hold [several drawings][n1k], which play one after another.
 
 ## Run it yourself
 
-Download the file for your system from [the releases](https://github.com/jwarner112/koreograf/releases). On macOS and Linux, make it executable with `chmod +x`. The binaries are not signed, so your system may warn you about them.
+Download the file for your system from [the releases][v5E]. On macOS and Linux, make it executable with `chmod +x`. The binaries are not signed, so your system may warn you about them.
 
-Or, with the Go version in [go.mod](go.mod) or later, install the command:
+Or, with the Go version in [go.mod][H8r] or later, install the command:
 
 ```sh
 go install github.com/jwarner112/koreograf/cmd/koreograf@latest
@@ -82,7 +82,7 @@ koreograf -o out.svg steps.kgf
 
 It reads standard input if you name no file, and `koreograf -version` says which release and commit it is. `koreograf licenses` lists the licenses of everything in it, and `koreograf licenses -show golang` prints one in full.
 
-**As WebAssembly**, the `.wasm` file in a release runs in any WASI runtime, such as [wasmtime](https://wasmtime.dev):
+**As WebAssembly**, the `.wasm` file in a release runs in any WASI runtime, such as [wasmtime][My6]:
 
 ```sh
 wasmtime koreograf-wasip1-wasm.wasm < steps.kgf > out.svg
@@ -106,7 +106,7 @@ a.Swap(0, 1)
 koreograf.Main(rec) // adds the -o and -check flags
 ```
 
-A recorded run can check steps that you wrote by hand, to test your understanding of an algorithm: it reports the first step where you differ. [Recording Go code](docs/recording.md) explains both. Only the `algorithm` mode can be recorded so far.
+A recorded run can check steps that you wrote by hand, to test your understanding of an algorithm: it reports the first step where you differ. [Recording Go code][Q2k] explains both. Only the `algorithm` mode can be recorded so far.
 
 -->
 
@@ -125,13 +125,13 @@ The playground can also share a link that opens with your steps.
 
 | Read | For |
 |---|---|
-| [The website](https://jwarner112.github.io/koreograf/) | the tutorials, cheat sheet and playground, with controls on every drawing |
-| [Cheat sheet](docs/guide/cheat-sheet.md) | every action, beside what it draws |
-| [Recording Go code](docs/recording.md) | the Go API, and checking steps against an algorithm. An early alpha, not intended for use |
-| [Grammar](grammar) | the exact syntax of the notation |
-| [Developing koreograf](docs/development.md) | building, testing, and how the code fits together |
-| [Design notes](docs/design.md) | why things are the way they are |
-| [Progress](docs/progress.md) | what is done, what is left, and known limits |
+| [The website][u12] | the tutorials, cheat sheet and playground, with controls on every drawing |
+| [Cheat sheet][31r] | every action, beside what it draws |
+| [Recording Go code][Q2k] | the Go API, and checking steps against an algorithm. An early alpha, not intended for use |
+| [Grammar][u1o] | the exact syntax of the notation |
+| [Developing koreograf][vf6] | building, testing, and how the code fits together |
+| [Design notes][cJ7] | why things are the way they are |
+| [Progress][K3N] | what is done, what is left, and known limits |
 
 ## License
 
@@ -139,7 +139,7 @@ Copyright (C) 2026 Jessie Warner
 
 koreograf is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
-It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE][y3s] for the full text.
 
 ### In short
 
@@ -166,3 +166,34 @@ This applies to SVGs generated by koreograf or by a modified version of it. It d
 As an additional permission under section 7 of the GNU General Public License, version 3, you may combine koreograf with a program that uses its Go API to record that program's own algorithms, and convey the resulting work under terms of your choice. koreograf itself, including any changes you make to it, remains under the GPL: you must still provide its source as the GPL requires.
 
 This does not apply to a program that lets its users make drawings from koreograf's notation, or from algorithms or descriptions that they supply. Such a program remains under the GPL as a whole. The flags that `koreograf.Main` adds do not count as this. If you modify koreograf, you may extend this exception to your version, but you do not have to.
+
+<!-- Links -->
+
+[M9X]: https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_animation_with_SMIL
+[7d9]: #what-it-draws
+[t1h]: #try-it
+[12o]: #write-a-drawing
+[to4]: #run-it-yourself
+[7fs]: #record-go-code
+[3YU]: #share-a-drawing
+[4go]: #documentation
+[J1x]: #license
+[5my]: https://jwarner112.github.io/koreograf/examples.html
+[k7a]: examples
+[13m]: https://jwarner112.github.io/koreograf/playground.html
+[N57]: .claude/skills/koreograf/SKILL.md
+[gU5]: docs/guide/draw-an-algorithm.md
+[Rx5]: docs/guide/draw-a-system-diagram.md
+[4ei]: docs/guide/draw-a-flowchart.md
+[31r]: docs/guide/cheat-sheet.md
+[n1k]: docs/guide/cheat-sheet.md#documents
+[v5E]: https://github.com/jwarner112/koreograf/releases
+[H8r]: go.mod
+[My6]: https://wasmtime.dev
+[Q2k]: docs/recording.md
+[u12]: https://jwarner112.github.io/koreograf/
+[u1o]: grammar
+[vf6]: docs/development.md
+[cJ7]: docs/design.md
+[K3N]: docs/progress.md
+[y3s]: LICENSE

@@ -11,11 +11,11 @@ You write short notation. koreograf arranges and animates it, and gives back one
 2. Write the notation, using the rules below. Use nothing that is not listed here.
 3. Draw it in the playground. If there are errors, fix those lines and draw again.
 4. Look at every step of the result, then show it to the person.
-5. If koreograf itself seems to be at fault, or the person says that the drawing looks wrong, follow [When something is wrong](#when-something-is-wrong).
+5. If koreograf itself seems to be at fault, or the person says that the drawing looks wrong, follow [When something is wrong][s3d].
 
 ## Draw it in the playground
 
-Open <https://jwarner112.github.io/koreograf/playground.html> in a browser that you control and that the person can see. Everything
+Open [the playground][xD1] in a browser that you control and that the person can see. Everything
 runs in that page, and nothing is sent anywhere.
 
 If the editor may hold the person's own steps, read them first, and do not replace them without asking.
@@ -294,7 +294,7 @@ step "Another shape" { remove g{from B to C}; layout g layers from A }
 When someone describes a system out loud, draw a first version early, from what is clear, and say what you left out. When they correct
 it, change only those lines and draw again, so that names and places stay the same. If something important is unclear, ask one short question.
 
-For anything more, every action is shown beside its drawing in the [cheat sheet](https://jwarner112.github.io/koreograf/cheat-sheet.html).
+For anything more, every action is shown beside its drawing in the [cheat sheet][v5M].
 
 ## When something is wrong
 
@@ -316,7 +316,7 @@ If you cannot run JavaScript, try a private window.
 
 | What you see | What it usually is |
 |---|---|
-| Errors with a line and column | A mistake in the notation. Fix it. It is a bug only if a rule here or in the [cheat sheet](https://jwarner112.github.io/koreograf/cheat-sheet.html) says that your notation is right, or if the message points to the wrong place or gives advice that does not work |
+| Errors with a line and column | A mistake in the notation. Fix it. It is a bug only if a rule here or in the [cheat sheet][v5M] says that your notation is right, or if the message points to the wrong place or gives advice that does not work |
 | "koreograf failed on this file: ..." | Always a bug, whatever the notation says |
 | "koreograf could not load" | The connection, or a browser that blocks something. A bug if it still happens after a reload, on a connection that works |
 | "This is too big to draw here" | A limit: drawing took over 5 seconds, or the SVG is over 2 MB. A bug if the notation is small |
@@ -327,7 +327,7 @@ If you cannot run JavaScript, try a private window.
 If the person only says that it looks wrong, ask what they see and in which step. They may just want another arrangement, color or
 caption, which is a change to the notation and not a bug. Then see it for yourself. If you cannot, say so in the report.
 
-Check the [known limits](https://github.com/jwarner112/koreograf/blob/main/docs/progress.md#known-limits) too. Do not report those as bugs.
+Check the [known limits][z1p] too. Do not report those as bugs.
 
 ### 3. Make it as small as you can
 
@@ -391,7 +391,7 @@ Then find out, and write down:
 
 ### 5. Look for the same report
 
-Search the [existing issues](https://github.com/jwarner112/koreograf/issues?q=is%3Aissue), closed ones too, for the error's own words and for the names of
+Search the [existing issues][R1k], closed ones too, for the error's own words and for the names of
 the actions involved. If it is there, add what is new as a comment instead: a smaller example, another browser, or what makes it come and go.
 
 ### 6. Write it
@@ -444,13 +444,13 @@ If not, add what is missing. Draw the notation from the report once more, copied
 
 **The report is public, and anyone can read it.** Take out names, addresses, keys, and anything about the person or their work. Notation often describes a
 private system, so rename its parts, `A` and `B` if possible, and check that the problem still shows. Then show the person the title and the whole text,
-say that it will be public at <https://github.com/jwarner112/koreograf/issues>, and wait for a clear yes. Do not open a link that has the report in it
+say that it will be public in [koreograf's issues][U4r], and wait for a clear yes. Do not open a link that has the report in it
 before that, since opening it already sends the text.
 
 Submit it in the first of these ways that you have:
 
 1. A GitHub tool, or the command line: `gh issue create --repo jwarner112/koreograf --title "..." --body-file report.md`.
-2. The browser, if the person is already signed in to GitHub: open <https://github.com/jwarner112/koreograf/issues/new>, and fill in the title and text. Never
+2. The browser, if the person is already signed in to GitHub: open [a new issue][t3S], and fill in the title and text. Never
    sign in for them or create an account.
 3. Give the person the title and text, with that link, so that they can post it.
 
@@ -460,3 +460,13 @@ Afterwards, give the person the link to the report. If you could not attach the 
 
 Say plainly what is wrong and that it has been reported, if it has. Then work round it: another layout, shorter text, or one step split in two. Use what
 you learned about what makes it come and go. Say what you changed, and do not present a drawing that you know is wrong as if it were right.
+
+<!-- Links -->
+
+[s3d]: #when-something-is-wrong
+[xD1]: https://jwarner112.github.io/koreograf/playground.html
+[v5M]: https://jwarner112.github.io/koreograf/cheat-sheet.html
+[z1p]: https://github.com/jwarner112/koreograf/blob/main/docs/progress.md#known-limits
+[R1k]: https://github.com/jwarner112/koreograf/issues?q=is%3Aissue
+[U4r]: https://github.com/jwarner112/koreograf/issues
+[t3S]: https://github.com/jwarner112/koreograf/issues/new

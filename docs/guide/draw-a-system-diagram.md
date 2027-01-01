@@ -5,7 +5,7 @@ does for it. It takes about 10 minutes, and there is nothing to install.
 
 ## 1. Start with the starter
 
-[Open the playground with the system diagram starter](https://jwarner112.github.io/koreograf/playground.html#system), or press **System diagram** beside "Get started" if
+[Open the playground with the system diagram starter][3en], or press **System diagram** beside "Get started" if
 you are already there. Then press **Draw**.
 
 ```kgf
@@ -231,10 +231,18 @@ step "The database had nothing to do" {
 
 ## Where to go next
 
-- **Look inside other things.** [The cheat sheet](cheat-sheet.md#look-inside) shows an inspector on a database, which can have
+- **Look inside other things.** [The cheat sheet][W6t] shows an inspector on a database, which can have
   properties too.
 - **Draw your own.** Replace the parts with those of a system you know, then tell the story of one request.
 - **Keep it.** Press **Download SVG** to save the drawing. The playground forgets your steps when you
   close it, so press **Share** too, and keep the link: it opens with your steps.
-- **Draw another kind of thing:** [an algorithm](draw-an-algorithm.md) or [a flowchart](draw-a-flowchart.md).
-- **See more:** browse [the system examples](https://jwarner112.github.io/koreograf/examples.html#systems), and open any of them in the playground.
+- **Draw another kind of thing:** [an algorithm][r8Y] or [a flowchart][N5g].
+- **See more:** browse [the system examples][8eZ], and open any of them in the playground.
+
+<!-- Links -->
+
+[3en]: https://jwarner112.github.io/koreograf/playground.html#system
+[W6t]: cheat-sheet.md#look-inside
+[r8Y]: draw-an-algorithm.md
+[N5g]: draw-a-flowchart.md
+[8eZ]: https://jwarner112.github.io/koreograf/examples.html#systems

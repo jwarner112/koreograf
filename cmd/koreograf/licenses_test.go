@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -49,6 +50,9 @@ func TestLicensesShow(t *testing.T) {
 	if !ok || !strings.Contains(notice, "### Exception for generated SVGs") || !strings.Contains(notice, "### Exception for programs that record algorithms") {
 		t.Fatal("the README's last section should be its license, with both exceptions")
 	}
+	// The README's links would mean nothing in plain text.
+	notice, _, _ = strings.Cut(notice, "\n<!-- Links -->\n")
+	notice = regexp.MustCompile(`\[([^\]]*)\]\[\w{3}\]`).ReplaceAllString(notice, "$1")
 	const svgHeading = "### Exception for generated SVGs\n"
 	_, svgs, _ := strings.Cut(notice, svgHeading)
 	svgs, _, _ = strings.Cut(svgs, "\n###")

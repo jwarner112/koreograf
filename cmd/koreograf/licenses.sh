@@ -5,9 +5,10 @@ set -e
 cd "$(dirname "$0")/../.."
 out=cmd/koreograf/licenses
 mkdir -p "$out"
-# The exceptions to the GPL are only in the README, where they are its last section.
+# The exceptions to the GPL are only in the README, where they are its last section. Plain text has no links, so this leaves out
+# their IDs, and their addresses at the end.
 {
-	sed '1,/^## License$/d' README.md | sed '1{/^$/d;}'
+	sed -e '1,/^## License$/d' -e '/^<!-- Links -->$/,$d' README.md | sed -e '1{/^$/d;}' -e '${/^$/d;}' -e 's/\[\([^]]*\)\]\[[1-9A-Za-z]\{3\}\]/\1/g'
 	printf '\n---\n\n'
 	cat LICENSE
 } > "$out/koreograf-bin.txt"

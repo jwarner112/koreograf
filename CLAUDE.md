@@ -4,10 +4,10 @@ Compiles a small step notation, or a recorded Go algorithm, into one self-contai
 animated SVG. Its purpose is **explaining how things work, step by step**: algorithms and data structures, and
 whole systems.
 
-Read next: [README.md](README.md) for an overview, [docs/guide/cheat-sheet.md](docs/guide/cheat-sheet.md) for the notation,
-[docs/recording.md](docs/recording.md) for the Go API, [docs/development.md](docs/development.md) for building and browser checks,
-[docs/progress.md](docs/progress.md) for status and what is left, and
-[docs/design.md](docs/design.md) before changing how anything works. The guides for users are in `docs/guide`, which
+Read next: [README.md][9cz] for an overview, [docs/guide/cheat-sheet.md][wJ4] for the notation,
+[docs/recording.md][n5e] for the Go API, [docs/development.md][2VQ] for building and browser checks,
+[docs/progress.md][gW2] for status and what is left, and
+[docs/design.md][zE1] before changing how anything works. The guides for users are in `docs/guide`, which
 `.github/workflows/pages.yml` publishes to GitHub Pages. `TestGuides` checks that their `kgf` blocks, and those of the
 README, match their drawings. The README stays short: details of the notation go in the cheat sheet, and of the Go API in `docs/recording.md`.
 `.github/workflows/binaries.yml` compiles the command, with the release and the commit as its version.
@@ -20,6 +20,7 @@ README, match their drawings. The README stays short: details of the notation go
 - The notation is only for creating SVGs. Do not turn it into a programming language: no loops, conditions or variables.
 - The recorder is for writing the real algorithm in Go. The checker compares hand-written steps with a recorded run.
 - Graph layouts are the animator's choice per graph. No Graphviz.
+- **No inline links in Markdown.** Write `[words][4kT]`, and put the address at the bottom of the file under `<!-- Links -->`, as `[4kT]: address`. Each has an ID of three random base58 digits. See "Writing Markdown" in `docs/development.md`.
 
 ## Commands
 
@@ -82,3 +83,12 @@ A file holds one or more documents, separated by `---`. Every document starts wi
 - A path that animates must keep the same commands. All list, tree and graph edges are a single cubic curve for this reason.
 - An error that an earlier mistake could cause goes through `unless` in `parse.go`, or one mistake is reported many times.
 - An element's text never changes. Writing a value replaces the element, which is what makes copies slide.
+
+<!-- Links -->
+
+[9cz]: README.md
+[wJ4]: docs/guide/cheat-sheet.md
+[n5e]: docs/recording.md
+[2VQ]: docs/development.md
+[gW2]: docs/progress.md
+[zE1]: docs/design.md

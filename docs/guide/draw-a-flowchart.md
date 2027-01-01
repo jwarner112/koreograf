@@ -5,7 +5,7 @@ is nothing to install.
 
 ## 1. Start with the starter
 
-[Open the playground with the flowchart starter](https://jwarner112.github.io/koreograf/playground.html#flowchart), or press **Flowchart** beside "Get started" if
+[Open the playground with the flowchart starter][9CQ], or press **Flowchart** beside "Get started" if
 you are already there. Then press **Draw**.
 
 ```kgf
@@ -136,10 +136,19 @@ To write short actions on one line, put `;` between them, as in the last step.
 
 ## Where to go next
 
-- **Use other shapes.** [The cheat sheet](cheat-sheet.md#boxes-and-lines) also has `input` and `output`, and shows how
-  [several answers can share a line](cheat-sheet.md#share-a-line).
+- **Use other shapes.** [The cheat sheet][4pH] also has `input` and `output`, and shows how
+  [several answers can share a line][u2a].
 - **Draw your own.** Pick a decision you make often, and follow one way through it.
 - **Keep it.** Press **Download SVG** to save the drawing. The playground forgets your steps when you
   close it, so press **Share** too, and keep the link: it opens with your steps.
-- **Draw another kind of thing:** [an algorithm](draw-an-algorithm.md) or [a system diagram](draw-a-system-diagram.md).
-- **See more:** browse [the flowchart examples](https://jwarner112.github.io/koreograf/examples.html#flowcharts), and open any of them in the playground.
+- **Draw another kind of thing:** [an algorithm][D7o] or [a system diagram][H8r].
+- **See more:** browse [the flowchart examples][y6E], and open any of them in the playground.
+
+<!-- Links -->
+
+[9CQ]: https://jwarner112.github.io/koreograf/playground.html#flowchart
+[4pH]: cheat-sheet.md#boxes-and-lines
+[u2a]: cheat-sheet.md#share-a-line
+[D7o]: draw-an-algorithm.md
+[H8r]: draw-a-system-diagram.md
+[y6E]: https://jwarner112.github.io/koreograf/examples.html#flowcharts

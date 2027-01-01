@@ -1,9 +1,8 @@
 # koreograf
 
-![koreograf: make your charts dance. Dashed arrows flow from a square to a cylinder to a lightbulb, and letters of the name wiggle.](docs/guide/preview.svg)
+![koreograf: make your charts dance. Dashed arrows flow from a square to a cylinder to a lightbulb, and letters of the name wiggle.](docs/guide/intro.svg)
 
-koreograf turns a short list of steps into an animated drawing that explains how something works. You write what happens, and it does
-the arranging and animating. Each drawing is one self-contained SVG file.
+koreograf turns a short list of steps into an animated drawing that explains how something works. You write what happens, and it does the arranging and animating. Each drawing is one self-contained SVG file.
 
 The name means "choreographer" in several languages, from the Greek for "dance-writing".
 
@@ -38,11 +37,9 @@ There are more on [the website](https://jwarner112.github.io/koreograf/examples.
 
 ## Try it
 
-**[Open the playground](https://jwarner112.github.io/koreograf/playground.html)**: type steps, and see them drawn. There is nothing to
-install, and nothing you type is sent anywhere.
+**[Open the playground](https://jwarner112.github.io/koreograf/playground.html)**: type steps, and see them drawn. There is nothing to install, and nothing you type is sent anywhere.
 
-**With an AI**: if it can use a browser, give it [the koreograf skill](.claude/skills/koreograf/SKILL.md), then describe what you want to
-show. Claude Code finds the skill by itself in this repository.
+**With an AI**: if it can use a browser, give it [the koreograf skill](.claude/skills/koreograf/SKILL.md), then describe what you want to show. Claude Code finds the skill by itself in this repository.
 
 ## Write a drawing
 
@@ -65,15 +62,11 @@ step "Swap them" {
 
 ![The 5 and the 2 light up, then trade places, so the row reads 2, 5, 8, 1.](docs/guide/draw-an-algorithm/1-starter.svg)
 
-To learn the rest, follow a tutorial, for [an algorithm](docs/guide/draw-an-algorithm.md),
-[a system diagram](docs/guide/draw-a-system-diagram.md) or [a flowchart](docs/guide/draw-a-flowchart.md). To look something up, use
-[the cheat sheet](docs/guide/cheat-sheet.md), which has every action. One file can also hold
-[several drawings](docs/guide/cheat-sheet.md#documents), which play one after another.
+To learn the rest, follow a tutorial, for [an algorithm](docs/guide/draw-an-algorithm.md), [a system diagram](docs/guide/draw-a-system-diagram.md) or [a flowchart](docs/guide/draw-a-flowchart.md). To look something up, use [the cheat sheet](docs/guide/cheat-sheet.md), which has every action. One file can also hold [several drawings](docs/guide/cheat-sheet.md#documents), which play one after another.
 
 ## Run it yourself
 
-Download the file for your system from [the releases](https://github.com/jwarner112/koreograf/releases). On macOS and Linux, make it
-executable with `chmod +x`. The binaries are not signed, so your system may warn you about them.
+Download the file for your system from [the releases](https://github.com/jwarner112/koreograf/releases). On macOS and Linux, make it executable with `chmod +x`. The binaries are not signed, so your system may warn you about them.
 
 Or, with the Go version in [go.mod](go.mod) or later, install the command:
 
@@ -87,8 +80,7 @@ Then save your steps in a file, and draw them:
 koreograf -o out.svg steps.kgf
 ```
 
-It reads standard input if you name no file, and `koreograf -version` says which release and commit it is.
-`koreograf licenses` lists the licenses of everything in it, and `koreograf licenses -show golang` prints one in full.
+It reads standard input if you name no file, and `koreograf -version` says which release and commit it is. `koreograf licenses` lists the licenses of everything in it, and `koreograf licenses -show golang` prints one in full.
 
 **As WebAssembly**, the `.wasm` file in a release runs in any WASI runtime, such as [wasmtime](https://wasmtime.dev):
 
@@ -114,8 +106,7 @@ a.Swap(0, 1)
 koreograf.Main(rec) // adds the -o and -check flags
 ```
 
-A recorded run can check steps that you wrote by hand, to test your understanding of an algorithm: it reports the first step where you
-differ. [Recording Go code](docs/recording.md) explains both. Only the `algorithm` mode can be recorded so far.
+A recorded run can check steps that you wrote by hand, to test your understanding of an algorithm: it reports the first step where you differ. [Recording Go code](docs/recording.md) explains both. Only the `algorithm` mode can be recorded so far.
 
 -->
 
@@ -146,18 +137,13 @@ The playground can also share a link that opens with your steps.
 
 Copyright (C) 2026 Jessie Warner
 
-koreograf is free software: you can redistribute it and/or modify it under the terms of the
-GNU General Public License as published by the Free Software Foundation, either version 3 of the
-License, or (at your option) any later version.
+koreograf is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
-It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
-implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for
-the full text.
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
 
 ### In short
 
-If your program contains koreograf, such as by importing the Go package, ask whose algorithms it draws. If they are its own, it can have
-any license. If they come from its users, it is under the GPL. A program that only runs the `koreograf` command does not contain it.
+If your program contains koreograf, such as by importing the Go package, ask whose algorithms it draws. If they are its own, it can have any license. If they come from its users, it is under the GPL. A program that only runs the `koreograf` command does not contain it.
 
 | What you do | The license |
 |---|---|
@@ -171,20 +157,12 @@ This is only a summary. The terms are the GPL and the two exceptions below.
 
 ### Exception for generated SVGs
 
-Every SVG that koreograf generates contains parts of koreograf itself, such as `player.js` and `style.css`.
-As an additional permission under section 7 of the GNU General Public License, version 3, you may
-copy, modify and distribute those parts as included in a generated SVG, under terms of your choice.
+Every SVG that koreograf generates contains parts of koreograf itself, such as `player.js` and `style.css`. As an additional permission under section 7 of the GNU General Public License, version 3, you may copy, modify and distribute those parts as included in a generated SVG, under terms of your choice.
 
-This applies to SVGs generated by koreograf or by a modified version of it. It does not apply if you use those
-parts in a program that generates animations; that remains under the GPL. If you modify koreograf, you may
-extend this exception to your version, but you do not have to.
+This applies to SVGs generated by koreograf or by a modified version of it. It does not apply if you use those parts in a program that generates animations; that remains under the GPL. If you modify koreograf, you may extend this exception to your version, but you do not have to.
 
 ### Exception for programs that record algorithms
 
-As an additional permission under section 7 of the GNU General Public License, version 3, you may combine koreograf with a
-program that uses its Go API to record that program's own algorithms, and convey the resulting work under terms of your choice.
-koreograf itself, including any changes you make to it, remains under the GPL: you must still provide its source as the GPL requires.
+As an additional permission under section 7 of the GNU General Public License, version 3, you may combine koreograf with a program that uses its Go API to record that program's own algorithms, and convey the resulting work under terms of your choice. koreograf itself, including any changes you make to it, remains under the GPL: you must still provide its source as the GPL requires.
 
-This does not apply to a program that lets its users make drawings from koreograf's notation, or from algorithms or
-descriptions that they supply. Such a program remains under the GPL as a whole. The flags that `koreograf.Main` adds do not count as
-this. If you modify koreograf, you may extend this exception to your version, but you do not have to.
+This does not apply to a program that lets its users make drawings from koreograf's notation, or from algorithms or descriptions that they supply. Such a program remains under the GPL as a whole. The flags that `koreograf.Main` adds do not count as this. If you modify koreograf, you may extend this exception to your version, but you do not have to.

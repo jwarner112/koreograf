@@ -40,7 +40,7 @@ func TestGuides(t *testing.T) {
 			if _, err := os.Stat(drawing + ".svg"); err != nil {
 				t.Errorf("%s: %v; run examples/build.sh", f, err)
 			}
-			if drawing == filepath.Join("docs", "guide", "preview") { // the README's intro, the only one made by hand
+			if drawing == filepath.Join("docs", "guide", "intro") { // the README's intro, the only one made by hand
 				svg, err := os.ReadFile(drawing + ".svg")
 				if err != nil {
 					t.Fatal(err)

@@ -38,6 +38,7 @@ Chat apps and social sites show a title, description and picture for links to th
 `docs/guide/_layouts/default.html`. A guide's description is in `docs/guide/_config.yml`, and an `.html` page's in its front matter.
 A page without one gets the site's. Every page shares `docs/guide/preview.png`, a PNG because previews cannot show an SVG.
 It is made by hand, at 1200 by 630 pixels. Some apps crop it to a square, so everything in it is within the middle 630.
+`preview.svg` is a moving version of it for the README, also written by hand. Change them together.
 
 ## What GitHub builds
 

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">
+  <title>koreograf: make your charts dance</title>
+  <!-- A moving version of preview.png, written by hand. It loops every 10 seconds. The dashes repeat every second, so they loop with it. -->
+  <rect width="1200" height="630" fill="#eef2ff"/>
+  <g transform="translate(0 25)">
+    <g fill="none" stroke="#667085" stroke-width="5" stroke-dasharray="11 9">
+      <path d="M452 201Q482 145 538.5 124.5"/>
+      <path d="M644 112Q712 130 725 173.7"/>
+      <animate attributeName="stroke-dashoffset" dur="1s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" values="20;0" keySplines="0 0 1 1"/>
+    </g>
+    <g fill="#667085">
+      <path transform="translate(553.5 119) rotate(-20)" d="M0 0l-20-11v22z"/>
+      <path transform="translate(729.5 189) rotate(73.5)" d="M0 0l-20-11v22z"/>
+    </g>
+    <g fill="#fff" stroke="#444ce7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="388" y="201" width="88" height="88" rx="10"/>
+      <path d="M556 71v68c0 10 20 18 44 18s44-8 44-18v-68"/>
+      <ellipse cx="600" cy="71" rx="44" ry="18"/>
+      <g transform="translate(745 245)">
+        <path d="M-17 34v-6c0-14-25-20-25-44a42 42 0 1 1 84 0c0 24-25 30-25 44v6z"/>
+        <path d="M-13-12L0 2L13-12M0 2V32M-14 46H14M-7 57H7" fill="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- Each letter has its own place, so that one can turn by itself. -->
+  <g font-family="system-ui, sans-serif" font-size="104" font-weight="700" text-anchor="middle" fill="#444ce7">
+    <text x="412.2" y="440">k
+      <animateTransform attributeName="transform" type="rotate" dur="10s" repeatCount="indefinite" calcMode="spline"
+        keyTimes="0;0.2;0.215;0.23;0.245;0.26;0.275;0.29;1"
+        values="0 412.2 405;0 412.2 405;-13 412.2 405;13 412.2 405;-13 412.2 405;13 412.2 405;-8 412.2 405;0 412.2 405;0 412.2 405"
+        keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1"/></text>
+    <text x="464.4" y="440">o</text>
+    <text x="510.1" y="440">r</text>
+    <text x="553.1" y="440">e</text>
+    <text x="608.8" y="440">o</text>
+    <text x="666.4" y="440">g
+      <animateTransform attributeName="transform" type="rotate" dur="10s" repeatCount="indefinite" calcMode="spline"
+        keyTimes="0;0.4;0.415;0.43;0.445;0.46;0.475;0.49;1"
+        values="0 666.4 405;0 666.4 405;-13 666.4 405;13 666.4 405;-13 666.4 405;13 666.4 405;-8 666.4 405;0 666.4 405;0 666.4 405"
+        keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1"/></text>
+    <text x="713.2" y="440">r</text>
+    <text x="756.3" y="440">a</text>
+    <text x="800.3" y="440">f
+      <animateTransform attributeName="transform" type="rotate" dur="10s" repeatCount="indefinite" calcMode="spline"
+        keyTimes="0;0.5;0.515;0.53;0.545;0.56;0.575;0.59;1"
+        values="0 800.3 405;0 800.3 405;-13 800.3 405;13 800.3 405;-13 800.3 405;13 800.3 405;-8 800.3 405;0 800.3 405;0 800.3 405"
+        keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1"/></text>
+  </g>
+  <text x="600" y="515" font-family="system-ui, sans-serif" font-size="40" text-anchor="middle" fill="#1f2430">make your charts dance</text>
+</svg>

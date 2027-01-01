@@ -1,5 +1,7 @@
 # koreograf
 
+![koreograf: make your charts dance. Dashed arrows flow from a square to a cylinder to a lightbulb, and letters of the name wiggle.](docs/guide/preview.svg)
+
 koreograf turns a short list of steps into an animated drawing that explains how something works. You write what happens, and it does
 the arranging and animating. Each drawing is one self-contained SVG file.
 

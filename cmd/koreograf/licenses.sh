@@ -13,4 +13,5 @@ mkdir -p "$out"
 } > "$out/koreograf-bin.txt"
 sed -n '/^### Exception for generated SVGs$/,/^### Exception for programs/p' README.md | sed '$d' | sed '$d' > "$out/generated-svgs.txt"
 cat "$(go env GOROOT)/LICENSE" > "$out/golang.txt"
+go mod download github.com/urfave/cli/v3 # or it has no folder yet on a new machine, such as GitHub's
 cat "$(go list -m -f '{{.Dir}}' github.com/urfave/cli/v3)/LICENSE" > "$out/urfave-cli.txt"

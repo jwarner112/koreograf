@@ -17,4 +17,5 @@ In "Logged in": terminal
 Check -> In: "yes"
 
 step "The API checks the password" { visit Check }
+
 step "It is right, so they are in" { visit In }

@@ -3,6 +3,7 @@ system
 API: service
 Mail: queue
 Log: database
+
 API -> Mail
 API -> Log
 

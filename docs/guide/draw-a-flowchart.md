@@ -24,7 +24,9 @@ Plugged -> Bulb: "yes"
 
 # Each step has a caption, then the box to visit
 step "The lamp does not work" { visit Start }
+
 step "Is it plugged in?" { visit Plugged }
+
 step "No, so plug it in" { visit Plug }
 ```
 
@@ -119,12 +121,19 @@ Works -> Plugged: "no"
 
 # Each step has a caption, then the box to visit
 step "The lamp does not work" { visit Start }
+
 step "Is it plugged in?" { visit Plugged }
+
 step "No, so plug it in" { visit Plug }
+
 step "Does it work now?" { visit Works }
+
 step "Still dark, so start again" { visit Plugged }
+
 step "It is plugged in, so change the bulb" { visit Bulb }
+
 step "Does it work this time?" { visit Works }
+
 step "Yes" { visit Done; mark Done }
 ```
 

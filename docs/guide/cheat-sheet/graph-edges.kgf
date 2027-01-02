@@ -1,6 +1,11 @@
 algorithm
 
-g: graph = {A-B, B-C, D}
+g: graph = {
+  A-B,
+  B-C,
+  D,
+}
 
 step "Add" { new g{C-D} }
+
 step "Remove" { remove g{from A to B} }

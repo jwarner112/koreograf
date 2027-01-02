@@ -5,5 +5,7 @@ l: list = {n3: 3, n7: 7, n9: 9}
 step "Go around 7" {
   set l{n3}.next = l{n9}
 }
+
 step "Remove it" { remove l{n7} }
+
 step "Close the gap" { tidy l }

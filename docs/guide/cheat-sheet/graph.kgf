@@ -1,13 +1,18 @@
 algorithm
 
-g: graph = {A-B: 4, B->C: 1}
+g: graph = {
+   A-B: 4,
+  B->C: 1,
+}
 
 step "Follow an edge" {
   highlight g{from A to B}, g{B}
 }
+
 step "Label a node" {
   set g{B} = 4
 }
+
 step "New weight" {
   set g{from A to B} = 3
 }

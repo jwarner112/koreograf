@@ -2,14 +2,17 @@ system
 
 API: service
 DB: database
+
 API -> DB
 
 step "The database fails" {
   mark DB red
 }
+
 step "So does the line to it" {
   mark from API to DB red
 }
+
 step "Fixed" {
   unmark DB, from API to DB
 }

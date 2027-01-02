@@ -14,21 +14,26 @@ mid: pointer at a[3]
 hi: pointer at a[6]
 
 step "7 is in the middle" { highlight a[0..6] }
+
 step "7 is smaller than 9: search the right half" {
   point lo at a[4]
   highlight a[4..6]
 }
+
 step "12 is in the middle" {
   point mid at a[5]
   highlight a[4..6]
 }
+
 step "12 is larger than 9: search the left half" {
   point hi at a[4]
   highlight a[4]
 }
+
 step "9 is in the middle" {
   point mid at a[4]
   highlight a[4]
 }
+
 step "Found it" { mark a[4] }
 ```

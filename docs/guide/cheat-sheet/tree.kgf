@@ -3,10 +3,13 @@ algorithm
 t: tree = {n8: 8, n3: 3, n10: 10}
 
 step "New node" { new t{n6} = 6 }
+
 step "Link it" {
   set t{n3}.right = t{n6}
 }
+
 step "Unlink 10" {
   set t{n8}.right = _
 }
+
 step "Remove it" { remove t{n10} }

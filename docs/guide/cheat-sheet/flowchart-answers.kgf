@@ -3,6 +3,7 @@ flowchart
 Ask "Is it done?": decision
 Ship "Ship it": terminal
 Fix "Work on it": process
+
 Ask -> Ship: "yes"
 Ask -> Fix: "no"
 Ask -> Fix: "maybe"
@@ -10,7 +11,11 @@ Ask -> Ask: "no reply"
 Fix -> Ask
 
 step "Ask" { visit Ask }
+
 step "Ask again" { visit Ask }
+
 step "Not sure" { visit Fix: "maybe" }
+
 step "Ask once more" { visit Ask }
+
 step "It is done" { visit Ship }

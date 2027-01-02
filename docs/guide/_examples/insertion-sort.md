@@ -26,6 +26,7 @@ step "Next: insert 8" {
 }
 
 step "Is 8 smaller than 5? No, leave it" { highlight a[1], a[2] }
+
 step "Next: insert 1" { point i at a[3]; point j at a[3] }
 
 step "1 is smaller than 8: swap" {

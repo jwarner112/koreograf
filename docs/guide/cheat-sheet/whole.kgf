@@ -1,8 +1,14 @@
 algorithm
 
 a: array = [5, 2, 8]
-g: graph = {A-B, B-C}
+
+g: graph = {
+  A-B,
+  B-C,
+}
 
 step "All of both" { mark a; mark g blue }
+
 step "One structure" { unmark g }
+
 step "Whatever is left" { unmark }

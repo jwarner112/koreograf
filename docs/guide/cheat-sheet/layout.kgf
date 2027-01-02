@@ -1,6 +1,11 @@
 algorithm
 
-g: graph = {A-B, A-C, B-D, C-D}
+g: graph = {
+  A-B,
+  A-C,
+  B-D,
+  C-D,
+}
 
 step "By distance from A" {
   layout g layers from A

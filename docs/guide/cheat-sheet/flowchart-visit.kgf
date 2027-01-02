@@ -3,15 +3,18 @@ flowchart
 Start "Ring the bell": terminal
 Home "Anyone in?": decision
 Leave "Leave a note": process
+
 Start -> Home
 Home -> Leave: "no"
 
 step "Begin here" {
   visit Start
 }
+
 step "The line lights up" {
   visit Home
 }
+
 step "The way here stays tinted" {
   visit Leave
 }

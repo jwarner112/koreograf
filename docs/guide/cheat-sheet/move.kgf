@@ -4,6 +4,7 @@ a: array = [5, 2, 8]
 i: pointer at a[0]
 
 step "Next" { point i at a[1] }
+
 step "Past the end" {
   point i at a[3]
 }

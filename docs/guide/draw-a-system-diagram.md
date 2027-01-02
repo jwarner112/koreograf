@@ -21,7 +21,7 @@ Cache: database
 Request "GET /profile": message {
   params { fields: "name, plan" }
   headers {
-    Authorization: "Bearer abc"
+        Authorization: "Bearer abc"
     "Accept-Language": "en"
   }
 }
@@ -33,7 +33,7 @@ Record "1 row": message {
 
 Reply "200 OK": message {
   headers {
-    "Content-Type": "application/json"
+     "Content-Type": "application/json"
     "Cache-Control": "max-age=60"
   }
   body {
@@ -101,8 +101,8 @@ Give the record one more property, so that it reads:
 
 ```kgf
 Record "1 row": message {
-  name: "Ada"
-  plan: "free"
+    name: "Ada"
+    plan: "free"
   visits: 41
 }
 ```
@@ -150,20 +150,20 @@ Cache: database
 Request "GET /profile": message {
   params { fields: "name, plan" }
   headers {
-    Authorization: "Bearer abc"
+        Authorization: "Bearer abc"
     "Accept-Language": "en"
   }
 }
 
 Record "1 row": message {
-  name: "Ada"
-  plan: "free"
+    name: "Ada"
+    plan: "free"
   visits: 41
 }
 
 Reply "200 OK": message {
   headers {
-    "Content-Type": "application/json"
+     "Content-Type": "application/json"
     "Cache-Control": "max-age=60"
   }
   body {

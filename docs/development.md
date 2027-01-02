@@ -23,6 +23,8 @@ sh build.sh                      # draws everything again, builds the playground
 go vet ./... && go test ./...    # quicker, while working
 ```
 
+`build.sh` fails if a `.kgf` file is not in [the one style][sG7]. It names the files, and `koreograf format` fixes them.
+
 Finish every change with `build.sh`: the SVGs are generated, and committed with what they are drawn from.
 
 ## The Examples page
@@ -154,3 +156,4 @@ Drawings move with [SMIL][4kT], and [the cheat sheet][m7Q] has every action.
 [bh4]: ../.github/workflows/binaries.yml
 [B6T]: https://github.com/jwarner112/koreograf/releases
 [2jz]: ../grammar
+[sG7]: guide/style-guide.md

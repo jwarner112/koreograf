@@ -2,11 +2,13 @@ system
 
 API: service
 DB: database
+
 API <-> DB
 
 step "Ask" {
   send "SELECT" from API to DB
 }
+
 step "Reply" {
   send "3 rows" from DB to API
 }

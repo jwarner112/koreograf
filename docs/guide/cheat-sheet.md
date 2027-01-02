@@ -69,7 +69,8 @@ a: array = [5, 2, 8]
 step "Look at two cells" {
   highlight a[0], a[1]
 }
-step "The highlight is gone" { }
+
+step "The highlight is gone" {}
 ```
 
 ![The 5 and the 2 light up for one step, then go back to normal.](cheat-sheet/highlight.svg)
@@ -86,9 +87,11 @@ algorithm
 a: array = [5, 2, 8]
 
 step "Mark the 5" { mark a[0] }
+
 step "Still marked" {
   highlight a[2]
 }
+
 step "Unmark it" { unmark a[0] }
 ```
 
@@ -109,9 +112,11 @@ a: array = [5, 2, 8, 1]
 mark a[0] blue
 
 step "Red" { mark a[1], a[2] red }
+
 step "A new color" {
   mark a[1] purple
 }
+
 step "Unmark both" {
   unmark a[1], a[2]
 }
@@ -132,10 +137,16 @@ step.
 algorithm
 
 a: array = [5, 2, 8]
-g: graph = {A-B, B-C}
+
+g: graph = {
+  A-B,
+  B-C,
+}
 
 step "All of both" { mark a; mark g blue }
+
 step "One structure" { unmark g }
+
 step "Whatever is left" { unmark }
 ```
 
@@ -207,6 +218,7 @@ a: array = [5, 2, 8]
 i: pointer at a[0]
 
 step "Next" { point i at a[1] }
+
 step "Past the end" {
   point i at a[3]
 }
@@ -233,6 +245,7 @@ a: array = [1, 3, 4, 7, 9]
 step "Cells 1 to 3" {
   highlight a[1..3]
 }
+
 step "The last two" {
   mark a[3..4] red
 }
@@ -255,6 +268,7 @@ algorithm
 t: array = [_, 6, 11]
 
 step "Fill one" { set t[0] = 4 }
+
 step "Empty one" { set t[1] = _ }
 ```
 
@@ -277,6 +291,7 @@ m: matrix = [[1, 2], [3, 4]]
 step "Row 0, column 1" {
   highlight m[0][1]
 }
+
 step "Copy it down" {
   set m[1][1] = m[0][1]
 }
@@ -299,9 +314,11 @@ algorithm
 m: matrix = [[1, 2, 3], [4, 5, 6]]
 
 step "Row 0" { highlight m[0][0..2] }
+
 step "Column 1" {
   highlight m[0..1][1]
 }
+
 step "A block" {
   mark m[0..1][1..2] blue
 }
@@ -323,7 +340,9 @@ algorithm
 s: stack = [1, 2]
 
 step "Push" { push s 3 }
+
 step "Look" { highlight s[top] }
+
 step "Pop" { pop s }
 ```
 
@@ -343,6 +362,7 @@ algorithm
 q: queue = [1, 2]
 
 step "Join the back" { push q 3 }
+
 step "Leave the front" { pop q }
 ```
 
@@ -363,6 +383,7 @@ algorithm
 q: queue = [1, 2, 4]
 
 step "Insert" { insert q[2] 3 }
+
 step "Remove" { remove q[1] }
 ```
 
@@ -382,9 +403,11 @@ algorithm
 h: heap = [1, 3, 2]
 
 step "Add at the end" { push h 4 }
+
 step "Swap the ends" {
   swap h[0], h[last]
 }
+
 step "Drop the last" { pop h }
 ```
 
@@ -406,10 +429,12 @@ algorithm
 l: list = {n3: 3, n9: 9}
 
 step "New node" { new l{n7} = 7 }
+
 step "Link it in" {
   set l{n7}.next = l{n9}
   set l{n3}.next = l{n7}
 }
+
 step "Line them up" { tidy l }
 ```
 
@@ -432,7 +457,9 @@ l: list = {n3: 3, n7: 7, n9: 9}
 step "Go around 7" {
   set l{n3}.next = l{n9}
 }
+
 step "Remove it" { remove l{n7} }
+
 step "Close the gap" { tidy l }
 ```
 
@@ -452,12 +479,15 @@ algorithm
 t: tree = {n8: 8, n3: 3, n10: 10}
 
 step "New node" { new t{n6} = 6 }
+
 step "Link it" {
   set t{n3}.right = t{n6}
 }
+
 step "Unlink 10" {
   set t{n8}.right = _
 }
+
 step "Remove it" { remove t{n10} }
 ```
 
@@ -478,7 +508,9 @@ l "Orders": list = {a "oldest": 3, b: 7}
 next "up next": pointer at l{a}
 
 step "Add" { new l{c "newest"} = 9 }
+
 step "Link it in" { set l{b}.next = l{c} }
+
 step "Serve 3" { point next at l{b} }
 ```
 
@@ -506,6 +538,7 @@ h: hash[3] = [0: {6}, 1: {4}]
 step "7 mod 3 = 1" {
   highlight h[1]
 }
+
 step "Put 7 at the front" {
   new h{7}
   set h{7}.next = h{4}
@@ -532,9 +565,11 @@ ages: hash[3] = [0: {ann: 41}, 2: {bob: 7}]
 step "Ann has a birthday" {
   set ages{ann} = 42
 }
+
 step "Bob is as old as Ann" {
   set ages{bob} = ages{ann}
 }
+
 step "Look at Bob" { mark ages{bob} }
 ```
 
@@ -554,14 +589,19 @@ is the same as its value shows only the keys, as in the drawing before this one.
 ```kgf
 algorithm
 
-g: graph = {A-B: 4, B->C: 1}
+g: graph = {
+   A-B: 4,
+  B->C: 1,
+}
 
 step "Follow an edge" {
   highlight g{from A to B}, g{B}
 }
+
 step "Label a node" {
   set g{B} = 4
 }
+
 step "New weight" {
   set g{from A to B} = 3
 }
@@ -581,9 +621,14 @@ dotted or moving][3sd], but only a system has lines that go both ways.
 ```kgf
 algorithm
 
-g: graph = {A-B, B-C, D}
+g: graph = {
+  A-B,
+  B-C,
+  D,
+}
 
 step "Add" { new g{C-D} }
+
 step "Remove" { remove g{from A to B} }
 ```
 
@@ -602,13 +647,15 @@ put.
 algorithm
 
 g: graph = {
-  api "Order API", db "Postgres",
-  api->db
+  api "Order API",
+  db "Postgres",
+  api->db,
 }
 
 step "Steps use the name" {
   highlight g{api}
 }
+
 step "A value moves the label up" {
   set g{api} = 3
 }
@@ -625,7 +672,12 @@ step "A value moves the label up" {
 ```kgf
 algorithm
 
-g: graph = {A-B, A-C, B-D, C-D}
+g: graph = {
+  A-B,
+  A-C,
+  B-D,
+  C-D,
+}
 
 step "By distance from A" {
   layout g layers from A
@@ -700,6 +752,7 @@ Feed ..>> API: "prices"
 step "Prices keep coming" {
   highlight from Feed to API
 }
+
 step "They are saved" {
   mark from API to Log blue
 }
@@ -730,11 +783,13 @@ system
 
 API: service
 DB: database
+
 API <-> DB
 
 step "Ask" {
   send "SELECT" from API to DB
 }
+
 step "Reply" {
   send "3 rows" from DB to API
 }
@@ -759,6 +814,7 @@ system
 API: service
 Mail: queue
 Log: database
+
 API -> Mail
 API -> Log
 
@@ -783,14 +839,17 @@ system
 
 API: service
 DB: database
+
 API -> DB
 
 step "The database fails" {
   mark DB red
 }
+
 step "So does the line to it" {
   mark from API to DB red
 }
+
 step "Fixed" {
   unmark DB, from API to DB
 }
@@ -810,28 +869,35 @@ step "Fixed" {
 system
 
 API: service
+
 DB: database {
   rows: 41
 }
+
 Order "INSERT": message {
-  item: "Lamp"
+    item: "Lamp"
   status: "new"
 }
+
 Lens: inspector
+
 API -> DB
 
 step "Look inside a message" {
   send Order from API to DB
   inspect Order via Lens
 }
+
 step "Change it" {
   set Order.status = "saved"
   highlight Order.status
 }
+
 step "Look inside the database" {
   inspect DB via Lens
   set DB.rows = 42
 }
+
 step "Done" {
   close Lens
 }
@@ -858,16 +924,19 @@ system
 
 User: person
 API: service
+
 Request "POST /orders": message {
   headers {
     Accept: "text/html"
-    Token: "abc"
+     Token: "abc"
   }
   body {
     item: "Lamp"
   }
 }
+
 Lens: inspector
+
 User -> API
 
 step "Look at the headers" {
@@ -875,9 +944,11 @@ step "Look at the headers" {
   inspect Request via Lens
   highlight Request.headers
 }
+
 step "Change one" {
   set Request.headers.Token = "hidden"
 }
+
 step "Look at the body" {
   highlight Request.body
 }
@@ -904,23 +975,26 @@ Api1 "API 1": service
 Api2 "API 2": service
 Main "Primary": database
 Copy "Replica": database
+
 Api "APIs": group { Api1, Api2 }
 Data: group { Main, Copy }
 
-Web -> Api1
-Web -> Api2
-Api1 -> Main
-Api2 -> Main
-Main --> Copy
 layout map {
   .    Web  .
   Api1 .    Api2
   .    Main Copy
 }
 
+Web -> Api1
+Web -> Api2
+Api1 -> Main
+Api2 -> Main
+Main --> Copy
+
 step "Either server can answer" {
   send "GET" from Web to Api2
 }
+
 step "Both use one database" {
   send "SELECT" from Api2 to Main
 }
@@ -946,10 +1020,11 @@ system
 User: person
 API: service
 DB: database
-User -> API
-API -> DB
 
 layout map { User API DB }
+
+User -> API
+API -> DB
 
 step "Side by side" {
   send "GET" from User to API
@@ -1009,15 +1084,18 @@ flowchart
 Start "Ring the bell": terminal
 Home "Anyone in?": decision
 Leave "Leave a note": process
+
 Start -> Home
 Home -> Leave: "no"
 
 step "Begin here" {
   visit Start
 }
+
 step "The line lights up" {
   visit Home
 }
+
 step "The way here stays tinted" {
   visit Leave
 }
@@ -1040,14 +1118,19 @@ flowchart
 Try "Try the key": process
 Open "Open?": decision
 Enter "Go in": terminal
+
 Try -> Open
 Open -> Try: "no"
 Open -> Enter: "yes"
 
 step "Try once" { visit Try }
+
 step "It is stuck" { visit Open }
+
 step "So try again" { visit Try }
+
 step "Now it turns" { visit Open }
+
 step "Done" { visit Enter; mark Enter }
 ```
 
@@ -1068,6 +1151,7 @@ flowchart
 Ask "Is it done?": decision
 Ship "Ship it": terminal
 Fix "Work on it": process
+
 Ask -> Ship: "yes"
 Ask -> Fix: "no"
 Ask -> Fix: "maybe"
@@ -1075,9 +1159,13 @@ Ask -> Ask: "no reply"
 Fix -> Ask
 
 step "Ask" { visit Ask }
+
 step "Ask again" { visit Ask }
+
 step "Not sure" { visit Fix: "maybe" }
+
 step "Ask once more" { visit Ask }
+
 step "It is done" { visit Ship }
 ```
 
@@ -1111,13 +1199,19 @@ API <-> Cache
 API <-> DB
 
 scenario "It is in the cache"
+
 step "The API asks the cache" { send "GET 42" from API to Cache }
+
 step "The cache has it" { send "Ann" from Cache to API }
 
 scenario "It is not in the cache"
+
 step "The API asks the cache" { send "GET 42" from API to Cache }
+
 step "The cache has nothing" { send "nothing" from Cache to API }
+
 step "So it asks the database" { send "SELECT" from API to DB }
+
 step "The database always knows" { send "Ann" from DB to API }
 ```
 
@@ -1162,6 +1256,7 @@ In "Logged in": terminal
 Check -> In: "yes"
 
 step "The API checks the password" { visit Check }
+
 step "It is right, so they are in" { visit In }
 ```
 

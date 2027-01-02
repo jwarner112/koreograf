@@ -20,7 +20,7 @@ README, match their drawings. The README stays short: details of the notation go
 - The notation is only for creating SVGs. Do not turn it into a programming language: no loops, conditions or variables.
 - The recorder is for writing the real algorithm in Go. The checker compares hand-written steps with a recorded run.
 - Graph layouts are the animator's choice per graph. No Graphviz.
-- **Notation has one style, which [the style guide][sG7] describes** and `koreograf format` writes. To change the style, agree on it with the user, then change the guide and `format.go` together.
+- **Notation has one style, which [the style guide][sG7] describes** and `koreograf format` writes. `build.sh` fails if a `.kgf` file differs. To change the style, agree on it with the user, then change the guide and `format.go` together.
 - **No inline links in Markdown.** Write `[words][4kT]`, and put the address at the bottom of the file under `<!-- Links -->`, as `[4kT]: address`. Each has an ID of three random base58 digits. See "Writing Markdown" in `docs/development.md`.
 
 ## Commands

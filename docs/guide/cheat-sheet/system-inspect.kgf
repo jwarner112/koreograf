@@ -1,28 +1,35 @@
 system
 
 API: service
+
 DB: database {
   rows: 41
 }
+
 Order "INSERT": message {
-  item: "Lamp"
+    item: "Lamp"
   status: "new"
 }
+
 Lens: inspector
+
 API -> DB
 
 step "Look inside a message" {
   send Order from API to DB
   inspect Order via Lens
 }
+
 step "Change it" {
   set Order.status = "saved"
   highlight Order.status
 }
+
 step "Look inside the database" {
   inspect DB via Lens
   set DB.rows = 42
 }
+
 step "Done" {
   close Lens
 }

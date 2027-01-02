@@ -3,10 +3,11 @@ system
 User: person
 API: service
 DB: database
-User -> API
-API -> DB
 
 layout map { User API DB }
+
+User -> API
+API -> DB
 
 step "Side by side" {
   send "GET" from User to API

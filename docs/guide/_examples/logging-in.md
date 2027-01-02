@@ -25,11 +25,18 @@ Many -> Enter: "no"
 Many -> Locked: "yes"
 
 step "Someone wants to log in" { visit Start }
+
 step "They type a password" { visit Enter }
+
 step "It is wrong" { visit Check }
+
 step "So the attempt is counted" { visit Count }
+
 step "Was that the third?" { visit Many }
+
 step "No, so they may try again" { visit Enter }
+
 step "This time it is right" { visit Check }
+
 step "They are in" { visit In }
 ```

@@ -18,23 +18,28 @@ step "Insert 5, which starts red" {
   mark t{n5} red
   highlight t{n5}
 }
+
 step "Its parent and uncle are red: turn them black" {
   mark t{n10}, t{n30} black
 }
+
 step "Insert 2" {
   new t{n2} = 2
   set t{n5}.left = t{n2}
   mark t{n2} red
   highlight t{n2}
 }
+
 step "Red parent, but no uncle: rotate 10 right" {
   set t{n10}.left = _
   set t{n5}.right = t{n10}
   set t{n20}.left = t{n5}
 }
+
 step "5 and 10 trade colors" {
   mark t{n5} black
   mark t{n10} red
 }
-step "No red node has a red child" { }
+
+step "No red node has a red child" {}
 ```

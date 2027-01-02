@@ -5,6 +5,15 @@
 # what the website's Examples page needs.
 set -e
 cd "$(dirname "$0")/.."
+# The notation has to be in the one style. This names the files that are not.
+set --
+for steps in examples/*/*.kgf docs/guide/*/*.kgf; do
+	set -- "$@" --in "$steps"
+done
+if ! go run ./cmd/koreograf format -l "$@"; then
+	echo "Rewrite these with: go run ./cmd/koreograf format --in file.kgf --out file.kgf" >&2
+	exit 1
+fi
 for dir in examples/*/; do
 	name=$(basename "$dir")
 	example=examples/$name/$name

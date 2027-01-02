@@ -10,7 +10,7 @@ Cache: database
 Request "GET /profile": message {
   params { fields: "name, plan" }
   headers {
-    Authorization: "Bearer abc"
+        Authorization: "Bearer abc"
     "Accept-Language": "en"
   }
 }
@@ -22,7 +22,7 @@ Record "1 row": message {
 
 Reply "200 OK": message {
   headers {
-    "Content-Type": "application/json"
+     "Content-Type": "application/json"
     "Cache-Control": "max-age=60"
   }
   body {

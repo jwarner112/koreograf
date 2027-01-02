@@ -22,15 +22,23 @@ Jobs -> Worker
 Worker <-> Email
 
 step "A customer places an order" { send "POST /orders" from User to API }
+
 step "The API saves it" { send "INSERT" from API to DB }
+
 step "Once it is saved, the receipt can wait in a queue" {
   send "ok" from DB to API
   send "receipt" from API to Jobs
 }
+
 step "The customer is not kept waiting for the email" {
   send "201 Created" from API to User
   send "receipt" from Jobs to Worker
 }
+
 step "The email provider is down" { mark Email red; send "receipt" from Worker to Email }
-step "The order is safe, and the receipt can be retried" { mark DB; send "503" from Email to Worker }
+
+step "The order is safe, and the receipt can be retried" {
+  mark DB
+  send "503" from Email to Worker
+}
 ```

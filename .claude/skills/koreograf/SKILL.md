@@ -79,7 +79,8 @@ Errors appear under the button, each with its line and column, and usually say w
 Then take a screenshot. The drawing has buttons for back, play and next: press next to see one step at a time. **Download SVG** saves
 the file. On a web page the SVG has these controls. As an image, such as in a GitHub README, it plays by itself and loops.
 
-If you have this repository and Go, you can also draw without a browser: `go run ./cmd/koreograf -o out.svg steps.kgf`.
+If you have this repository and Go, you can also draw without a browser: `go run ./cmd/koreograf draw --in steps.kgf --out out.svg`.
+`go run ./cmd/koreograf lint --in steps.kgf` only looks for mistakes.
 
 ## Rules for every mode
 

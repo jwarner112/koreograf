@@ -37,7 +37,7 @@ Each snippet is a whole file, so you can paste it into
 On [the website][3ky], press play to start a drawing.
 
 ```sh
-go run ./cmd/koreograf -o out.svg steps.kgf
+go run ./cmd/koreograf draw --in steps.kgf --out out.svg
 ```
 
 ## Basics

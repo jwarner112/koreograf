@@ -27,7 +27,7 @@ README, match their drawings. The README stays short: details of the notation go
 ```sh
 sh build.sh                                                         # after any change: draw everything again, build the playground, run every test
 go vet ./... && go test ./...                                       # quicker, while working
-go run ./cmd/koreograf -o out.svg examples/dijkstra/dijkstra.kgf    # notation to SVG
+go run ./cmd/koreograf draw --in examples/dijkstra/dijkstra.kgf --out out.svg    # notation to SVG
 go run ./examples/dijkstra -check examples/dijkstra/dijkstra.kgf    # check steps against the algorithm
 sh examples/build.sh                                                # only the example and guide SVGs, and the checks against recorded runs
 go run ./cmd/browsercheck                                           # check the example SVGs in Firefox and Safari

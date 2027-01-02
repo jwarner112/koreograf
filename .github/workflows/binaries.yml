@@ -108,7 +108,7 @@ jobs:
         run: |
           want="koreograf $VERSION"
           [ "$VERSION" = "$GITHUB_SHA" ] || want="$want ($(git rev-parse HEAD | cut -c 1-7))"
-          got=$("./$BINARY" -version)
+          got=$("./$BINARY" version)
           echo "$got"
           test "$got" = "$want"
       - uses: actions/upload-artifact@v7

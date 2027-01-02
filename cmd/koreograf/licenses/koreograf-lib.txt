@@ -2,7 +2,7 @@ All terms for koreograf-bin apply to koreograf-lib, which is the Go package
 github.com/jwarner112/koreograf. That means the GNU General Public License,
 version 3 or later, with two exceptions. To read them:
 
-    koreograf licenses -show koreograf-bin
+    koreograf licenses --show koreograf-bin
 
 This page explains the exceptions with examples. It is a guide, and adds no
 terms of its own: if it seems to disagree with them, they decide.

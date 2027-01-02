@@ -71,7 +71,7 @@ A version with a hyphen is a pre-release. Never move a tag that was pushed: Go k
 The WebAssembly binary is the same command for WASI runtimes, such as wasmtime. The playground has its own, made by
 `cmd/playground/build.sh` for browsers.
 
-`koreograf -version` prints the release and the commit that a binary was built from, as in `koreograf v0.0.1 (7e0e340)`. The workflow
+`koreograf version`, or `--version`, prints the release and the commit that a binary was built from, as in `koreograf v0.0.1 (7e0e340)`. The workflow
 sets the version, as you can, and Go records the commit:
 
 ```sh

@@ -33,16 +33,15 @@ var licenses = []struct {
 
 func licensesCommand() *cli.Command {
 	return &cli.Command{
-		Name:        "licenses",
-		Usage:       "list the licenses of koreograf and what it contains, or print one",
-		UsageText:   "koreograf licenses [-show name]",
-		Description: "To draw a file that is called \"licenses\", write ./licenses.",
+		Name:      "licenses",
+		Usage:     "list the licenses of koreograf and what it contains, or print one",
+		UsageText: "koreograf licenses [--show name]",
 		Flags: []cli.Flag{
 			&cli.StringFlag{Name: "show", Usage: "print the whole text of the license with this `NAME`"},
 		},
 		Action: func(_ context.Context, cmd *cli.Command) error {
 			if cmd.Args().Present() {
-				return badUsage(cmd, fmt.Errorf("unexpected %q: name a license with -show", cmd.Args().First()))
+				return badUsage(cmd, "unexpected %q: name a license with --show", cmd.Args().First())
 			}
 			if cmd.IsSet("show") {
 				return showLicense(cmd, cmd.String("show"))
@@ -62,7 +61,7 @@ func listLicenses(cmd *cli.Command) error {
 		return err
 	}
 	// Apart from the list, so that a script reads only the list.
-	_, err := fmt.Fprintln(cmd.Root().ErrWriter, "\nTo read one: koreograf licenses -show", licenses[0].name)
+	_, err := fmt.Fprintln(cmd.Root().ErrWriter, "\nTo read one: koreograf licenses --show", licenses[0].name)
 	return err
 }
 
@@ -79,5 +78,5 @@ func showLicense(cmd *cli.Command, name string) error {
 		}
 		names = append(names, l.name)
 	}
-	return badUsage(cmd, fmt.Errorf("there is no license called %q (want %s)", name, strings.Join(names, ", ")))
+	return badUsage(cmd, "there is no license called %q (want %s)", name, strings.Join(names, ", "))
 }

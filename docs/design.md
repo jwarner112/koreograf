@@ -15,8 +15,14 @@ rest were implementation choices and can be revisited.
   separate web player that includes the compiler. The guides' playground is that: the SVGs themselves still compute nothing.
 - The playground compiles in a worker, and gives up after 5 seconds or 2 MB, because one extra digit in a size can ask
   for a drawing that would freeze the page.
-- **`-version` prints the release and the commit**, as in `v0.0.1 (7e0e340)`. **(user)** The workflow chooses the version before compiling, so that
+- **`version` prints the release and the commit**, as in `v0.0.1 (7e0e340)`. **(user)** The workflow chooses the version before compiling, so that
   the binaries can contain it, and sets it with `-ldflags`. It pushes the tag only once everything compiles, because a tag cannot be taken back. Go records the commit.
+- **The command line names everything explicitly.** **(user)** Each thing it does is a subcommand, and files are named with `--in`, `--out` and `--err`, never
+  by themselves, so a file can have any name. Short flags and aliases have one dash, and long flags two. With nothing to read, a command shows its help
+  instead of waiting. It exits with 1 for a mistake in a file, and 2 for one in the command line. Commands that are planned are commented out in `main.go`.
+- **`steps.kgf#1` is the second document of a file, which counts from 0.** **(user)** `steps.kgf#1:3:5` is a line and column from the start of that document, and
+  `steps.kgf:9:5` from the start of the file. Mistakes are reported the same way as the file was named. Shells leave `#` alone there, while zsh takes `[1]` as a
+  pattern. Without a number, every document is drawn. Choosing one ignores mistakes in the others.
 - **The command contains its licenses**, and `koreograf licenses` lists or prints them, in an order that stays the same. **(user)** The binaries are
   released without any other files, so this is what puts the notices in every copy.
   The command, the Go package and the generated SVGs have an entry each. **(user)** The command and the SVGs take theirs from

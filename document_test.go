@@ -143,3 +143,30 @@ func TestOnlyOneDocumentCanBeChecked(t *testing.T) {
 		t.Errorf("got %v", err)
 	}
 }
+
+// One document can be compiled alone. Its errors count lines from its own start, and those in
+// the others do not matter.
+func TestParseDocument(t *testing.T) {
+	for _, c := range []struct {
+		src  string
+		n    int
+		want string
+	}{
+		{"algorithm\na: arry\n---\nalgorithm\na: array = [1]\n", 1, ""},
+		{"algorithm\na: array = [1]\n---\nalgorithm\na: arry\n", 1, "2:4: "},
+		{"algorithm\na: array = [1]\n--- # no\nalgorithm\na: array = [1]\n", 0, "3:5: "},
+		{"algorithm\na: array = [1]\n--- # no\nalgorithm\na: array = [1]\n", 1, ""},
+		{"algorithm\na: array = [1]\n--- algorithm\na: array = [1]\n", 1, "1:5: "},
+		{"algorithm\na: array = [1]\n---", 1, "1:4: start with"},
+		{"algorithm\na: array = [1]\n", 1, "there is no document 1, only document 0"},
+	} {
+		d, err := ParseDocument(c.src, c.n)
+		if c.want == "" {
+			if err != nil || len(d.Documents) != 1 {
+				t.Errorf("document %d of %q: %v", c.n, c.src, err)
+			}
+		} else if err == nil || !strings.HasPrefix(err.Error(), c.want) {
+			t.Errorf("document %d of %q: got %v, want %q", c.n, c.src, err, c.want)
+		}
+	}
+}

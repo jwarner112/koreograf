@@ -66,9 +66,9 @@ func TestLicensesShow(t *testing.T) {
 	}
 	for _, l := range licenses {
 		name, want := l.name, texts[l.name]
-		got, err := runCommand("licenses", "-show", name)
+		got, err := runCommand("licenses", "--show", name)
 		if name == "koreograf-lib" {
-			if err != nil || !strings.HasPrefix(got, "All terms for koreograf-bin apply") || !strings.Contains(got, "koreograf licenses -show koreograf-bin\n") {
+			if err != nil || !strings.HasPrefix(got, "All terms for koreograf-bin apply") || !strings.Contains(got, "koreograf licenses --show koreograf-bin\n") {
 				t.Errorf("%s: should start by pointing to koreograf-bin, got %v and %q", name, err, got)
 			}
 			continue
@@ -103,9 +103,9 @@ func TestLicensesErrors(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"licenses", "-show", "mit"}, `there is no license called "mit" (want koreograf-bin, koreograf-lib, generated-svgs, golang, urfave-cli)`},
-		{[]string{"licenses", "-show", ""}, `there is no license called ""`},
-		{[]string{"licenses", "go"}, `unexpected "go": name a license with -show`},
+		{[]string{"licenses", "--show", "mit"}, `there is no license called "mit" (want koreograf-bin, koreograf-lib, generated-svgs, golang, urfave-cli)`},
+		{[]string{"licenses", "--show", ""}, `there is no license called ""`},
+		{[]string{"licenses", "go"}, `unexpected "go": name a license with --show`},
 		{[]string{"licenses", "-o", "x.svg"}, "flag provided but not defined: -o"},
 	} {
 		out, err := runCommand(c.args...)

@@ -77,15 +77,17 @@ go install github.com/jwarner112/koreograf/cmd/koreograf@latest
 Then save your steps in a file, and draw them:
 
 ```sh
-koreograf -o out.svg steps.kgf
+koreograf draw --in steps.kgf --out out.svg
 ```
 
-It reads standard input if you name no file, and `koreograf -version` says which release and commit it is. `koreograf licenses` lists the licenses of everything in it, and `koreograf licenses -show golang` prints one in full.
+Without `--in` it reads standard input, and without `--out` it writes to standard output. `--in steps.kgf#0` draws only the first of several drawings in a file. `koreograf lint --in steps.kgf` looks for mistakes without drawing, and `koreograf help` lists every command.
+
+`koreograf version` says which release and commit it is. `koreograf licenses` lists the licenses of everything in it, and `koreograf licenses --show golang` prints one in full.
 
 **As WebAssembly**, the `.wasm` file in a release runs in any WASI runtime, such as [wasmtime][My6]:
 
 ```sh
-wasmtime koreograf-wasip1-wasm.wasm < steps.kgf > out.svg
+wasmtime koreograf-wasip1-wasm.wasm draw < steps.kgf > out.svg
 ```
 
 **In a copy of this repository**, `go run ./cmd/koreograf` does the same as `koreograf`.

@@ -286,10 +286,57 @@ func Parse(src string) (*Drawing, error) {
 		errs = append(errs, bad...)
 	}
 	if len(errs) > 0 {
-		slices.SortStableFunc(errs, func(a, b *Error) int { return cmp.Or(a.Line-b.Line, a.Col-b.Col) })
+		errs.sort()
 		return nil, errs
 	}
 	return d, nil
+}
+
+// ParseDocument compiles one document of a source, where the first is 0, whatever is wrong with the
+// others. Its Errors count lines from the start of that document. If there is no such document, the
+// error is not an Errors.
+func ParseDocument(src string, n int) (*Drawing, error) {
+	documents, misplaced := split(scan(src))
+	if n < 0 || n >= len(documents) {
+		if len(documents) == 1 {
+			return nil, fmt.Errorf("there is no document %d, only document 0", n)
+		}
+		return nil, fmt.Errorf("there is no document %d, only 0 to %d", n, len(documents)-1)
+	}
+	// What is wrong with a separator counts as part of the document it ends, or of the next if that
+	// begins on the same line.
+	before := linesBefore(documents, n)
+	s, errs := parseDocument(documents[n])
+	for _, e := range misplaced {
+		if e.Line > before && (n+1 == len(documents) || e.Line <= linesBefore(documents, n+1)) {
+			errs = append(errs, e)
+		}
+	}
+	if len(errs) == 0 {
+		return &Drawing{Documents: []*Scene{s}}, nil
+	}
+	errs.sort()
+	for i, e := range errs {
+		errs[i] = &Error{e.Line - before, e.Col, e.Msg}
+	}
+	return nil, errs
+}
+
+// linesBefore counts the lines of a file before a document, which starts on the line after its
+// separator, unless something is wrongly beside that.
+func linesBefore(documents [][]token, n int) int {
+	first := documents[n][0]
+	switch {
+	case n == 0:
+		return 0
+	case first.kind == newline:
+		return first.line
+	}
+	return first.line - 1
+}
+
+func (e Errors) sort() {
+	slices.SortStableFunc(e, func(a, b *Error) int { return cmp.Or(a.Line-b.Line, a.Col-b.Col) })
 }
 
 // separator goes between two documents, on a line of its own.

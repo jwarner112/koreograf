@@ -8,12 +8,12 @@ cd "$(dirname "$0")/.."
 for dir in examples/*/; do
 	name=$(basename "$dir")
 	example=examples/$name/$name
-	go run ./cmd/koreograf -o "$example.svg" "$example.kgf"
+	go run ./cmd/koreograf draw --in "$example.kgf" --out "$example.svg"
 	if [ -f "examples/$name/main.go" ]; then
 		go run "./examples/$name" -o "$example-recorded.svg" -check "$example.kgf"
 	fi
 done
 for steps in docs/guide/*/*.kgf; do
-	go run ./cmd/koreograf -o "${steps%.kgf}.svg" "$steps"
+	go run ./cmd/koreograf draw --in "$steps" --out "${steps%.kgf}.svg"
 done
 go run ./cmd/siteexamples

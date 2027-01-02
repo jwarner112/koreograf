@@ -80,7 +80,7 @@ Then save your steps in a file, and draw them:
 koreograf draw --in steps.kgf --out out.svg
 ```
 
-Without `--in` it reads standard input, and without `--out` it writes to standard output. `--in steps.kgf#0` draws only the first of several drawings in a file. `koreograf lint --in steps.kgf` looks for mistakes without drawing, and `koreograf help` lists every command.
+Without `--in` it reads standard input, and without `--out` it writes to standard output. `--in steps.kgf#0` draws only the first of several drawings in a file. `koreograf lint --in steps.kgf` looks for mistakes without drawing, `koreograf format --in steps.kgf --out steps.kgf` rewrites a file in [the one style][sG7], and `koreograf help` lists every command. Repeat `--in` to join several files.
 
 `koreograf version` says which release and commit it is. `koreograf licenses` lists the licenses of everything in it, and `koreograf licenses --show golang` prints one in full.
 
@@ -199,3 +199,4 @@ This does not apply to a program that lets its users make drawings from koreogra
 [cJ7]: docs/design.md
 [K3N]: docs/progress.md
 [y3s]: LICENSE
+[sG7]: docs/guide/style-guide.md

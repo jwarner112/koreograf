@@ -21,8 +21,13 @@ const standard = "-"
 type reportedError struct{ error }
 
 func inFlag() cli.Flag {
-	return &cli.StringFlag{Name: "in", Aliases: []string{"i"}, Value: standard, HideDefault: true, TakesFile: true,
-		Usage: "read the notation from `FILE`, or only its first document with FILE#0 (default: standard input)"}
+	return &cli.StringSliceFlag{Name: "in", Aliases: []string{"i"}, Value: []string{standard}, HideDefault: true, TakesFile: true,
+		Usage: "read the notation from `FILE`, or only its first document with FILE#0; repeat it to join several (default: standard input)"}
+}
+
+func outFlag(what string) cli.Flag {
+	return &cli.StringFlag{Name: "out", Aliases: []string{"o"}, Value: standard, HideDefault: true, TakesFile: true,
+		Usage: "write the " + what + " to `FILE` (default: standard output)"}
 }
 
 func drawCommand() *cli.Command {
@@ -33,8 +38,7 @@ func drawCommand() *cli.Command {
 		UsageText: "koreograf draw --in steps.kgf --out steps.svg\nkoreograf draw < steps.kgf > steps.svg",
 		Flags: []cli.Flag{
 			inFlag(),
-			&cli.StringFlag{Name: "out", Aliases: []string{"o"}, Value: standard, HideDefault: true, TakesFile: true,
-				Usage: "write the SVG to `FILE` (default: standard output)"},
+			outFlag("SVG"),
 			&cli.StringFlag{Name: "err", Aliases: []string{"e"}, Value: standard, HideDefault: true, TakesFile: true,
 				Usage: "write what is wrong to `FILE`, which is empty if nothing is (default: standard error)"},
 		},
@@ -42,12 +46,16 @@ func drawCommand() *cli.Command {
 			if err := checkInput(cmd); err != nil {
 				return err
 			}
-			in, out, report := cmd.String("in"), cmd.String("out"), cmd.String("err")
-			file, _, _ := cutDocument(in)
-			if sameFile(file, out) || sameFile(file, report) || sameFile(out, report) {
+			out, report := cmd.String("out"), cmd.String("err")
+			clash := sameFile(out, report)
+			for _, in := range cmd.StringSlice("in") {
+				file, _, _ := cutDocument(in)
+				clash = clash || sameFile(file, out) || sameFile(file, report)
+			}
+			if clash {
 				return badUsage(cmd, "--in, --out and --err need different files")
 			}
-			err := draw(cmd, in, out)
+			err := draw(cmd, out)
 			if report == standard {
 				return err
 			}
@@ -77,7 +85,7 @@ func lintCommand() *cli.Command {
 			if err := checkInput(cmd); err != nil {
 				return err
 			}
-			_, err := parse(cmd, cmd.String("in"))
+			_, err := parse(cmd)
 			return err
 		},
 	}
@@ -88,10 +96,16 @@ func checkInput(cmd *cli.Command) error {
 	if cmd.Args().Present() {
 		return badUsage(cmd, "unexpected %q: name the file with --in", cmd.Args().First())
 	}
-	if name, _, _ := cutDocument(cmd.String("in")); name != standard {
-		return nil
+	piped := 0
+	for _, in := range cmd.StringSlice("in") {
+		if name, _, _ := cutDocument(in); name == standard {
+			piped++
+		}
 	}
-	if f, ok := cmd.Root().Reader.(*os.File); ok {
+	if piped > 1 {
+		return badUsage(cmd, "standard input can only be read once")
+	}
+	if f, ok := cmd.Root().Reader.(*os.File); ok && piped > 0 {
 		if info, err := f.Stat(); err == nil && info.Mode()&os.ModeCharDevice != 0 {
 			return badUsage(cmd, "nothing to read: name a file with --in, or pipe one in")
 		}
@@ -99,50 +113,89 @@ func checkInput(cmd *cli.Command) error {
 	return nil
 }
 
-func draw(cmd *cli.Command, in, out string) error {
-	drawing, err := parse(cmd, in)
+func draw(cmd *cli.Command, out string) error {
+	drawing, err := parse(cmd)
 	if err != nil {
 		return err
 	}
-	svg := drawing.Render()
-	if out == standard {
-		_, err = cmd.Root().Writer.Write(svg)
-		return err
-	}
-	return os.WriteFile(out, svg, 0o644)
+	return writeTo(cmd, out, drawing.Render())
 }
 
-// parse reads a file, or the one document of it that the name ends with. Mistakes are at
-// file:line:column, or at file#document:line:column, which counts lines from the document's start.
-func parse(cmd *cli.Command, in string) (*koreograf.Drawing, error) {
-	name, document, one := cutDocument(in)
-	var src []byte
-	var err error
-	if name == standard {
-		name = "<stdin>"
-		src, err = io.ReadAll(cmd.Root().Reader)
-	} else {
-		src, err = os.ReadFile(name)
+func writeTo(cmd *cli.Command, out string, data []byte) error {
+	if out == standard {
+		_, err := cmd.Root().Writer.Write(data)
+		return err
 	}
-	if err != nil {
-		return nil, err
+	return os.WriteFile(out, data, 0o644)
+}
+
+// source is what one --in names.
+type source struct {
+	name     string // for people
+	text     string
+	document int
+	one      bool // whether only that document counts
+}
+
+// read reads the file of every --in, in order.
+func read(cmd *cli.Command) ([]source, error) {
+	var all []source
+	var errs []error
+	for _, in := range cmd.StringSlice("in") {
+		s := source{}
+		s.name, s.document, s.one = cutDocument(in)
+		var text []byte
+		var err error
+		if s.name == standard {
+			s.name = "<stdin>"
+			text, err = io.ReadAll(cmd.Root().Reader)
+		} else {
+			text, err = os.ReadFile(s.name)
+		}
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		s.text = string(text)
+		all = append(all, s)
 	}
-	var drawing *koreograf.Drawing
-	where := name
-	if one {
-		where = fmt.Sprintf("%s#%d", name, document)
-		drawing, err = koreograf.ParseDocument(string(src), document)
-	} else {
-		drawing, err = koreograf.Parse(string(src))
-	}
+	return all, errors.Join(errs...)
+}
+
+// explain says where mistakes are: at file:line:column, or at file#document:line:column, which counts lines from the
+// document's start.
+func (s source) explain(err error) error {
 	var mistakes koreograf.Errors
-	if errors.As(err, &mistakes) {
-		return nil, mistakes.In(where)
+	switch {
+	case err == nil:
+		return nil
+	case !errors.As(err, &mistakes):
+		return fmt.Errorf("%s: %w", s.name, err)
+	case s.one:
+		return mistakes.In(fmt.Sprintf("%s#%d", s.name, s.document))
 	}
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", name, err)
+	return mistakes.In(s.name)
+}
+
+// parse makes one drawing of everything that is read, or reports every mistake in it.
+func parse(cmd *cli.Command) (*koreograf.Drawing, error) {
+	sources, err := read(cmd)
+	errs := []error{err}
+	all := &koreograf.Drawing{}
+	for _, s := range sources {
+		var d *koreograf.Drawing
+		if s.one {
+			d, err = koreograf.ParseDocument(s.text, s.document)
+		} else {
+			d, err = koreograf.Parse(s.text)
+		}
+		if err != nil {
+			errs = append(errs, s.explain(err))
+			continue
+		}
+		all.Documents = append(all.Documents, d.Documents...)
 	}
-	return drawing, nil
+	return all, errors.Join(errs...)
 }
 
 var documentSuffix = regexp.MustCompile(`^(.+)#(\d+)$`)

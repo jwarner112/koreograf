@@ -24,7 +24,7 @@ then describe what you want to show. If you are an AI, read the skill before you
 
 To see what others look like, browse [the examples][U4i].
 
-To look something up, [the cheat sheet][59x] shows every action beside what it draws.
+To look something up, [the cheat sheet][59x] shows every action beside what it draws. [The style guide][sG7] says how to lay notation out.
 
 <!-- Links -->
 
@@ -35,3 +35,4 @@ To look something up, [the cheat sheet][59x] shows every action beside what it d
 [9nq]: draw-a-flowchart.md
 [U4i]: https://jwarner112.github.io/koreograf/examples.html
 [59x]: cheat-sheet.md
+[sG7]: style-guide.md

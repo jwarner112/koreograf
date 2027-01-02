@@ -70,7 +70,7 @@ of these is wanted soon; the others are not chosen yet:
    tree. A test keeps the grammar and the reader the same. Every error is reported, and comments are in the tree.
 2. Doubly linked lists, trees with any number of children, and skip lists.
 3. A speed button in the player, asked for by the user "for later".
-4. Command line and editor tools. The commands are being reshaped, and `koreograf format` is to be done next **(user)**.
+4. Command line and editor tools. The commands and `koreograf format` are done. The language server is next.
 5. Instructions that let any AI write the notation, asked for on 2026-12-27. Begun: there is a skill for it.
 6. An accessibility review, asked for on 2026-12-27. High contrast and colorblind modes need themes first.
 7. Styling and themes. Not a top priority **(user)**, and the approach is still open.
@@ -376,8 +376,10 @@ Asked for by the user, for later. The editor tools have a plan, below.
 - [x] `koreograf licenses`, which lists and prints the licenses of everything in the command **(user)**
 - [x] Refine the command line: `draw`, `lint`, `completions`, `version` and `help`, and `steps.kgf#1` for one document **(user)**. See [design.md][u7k]
 - [ ] Commands only for algorithms, systems or flowcharts. Nobody knows yet what they would do, so they are commented out in `main.go` **(user)**
-- [ ] **Do next (user): `koreograf format`**, or `fmt` or `f`, which rewrites files in one style. `-l` lists the files that would change, and `-d` shows
-  the changes, as in `gofmt` **(user)**. Agree on the style first. Comments are already in the syntax tree, so it can keep them
+- [x] `koreograf format`, which rewrites notation in one style **(user)**. See [the style guide][sG7]
+- [ ] A Format button in the playground, as a piece of its own **(user)**. `koreograf.Format` is ready for it
+- [ ] Let people tailor the formatter, by choosing among different components of [the style guide][sG7] **(user)**. Which ones, and where the choices
+  are written, is open. Until then there is one style, without options
 - [ ] A language server, built into the `koreograf` binary **(user)**, perhaps with MCP
 - [ ] Syntax highlighting for the notation
 - [ ] Then a VS Code extension with the language server, the syntax highlighting, and a preview in real time. If possible, it runs the WebAssembly
@@ -507,3 +509,4 @@ Noticed while listing the API; the user has not asked for changes. Breaking chan
 [34Q]: design.md#scenarios
 [2UA]: design.md#modes-and-their-syntax
 [ZP4]: https://github.com/urfave/cli
+[sG7]: guide/style-guide.md

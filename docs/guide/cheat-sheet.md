@@ -49,6 +49,7 @@ go run ./cmd/koreograf draw --in steps.kgf --out out.svg
   copy from a cell that it has already changed.
 - Put each action on its own line, or put `;` between them. A line that ends in a comma goes on in the next.
 - A list in brackets can take several lines. Then its last item may have a comma too.
+- `koreograf format` lays notation out for you, as [the style guide][sG7] describes.
 - Everything is declared as `name: type`. A name is one word that starts with a letter, without hyphens, such as `order_api`.
 - Values are numbers or `"text in quotes"`. A word without quotes is always a name. `_` means nothing is there, and `""` leaves a value blank.
 - `[ ]` holds positions, and `{ }` holds names.
@@ -1256,3 +1257,4 @@ Square brackets hold a position, counting from 0. Braces hold a node's name, or 
 [1Fx]: draw-a-flowchart.md
 [2xs]: https://jwarner112.github.io/koreograf/playground.html
 [3ky]: https://jwarner112.github.io/koreograf/cheat-sheet.html
+[sG7]: style-guide.md

@@ -23,6 +23,14 @@ rest were implementation choices and can be revisited.
 - **`steps.kgf#1` is the second document of a file, which counts from 0.** **(user)** `steps.kgf#1:3:5` is a line and column from the start of that document, and
   `steps.kgf:9:5` from the start of the file. Mistakes are reported the same way as the file was named. Shells leave `#` alone there, while zsh takes `[1]` as a
   pattern. Without a number, every document is drawn. Choosing one ignores mistakes in the others.
+- **Notation has one style, without options.** **(user)** [The style guide][sG7] has every rule, and a test checks its examples with the formatter. The reasons for some:
+  - Steps, and lists that could take one line, stay spread out if their author did that. A graph always takes several lines, so adding an edge changes one line. **(user)**
+  - Every line of a list ends with a comma, so adding an item changes one line. The grammar allows the last comma only before a line break, since on one line it
+    is more likely a forgotten item. **(user)**
+  - Declarations move, so that each structure is with what is about it, and lines come after everything they could connect. Pointers keep their order, because names
+    at a shared cell stack in it. So formatting never changes a drawing of this repository, which a test checks. It could only if pointers of different structures meet later. **(user)**
+  - It works on tokens rather than the tree, since the author's line breaks and every comment matter, and the tree leaves most of them out.
+- **Several `--in` flags make one drawing**, or one file with `format`, in their order. **(user)** `format` writes to standard output like `draw`, and rewrites a file only if `--out` names it.
 - **The command contains its licenses**, and `koreograf licenses` lists or prints them, in an order that stays the same. **(user)** The binaries are
   released without any other files, so this is what puts the notices in every copy.
   The command, the Go package and the generated SVGs have an entry each. **(user)** The command and the SVGs take theirs from
@@ -306,3 +314,4 @@ The agreed direction, from before a second mode exists. **(user)**
 <!-- Links -->
 
 [bF8]: recording.md
+[sG7]: guide/style-guide.md

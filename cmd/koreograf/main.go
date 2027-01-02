@@ -77,9 +77,9 @@ func command() *cli.Command {
 		},
 		Commands: []*cli.Command{
 			drawCommand(),
+			formatCommand(),
 			lintCommand(),
 			// Planned, but without anything to do yet:
-			// {Name: "format", Aliases: []string{"fmt", "f"}, Usage: "rewrite files in one style"}, // with -l and -d
 			// {Name: "algorithms", Aliases: []string{"algo"}, Usage: "commands for algorithms only"},
 			// {Name: "systems", Aliases: []string{"sys"}, Usage: "commands for system diagrams only"},
 			// {Name: "flowcharts", Aliases: []string{"flow"}, Usage: "commands for flowcharts only"},
@@ -116,6 +116,7 @@ func command() *cli.Command {
 	}
 	for _, sub := range root.Commands {
 		sub.OnUsageError = root.OnUsageError
+		sub.DisableSliceFlagSeparator = true // or a file could not have a "," in its name
 	}
 	return root
 }

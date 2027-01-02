@@ -63,7 +63,8 @@ type token struct {
 	kind      kind
 	text      string
 	line, col int
-	err       error // if it is invalid
+	written   string // for text in quotes, with its quotes and escapes, which text has lost
+	err       error  // if it is invalid
 
 	comment *token // the one that a line break or eof comes right after, with its "#"
 }
@@ -163,7 +164,7 @@ func scan(src string) []token {
 				tok.fail(string(rs[start:i]), "invalid escape in string")
 				break
 			}
-			tok.kind, tok.text = str, s
+			tok.kind, tok.text, tok.written = str, s, string(rs[start:i])
 		case strings.HasPrefix(string(rs[i:min(i+3, len(rs))]), separator):
 			i += len(separator)
 			tok.kind, tok.text = punct, separator

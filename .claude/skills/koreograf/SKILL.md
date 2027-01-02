@@ -81,11 +81,14 @@ the file. On a web page the SVG has these controls. As an image, such as in a Gi
 
 If you have this repository and Go, you can also draw without a browser: `go run ./cmd/koreograf draw --in steps.kgf --out out.svg`.
 `go run ./cmd/koreograf lint --in steps.kgf` only looks for mistakes.
+`go run ./cmd/koreograf format --in steps.kgf --out steps.kgf` rewrites the file in the one style, which `docs/guide/style-guide.md` describes.
 
 ## Rules for every mode
 
 - The first line is the mode, with an optional title: `system "Saving an order"`.
 - Declare everything first, one thing on each line. Steps come after, and nothing can be declared after the first step.
+- Write in the one style, as the examples here do: a blank line between steps, and two spaces for each level. A step is on one line only with three
+  actions or fewer, under 100 characters. A graph has each node and edge on a line of its own.
 - A list in brackets can take several lines. Then put a comma after its last item too. On one line that is a mistake.
 - A step is `step "Caption" { ... }`. Put `;` or a new line between actions. The actions of one step animate together, so if one thing
   must wait for another, put it in a later step.
@@ -132,16 +135,17 @@ DB: database
 Mail: queue
 Inbox: service
 
-User <-> API
-API <-> DB
-API -> Mail
-Mail -> Inbox
-Inbox -> User
 layout map {
   User Inbox
   API  Mail
   DB   .
 }
+
+User <-> API
+API <-> DB
+API -> Mail
+Mail -> Inbox
+Inbox -> User
 
 step "The link arrives" { send "reset link" from Inbox to User }
 ```
@@ -155,6 +159,7 @@ User: person
 API "Order API": service
 DB: database { rows: 41 }
 Jobs: queue
+
 Order "INSERT": message { item: "Lamp"; status: "new" }
 Lens: inspector
 
@@ -163,20 +168,24 @@ API <-> DB
 API ..>> Jobs
 
 step "Someone orders a lamp" { send "POST /orders" from User to API }
+
 step "The API saves it" {
   send Order from API to DB
   inspect Order via Lens
 }
+
 step "The database has one more row" {
   set Order.status = "saved"
   set DB.rows = 42
   inspect DB via Lens
 }
+
 step "The rest can wait" {
   close Lens
   send from API to User "201 Created, your lamp is on its way"
   send "receipt" from API to Jobs
 }
+
 step "The queue is stuck" { mark Jobs, from API to Jobs red }
 ```
 
@@ -215,10 +224,15 @@ Count -> Enter: "no"
 Count -> Locked: "yes"
 
 step "They type a password" { visit Enter }
+
 step "It is wrong" { visit Check }
+
 step "But only the first time" { visit Count }
+
 step "So they try again" { visit Enter }
+
 step "This time it is right" { visit Check }
+
 step "They are in" { visit In; mark In }
 ```
 
@@ -235,25 +249,34 @@ Square brackets hold a position, counting from 0. Braces hold a name. `_` means 
 algorithm "Everything at once"
 
 a: array = [5, 2, "x y", _]
+i: pointer at a[0]
+
 empty: array[3]
 m: matrix = [[1, 2], [3, 4]]
 s: stack = [1, 2]
 q: queue = [1, 2, 4]
 h: heap = [1, 3, 2]
+
 l: list = {a: 3, b: 7, c: 9}
-t: tree = {n8: 8, n3: 3, n10: 10}
-ages: hash[3] = [0: {ann: 41}, 2: {bob: 7}]
-g: graph = {A-B: 4, B->C, D}
-i: pointer at a[0]
 cur: pointer at l{a}
 
+t: tree = {n8: 8, n3: 3, n10: 10}
+ages: hash[3] = [0: {ann: 41}, 2: {bob: 7}]
+
+g: graph = {
+   A-B: 4,
+  B->C,
+     D,
+}
+
 step "Cells" {
-  highlight a[0..last], m[last][0]   # last works in anything with numbered cells
+  highlight a[0..last], m[last][0] # last works in anything with numbered cells
   swap a[0], a[1]
   set a[3] = 7
   set empty[0] = a[2]
   point i at a[1]
 }
+
 step "Ends" {
   push s 3
   pop q
@@ -261,13 +284,26 @@ step "Ends" {
   push h 4
   swap h[0], h[last]
 }
+
 step "More ends" { pop h; remove q[0]; highlight s[top], q[back] }
+
 step "Unlink a node" { set l{a}.next = l{c}; remove l{b} }
+
 step "Close the gap" { tidy l; point cur at _ }
+
 step "A tree" { new t{n1} = 1; set t{n3}.left = t{n1} }
+
 step "A hash table" { new ages{cat} = 3; set ages{cat}.next = ages{ann}; set ages[0] = ages{cat} }
-step "A graph" { set g{from A to B} = 5; set g{D} = 0; new g{C-D}; mark g{A}, g{from A to B} blue }
+
+step "A graph" {
+  set g{from A to B} = 5
+  set g{D} = 0
+  new g{C-D}
+  mark g{A}, g{from A to B} blue
+}
+
 step "Labels" { new l{d "just added"} = 5; new g{E "Order API"} }
+
 step "Another shape" { remove g{from B to C}; layout g layers from A }
 ```
 

@@ -20,6 +20,7 @@ README, match their drawings. The README stays short: details of the notation go
 - The notation is only for creating SVGs. Do not turn it into a programming language: no loops, conditions or variables.
 - The recorder is for writing the real algorithm in Go. The checker compares hand-written steps with a recorded run.
 - Graph layouts are the animator's choice per graph. No Graphviz.
+- **Notation has one style, which [the style guide][sG7] describes** and `koreograf format` writes. To change the style, agree on it with the user, then change the guide and `format.go` together.
 - **No inline links in Markdown.** Write `[words][4kT]`, and put the address at the bottom of the file under `<!-- Links -->`, as `[4kT]: address`. Each has an ID of three random base58 digits. See "Writing Markdown" in `docs/development.md`.
 
 ## Commands
@@ -58,6 +59,7 @@ Go code ─── record.go, rows.go, nodes.go, ─────────┘  
   exactly what it describes.
 - `syntax.go`, and `syntax_algorithm.go` or `syntax_system.go` or `syntax_flowchart.go` for each mode: read tokens into a syntax tree, without checking
   what it means. `parse.go`, and `parse_algorithm.go`, `parse_graph.go`, `parse_system.go` or `parse_flowchart.go`, build the `Scene` from the tree.
+- `format.go`: the formatter, which works on tokens, and keeps every comment.
 - `system.go`, `parse_system.go`, `render_system.go`: the `system` mode, which is a graph with shapes and messages.
   `render_labels.go` places the labels of an algorithm's nodes. `render_inspector.go` draws the windows that show properties. `render_groups.go` places and draws the boxes of groups.
 - `flowchart.go`, `parse_flowchart.go`, `render_flowchart.go`: the `flowchart` mode, which shares most of `system`. `goRound` takes
@@ -92,3 +94,4 @@ A file holds one or more documents, separated by `---`. Every document starts wi
 [2VQ]: docs/development.md
 [gW2]: docs/progress.md
 [zE1]: docs/design.md
+[sG7]: docs/guide/style-guide.md

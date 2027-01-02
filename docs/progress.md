@@ -1,6 +1,6 @@
 # Progress
 
-Last updated 2026-12-28.
+Last updated 2027-01-01.
 
 ## Pick up here
 
@@ -370,7 +370,7 @@ Notes from before the decision that still apply:
 
 ## TODO: command line and editor tools
 
-Asked for by the user, for later. Nothing is designed yet.
+Asked for by the user, for later. The editor tools have a plan, below.
 
 - [x] Move the command line to [`urfave/cli/v3`][ZP4], without new features **(user)**
 - [x] `koreograf licenses`, which lists and prints the licenses of everything in the command **(user)**
@@ -389,6 +389,39 @@ Notes for whoever builds them, none discussed with the user:
   reports mistakes that way. One file would then do for every system, and perhaps for VS Code in a browser. Still to try: a language server
   in it, through the WASI build in each release or one like the playground's, and how fast it starts at about 4 MB.
 - The extension needs the language server first. Simple syntax highlighting needs neither, but should follow the grammar.
+
+### Plan: one set of editor features for every editor
+
+The user chose the direction on 2027-01-01, to do eventually: **share the features, not the protocol (user)**. The features are plain Go functions
+over the syntax tree. The language server wraps them in its protocol, and the playground calls them directly, as it does `koreograf(source)`.
+The steps and details below are proposed, not agreed.
+
+Why not run the language server in the playground: the protocol is JSON, and Go's JSON package alone would take the WebAssembly from 1.2 MB to 1.7 MB,
+compressed. CodeMirror's own client, `@codemirror/lsp-client`, would also bring in more npm packages. More than half of the 1.2 MB is Go itself, and
+Go already leaves out what the playground does not reach, so splitting the package would save little.
+
+- [ ] 1. **Positions.** A token knows where it starts, but a string not where it ends, since its text has lost its quotes and escapes. Keep the end too
+- [ ] 2. **Names.** From the tree, find each declaration and every use of it, including nodes, for each document by itself. It must work on a file with errors
+- [ ] 3. **The first features**, in the root package: go to definition, find uses, rename, an outline, and hover that shows a declaration with the comments about it
+- [ ] 4. **The language server**, as a subcommand such as `koreograf lsp`: errors and the features above. Its code stays in `cmd/koreograf`, so the
+  playground never includes it. Written by hand with `encoding/json`, unless the user agrees to a library
+- [ ] 5. **Suggestions in Go**, the hardest step, because the text is half written at the cursor. First try having the reader note what it would accept there.
+  The cases in `check-suggest.mjs` become Go tests, and must all pass before anything is replaced
+- [ ] 6. **The playground calls them.** Suggestions from Go replace most of `suggest.js`, and hover is new. Compare the size before and after
+- [ ] 7. **The VS Code extension**, with simple highlighting, the language server and the preview
+
+Steps 1 to 4 need nothing from 5, so the language server can be useful before it makes suggestions. Highlighting needs none of them and can come at any time.
+It stays in JavaScript in the playground, because it runs on every keystroke.
+
+Watch for these:
+
+- The compiler counts columns in whole characters, and both CodeMirror and the protocol count in UTF-16 units by default. Convert in the two wrappers, not in the features.
+- The playground's worker answers one thing at a time, and its answers do not say what they answer. Requests need an ID, and a large drawing would hold up suggestions.
+- Suggestions have to wait until the WebAssembly has loaded, which those in `suggest.js` do not.
+- `highlight.js` and `TestEditorKnowsEveryKeyword` also use the words in `suggest.js`, so those lists stay, or both change with it.
+
+To settle first: whether the extension runs the server from the binary or as WebAssembly, and whether these functions are exported for anyone to use, since
+the playground is a separate package and needs to reach them.
 
 ## Binaries
 

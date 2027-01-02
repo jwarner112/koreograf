@@ -187,6 +187,10 @@ func (r *reader) readGroup(name, label, group token) (*groupSyntax, error) {
 		case !end.is(","):
 			return g, end.errorf("separate the components of a group with \",\", and end them with \"}\"; found %s", end)
 		}
+		if closed, err := r.closesAfterComma("}"); closed || err != nil {
+			g.closed = closed
+			return g, err
+		}
 	}
 }
 

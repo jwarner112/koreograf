@@ -18,7 +18,7 @@ Component = name [ string ] ":" Shape [ Properties ] .           // the string i
 Shape     = "service" | "database" | "queue" | "person" .
 Message   = name [ string ] ":" "message" [ Properties ] .       // or the text of the message
 Inspector = name ":" "inspector" .
-Group     = name [ string ] ":" "group" "{" Breaks name { Comma name } Breaks "}" .  // only a box round some components
+Group     = name [ string ] ":" "group" "{" Breaks name { Comma name } Last "}" .  // only a box round some components
 Line      = name ( OneWay | BothWays | NoWay ) name [ ":" Value ] .
 
 // Properties may be grouped into sections, such as the headers and body of a request. A section

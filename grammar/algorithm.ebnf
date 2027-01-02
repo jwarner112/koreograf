@@ -17,26 +17,26 @@ AlgorithmDeclaration = Structure | AlgorithmLayout | AlgorithmMark .
 // Strings before a colon or a value are labels, which are only for readers. Steps use names.
 Structure = name [ string ] ":" ( Array | Row | List | Tree | Matrix | Hash | Graph | Pointer ) .
 
-Array = "array" ( Size | "=" "[" Breaks Slot { Comma Slot } Breaks "]" ) .
+Array = "array" ( Size | "=" "[" Breaks Slot { Comma Slot } Last "]" ) .
 Slot  = Value | "_" .                                           // "_" is an empty cell
-Row   = ( "stack" | "queue" | "heap" ) "=" "[" Breaks [ Value { Comma Value } Breaks ] "]" .
+Row   = ( "stack" | "queue" | "heap" ) "=" "[" Breaks [ Value { Comma Value } Last ] "]" .
 
-Matrix = "matrix" ( Size Size [ "=" Value ] | "=" "[" Breaks Cells { Comma Cells } Breaks "]" ) .
-Cells  = "[" Breaks Value { Comma Value } Breaks "]" .
+Matrix = "matrix" ( Size Size [ "=" Value ] | "=" "[" Breaks Cells { Comma Cells } Last "]" ) .
+Cells  = "[" Breaks Value { Comma Value } Last "]" .
 
 // The order of nodes matters, although they are in braces: it is the order of a list, or of the
 // levels of a tree.
-List  = "list" "=" "{" Breaks [ Entry { Comma Entry } Breaks ] "}" .
-Tree  = "tree" "=" "{" Breaks [ Child { Comma Child } Breaks ] "}" .
+List  = "list" "=" "{" Breaks [ Entry { Comma Entry } Last ] "}" .
+Tree  = "tree" "=" "{" Breaks [ Child { Comma Child } Last ] "}" .
 Child = Entry | "_" .                                           // "_" is a missing child
 Entry = name [ string ] ":" Value .
 
-Graph = "graph" "=" "{" Breaks [ Item { Comma Item } Breaks ] "}" .
+Graph = "graph" "=" "{" Breaks [ Item { Comma Item } Last ] "}" .
 Item  = ( name [ string ] | name Joint name ) [ ":" Value ] .  // a node, or an edge, which has no label
 Joint = OneWay | NoWay .
 
-Hash     = "hash" Size [ "=" "[" Breaks [ Chain { Comma Chain } Breaks ] "]" ] .
-Chain    = whole ":" "{" Breaks [ HashNode { Comma HashNode } Breaks ] "}" . // a bucket's number, and what is in it
+Hash     = "hash" Size [ "=" "[" Breaks [ Chain { Comma Chain } Last ] "]" ] .
+Chain    = whole ":" "{" Breaks [ HashNode { Comma HashNode } Last ] "}" . // a bucket's number, and what is in it
 HashNode = HashKey [ string ] [ ":" Value ] .                   // a value, if it differs from the key
 HashKey  = name | number | string .                             // keys are data, so they need not be names
 

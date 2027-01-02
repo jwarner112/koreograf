@@ -43,7 +43,9 @@ Color = "teal" | "red" | "blue" | "purple" | "black" .
 // Lists in brackets may span lines, but a line cannot end them early. Lists without brackets,
 // as in highlight A, B, may go on after a comma: "," Breaks.
 Breaks = { newline } .
+// The last item may have a comma too, if the bracket closes on a later line.
 Comma  = Breaks "," Breaks .
+Last   = Breaks [ "," newline Breaks ] .
 
 // A path through the drawing, from how it was declared. It is a heading: the steps up to the next
 // one belong to it. A drawing without any is one path, and one with some has no steps outside them.
@@ -60,7 +62,7 @@ Route    = "from" name "to" name .                              // words are not
 Arrangement = "circle" | "force" | Layers | Map | At .
 Layers      = "layers" "from" name .
 Map         = "map" "{" { name | "." | ".." | End } "}" .      // "." is a gap, ".." is two, and End starts a row
-At          = "at" "{" Breaks Place { Comma Place } Breaks "}" .
+At          = "at" "{" Breaks Place { Comma Place } Last "}" .
 Place       = name ":" number number .                         // a column and a row
 
 // ---------------------------------------------------------------- Tokens

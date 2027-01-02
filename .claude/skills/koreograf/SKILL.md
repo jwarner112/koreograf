@@ -86,6 +86,7 @@ If you have this repository and Go, you can also draw without a browser: `go run
 
 - The first line is the mode, with an optional title: `system "Saving an order"`.
 - Declare everything first, one thing on each line. Steps come after, and nothing can be declared after the first step.
+- A list in brackets can take several lines. Then put a comma after its last item too. On one line that is a mistake.
 - A step is `step "Caption" { ... }`. Put `;` or a new line between actions. The actions of one step animate together, so if one thing
   must wait for another, put it in a later step.
 - To show more than one path, such as a success and a failure, put `scenario "Name"` on a line of its own before the steps of each. It is

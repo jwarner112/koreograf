@@ -210,7 +210,23 @@ func (r *reader) list(open, other string, allowEmpty bool, item func() error) er
 			return r.punct(end)
 		}
 		r.next()
+		if closed, err := r.closesAfterComma(end); closed || err != nil {
+			return err
+		}
 	}
+}
+
+// closesAfterComma reads the bracket that ends a list whose last item has a "," too, which it may if the bracket is
+// on a later line.
+func (r *reader) closesAfterComma(end string) (bool, error) {
+	if !r.lineBreak() {
+		return false, nil
+	}
+	if err := r.skipBreaks(); err != nil || !r.isPunct(end) {
+		return false, err
+	}
+	r.next()
+	return true, nil
 }
 
 // value reads a number, or text in quotes.

@@ -42,3 +42,23 @@ func TestCommaErrors(t *testing.T) {
 		}
 	}
 }
+
+// The last item of a list in brackets may have a comma, but only if the bracket closes on a later line.
+func TestLastComma(t *testing.T) {
+	for _, c := range []struct{ long, short string }{
+		{"algorithm\na: array = [\n 1,\n 2, # two\n\n]", "algorithm\na: array = [1, 2]"},
+		{"algorithm\nm: matrix = [\n [1, 2],\n [3,\n 4,\n ],\n]", "algorithm\nm: matrix = [[1, 2], [3, 4]]"},
+		{"algorithm\nh: hash[2] = [\n 0: {\n 2,\n },\n]", "algorithm\nh: hash[2] = [0: {2}]"},
+		{"algorithm\ng: graph = {\n A-B: 1,\n}\nlayout g at {\n A: 0 0,\n B: 1 0,\n}", "algorithm\ng: graph = {A-B: 1}\nlayout g at {A: 0 0, B: 1 0}"},
+		{"system\nA: service\nG: group {\n A,\n}", "system\nA: service\nG: group { A }"},
+	} {
+		if a, b := mustParse(t, c.long), mustParse(t, c.short); !reflect.DeepEqual(a, b) {
+			t.Errorf("not the same as on one line:\n%s", c.long)
+		}
+	}
+	for _, src := range []string{"a: array = [1, 2,]", "a: array = [1, 2\n,]", "a: array = [1,\n,\n]", "a: array = [1,;\n]", "q: queue = [\n,\n]"} {
+		if _, err := Parse("algorithm\n" + src); err == nil {
+			t.Errorf("should be a mistake:\n%s", src)
+		}
+	}
+}
